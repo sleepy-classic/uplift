@@ -4,7 +4,7 @@ permissions:
   contents: write
 jobs:
   sync:
-    if: startsWith(github.event.head_commit.message, 'Sync 1.4')
+    if: startsWith(github.event.head_commit.message, 'Sync 1.5')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -19,5 +19,5 @@ jobs:
           git config user.name "uplift-sync"
           git config user.email "actions@users.noreply.github.com"
           git add -A docs supabase shared scripts tests worker README.md package.json site.manifest.json DESIGN.md
-          git commit -m "Import 1.4.0 site"
+          git commit -m "Import 1.5.0 site"
           git push
