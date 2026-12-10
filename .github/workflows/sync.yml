@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Get the site files
-        run: curl -fsSL https://uplift-nro00c-preview.freebuff.site/sync.tar.gz -o /tmp/uplift.tar.gz
+        run: curl -fsSL "https://uplift-nro00c-preview.freebuff.site/sync.tar.gz" -o /tmp/uplift.tar.gz
       - name: Unpack
         run: tar -xzf /tmp/uplift.tar.gz -C .
       - name: Commit and push
@@ -23,6 +23,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "nothing to commit"
           else
-            git commit -m "Uplift 1.1.0: free download in beta copy"
+            git commit -m "Uplift 1.1.0: the upgrade engine"
             git push
           fi
