@@ -1,6 +1,6 @@
 // Uplift — before/after slider. Direct manipulation with Pointer Events.
 // The split follows the finger 1:1, works with a mouse, a finger and a keyboard.
-import { t } from "./i18n.js?v=1.3.0";
+import { t } from "./i18n.js?v=1.4.0";
 
 export function initCompare(root) {
   if (!root) return;

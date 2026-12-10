@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#08090b">
 <meta name="color-scheme" content="dark light">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%2308090b'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23e6d6b8'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/css/uplift.css?v=1.3.0">
+<link rel="stylesheet" href="assets/css/uplift.css?v=1.4.0">
 <script>
   try {
     var saved = localStorage.getItem("uplift:theme");
@@ -20,11 +20,12 @@
   } catch (e) {}
   document.documentElement.classList.add("js");
 </script>
-<script type="module" src="assets/js/app.js?v=1.3.0"></script>
+<script type="module" src="assets/js/app.js?v=1.4.0"></script>
 </head>
 <body>
 <a class="skip-link" href="#main" data-i18n="a11y.skip">Skip to content</a>
 <div class="aura" aria-hidden="true"><span class="aura__one"></span><span class="aura__two"></span><span class="aura__three"></span></div>
+<div class="scene" aria-hidden="true"><span class="scene__wash"></span></div>
 <div class="grain" aria-hidden="true"></div>
 <div class="progress" data-progress hidden aria-hidden="true"><span></span></div>
 
@@ -73,7 +74,7 @@
             </p>
 
             <ul class="hero__chips">
-              <li><b data-i18n="hero.chip1">12 checks</b></li>
+              <li><b><span data-checks-count data-total="12">0</span> <span data-i18n="hero.chip1b">checks</span></b></li>
               <li><b data-i18n="hero.chip2">62 → 91 on the sample shop</b></li>
               <li><b data-i18n="hero.chip3">about 10 s</b></li>
             </ul>
@@ -175,8 +176,14 @@
           <p class="lede" data-i18n="designs.lede">Four directions. Pick one; every example below changes.</p>
         </div>
 
+        <div class="filter" role="group" aria-label="How it looks" data-design-filter data-i18n-attr="aria-label:filter.label">
+          <button type="button" class="filter__btn" data-filter="all" aria-pressed="true" data-i18n="filter.all">All</button>
+          <button type="button" class="filter__btn" data-filter="coarse" aria-pressed="false" data-i18n="filter.coarse">Coarse</button>
+          <button type="button" class="filter__btn" data-filter="fine" aria-pressed="false" data-i18n="filter.fine">Fine</button>
+        </div>
+
         <div class="designs designs--big" role="radiogroup" aria-label="Demo design" data-i18n-attr="aria-label:designs.group">
-          <button class="design-card reveal" type="button" role="radio" aria-checked="true" data-design="quiet" data-tilt>
+          <button class="design-card reveal" type="button" role="radio" aria-checked="true" data-design="quiet" data-weight="fine" data-tilt>
             <span class="tilt__body">
               <span class="design-card__preview design-card__preview--quiet" aria-hidden="true"><span class="design-card__aa">Aa</span><span class="design-card__lines"><i></i><i></i></span></span>
               <span class="design-card__name" data-i18n="designs.quiet">Quiet</span>
@@ -184,7 +191,7 @@
               <span class="design-card__state" data-i18n="designs.selected">Selected</span>
             </span>
           </button>
-          <button class="design-card reveal" type="button" role="radio" aria-checked="false" tabindex="-1" data-design="editorial" data-tilt>
+          <button class="design-card reveal" type="button" role="radio" aria-checked="false" tabindex="-1" data-design="editorial" data-weight="coarse" data-tilt>
             <span class="tilt__body">
               <span class="design-card__preview design-card__preview--editorial" aria-hidden="true"><span class="design-card__aa">Aa</span><span class="design-card__lines"><i></i><i></i></span></span>
               <span class="design-card__name" data-i18n="designs.editorial">Editorial</span>
@@ -192,7 +199,7 @@
               <span class="design-card__state" data-i18n="designs.selected">Selected</span>
             </span>
           </button>
-          <button class="design-card reveal" type="button" role="radio" aria-checked="false" tabindex="-1" data-design="noir" data-tilt>
+          <button class="design-card reveal" type="button" role="radio" aria-checked="false" tabindex="-1" data-design="noir" data-weight="coarse" data-tilt>
             <span class="tilt__body">
               <span class="design-card__preview design-card__preview--noir" aria-hidden="true"><span class="design-card__aa">Aa</span><span class="design-card__lines"><i></i><i></i></span></span>
               <span class="design-card__name" data-i18n="designs.noir">Noir</span>
@@ -200,7 +207,7 @@
               <span class="design-card__state" data-i18n="designs.selected">Selected</span>
             </span>
           </button>
-          <button class="design-card reveal" type="button" role="radio" aria-checked="false" tabindex="-1" data-design="soft" data-tilt>
+          <button class="design-card reveal" type="button" role="radio" aria-checked="false" tabindex="-1" data-design="soft" data-weight="fine" data-tilt>
             <span class="tilt__body">
               <span class="design-card__preview design-card__preview--soft" aria-hidden="true"><span class="design-card__aa">Aa</span><span class="design-card__lines"><i></i><i></i></span></span>
               <span class="design-card__name" data-i18n="designs.soft">Soft</span>
@@ -223,18 +230,21 @@
         </div>
 
         <div class="examples">
-          <div class="tabs" role="tablist" aria-label="Examples" data-i18n-attr="aria-label:examples.tabs">
-            <button class="tab" type="button" role="tab" id="tab-shop" aria-selected="true" aria-controls="example-panel" tabindex="0" data-example="shop" data-before="demo/sample-before.html?v=1.3.0" data-after="demo/sample-upgrade.html?v=1.3.0" data-caption="examples.shopTitle" data-i18n="examples.tabShop">Shop</button>
-            <button class="tab" type="button" role="tab" id="tab-service" aria-selected="false" aria-controls="example-panel" tabindex="-1" data-example="service" data-before="demo/service-before.html?v=1.3.0" data-after="demo/service-after.html?v=1.3.0" data-caption="examples.serviceTitle" data-i18n="examples.tabService">Service</button>
-            <button class="tab" type="button" role="tab" id="tab-portfolio" aria-selected="false" aria-controls="example-panel" tabindex="-1" data-example="portfolio" data-before="demo/portfolio-before.html?v=1.3.0" data-after="demo/portfolio-after.html?v=1.3.0" data-caption="examples.portfolioTitle" data-i18n="examples.tabPortfolio">Portfolio</button>
+          <div class="tabs-row">
+            <div class="tabs" role="tablist" aria-label="Examples" data-i18n-attr="aria-label:examples.tabs">
+              <button class="tab" type="button" role="tab" id="tab-shop" aria-selected="true" aria-controls="example-panel" tabindex="0" data-example="shop" data-demo="demos/sommer/" data-before="demo/sample-before.html?v=1.4.0" data-after="demo/sample-upgrade.html?v=1.4.0" data-caption="examples.shopTitle" data-i18n="examples.tabShop">Shop</button>
+              <button class="tab" type="button" role="tab" id="tab-service" aria-selected="false" aria-controls="example-panel" tabindex="-1" data-example="service" data-demo="demos/meyer/" data-before="demo/service-before.html?v=1.4.0" data-after="demo/service-after.html?v=1.4.0" data-caption="examples.serviceTitle" data-i18n="examples.tabService">Service</button>
+              <button class="tab" type="button" role="tab" id="tab-portfolio" aria-selected="false" aria-controls="example-panel" tabindex="-1" data-example="portfolio" data-demo="demos/feld/" data-before="demo/portfolio-before.html?v=1.4.0" data-after="demo/portfolio-after.html?v=1.4.0" data-caption="examples.portfolioTitle" data-i18n="examples.tabPortfolio">Portfolio</button>
+            </div>
+            <button class="split-toggle" type="button" data-compare-toggle aria-pressed="false" data-i18n="compare.split">Side by side</button>
           </div>
 
           <div class="compare__frame glass" data-compare-frame role="slider" tabindex="0" aria-label="Before and after: a sample page" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50 percent of the new page is visible" data-i18n-attr="aria-label:examples.frame">
             <div class="compare__pane compare__pane--before">
-              <iframe data-demo-before src="demo/sample-before.html?v=1.3.0" title="The example before Uplift" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe>
+              <iframe data-demo-before src="demo/sample-before.html?v=1.4.0" title="The example before Uplift" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe>
             </div>
             <div class="compare__pane compare__pane--after">
-              <iframe data-demo-after data-src="demo/sample-upgrade.html?v=1.3.0" src="demo/sample-upgrade.html?v=1.3.0" title="The example after Uplift" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe>
+              <iframe data-demo-after data-src="demo/sample-upgrade.html?v=1.4.0" src="demo/sample-upgrade.html?v=1.4.0" title="The example after Uplift" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe>
             </div>
             <div class="compare__divider" aria-hidden="true">
               <span class="compare__handle" data-compare-handle>
@@ -252,8 +262,41 @@
               <span data-i18n="example.drag">Drag to compare</span>
             </span>
             <span data-example-caption data-i18n="examples.shopTitle">Bäckerei Sommer, Leipzig — a demo</span>
+            <a class="open-site" href="demos/sommer/" data-open-demo><span data-i18n="examples.open">Open the new site</span> <span aria-hidden="true">↗</span></a>
           </p>
           <p class="sr-only" data-i18n="example.sr">The sample shows a dated bakery website, and the same bakery rebuilt with large type, clear opening hours and one call to action.</p>
+
+          <div class="split" data-split hidden>
+            <div class="split__pane">
+              <span class="split__tag" data-i18n="example.before">Before</span>
+              <iframe data-split-before src="demo/sample-before.html?v=1.4.0" title="The example before Uplift" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe>
+            </div>
+            <div class="split__pane">
+              <span class="split__tag split__tag--after" data-i18n="example.after">After</span>
+              <iframe data-split-after src="demo/sample-upgrade.html?v=1.4.0" data-src="demo/sample-upgrade.html?v=1.4.0" title="The example after Uplift" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe>
+            </div>
+          </div>
+
+          <div class="demo-cards">
+            <a class="demo-card" href="demos/sommer/">
+              <span class="demo-card__swatch demo-card__swatch--sommer" aria-hidden="true"></span>
+              <span class="demo-card__name" data-i18n="demo.sommer">Bäckerei Sommer</span>
+              <span class="demo-card__note" data-i18n="demo.sommerNote">Bakery · warm cream</span>
+              <span class="demo-card__go" data-i18n="demo.open">Open the site</span>
+            </a>
+            <a class="demo-card" href="demos/meyer/">
+              <span class="demo-card__swatch demo-card__swatch--meyer" aria-hidden="true"></span>
+              <span class="demo-card__name" data-i18n="demo.meyer">Elektro Meyer</span>
+              <span class="demo-card__note" data-i18n="demo.meyerNote">Electrical trade · steel and signal</span>
+              <span class="demo-card__go" data-i18n="demo.open">Open the site</span>
+            </a>
+            <a class="demo-card" href="demos/feld/">
+              <span class="demo-card__swatch demo-card__swatch--feld" aria-hidden="true"></span>
+              <span class="demo-card__name" data-i18n="demo.feld">Nora Feld</span>
+              <span class="demo-card__note" data-i18n="demo.feldNote">Photography · quiet paper</span>
+              <span class="demo-card__go" data-i18n="demo.open">Open the site</span>
+            </a>
+          </div>
         </div>
       </div>
     </section>
@@ -304,29 +347,29 @@
           <p class="eyebrow" data-i18n="how.eyebrow">How it works</p>
           <h2 class="h2" data-i18n="how.title">Three steps, no meetings.</h2>
         </div>
-        <ol class="steps steps--big">
-          <li class="step reveal">
-            <span class="step__num step__num--big" aria-hidden="true">01</span>
-            <div>
-              <h3 data-i18n="how.1">Paste your address</h3>
-              <p data-i18n="how.1p">One public page. No sign-up and no card.</p>
-            </div>
-          </li>
-          <li class="step reveal">
-            <span class="step__num step__num--big" aria-hidden="true">02</span>
-            <div>
-              <h3 data-i18n="how.2">Read the audit</h3>
-              <p data-i18n="how.2p">A score and the real problems, in plain English.</p>
-            </div>
-          </li>
-          <li class="step reveal">
-            <span class="step__num step__num--big" aria-hidden="true">03</span>
-            <div>
-              <h3 data-i18n="how.3">See the upgrade</h3>
-              <p data-i18n="how.3p">A calmer, faster page built from your own words. Yours to keep.</p>
-            </div>
-          </li>
-        </ol>
+        <div class="player" data-player>
+          <div class="player__bar" aria-hidden="true"><span data-player-bar></span></div>
+          <ol class="steps steps--big">
+            <li class="step reveal">
+              <button class="step__hit" type="button" data-step="0" aria-pressed="true">
+                <span class="step__num step__num--big" aria-hidden="true">01</span>
+                <span class="step__text"><span class="step__name" data-i18n="how.1">Paste your address</span><span class="step__desc" data-i18n="how.1p">One public page. No sign-up and no card.</span></span>
+              </button>
+            </li>
+            <li class="step reveal">
+              <button class="step__hit" type="button" data-step="1" aria-pressed="false">
+                <span class="step__num step__num--big" aria-hidden="true">02</span>
+                <span class="step__text"><span class="step__name" data-i18n="how.2">Read the audit</span><span class="step__desc" data-i18n="how.2p">A score and the real problems, in plain English.</span></span>
+              </button>
+            </li>
+            <li class="step reveal">
+              <button class="step__hit" type="button" data-step="2" aria-pressed="false">
+                <span class="step__num step__num--big" aria-hidden="true">03</span>
+                <span class="step__text"><span class="step__name" data-i18n="how.3">See the upgrade</span><span class="step__desc" data-i18n="how.3p">A calmer, faster page built from your own words. Yours to keep.</span></span>
+              </button>
+            </li>
+          </ol>
+        </div>
       </div>
     </section>
 
@@ -464,12 +507,27 @@
         <span data-i18n="foot.tagline">Better web pages for small shops.</span>
         <span data-i18n="foot.place">Leipzig, Germany</span>
       </div>
-      <nav aria-label="Legal">
-        <a href="impressum.html" data-i18n="foot.legal">Impressum</a>
-        <a href="datenschutz.html" data-i18n="foot.privacy">Datenschutz</a>
+      <nav class="foot-nav" aria-label="More">
+        <div>
+          <p class="foot-nav__title" data-i18n="foot.demos">The three demos</p>
+          <a href="demos/sommer/" data-i18n="demo.sommer">Bäckerei Sommer</a>
+          <a href="demos/meyer/" data-i18n="demo.meyer">Elektro Meyer</a>
+          <a href="demos/feld/" data-i18n="demo.feld">Nora Feld</a>
+        </div>
+        <div>
+          <p class="foot-nav__title" data-i18n="foot.explore">Uplift</p>
+          <a href="#price" data-i18n="cat.price">Price</a>
+          <a href="#questions" data-i18n="cat.questions">Questions</a>
+          <a href="https://discord.gg/" data-community data-i18n="foot.discord">Discord</a>
+        </div>
+        <div>
+          <p class="foot-nav__title" data-i18n="foot.legalTitle">Legal</p>
+          <a href="impressum.html" data-i18n="foot.legal">Impressum</a>
+          <a href="datenschutz.html" data-i18n="foot.privacy">Datenschutz</a>
+        </div>
       </nav>
       <div class="site-footer__legal">
-        <span>© 2026 Uplift · <span data-i18n="foot.version">Version</span> <span data-version>1.3.0</span></span>
+        <span>© 2026 Uplift · <span data-i18n="foot.version">Version</span> <span data-version>1.4.0</span></span>
         <span class="site-footer__what" data-i18n="foot.what">What it checks: title, description, language, headings, alt text, form labels, contrast, tap targets, page weight.</span>
         <span data-i18n="foot.status">Impressum and Datenschutz are placeholders until launch.</span>
       </div>

@@ -1,6 +1,6 @@
 // Uplift — shared UI: theme, reveal, waitlist, small format helpers.
-import { WAITLIST_ENDPOINT } from "./config.js?v=1.3.0";
-import { dateLocale, numberLocale, t } from "./i18n.js?v=1.3.0";
+import { WAITLIST_ENDPOINT } from "./config.js?v=1.4.0";
+import { dateLocale, numberLocale, t } from "./i18n.js?v=1.4.0";
 
 const THEME_KEY = "uplift:theme";
 
@@ -152,31 +152,59 @@ export function onceInView(element, callback, options = {}) {
   observer.observe(element);
 }
 
-/** Scroll depth: one passive listener, one rAF, no layout reads. */
+/** Scroll: depth, glow and the section scene. One passive listener, one rAF,
+ *  section offsets cached on resize, so no layout reads per frame. */
 export function initScrollScene() {
   const root = document.documentElement;
+  const sections = Array.from(document.querySelectorAll("[data-section]"));
+  const wash = document.querySelector(".scene__wash");
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     root.style.setProperty("--sy", "0");
     root.style.setProperty("--glow", "1");
+    if (sections[0]) root.dataset.scene = sections[0].dataset.section;
     return;
   }
+  let tops = [];
+  const measure = () => {
+    tops = sections.map((section) => section.offsetTop);
+  };
+  measure();
+
   let target = window.scrollY;
   let current = target;
+  let sceneTarget = -1;
+  let scene = 0;
   let frame = 0;
 
   const paint = () => {
     frame = 0;
     current += (target - current) * 0.2;
     if (Math.abs(target - current) < 0.5) current = target;
+    scene += (sceneTarget - scene) * 0.12;
+    if (Math.abs(sceneTarget - scene) < 0.01) scene = sceneTarget;
     root.style.setProperty("--sy", current.toFixed(1));
-    root.style.setProperty("--glow", (1 + Math.min(current / 1100, 0.7)).toFixed(3));
-    if (current !== target) frame = window.requestAnimationFrame(paint);
+    if (wash) wash.style.transform = `translate3d(0, ${(scene * 9).toFixed(1)}px, 0)`;
+    if (current !== target || scene !== sceneTarget) frame = window.requestAnimationFrame(paint);
   };
+
   const onScroll = () => {
     target = window.scrollY;
+    if (sections.length) {
+      const mid = target + window.innerHeight * 0.45;
+      let index = 0;
+      for (let i = 0; i < tops.length; i += 1) {
+        if (mid >= tops[i]) index = i;
+      }
+      if (index !== sceneTarget) {
+        sceneTarget = index;
+        root.dataset.scene = sections[index].dataset.section;
+      }
+    }
     if (!frame) frame = window.requestAnimationFrame(paint);
   };
   window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", measure, { passive: true });
+  onScroll();
   paint();
 }
 
@@ -234,39 +262,127 @@ export function initTilt() {
   }
 }
 
-/** The category bar follows the section in the middle of the screen. */
-export function initSectionSpy() {
-  const links = Array.from(document.querySelectorAll(".catbar a[href^='#']"));
-  if (!links.length || !("IntersectionObserver" in window)) return;
+/** The category bar: sliding pill, smooth jump, pop on tap, swipe on phones. */
+export function initCatbar() {
   const bar = document.querySelector("[data-catbar]");
-  const byId = new Map();
-  for (const link of links) {
-    const id = link.getAttribute("href").slice(1);
-    const section = document.getElementById(id);
-    if (section) byId.set(section, link);
-  }
-  if (!byId.size) return;
+  const links = Array.from(document.querySelectorAll(".catbar a[href^='#']"));
+  if (!bar || !links.length) return;
+  const nav = bar.closest(".catbar") || bar;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const setActive = (link) => {
+  const pill = document.createElement("span");
+  pill.className = "catbar__pill";
+  pill.setAttribute("aria-hidden", "true");
+  bar.prepend(pill);
+
+  const sections = new Map();
+  for (const link of links) {
+    const section = document.getElementById(link.getAttribute("href").slice(1));
+    if (section) sections.set(section, link);
+  }
+  let currentLink = null;
+  let suppressClick = 0;
+
+  const place = (link) => {
+    if (!link) return;
+    pill.style.width = `${link.offsetWidth}px`;
+    pill.style.transform = `translate(${link.offsetLeft}px, -50%)`;
+  };
+
+  const setActive = (link, scrollIntoView = true) => {
+    if (!link) return;
+    currentLink = link;
     for (const item of links) item.setAttribute("aria-current", item === link ? "true" : "false");
-    if (bar && link && bar.scrollWidth > bar.clientWidth) {
-      bar.scrollTo({ left: link.offsetLeft - bar.clientWidth / 2 + link.clientWidth / 2, behavior: "smooth" });
+    place(link);
+    if (scrollIntoView && bar.scrollWidth > bar.clientWidth) {
+      const left = link.offsetLeft - (bar.clientWidth - link.offsetWidth) / 2;
+      bar.scrollTo({ left, behavior: reduce ? "auto" : "smooth" });
     }
   };
-  const observer = new IntersectionObserver(
-    (entries) => {
-      let best = null;
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        if (!best || entry.intersectionRatio > best.intersectionRatio) best = entry;
-      }
-      const link = best && byId.get(best.target);
-      if (link) setActive(link);
+
+  const pop = () => {
+    if (reduce) return;
+    nav.classList.remove("is-pop");
+    void nav.offsetWidth;
+    nav.classList.add("is-pop");
+    window.setTimeout(() => nav.classList.remove("is-pop"), 300);
+  };
+
+  const jump = (link) => {
+    const section = document.getElementById(link.getAttribute("href").slice(1));
+    if (!section) return;
+    setActive(link);
+    section.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    try {
+      history.replaceState(null, "", link.getAttribute("href"));
+    } catch {
+      /* file URLs */
+    }
+    pop();
+  };
+
+  for (const link of links) {
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      if (Date.now() < suppressClick) return;
+      jump(link);
+    });
+  }
+
+  if ("IntersectionObserver" in window && sections.size) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        let best = null;
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          if (!best || entry.intersectionRatio > best.intersectionRatio) best = entry;
+        }
+        const link = best && sections.get(best.target);
+        if (link && link !== currentLink) setActive(link);
+      },
+      { rootMargin: "-42% 0px -50% 0px", threshold: [0, 0.15, 0.4, 0.75] },
+    );
+    sections.forEach((link, section) => observer.observe(section));
+  }
+
+  const byHash = location.hash && links.find((link) => link.getAttribute("href") === location.hash);
+  setActive(byHash || links[0], false);
+
+  window.addEventListener("resize", () => place(currentLink), { passive: true });
+  document.addEventListener("uplift:lang", () => window.setTimeout(() => place(currentLink), 60));
+
+  // Swipe the bar: one category left or right. Vertical panning still scrolls.
+  let startX = 0;
+  let startY = 0;
+  let startTime = 0;
+  let tracking = false;
+  bar.addEventListener(
+    "pointerdown",
+    (event) => {
+      if (event.pointerType === "mouse") return;
+      tracking = true;
+      startX = event.clientX;
+      startY = event.clientY;
+      startTime = Date.now();
     },
-    { rootMargin: "-42% 0px -50% 0px", threshold: [0, 0.15, 0.4, 0.75] },
+    { passive: true },
   );
-  byId.forEach((link, section) => observer.observe(section));
-  links.forEach((link) => link.addEventListener("click", () => setActive(link)));
+  bar.addEventListener(
+    "pointerup",
+    (event) => {
+      if (!tracking) return;
+      tracking = false;
+      const dx = event.clientX - startX;
+      const dy = event.clientY - startY;
+      if (Math.abs(dx) < 44 || Math.abs(dx) < Math.abs(dy) * 1.3 || Date.now() - startTime > 700) return;
+      const index = links.indexOf(currentLink);
+      const next = links[index + (dx < 0 ? 1 : -1)];
+      if (!next) return;
+      suppressClick = Date.now() + 400;
+      jump(next);
+    },
+    { passive: true },
+  );
 }
 
 /** Touch pauses a ticker for a moment; hover pause is in CSS.

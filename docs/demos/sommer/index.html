@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bäckerei Sommer Leipzig — Brot aus dem Ofen</title>
+<meta name="description" content="Bäckerei Sommer am Markt in Leipzig: Brot, Brötchen und Kuchen aus dem eigenen Ofen. Tagesliste, Öffnungszeiten und Vorbestellung für den Abholtag.">
+<link rel="stylesheet" href="../demos.css?v=1.4.0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f8f0e3'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%2396421f'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --paper: #f8f0e3;
+    --card: #fffaf0;
+    --ink: #2a2119;
+    --muted: #6a5b4b;
+    --rust: #96421f;
+    --line: rgba(42, 33, 25, 0.16);
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --lang-ink: #f8f0e3;
+    --form-ink: #fff8ec;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    background:
+      radial-gradient(120% 80% at 8% 0%, #fdf7ec 0%, rgba(253, 247, 236, 0) 60%),
+      var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  .wrap { width: 100%; max-width: 1080px; margin-inline: auto; padding-inline: clamp(16px, 5vw, 40px); }
+  .top {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding-block: 14px; border-bottom: 1px solid var(--line);
+  }
+  .brand {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; white-space: nowrap;
+    font-family: var(--serif); font-size: clamp(1.05rem, 4.2vw, 1.5rem);
+    letter-spacing: -0.01em; text-decoration: none;
+  }
+  .brand svg { width: 26px; height: 26px; color: var(--rust); }
+  .top nav { display: none; gap: 4px; }
+  .top nav a {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px;
+    border-radius: 999px; color: var(--muted); text-decoration: none; font-size: 0.9rem;
+  }
+  .top nav a:hover { color: var(--ink); background: var(--card); }
+  .top__side { display: flex; align-items: center; gap: 6px; }
+  .call {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; min-width: 46px; padding: 0 12px;
+    border: 1px solid var(--line); border-radius: 999px; text-decoration: none;
+    font-size: 0.875rem; font-weight: 600; white-space: nowrap;
+  }
+  .call svg { width: 16px; height: 16px; color: var(--rust); }
+  .call span { display: none; }
+  main h2 { font-family: var(--serif); font-size: clamp(1.6rem, 5.6vw, 2.4rem); font-weight: 400; line-height: 1.1; letter-spacing: -0.015em; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px; margin: 0 0 8px;
+    font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--rust);
+  }
+  .eyebrow::before { content: ""; width: 18px; height: 1px; background: currentColor; }
+  .hero { padding-block: clamp(28px, 7vw, 64px); display: grid; gap: 26px; }
+  .hero h1 {
+    margin: 0; font-family: var(--serif); font-weight: 400;
+    font-size: clamp(2.5rem, 11vw, 4.6rem); line-height: 0.98; letter-spacing: -0.03em;
+  }
+  .hero h1 em { font-style: italic; color: var(--rust); }
+  .hero p { margin: 14px 0 0; max-width: 34ch; color: var(--muted); font-size: clamp(1rem, 3.6vw, 1.15rem); }
+  .hero__row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 50px; padding: 0 22px; border-radius: 999px;
+    background: var(--ink); color: var(--paper); font-weight: 600; text-decoration: none;
+    font-size: 0.95rem;
+  }
+  .btn--line { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  .hours {
+    align-self: start; background: var(--card); border: 1px solid var(--line);
+    border-radius: 18px; padding: 18px 20px; box-shadow: 0 18px 40px rgba(74, 56, 36, 0.08);
+  }
+  .hours h2 { font-family: var(--sans); font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--rust); margin: 0 0 10px; font-weight: 700; }
+  .hours dl { margin: 0; display: grid; gap: 6px; }
+  .hours div { display: flex; justify-content: space-between; gap: 16px; border-top: 1px dashed var(--line); padding-top: 6px; }
+  .hours div:first-child { border-top: 0; padding-top: 0; }
+  .hours dt { color: var(--muted); font-size: 0.9rem; }
+  .hours dd { margin: 0; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+  .hours p { margin: 12px 0 0; font-size: 0.8rem; color: var(--muted); }
+  .block { padding-block: clamp(36px, 8vw, 72px); border-top: 1px solid var(--line); }
+  .block__head { display: grid; gap: 10px; max-width: 46ch; margin-bottom: 26px; }
+  .block__head p { margin: 0; color: var(--muted); }
+  .breads { display: grid; gap: 10px; }
+  .bread {
+    display: grid; grid-template-columns: 64px 1fr auto; gap: 14px; align-items: center;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px;
+  }
+  .bread__art { width: 64px; height: 56px; border-radius: 10px; background: linear-gradient(150deg, #efd9b8, #d8b184); display: grid; place-items: center; color: #7a4a22; }
+  .bread__art svg { width: 40px; height: 32px; }
+  .bread h3 { margin: 0; font-family: var(--serif); font-size: 1.15rem; font-weight: 400; }
+  .bread p { margin: 2px 0 0; color: var(--muted); font-size: 0.85rem; }
+  .bread__price { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tag { display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: 999px; background: #f3e2d2; color: var(--rust); font-size: 0.65rem; letter-spacing: 0.06em; text-transform: uppercase; vertical-align: 2px; }
+  .order { display: grid; gap: 26px; }
+  .order form { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: clamp(16px, 4vw, 26px); }
+  .order .demo-form button { color: var(--rust); }
+  .order .demo-form input, .order .demo-form select, .order .demo-form textarea { border-color: var(--line); background: #fffdf8; }
+  .order .demo-form__note { color: var(--muted); }
+  .map { background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+  .map svg { width: 100%; height: auto; background: #eee2cf; }
+  .map__text { padding: 16px 18px; display: grid; gap: 4px; }
+  .map__text strong { font-family: var(--serif); font-weight: 400; font-size: 1.15rem; }
+  .map__text span { color: var(--muted); font-size: 0.9rem; }
+  .story { display: grid; gap: 18px; max-width: 62ch; }
+  .story p { margin: 0; color: var(--muted); }
+  .story p:first-of-type { color: var(--ink); font-family: var(--serif); font-size: clamp(1.15rem, 4vw, 1.4rem); line-height: 1.45; }
+  footer.site { border-top: 1px solid var(--line); padding-block: 30px 24px; }
+  .foot { display: grid; gap: 18px; }
+  .foot h2 { margin: 0 0 6px; font-family: var(--sans); font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--rust); }
+  .foot p, .foot a { margin: 0; font-size: 0.9rem; color: var(--muted); }
+  .foot a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+  .foot a:hover { color: var(--ink); }
+  .foot__end { margin-top: 18px; font-size: 0.75rem; color: var(--muted); }
+  @media (min-width: 720px) {
+    .top nav { display: flex; }
+    .call span { display: inline; }
+    .hero { grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.65fr); align-items: end; }
+    .order { grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); align-items: start; }
+    .breads { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .bread:first-child { grid-column: 1 / -1; }
+    .foot { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+</style>
+<script type="application/json" id="demo-copy">
+{
+  "de": {
+    "meta.title": "Bäckerei Sommer Leipzig — Brot aus dem Ofen",
+    "meta.desc": "Bäckerei Sommer am Markt in Leipzig: Brot, Brötchen und Kuchen aus dem eigenen Ofen. Tagesliste, Öffnungszeiten und Vorbestellung für den Abholtag.",
+    "skip": "Zum Inhalt springen",
+    "nav.today": "Heute",
+    "nav.order": "Vorbestellen",
+    "nav.find": "Finden",
+    "nav.story": "Geschichte",
+    "call": "0341 555 01 23",
+    "hero.eyebrow": "Leipzig, Markt 12 · seit 1998",
+    "hero.title": "Brot, das den <em>Morgen</em> riecht.",
+    "hero.lede": "Jeden Tag ab 6:30 aus dem Steinofen. Mehl aus der Mühle, vier Zutaten, viel Zeit.",
+    "hero.cta": "Für morgen vorbestellen",
+    "hero.call": "Anrufen",
+    "hours.title": "Öffnungszeiten",
+    "hours.week": "Montag bis Freitag",
+    "hours.sat": "Samstag",
+    "hours.sun": "Sonntag",
+    "hours.closed": "geschlossen",
+    "hours.note": "Frisch gebacken ab 6:30. Wenn leer, dann leer.",
+    "bread.eyebrow": "Tagesliste",
+    "bread.title": "Heute im Ofen.",
+    "bread.lede": "Eine kleine Auswahl. Alles aus Sauerteig, ohne Zusätze.",
+    "bread.1": "Landbrot",
+    "bread.1p": "Roggen und Weizen, 24 Stunden geführt. 1 kg.",
+    "bread.2": "Dinkelkrone",
+    "bread.2p": "Dinkel, Wasser, Salz, etwas Honig. 750 g.",
+    "bread.3": "Körnerkasten",
+    "bread.3p": "Sonnenblume, Leinsaat, Hafer. 800 g.",
+    "bread.4": "Brötchen",
+    "bread.4p": "Knusprig am Morgen. Pro Stück.",
+    "bread.5": "Bienenstich",
+    "bread.5p": "Butter, Mandeln, Vanillecreme. Nur Freitag.",
+    "bread.sold": "ausverkauft",
+    "order.eyebrow": "Vorbestellung",
+    "order.title": "Brot reservieren.",
+    "order.lede": "Bestellen Sie bis 18 Uhr für den nächsten Tag. Wir legen es zurück und schreiben den Preis an.",
+    "form.name": "Ihr Name",
+    "form.bread": "Was möchten Sie?",
+    "form.choose": "Bitte wählen",
+    "form.date": "Abholtag",
+    "form.time": "Abholzeit",
+    "form.note": "Notiz (optional)",
+    "form.send": "Vorbestellung abschicken",
+    "form.privacy": "Demo-Formular: Es wird nichts gesendet. Rufen Sie an, wenn es eilig ist.",
+    "map.eyebrow": "Der Laden",
+    "map.title": "Am Markt, hinter dem Brunnen.",
+    "map.addr": "Markt 12, 04109 Leipzig",
+    "map.note": "Zwei Minuten von der S-Bahn Markt. Fahrradbügel vor der Tür.",
+    "story.eyebrow": "Unsere Geschichte",
+    "story.title": "Ein Ofen, zwei Hände, jeden Tag.",
+    "story.p1": "1998 hat Karin Sommer den Laden von ihrer Mutter übernommen. Der Steinofen ist noch derselbe.",
+    "story.p2": "Heute backen wir mit vier Leuten. Das Mehl kommt von einer Mühle in Grimma, die Eier aus der Region. Wir arbeiten ohne Zusatzstoffe und ohne Fertigmischungen. Was am Abend übrig bleibt, geht an die Tafel.",
+    "foot.hoursTitle": "Laden",
+    "foot.hours": "Mo–Fr 6:30–18:00 · Sa 7:00–12:00",
+    "foot.addrTitle": "Adresse",
+    "foot.contactTitle": "Kontakt",
+    "foot.contact": "0341 555 01 23 · hallo@baeckerei-sommer.example",
+    "foot.end": "Demo-Seite von Uplift. Kein echter Laden, keine echten Bestellungen.",
+    "demo.lang": "Sprache"
+  },
+  "en": {
+    "meta.title": "Bäckerei Sommer Leipzig — bread from the oven",
+    "meta.desc": "Bäckerei Sommer at the market in Leipzig: sourdough bread, rolls and cake from our own oven. Today's list, opening hours and pre-orders for pickup.",
+    "skip": "Skip to content",
+    "nav.today": "Today",
+    "nav.order": "Pre-order",
+    "nav.find": "Find us",
+    "nav.story": "Story",
+    "call": "0341 555 01 23",
+    "hero.eyebrow": "Leipzig, Markt 12 · since 1998",
+    "hero.title": "Bread that smells of <em>morning</em>.",
+    "hero.lede": "Every day from 6:30, baked in the stone oven. Flour from the mill, four ingredients, plenty of time.",
+    "hero.cta": "Pre-order for tomorrow",
+    "hero.call": "Call us",
+    "hours.title": "Opening hours",
+    "hours.week": "Monday to Friday",
+    "hours.sat": "Saturday",
+    "hours.sun": "Sunday",
+    "hours.closed": "closed",
+    "hours.note": "Fresh from 6:30. When it is gone, it is gone.",
+    "bread.eyebrow": "Today's list",
+    "bread.title": "In the oven today.",
+    "bread.lede": "A small selection. All sourdough, no additives.",
+    "bread.1": "Country loaf",
+    "bread.1p": "Rye and wheat, proved for 24 hours. 1 kg.",
+    "bread.2": "Spelt crown",
+    "bread.2p": "Spelt, water, salt, a little honey. 750 g.",
+    "bread.3": "Seeded tin loaf",
+    "bread.3p": "Sunflower, linseed, oats. 800 g.",
+    "bread.4": "Rolls",
+    "bread.4p": "Crisp in the morning. Each.",
+    "bread.5": "Bee sting cake",
+    "bread.5p": "Butter, almonds, vanilla cream. Fridays only.",
+    "bread.sold": "sold out",
+    "order.eyebrow": "Pre-order",
+    "order.title": "Reserve a loaf.",
+    "order.lede": "Order by 18:00 for the next day. We put it aside and write the price on it.",
+    "form.name": "Your name",
+    "form.bread": "What would you like?",
+    "form.choose": "Please choose",
+    "form.date": "Pickup day",
+    "form.time": "Pickup time",
+    "form.note": "Note (optional)",
+    "form.send": "Send pre-order",
+    "form.privacy": "Demo form: nothing is sent. Call us if it is urgent.",
+    "map.eyebrow": "The shop",
+    "map.title": "At the market, behind the fountain.",
+    "map.addr": "Markt 12, 04109 Leipzig",
+    "map.note": "Two minutes from Markt S-Bahn. Bike racks by the door.",
+    "story.eyebrow": "Our story",
+    "story.title": "One oven, two hands, every day.",
+    "story.p1": "Karin Sommer took over the shop from her mother in 1998. The stone oven is still the same one.",
+    "story.p2": "Today four of us bake here. The flour comes from a mill in Grimma, the eggs from the region. We work without additives and without ready-made mixes. What is left in the evening goes to the food bank.",
+    "foot.hoursTitle": "Shop",
+    "foot.hours": "Mon–Fri 6:30–18:00 · Sat 7:00–12:00",
+    "foot.addrTitle": "Address",
+    "foot.contactTitle": "Contact",
+    "foot.contact": "0341 555 01 23 · hallo@baeckerei-sommer.example",
+    "foot.end": "A demo page by Uplift. Not a real shop, no real orders.",
+    "demo.lang": "Language"
+  }
+}
+</script>
+<script src="../demos.js?v=1.4.0" defer></script>
+</head>
+<body class="has-demo-bar">
+<a class="sr-only" href="#main" data-copy="skip">Zum Inhalt springen</a>
+<header class="wrap">
+  <div class="top">
+    <a class="brand" href="#main">
+      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 20c0-6 4-11 10-11s10 5 10 11c0 3-2 5-5 5H11c-3 0-5-2-5-5Z"></path><path d="M10 16c2-1 4 1 6 0s4-1 6 0"></path></svg>
+      Bäckerei Sommer
+    </a>
+    <nav aria-label="Bäckerei">
+      <a href="#today" data-copy="nav.today">Heute</a>
+      <a href="#order" data-copy="nav.order">Vorbestellen</a>
+      <a href="#find" data-copy="nav.find">Finden</a>
+      <a href="#story" data-copy="nav.story">Geschichte</a>
+    </nav>
+    <div class="top__side">
+      <div class="lang" role="group" aria-label="Sprache" data-copy-attr="aria-label:demo.lang">
+        <button type="button" data-lang="de" aria-pressed="true" aria-label="Deutsch"><span>DE</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" aria-label="English"><span>EN</span></button>
+      </div>
+      <a class="call" href="tel:+493415550123" aria-label="0341 555 01 23">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6.5 4h3l1.5 4-2 1.5a12 12 0 0 0 5.5 5.5L16 13l4 1.5v3a2 2 0 0 1-2 2A15 15 0 0 1 4.5 6a2 2 0 0 1 2-2Z"></path></svg>
+        <span data-copy="call">0341 555 01 23</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="wrap hero">
+    <div>
+      <p class="eyebrow" data-copy="hero.eyebrow">Leipzig, Markt 12 · seit 1998</p>
+      <h1 data-copy-html="hero.title">Brot, das den <em>Morgen</em> riecht.</h1>
+      <p data-copy="hero.lede">Jeden Tag ab 6:30 aus dem Steinofen. Mehl aus der Mühle, vier Zutaten, viel Zeit.</p>
+      <div class="hero__row">
+        <a class="btn" href="#order" data-copy="hero.cta">Für morgen vorbestellen</a>
+        <a class="btn btn--line" href="tel:+493415550123" data-copy="hero.call">Anrufen</a>
+      </div>
+    </div>
+    <aside class="hours" aria-labelledby="hours-title">
+      <h2 id="hours-title" data-copy="hours.title">Öffnungszeiten</h2>
+      <dl>
+        <div><dt data-copy="hours.week">Montag bis Freitag</dt><dd>6:30–18:00</dd></div>
+        <div><dt data-copy="hours.sat">Samstag</dt><dd>7:00–12:00</dd></div>
+        <div><dt data-copy="hours.sun">Sonntag</dt><dd data-copy="hours.closed">geschlossen</dd></div>
+      </dl>
+      <p data-copy="hours.note">Frisch gebacken ab 6:30. Wenn leer, dann leer.</p>
+    </aside>
+  </section>
+
+  <section class="wrap block" id="today">
+    <div class="block__head">
+      <p class="eyebrow" data-copy="bread.eyebrow">Tagesliste</p>
+      <h2 data-copy="bread.title">Heute im Ofen.</h2>
+      <p data-copy="bread.lede">Eine kleine Auswahl. Alles aus Sauerteig, ohne Zusätze.</p>
+    </div>
+    <div class="breads">
+      <article class="bread">
+        <div class="bread__art" aria-hidden="true"><svg viewBox="0 0 40 32" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M5 22c0-8 6-14 15-14s15 6 15 14c0 3-2 4-5 4H10c-3 0-5-1-5-4Z"></path><path d="M12 13l3 5M19 11l3 6M26 13l3 5"></path></svg></div>
+        <div><h3 data-copy="bread.1">Landbrot</h3><p data-copy="bread.1p">Roggen und Weizen, 24 Stunden geführt. 1 kg.</p></div>
+        <div class="bread__price">6,40 €</div>
+      </article>
+      <article class="bread">
+        <div class="bread__art" aria-hidden="true"><svg viewBox="0 0 40 32" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 23c0-7 6-13 14-13s14 6 14 13c0 2-1 3-3 3H9c-2 0-3-1-3-3Z"></path><path d="M13 15l2 6M20 13l2 7M27 15l2 6"></path></svg></div>
+        <div><h3 data-copy="bread.2">Dinkelkrone</h3><p data-copy="bread.2p">Dinkel, Wasser, Salz, etwas Honig. 750 g.</p></div>
+        <div class="bread__price">5,20 €</div>
+      </article>
+      <article class="bread">
+        <div class="bread__art" aria-hidden="true"><svg viewBox="0 0 40 32" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 10h24v14a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4Z"></path><path d="M8 16h24M14 10V7M20 10V7M26 10V7"></path></svg></div>
+        <div><h3 data-copy="bread.3">Körnerkasten</h3><p data-copy="bread.3p">Sonnenblume, Leinsaat, Hafer. 800 g.</p></div>
+        <div class="bread__price">4,80 €</div>
+      </article>
+      <article class="bread">
+        <div class="bread__art" aria-hidden="true"><svg viewBox="0 0 40 32" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="20" cy="17" r="9"></circle><path d="M14 12c3 2 9 2 12 0"></path></svg></div>
+        <div><h3 data-copy="bread.4">Brötchen</h3><p data-copy="bread.4p">Knusprig am Morgen. Pro Stück.</p></div>
+        <div class="bread__price">0,80 €</div>
+      </article>
+      <article class="bread">
+        <div class="bread__art" aria-hidden="true"><svg viewBox="0 0 40 32" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 20h24v3a5 5 0 0 1-5 5H13a5 5 0 0 1-5-5Z"></path><path d="M8 20l4-9h16l4 9M14 11V8M20 11V8M26 11V8"></path></svg></div>
+        <div><h3><span data-copy="bread.5">Bienenstich</span><span class="tag" data-copy="bread.sold">ausverkauft</span></h3><p data-copy="bread.5p">Butter, Mandeln, Vanillecreme. Nur Freitag.</p></div>
+        <div class="bread__price">3,20 €</div>
+      </article>
+    </div>
+  </section>
+
+  <section class="wrap block" id="order">
+    <div class="block__head">
+      <p class="eyebrow" data-copy="order.eyebrow">Vorbestellung</p>
+      <h2 data-copy="order.title">Brot reservieren.</h2>
+      <p data-copy="order.lede">Bestellen Sie bis 18 Uhr für den nächsten Tag. Wir legen es zurück und schreiben den Preis an.</p>
+    </div>
+    <div class="order">
+      <form class="demo-form" data-demo-form novalidate>
+        <label for="s-name" data-copy="form.name">Ihr Name</label>
+        <input id="s-name" name="name" autocomplete="name" required>
+        <label for="s-bread" data-copy="form.bread">Was möchten Sie?</label>
+        <select id="s-bread" name="bread">
+          <option data-copy="form.choose">Bitte wählen</option>
+          <option>Landbrot · 6,40 €</option>
+          <option>Dinkelkrone · 5,20 €</option>
+          <option>Körnerkasten · 4,80 €</option>
+          <option>Brötchen · 0,80 €</option>
+        </select>
+        <label for="s-date" data-copy="form.date">Abholtag</label>
+        <input id="s-date" name="date" type="date">
+        <label for="s-time" data-copy="form.time">Abholzeit</label>
+        <select id="s-time" name="time">
+          <option>7:00</option>
+          <option>9:00</option>
+          <option>12:00</option>
+          <option>16:00</option>
+        </select>
+        <label for="s-note" data-copy="form.note">Notiz (optional)</label>
+        <textarea id="s-note" name="note" rows="3"></textarea>
+        <button type="submit"><span data-copy="form.send">Vorbestellung abschicken</span></button>
+        <p class="demo-form__msg" data-form-msg role="status" hidden></p>
+        <p class="demo-form__note" data-copy="form.privacy">Demo-Formular: Es wird nichts gesendet. Rufen Sie an, wenn es eilig ist.</p>
+      </form>
+      <div>
+        <div class="map" id="find">
+          <svg viewBox="0 0 480 260" role="img" aria-label="Karte: Markt 12 in Leipzig, nahe dem Marktbrunnen">
+            <rect width="480" height="260" fill="#eee2cf"></rect>
+            <path d="M0 70h480M0 190h480M120 0v260M330 0v260" stroke="#dccdb5" stroke-width="16"></path>
+            <path d="M0 70h480M120 0v260" stroke="#f7f0e3" stroke-width="5"></path>
+            <rect x="150" y="90" width="60" height="40" fill="#e4d4bd"></rect>
+            <rect x="240" y="90" width="70" height="40" fill="#e4d4bd"></rect>
+            <rect x="150" y="200" width="90" height="40" fill="#e4d4bd"></rect>
+            <circle cx="210" cy="155" r="17" fill="#96421f"></circle>
+            <circle cx="210" cy="155" r="5" fill="#f8f0e3"></circle>
+            <text x="238" y="160" font-family="Georgia, serif" font-size="15" fill="#5e4a35">Markt 12</text>
+            <circle cx="90" cy="110" r="8" fill="#c9b89d"></circle>
+            <text x="78" y="98" font-family="system-ui" font-size="11" fill="#7b6852">Brunnen</text>
+          </svg>
+          <div class="map__text">
+            <strong data-copy="map.addr">Markt 12, 04109 Leipzig</strong>
+            <span data-copy="map.note">Zwei Minuten von der S-Bahn Markt. Fahrradbügel vor der Tür.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap block" id="story">
+    <div class="block__head">
+      <p class="eyebrow" data-copy="story.eyebrow">Unsere Geschichte</p>
+      <h2 data-copy="story.title">Ein Ofen, zwei Hände, jeden Tag.</h2>
+    </div>
+    <div class="story">
+      <p data-copy="story.p1">1998 hat Karin Sommer den Laden von ihrer Mutter übernommen. Der Steinofen ist noch derselbe.</p>
+      <p data-copy="story.p2">Heute backen wir mit vier Leuten. Das Mehl kommt von einer Mühle in Grimma, die Eier aus der Region. Wir arbeiten ohne Zusatzstoffe und ohne Fertigmischungen. Was am Abend übrig bleibt, geht an die Tafel.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap site">
+  <div class="foot">
+    <div>
+      <h2 data-copy="foot.hoursTitle">Laden</h2>
+      <p data-copy="foot.hours">Mo–Fr 6:30–18:00 · Sa 7:00–12:00</p>
+    </div>
+    <div>
+      <h2 data-copy="foot.addrTitle">Adresse</h2>
+      <p data-copy="map.addr">Markt 12, 04109 Leipzig</p>
+    </div>
+    <div>
+      <h2 data-copy="foot.contactTitle">Kontakt</h2>
+      <a href="tel:+493415550123" data-copy="foot.contact">0341 555 01 23 · hallo@baeckerei-sommer.example</a>
+    </div>
+  </div>
+  <p class="foot__end" data-copy="foot.end">Demo-Seite von Uplift. Kein echter Laden, keine echten Bestellungen.</p>
+</footer>
+
+<div class="demo-bar">
+  <span class="demo-bar__mark"><span class="demo-bar__dot" aria-hidden="true"></span><span data-copy="bar.demo">Eine Demo von Uplift</span></span>
+  <a href="../../index.html">
+    <span data-copy="bar.cta">Eigene Seite bauen</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+  </a>
+</div>
+</body>
+</html>

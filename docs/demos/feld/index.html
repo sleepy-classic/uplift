@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nora Feld — Fotografie in Leipzig</title>
+<meta name="description" content="Nora Feld fotografiert Menschen, Räume und Marken in Leipzig. Ruhige Porträts, Reportagen und Bilder für Websites. Pakete und Terminanfrage.">
+<link rel="stylesheet" href="../demos.css?v=1.4.0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f4f1ec'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%23171615' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --paper: #f4f1ec;
+    --ink: #171615;
+    --muted: #5f5b55;
+    --line: rgba(23, 22, 21, 0.16);
+    --accent: #75563c;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --lang-ink: #f4f1ec;
+    --form-ink: #f8f5f0;
+  }
+  html { scroll-behavior: smooth; }
+  body { background: var(--paper); color: var(--ink); font-family: var(--sans); line-height: 1.6; }
+  .wrap { width: 100%; max-width: 1120px; margin-inline: auto; padding-inline: clamp(18px, 5vw, 44px); }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-block: 14px; border-bottom: 1px solid var(--line); }
+  .brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; text-decoration: none; font-family: var(--serif); font-size: 1.15rem; letter-spacing: 0.02em; }
+  .brand i { width: 22px; height: 22px; border: 1px solid var(--ink); border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 0.6rem; letter-spacing: 0.04em; }
+  .top nav { display: none; gap: 2px; }
+  .top nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; color: var(--muted); text-decoration: none; font-size: 0.82rem; letter-spacing: 0.04em; text-transform: uppercase; }
+  .top nav a:hover { color: var(--ink); }
+  .top__side { display: flex; align-items: center; gap: 6px; }
+  .book { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--ink); border-radius: 999px; text-decoration: none; font-size: 0.82rem; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
+  .book span { display: none; }
+  .hero { padding-block: clamp(34px, 9vw, 92px) clamp(22px, 5vw, 44px); display: grid; gap: 20px; }
+  .eyebrow { margin: 0; font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+  h1, h2, h3 { margin: 0; font-family: var(--serif); font-weight: 400; line-height: 1.02; letter-spacing: -0.025em; }
+  h1 { font-size: clamp(2.7rem, 13vw, 5.6rem); max-width: 14ch; }
+  h1 em { font-style: italic; color: var(--accent); }
+  .hero p { margin: 0; max-width: 40ch; color: var(--muted); font-size: clamp(1rem, 3.7vw, 1.15rem); }
+  .hero__row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 6px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px; background: var(--ink); color: var(--paper); text-decoration: none; font-size: 0.92rem; }
+  .btn--line { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  .meta { font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .plate { margin-top: 10px; border: 1px solid var(--line); }
+  .plate svg { width: 100%; height: auto; }
+  .plate figcaption { display: flex; justify-content: space-between; gap: 12px; padding: 8px 10px; font-size: 0.72rem; color: var(--muted); }
+  .block { padding-block: clamp(38px, 8vw, 84px); border-top: 1px solid var(--line); }
+  .head { display: grid; gap: 8px; margin-bottom: 26px; max-width: 52ch; }
+  h2 { font-size: clamp(1.9rem, 7vw, 3rem); }
+  .head p { margin: 0; color: var(--muted); }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .shot { margin: 0; background: #e9e4dc; }
+  .shot svg { width: 100%; height: auto; }
+  .shot figcaption { display: grid; gap: 2px; padding: 9px 2px 2px; font-size: 0.72rem; color: var(--muted); }
+  .shot strong { font-family: var(--serif); font-weight: 400; font-size: 0.95rem; color: var(--ink); }
+  .about { display: grid; gap: 22px; }
+  .about__text { display: grid; gap: 14px; max-width: 58ch; }
+  .about__text p { margin: 0; color: var(--muted); }
+  .about__text p:first-child { color: var(--ink); font-family: var(--serif); font-size: clamp(1.15rem, 4.2vw, 1.5rem); line-height: 1.4; }
+  .portrait { border: 1px solid var(--line); background: #e7e2da; }
+  .portrait svg { width: 100%; height: auto; }
+  .packages { display: grid; gap: 10px; }
+  .pack { border: 1px solid var(--line); padding: 18px; display: grid; gap: 10px; align-content: start; }
+  .pack h3 { font-size: 1.35rem; }
+  .pack__price { font-family: var(--serif); font-size: 1.6rem; }
+  .pack__price small { font-family: var(--sans); font-size: 0.7rem; letter-spacing: 0.06em; color: var(--muted); }
+  .pack ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 0.86rem; color: var(--muted); }
+  .pack li { padding-top: 6px; border-top: 1px solid var(--line); }
+  .pack__note { margin: 10px 0 0; font-size: 0.75rem; color: var(--muted); }
+  .book-wrap { display: grid; gap: 24px; }
+  .book-wrap .demo-form { border: 1px solid var(--line); padding: 18px; background: #faf7f2; }
+  .book-wrap .demo-form button { color: var(--accent); }
+  .book-wrap .demo-form input, .book-wrap .demo-form select, .book-wrap .demo-form textarea { border-color: var(--line); background: var(--paper); }
+  .book-wrap .demo-form__note { color: var(--muted); }
+  .book-wrap aside { display: grid; gap: 12px; align-content: start; font-size: 0.88rem; color: var(--muted); }
+  .book-wrap aside h3 { font-family: var(--sans); font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 4px; color: var(--ink); }
+  .book-wrap aside p { margin: 0; }
+  .book-wrap aside a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
+  footer.site { border-top: 1px solid var(--line); padding-block: 28px 22px; }
+  .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 0.8rem; color: var(--muted); }
+  .foot a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: none; }
+  .foot__end { margin: 14px 0 0; font-size: 0.72rem; color: var(--muted); }
+  @media (min-width: 720px) {
+    .top nav { display: flex; }
+    .book span { display: inline; }
+    .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .grid .shot:nth-child(1) { grid-column: span 2; }
+    .grid .shot:nth-child(4) { grid-column: span 2; }
+    .about { grid-template-columns: minmax(0, 1.35fr) minmax(240px, 0.65fr); align-items: start; }
+    .packages { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .book-wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 0.65fr); align-items: start; }
+  }
+</style>
+<script type="application/json" id="demo-copy">
+{
+  "de": {
+    "meta.title": "Nora Feld — Fotografie in Leipzig",
+    "meta.desc": "Nora Feld fotografiert Menschen, Räume und Marken in Leipzig. Ruhige Porträts, Reportagen und Bilder für Websites. Pakete und Terminanfrage.",
+    "skip": "Zum Inhalt springen",
+    "nav.work": "Arbeit",
+    "nav.about": "Über",
+    "nav.packages": "Pakete",
+    "nav.book": "Termin",
+    "hero.eyebrow": "Fotografie · Leipzig",
+    "hero.title": "Licht, das <em>bleibt.</em>",
+    "hero.lede": "Porträts, Räume und Marken. Ich arbeite ruhig, mit wenig Technik und viel Zeit für den Moment.",
+    "hero.cta": "Termin anfragen",
+    "hero.see": "Arbeiten ansehen",
+    "hero.meta": "Auswahl 2024–2026 · Leipzig und Umgebung",
+    "plate.caption": "Serie „Fenster“, Leipzig, 2025",
+    "plate.counter": "01 / 06",
+    "work.eyebrow": "Auswahl",
+    "work.title": "Sechs Bilder, sechs Geschichten.",
+    "work.lede": "Aufträge und eigene Serien. Klicken Sie nicht; schauen Sie einfach.",
+    "work.1": "Fenster I",
+    "work.1c": "Silbergelatine, 2025",
+    "work.2": "Werkstatt",
+    "work.2c": "Für Tischlerei Weber",
+    "work.3": "Porträt Mara",
+    "work.3c": "Analoge Kamera, 2024",
+    "work.4": "Brot und Hände",
+    "work.4c": "Für ein Magazin",
+    "work.5": "Hof im März",
+    "work.5c": "Eigene Serie",
+    "work.6": "Studio, Nordlicht",
+    "work.6c": "Für Kollektiv Ost",
+    "about.eyebrow": "Über",
+    "about.title": "Ich sehe lieber zweimal hin.",
+    "about.p1": "Seit 2012 fotografiere ich in Leipzig. Am liebsten Menschen, die nicht gern fotografiert werden.",
+    "about.p2": "Ich arbeite mit einer kleinen Kamera, einem Stativ und meistens ohne Blitz. Vor dem Shooting sprechen wir zehn Minuten; danach ist niemand mehr nervös. Die Bilder kommen in zwei Wochen, als Auswahl in einem geschützten Ordner.",
+    "portrait.alt": "Porträt von Nora Feld mit Kamera",
+    "packages.eyebrow": "Pakete",
+    "packages.title": "Klare Pakete.",
+    "packages.lede": "Alle Preise für ein Shooting in Leipzig. Fahrtkosten außerhalb der Stadt nach Absprache.",
+    "pack.1": "Porträt",
+    "pack.1p": "Eine Person, zwei Stunden, 15 Bilder.",
+    "pack.1price": "180 €",
+    "pack.1a": "Studio oder draußen",
+    "pack.1b": "15 bearbeitete Bilder",
+    "pack.1c": "Nutzung für Website und Social",
+    "pack.2": "Reportage",
+    "pack.2p": "Ein Ort, ein Arbeitstag, 40 Bilder.",
+    "pack.2price": "480 €",
+    "pack.2a": "Halber Tag Begleitung",
+    "pack.2b": "40 bearbeitete Bilder",
+    "pack.2c": "Auswahl in zwei Wochen",
+    "pack.3": "Marke",
+    "pack.3p": "Team, Räume und Produkte für eine Website.",
+    "pack.3price": "890 €",
+    "pack.3a": "Ganzer Tag vor Ort",
+    "pack.3b": "60 bearbeitete Bilder",
+    "pack.3c": "Nutzung für Web und Druck",
+    "packages.note": "Alle Preise netto zuzüglich Mehrwertsteuer. Demo-Preise.",
+    "book.eyebrow": "Termin",
+    "book.title": "Ein Termin ist ein Gespräch.",
+    "book.lede": "Schreiben Sie, was Sie vorhaben. Ich antworte innerhalb von zwei Tagen mit einem Vorschlag.",
+    "form.name": "Ihr Name",
+    "form.email": "E-Mail",
+    "form.date": "Wunschtermin",
+    "form.type": "Art des Shootings",
+    "form.type1": "Porträt",
+    "form.type2": "Reportage",
+    "form.type3": "Marke / Website",
+    "form.message": "Worum geht es?",
+    "form.send": "Anfrage senden",
+    "form.privacy": "Demo-Formular: Es wird nichts gesendet.",
+    "book.sideTitle": "Direkt",
+    "book.mail": "hallo@norafeld.example",
+    "book.phone": "0341 555 03 77",
+    "book.studioTitle": "Studio",
+    "book.studio": "Karl-Liebknecht-Straße 8, 04107 Leipzig",
+    "foot.end": "Demo-Seite von Uplift. Keine echte Fotografin, keine echten Buchungen.",
+    "demo.lang": "Sprache"
+  },
+  "en": {
+    "meta.title": "Nora Feld — photography in Leipzig",
+    "meta.desc": "Nora Feld photographs people, rooms and brands in Leipzig. Quiet portraits, reports and images for websites. Packages and booking requests.",
+    "skip": "Skip to content",
+    "nav.work": "Work",
+    "nav.about": "About",
+    "nav.packages": "Packages",
+    "nav.book": "Book",
+    "hero.eyebrow": "Photography · Leipzig",
+    "hero.title": "Light that <em>stays.</em>",
+    "hero.lede": "Portraits, rooms and brands. I work quietly, with little gear and plenty of time for the moment.",
+    "hero.cta": "Request a date",
+    "hero.see": "See the work",
+    "hero.meta": "Selection 2024–2026 · Leipzig and around",
+    "plate.caption": "Series “Windows”, Leipzig, 2025",
+    "plate.counter": "01 / 06",
+    "work.eyebrow": "Selection",
+    "work.title": "Six images, six stories.",
+    "work.lede": "Commissions and own series. Do not click; just look.",
+    "work.1": "Windows I",
+    "work.1c": "Silver gelatin, 2025",
+    "work.2": "Workshop",
+    "work.2c": "For Tischlerei Weber",
+    "work.3": "Portrait of Mara",
+    "work.3c": "Film camera, 2024",
+    "work.4": "Bread and hands",
+    "work.4c": "For a magazine",
+    "work.5": "Yard in March",
+    "work.5c": "Own series",
+    "work.6": "Studio, north light",
+    "work.6c": "For Kollektiv Ost",
+    "about.eyebrow": "About",
+    "about.title": "I prefer to look twice.",
+    "about.p1": "I have photographed in Leipzig since 2012. Best of all, people who do not like being photographed.",
+    "about.p2": "I work with a small camera, a tripod and mostly without flash. We talk for ten minutes before the shoot; after that nobody is nervous. The images arrive in two weeks as a selection in a private folder.",
+    "portrait.alt": "Portrait of Nora Feld with a camera",
+    "packages.eyebrow": "Packages",
+    "packages.title": "Clear packages.",
+    "packages.lede": "All prices for a shoot in Leipzig. Travel outside the city by arrangement.",
+    "pack.1": "Portrait",
+    "pack.1p": "One person, two hours, 15 images.",
+    "pack.1price": "180 €",
+    "pack.1a": "Studio or outside",
+    "pack.1b": "15 edited images",
+    "pack.1c": "Use on website and social",
+    "pack.2": "Report",
+    "pack.2p": "One place, one working day, 40 images.",
+    "pack.2price": "480 €",
+    "pack.2a": "Half a day of coverage",
+    "pack.2b": "40 edited images",
+    "pack.2c": "Selection in two weeks",
+    "pack.3": "Brand",
+    "pack.3p": "Team, rooms and products for one website.",
+    "pack.3price": "890 €",
+    "pack.3a": "A full day on site",
+    "pack.3b": "60 edited images",
+    "pack.3c": "Use for web and print",
+    "packages.note": "All prices net plus VAT. Demo prices.",
+    "book.eyebrow": "Booking",
+    "book.title": "A date is a conversation.",
+    "book.lede": "Write what you have in mind. I answer within two days with a proposal.",
+    "form.name": "Your name",
+    "form.email": "Email",
+    "form.date": "Preferred date",
+    "form.type": "Kind of shoot",
+    "form.type1": "Portrait",
+    "form.type2": "Report",
+    "form.type3": "Brand / website",
+    "form.message": "What is it about?",
+    "form.send": "Send request",
+    "form.privacy": "Demo form: nothing is sent.",
+    "book.sideTitle": "Direct",
+    "book.mail": "hallo@norafeld.example",
+    "book.phone": "0341 555 03 77",
+    "book.studioTitle": "Studio",
+    "book.studio": "Karl-Liebknecht-Straße 8, 04107 Leipzig",
+    "foot.end": "A demo page by Uplift. Not a real photographer, no real bookings.",
+    "demo.lang": "Language"
+  }
+}
+</script>
+<script src="../demos.js?v=1.4.0" defer></script>
+</head>
+<body class="has-demo-bar">
+<a class="sr-only" href="#main" data-copy="skip">Zum Inhalt springen</a>
+<header class="wrap">
+  <div class="top">
+    <a class="brand" href="#main"><i aria-hidden="true">NF</i>Nora Feld</a>
+    <nav aria-label="Nora Feld">
+      <a href="#work" data-copy="nav.work">Arbeit</a>
+      <a href="#about" data-copy="nav.about">Über</a>
+      <a href="#packages" data-copy="nav.packages">Pakete</a>
+      <a href="#book" data-copy="nav.book">Termin</a>
+    </nav>
+    <div class="top__side">
+      <div class="lang" role="group" aria-label="Sprache" data-copy-attr="aria-label:demo.lang">
+        <button type="button" data-lang="de" aria-pressed="true" aria-label="Deutsch"><span>DE</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" aria-label="English"><span>EN</span></button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="wrap hero">
+    <p class="eyebrow" data-copy="hero.eyebrow">Fotografie · Leipzig</p>
+    <h1 data-copy-html="hero.title">Licht, das <em>bleibt.</em></h1>
+    <p data-copy="hero.lede">Porträts, Räume und Marken. Ich arbeite ruhig, mit wenig Technik und viel Zeit für den Moment.</p>
+    <div class="hero__row">
+      <a class="btn" href="#book" data-copy="hero.cta">Termin anfragen</a>
+      <a class="btn btn--line" href="#work" data-copy="hero.see">Arbeiten ansehen</a>
+    </div>
+    <p class="meta" data-copy="hero.meta">Auswahl 2024–2026 · Leipzig und Umgebung</p>
+    <figure class="plate">
+      <svg viewBox="0 0 1120 460" role="img" aria-label="Fotografie: ein Fenster mit weichem Licht auf einer Wand">
+        <defs>
+          <linearGradient id="f1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ded6c9"></stop><stop offset="1" stop-color="#b9aa96"></stop></linearGradient>
+          <linearGradient id="f2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7f3ea"></stop><stop offset="1" stop-color="#e4dbcb"></stop></linearGradient>
+        </defs>
+        <rect width="1120" height="460" fill="#cfc6b8"></rect>
+        <rect x="120" y="40" width="520" height="380" fill="url(#f1)"></rect>
+        <rect x="150" y="70" width="210" height="150" fill="url(#f2)" opacity="0.85"></rect>
+        <rect x="390" y="70" width="210" height="150" fill="url(#f2)" opacity="0.6"></rect>
+        <rect x="150" y="250" width="450" height="140" fill="#a99a86" opacity="0.5"></rect>
+        <path d="M700 460 1010 40h60L760 460Z" fill="#f2ece1" opacity="0.45"></path>
+        <circle cx="940" cy="330" r="60" fill="#b08d6b" opacity="0.4"></circle>
+      </svg>
+      <figcaption><span data-copy="plate.caption">Serie „Fenster“, Leipzig, 2025</span><span data-copy="plate.counter">01 / 06</span></figcaption>
+    </figure>
+  </section>
+
+  <section class="wrap block" id="work">
+    <div class="head">
+      <p class="eyebrow" data-copy="work.eyebrow">Auswahl</p>
+      <h2 data-copy="work.title">Sechs Bilder, sechs Geschichten.</h2>
+      <p data-copy="work.lede">Aufträge und eigene Serien. Klicken Sie nicht; schauen Sie einfach.</p>
+    </div>
+    <div class="grid">
+      <figure class="shot">
+        <svg viewBox="0 0 600 400" role="img" aria-label="Fenster mit Licht, Silbergelatine">
+          <rect width="600" height="400" fill="#c9c0b1"></rect><rect x="90" y="40" width="250" height="320" fill="#efe8da"></rect><rect x="370" y="90" width="160" height="270" fill="#8f8270"></rect><path d="M0 400 250 160h60L60 400Z" fill="#f4efe4" opacity="0.5"></path>
+        </svg>
+        <figcaption><strong data-copy="work.1">Fenster I</strong><span data-copy="work.1c">Silbergelatine, 2025</span></figcaption>
+      </figure>
+      <figure class="shot">
+        <svg viewBox="0 0 600 400" role="img" aria-label="Eine Werkbank mit Werkzeug">
+          <rect width="600" height="400" fill="#8e8172"></rect><rect x="0" y="250" width="600" height="150" fill="#6f6254"></rect><rect x="90" y="120" width="180" height="130" fill="#d8c9ad"></rect><rect x="320" y="180" width="200" height="70" fill="#4b4238"></rect><circle cx="400" cy="150" r="22" fill="#c2a97f"></circle>
+        </svg>
+        <figcaption><strong data-copy="work.2">Werkstatt</strong><span data-copy="work.2c">Für Tischlerei Weber</span></figcaption>
+      </figure>
+      <figure class="shot">
+        <svg viewBox="0 0 600 400" role="img" aria-label="Porträt einer Frau im Seitenlicht">
+          <rect width="600" height="400" fill="#ded5c6"></rect><ellipse cx="300" cy="210" rx="95" ry="120" fill="#b09174"></ellipse><path d="M180 400c0-80 55-130 120-130s120 50 120 130Z" fill="#7d6a58"></path><path d="M300 90c60 0 95 40 95 95 0 30-10 55-25 72-10-45-35-70-70-70s-60 25-70 70c-15-17-25-42-25-72 0-55 35-95 95-95Z" fill="#4c3f34"></path>
+        </svg>
+        <figcaption><strong data-copy="work.3">Porträt Mara</strong><span data-copy="work.3c">Analoge Kamera, 2024</span></figcaption>
+      </figure>
+      <figure class="shot">
+        <svg viewBox="0 0 600 400" role="img" aria-label="Hände und Brot auf einem Tisch">
+          <rect width="600" height="400" fill="#cdbfa9"></rect><ellipse cx="300" cy="260" rx="190" ry="80" fill="#a98e6b"></ellipse><path d="M160 260c0-55 50-95 140-95s140 40 140 95c0 30-30 45-75 45H235c-45 0-75-15-75-45Z" fill="#d8ab72"></path><path d="M120 330c40 0 60-30 90-30M480 330c-40 0-60-30-90-30" stroke="#8f7358" stroke-width="16" fill="none"></path>
+        </svg>
+        <figcaption><strong data-copy="work.4">Brot und Hände</strong><span data-copy="work.4c">Für ein Magazin</span></figcaption>
+      </figure>
+      <figure class="shot">
+        <svg viewBox="0 0 600 400" role="img" aria-label="Ein Hof im März mit Schatten">
+          <rect width="600" height="400" fill="#b6b3a6"></rect><rect x="0" y="0" width="220" height="400" fill="#cfc6b4"></rect><rect x="220" y="0" width="380" height="280" fill="#ddd6c6"></rect><path d="M260 400 520 280h40L340 400Z" fill="#8f8c7e" opacity="0.55"></path><rect x="460" y="120" width="60" height="80" fill="#6f6a5e"></rect>
+        </svg>
+        <figcaption><strong data-copy="work.5">Hof im März</strong><span data-copy="work.5c">Eigene Serie</span></figcaption>
+      </figure>
+      <figure class="shot">
+        <svg viewBox="0 0 600 400" role="img" aria-label="Studiowand mit weichem Nordlicht">
+          <rect width="600" height="400" fill="#e8e2d7"></rect><path d="M0 0h260v400H0Z" fill="#f6f2ea"></path><path d="M260 0h340v400H260Z" fill="#d8cfc0"></path><circle cx="430" cy="180" r="70" fill="#b4a38c" opacity="0.6"></circle><rect x="260" y="330" width="340" height="70" fill="#c2b7a5" opacity="0.6"></rect>
+        </svg>
+        <figcaption><strong data-copy="work.6">Studio, Nordlicht</strong><span data-copy="work.6c">Für Kollektiv Ost</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="wrap block" id="about">
+    <div class="head">
+      <p class="eyebrow" data-copy="about.eyebrow">Über</p>
+      <h2 data-copy="about.title">Ich sehe lieber zweimal hin.</h2>
+    </div>
+    <div class="about">
+      <div class="about__text">
+        <p data-copy="about.p1">Seit 2012 fotografiere ich in Leipzig. Am liebsten Menschen, die nicht gern fotografiert werden.</p>
+        <p data-copy="about.p2">Ich arbeite mit einer kleinen Kamera, einem Stativ und meistens ohne Blitz. Vor dem Shooting sprechen wir zehn Minuten; danach ist niemand mehr nervös. Die Bilder kommen in zwei Wochen, als Auswahl in einem geschützten Ordner.</p>
+      </div>
+      <div class="portrait">
+        <svg viewBox="0 0 400 480" role="img" aria-label="Porträt von Nora Feld mit Kamera">
+          <rect width="400" height="480" fill="#ddd5c8"></rect><rect x="60" y="40" width="280" height="400" fill="#cfc5b4"></rect><ellipse cx="200" cy="200" rx="72" ry="90" fill="#b08f70"></ellipse><path d="M100 480c0-90 45-150 100-150s100 60 100 150Z" fill="#5e5448"></path><rect x="160" y="300" width="120" height="80" rx="10" fill="#2c2925"></rect><circle cx="220" cy="340" r="26" fill="#4b463f"></circle>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap block" id="packages">
+    <div class="head">
+      <p class="eyebrow" data-copy="packages.eyebrow">Pakete</p>
+      <h2 data-copy="packages.title">Klare Pakete.</h2>
+      <p data-copy="packages.lede">Alle Preise für ein Shooting in Leipzig. Fahrtkosten außerhalb der Stadt nach Absprache.</p>
+    </div>
+    <div class="packages">
+      <article class="pack">
+        <h3 data-copy="pack.1">Porträt</h3>
+        <p class="pack__price"><span data-copy="pack.1price">180 €</span> <small>netto</small></p>
+        <p data-copy="pack.1p">Eine Person, zwei Stunden, 15 Bilder.</p>
+        <ul>
+          <li data-copy="pack.1a">Studio oder draußen</li>
+          <li data-copy="pack.1b">15 bearbeitete Bilder</li>
+          <li data-copy="pack.1c">Nutzung für Website und Social</li>
+        </ul>
+      </article>
+      <article class="pack">
+        <h3 data-copy="pack.2">Reportage</h3>
+        <p class="pack__price"><span data-copy="pack.2price">480 €</span> <small>netto</small></p>
+        <p data-copy="pack.2p">Ein Ort, ein Arbeitstag, 40 Bilder.</p>
+        <ul>
+          <li data-copy="pack.2a">Halber Tag Begleitung</li>
+          <li data-copy="pack.2b">40 bearbeitete Bilder</li>
+          <li data-copy="pack.2c">Auswahl in zwei Wochen</li>
+        </ul>
+      </article>
+      <article class="pack">
+        <h3 data-copy="pack.3">Marke</h3>
+        <p class="pack__price"><span data-copy="pack.3price">890 €</span> <small>netto</small></p>
+        <p data-copy="pack.3p">Team, Räume und Produkte für eine Website.</p>
+        <ul>
+          <li data-copy="pack.3a">Ganzer Tag vor Ort</li>
+          <li data-copy="pack.3b">60 bearbeitete Bilder</li>
+          <li data-copy="pack.3c">Nutzung für Web und Druck</li>
+        </ul>
+      </article>
+    </div>
+    <p class="pack__note" data-copy="packages.note">Alle Preise netto zuzüglich Mehrwertsteuer. Demo-Preise.</p>
+  </section>
+
+  <section class="wrap block" id="book">
+    <div class="head">
+      <p class="eyebrow" data-copy="book.eyebrow">Termin</p>
+      <h2 data-copy="book.title">Ein Termin ist ein Gespräch.</h2>
+      <p data-copy="book.lede">Schreiben Sie, was Sie vorhaben. Ich antworte innerhalb von zwei Tagen mit einem Vorschlag.</p>
+    </div>
+    <div class="book-wrap">
+      <form class="demo-form" data-demo-form novalidate>
+        <label for="n-name" data-copy="form.name">Ihr Name</label>
+        <input id="n-name" name="name" autocomplete="name" required>
+        <label for="n-email" data-copy="form.email">E-Mail</label>
+        <input id="n-email" name="email" type="email" autocomplete="email" required>
+        <label for="n-date" data-copy="form.date">Wunschtermin</label>
+        <input id="n-date" name="date" type="date">
+        <label for="n-type" data-copy="form.type">Art des Shootings</label>
+        <select id="n-type" name="type">
+          <option data-copy="form.type1">Porträt</option>
+          <option data-copy="form.type2">Reportage</option>
+          <option data-copy="form.type3">Marke / Website</option>
+        </select>
+        <label for="n-msg" data-copy="form.message">Worum geht es?</label>
+        <textarea id="n-msg" name="message" rows="4"></textarea>
+        <button type="submit"><span data-copy="form.send">Anfrage senden</span></button>
+        <p class="demo-form__msg" data-form-msg role="status" hidden></p>
+        <p class="demo-form__note" data-copy="form.privacy">Demo-Formular: Es wird nichts gesendet.</p>
+      </form>
+      <aside>
+        <div>
+          <h3 data-copy="book.sideTitle">Direkt</h3>
+          <p><a href="mailto:hallo@norafeld.example" data-copy="book.mail">hallo@norafeld.example</a></p>
+          <p><a href="tel:+493415550377" data-copy="book.phone">0341 555 03 77</a></p>
+        </div>
+        <div>
+          <h3 data-copy="book.studioTitle">Studio</h3>
+          <p data-copy="book.studio">Karl-Liebknecht-Straße 8, 04107 Leipzig</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap site">
+  <div class="foot">
+    <span>Nora Feld · Fotografie · Leipzig</span>
+    <a href="mailto:hallo@norafeld.example" data-copy="book.mail">hallo@norafeld.example</a>
+  </div>
+  <p class="foot__end" data-copy="foot.end">Demo-Seite von Uplift. Keine echte Fotografin, keine echten Buchungen.</p>
+</footer>
+
+<div class="demo-bar">
+  <span class="demo-bar__mark"><span class="demo-bar__dot" aria-hidden="true"></span><span data-copy="bar.demo">Eine Demo von Uplift</span></span>
+  <a href="../../index.html"><span data-copy="bar.cta">Eigene Seite bauen</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+</div>
+</body>
+</html>

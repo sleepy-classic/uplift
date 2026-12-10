@@ -142,6 +142,8 @@ test("the shipped page assets stay inside the weight budget", async () => {
     "assets/js/design.js",
     "assets/js/app.js",
     "assets/js/result.js",
+    "demos/demos.css",
+    "demos/demos.js",
   ];
   let total = 0;
   for (const asset of assets) total += (await readFile(path.join(docs, asset))).byteLength;

@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elektro Meyer Leipzig — Notdienst und Festpreis</title>
+<meta name="description" content="Elektro Meyer in Leipzig: Steckdosen, Licht, Sicherungskasten und E-Ladesäulen. Notdienst am Wochenende, feste Preise und klare Termine.">
+<link rel="stylesheet" href="../demos.css?v=1.4.0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c1620'/%3E%3Crect x='8' y='8' width='16' height='6' fill='%23f4c65a'/%3E%3Crect x='8' y='18' width='16' height='6' fill='%23f4c65a'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #0c1620;
+    --panel: #12212e;
+    --panel-2: #162838;
+    --ink: #eaf1f6;
+    --muted: #a8b7c3;
+    --line: rgba(234, 241, 246, 0.14);
+    --signal: #f4c65a;
+    --signal-ink: #191204;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --lang-ink: #0c1620;
+    --form-ink: #191204;
+  }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.55; }
+  .wrap { width: 100%; max-width: 1100px; margin-inline: auto; padding-inline: clamp(16px, 5vw, 40px); }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-block: 12px; border-bottom: 1px solid var(--line); }
+  .brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; text-decoration: none; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; font-size: 0.95rem; }
+  .brand i { width: 12px; height: 12px; background: var(--signal); display: block; }
+  .top nav { display: none; gap: 2px; }
+  .top nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; color: var(--muted); text-decoration: none; font-size: 0.85rem; }
+  .top nav a:hover { color: var(--ink); }
+  .top__side { display: flex; align-items: center; gap: 6px; }
+  .lang { color: var(--ink); }
+  .call {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; min-width: 46px; padding: 0 12px;
+    border-radius: 6px; background: var(--signal); color: var(--signal-ink);
+    text-decoration: none; font-weight: 800; font-size: 0.85rem; white-space: nowrap;
+  }
+  .call svg { width: 16px; height: 16px; }
+  .call span { display: none; }
+  h1, h2, h3 { margin: 0; line-height: 1.08; letter-spacing: -0.02em; }
+  h1 { font-size: clamp(2.4rem, 10.5vw, 4.4rem); font-weight: 800; }
+  h1 em { font-style: normal; color: var(--signal); }
+  h2 { font-size: clamp(1.55rem, 5.4vw, 2.3rem); font-weight: 800; }
+  .eyebrow { margin: 0 0 10px; font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--signal); font-weight: 700; }
+  .hero { padding-block: clamp(26px, 6vw, 60px); display: grid; gap: 24px; }
+  .hero p.lede { margin: 16px 0 0; max-width: 38ch; color: var(--muted); font-size: clamp(1rem, 3.7vw, 1.16rem); }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 0 20px; border-radius: 6px; background: var(--signal); color: var(--signal-ink); font-weight: 800; text-decoration: none; font-size: 0.95rem; }
+  .btn--line { background: transparent; color: var(--ink); border: 1px solid var(--line); font-weight: 600; }
+  .sos {
+    align-self: start; border: 1px solid var(--line); border-left: 4px solid var(--signal);
+    background: linear-gradient(160deg, var(--panel-2), var(--panel)); border-radius: 8px; padding: 18px 20px;
+  }
+  .sos h2 { font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--signal); font-weight: 700; }
+  .sos a { display: inline-flex; align-items: center; min-height: 44px; margin: 4px 0; font-size: clamp(1.5rem, 6.4vw, 2rem); font-weight: 800; color: var(--ink); text-decoration: none; letter-spacing: -0.02em; }
+  .sos p { margin: 0; font-size: 0.82rem; color: var(--muted); }
+  .block { padding-block: clamp(34px, 7vw, 68px); border-top: 1px solid var(--line); }
+  .head { display: grid; gap: 8px; max-width: 52ch; margin-bottom: 24px; }
+  .head p { margin: 0; color: var(--muted); }
+  .services { display: grid; gap: 10px; }
+  .service { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 16px; display: grid; gap: 6px; }
+  .service svg { width: 26px; height: 26px; color: var(--signal); }
+  .service h3 { font-size: 1rem; font-weight: 700; }
+  .service p { margin: 0; font-size: 0.84rem; color: var(--muted); }
+  .prices { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .prices div { display: flex; justify-content: space-between; gap: 14px; padding: 12px 14px; border-top: 1px solid var(--line); background: var(--panel); }
+  .prices div:first-child { border-top: 0; }
+  .prices span:first-child { color: var(--ink); font-size: 0.9rem; }
+  .prices span:last-child { color: var(--signal); font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .prices__note { margin: 10px 0 0; font-size: 0.78rem; color: var(--muted); }
+  .jobs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .job { margin: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--panel); }
+  .job svg { width: 100%; height: auto; background: #1a3142; }
+  .job figcaption { padding: 8px 10px; font-size: 0.74rem; color: var(--muted); }
+  .reviews { display: grid; gap: 10px; }
+  .review { margin: 0; border: 1px solid var(--line); border-radius: 8px; padding: 16px; background: var(--panel); }
+  .review p { margin: 0 0 10px; font-size: 0.95rem; }
+  .review footer { font-size: 0.76rem; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; }
+  .contact { display: grid; gap: 20px; }
+  .contact .demo-form { border: 1px solid var(--line); border-radius: 8px; padding: 16px; background: var(--panel); }
+  .contact .demo-form button { color: var(--signal); }
+  .contact .demo-form input, .contact .demo-form textarea, .contact .demo-form select { border-color: var(--line); background: var(--bg); }
+  .contact .demo-form__note { color: var(--muted); }
+  .contact__side { display: grid; gap: 12px; align-content: start; }
+  .contact__side div { border-top: 2px solid var(--signal); padding-top: 8px; }
+  .contact__side h3 { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .contact__side p { margin: 4px 0 0; font-size: 0.9rem; }
+  footer.site { border-top: 1px solid var(--line); padding-block: 26px 20px; }
+  .foot { display: grid; gap: 14px; font-size: 0.85rem; color: var(--muted); }
+  .foot p { margin: 0; }
+  .foot a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: none; }
+  .foot__end { margin: 14px 0 0; font-size: 0.74rem; color: var(--muted); }
+  @media (min-width: 720px) {
+    .top nav { display: flex; }
+    .call span { display: inline; }
+    .hero { grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.6fr); align-items: start; }
+    .services { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .jobs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .reviews { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .contact { grid-template-columns: minmax(0, 1fr) minmax(0, 0.7fr); align-items: start; }
+    .foot { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+</style>
+<script type="application/json" id="demo-copy">
+{
+  "de": {
+    "meta.title": "Elektro Meyer Leipzig — Notdienst und Festpreis",
+    "meta.desc": "Elektro Meyer in Leipzig: Steckdosen, Licht, Sicherungskasten und E-Ladesäulen. Notdienst am Wochenende, feste Preise und klare Termine.",
+    "skip": "Zum Inhalt springen",
+    "nav.services": "Leistungen",
+    "nav.prices": "Preise",
+    "nav.jobs": "Arbeiten",
+    "nav.contact": "Kontakt",
+    "hero.eyebrow": "Elektrohandwerk · Leipzig seit 1998",
+    "hero.title": "Strom, Licht, <em>Sicherheit.</em>",
+    "hero.lede": "Installation, Reparatur und Notdienst in Leipzig und Umgebung. Festpreis vor der Arbeit, Termin am Telefon.",
+    "hero.cta": "Notdienst anrufen",
+    "hero.prices": "Preise ansehen",
+    "sos.title": "Notdienst",
+    "sos.note": "Wochenende und Abend · Anfahrt 49 €, danach 69 € pro Stunde",
+    "services.eyebrow": "Leistungen",
+    "services.title": "Was wir machen.",
+    "services.lede": "Vom losen Kabel bis zur neuen Ladesäule. Wir arbeiten in Altbau, Neubau und Laden.",
+    "services.1": "Steckdosen und Leitungen",
+    "services.1p": "Neue Leitungen, zusätzliche Steckdosen, alte Dose erneuern.",
+    "services.2": "Licht und Lampen",
+    "services.2p": "Deckenlampen, Spots, Außenlicht und dimmbare Schalter.",
+    "services.3": "Sicherungskasten",
+    "services.3p": "Prüfen, aufräumen, FI-Schutz und neue Automaten.",
+    "services.4": "E-Ladesäulen",
+    "services.4p": "Wallbox für Haus und Hof, mit Anmeldung beim Netzbetreiber.",
+    "services.5": "Rauchmelder",
+    "services.5p": "Montage und jährliche Prüfung, auch für Mietwohnungen.",
+    "services.6": "Bad und Küche",
+    "services.6p": "Anschlüsse für Herd, Spülmaschine und Waschmaschine.",
+    "prices.eyebrow": "Preise",
+    "prices.title": "Feste Preise, vorher gesagt.",
+    "prices.lede": "Material rechnen wir zum Einkaufspreis ab. Die Anfahrt steht auf der Rechnung.",
+    "prices.1": "Anfahrt und Prüfung",
+    "prices.2": "Steckdose setzen",
+    "prices.3": "Deckenlampe montieren",
+    "prices.4": "Sicherungskasten erneuern",
+    "prices.5": "Rauchmelder montieren",
+    "prices.6": "Wallbox, ab",
+    "prices.note": "Alle Preise inklusive Mehrwertsteuer. Material kommt dazu. Demo-Preise.",
+    "jobs.eyebrow": "Arbeiten",
+    "jobs.title": "Aus der letzten Woche.",
+    "jobs.lede": "Vier Baustellen, vier Fotos. Keine Stockbilder.",
+    "jobs.1": "Altbau, Plagwitz: neue Leitungen im Flur",
+    "jobs.2": "Laden, Südvorstadt: Licht und Theke",
+    "jobs.3": "Reihenhaus, Grünau: Sicherungskasten",
+    "jobs.4": "Hof, Connewitz: Wallbox und Zähler",
+    "reviews.eyebrow": "Rückmeldungen",
+    "reviews.title": "Drei Stimmen.",
+    "reviews.1": "Samstagabend, kein Licht im Bad. Um zehn war alles wieder da. Preis wie am Telefon gesagt.",
+    "reviews.1n": "Frau K., Schleußig",
+    "reviews.2": "Der Kasten war ein Durcheinander. Jetzt ist alles beschriftet und der FI hält.",
+    "reviews.2n": "Herr B., Plagwitz",
+    "reviews.3": "Wallbox bestellt, angemeldet, montiert. Eine Woche, ein Ansprechpartner.",
+    "reviews.3n": "Familie R., Connewitz",
+    "contact.eyebrow": "Kontakt",
+    "contact.title": "Schreiben Sie uns.",
+    "contact.lede": "Für Termine und Angebote. Notfälle bitte anrufen; das Formular liest niemand nachts.",
+    "form.name": "Ihr Name",
+    "form.phone": "Telefon",
+    "form.email": "E-Mail",
+    "form.message": "Was ist zu tun?",
+    "form.send": "Anfrage senden",
+    "form.privacy": "Demo-Formular: Es wird nichts gesendet.",
+    "contact.hoursTitle": "Erreichbar",
+    "contact.hours": "Mo–Fr 7:00–17:00 · Notdienst nach Absprache",
+    "contact.addressTitle": "Werkstatt",
+    "contact.address": "Karl-Heine-Straße 44, 04229 Leipzig",
+    "foot.phone": "0341 555 02 44",
+    "foot.end": "Demo-Seite von Uplift. Kein echter Betrieb, keine echten Aufträge.",
+    "demo.lang": "Sprache"
+  },
+  "en": {
+    "meta.title": "Elektro Meyer Leipzig — emergency call and fixed prices",
+    "meta.desc": "Elektro Meyer in Leipzig: sockets, lighting, fuse boards and EV chargers. Weekend emergency call, fixed prices and clear appointments.",
+    "skip": "Skip to content",
+    "nav.services": "Services",
+    "nav.prices": "Prices",
+    "nav.jobs": "Work",
+    "nav.contact": "Contact",
+    "hero.eyebrow": "Electrical trade · Leipzig since 1998",
+    "hero.title": "Power, light, <em>safety.</em>",
+    "hero.lede": "Installation, repair and emergency call in Leipzig and nearby. Fixed price before the work, an appointment on the phone.",
+    "hero.cta": "Call the emergency line",
+    "hero.prices": "See the prices",
+    "sos.title": "Emergency call",
+    "sos.note": "Weekends and evenings · call-out 49 €, then 69 € per hour",
+    "services.eyebrow": "Services",
+    "services.title": "What we do.",
+    "services.lede": "From a loose cable to a new charger. We work in old buildings, new builds and shops.",
+    "services.1": "Sockets and cables",
+    "services.1p": "New cables, extra sockets, replace an old outlet.",
+    "services.2": "Light and lamps",
+    "services.2p": "Ceiling lights, spots, outside light and dimmable switches.",
+    "services.3": "Fuse boards",
+    "services.3p": "Check, tidy, RCD protection and new breakers.",
+    "services.4": "EV chargers",
+    "services.4p": "Wallbox for home and yard, registered with the grid operator.",
+    "services.5": "Smoke alarms",
+    "services.5p": "Fitting and yearly check, also for rented flats.",
+    "services.6": "Bath and kitchen",
+    "services.6p": "Connections for cooker, dishwasher and washing machine.",
+    "prices.eyebrow": "Prices",
+    "prices.title": "Fixed prices, said before.",
+    "prices.lede": "Materials at purchase price. The call-out is on the invoice.",
+    "prices.1": "Call-out and check",
+    "prices.2": "Fit a socket",
+    "prices.3": "Fit a ceiling light",
+    "prices.4": "New fuse board",
+    "prices.5": "Fit a smoke alarm",
+    "prices.6": "Wallbox, from",
+    "prices.note": "All prices include VAT. Materials extra. Demo prices.",
+    "jobs.eyebrow": "Work",
+    "jobs.title": "From last week.",
+    "jobs.lede": "Four jobs, four photos. No stock images.",
+    "jobs.1": "Old building, Plagwitz: new cables in the hall",
+    "jobs.2": "Shop, Südvorstadt: light and counter",
+    "jobs.3": "Terraced house, Grünau: fuse board",
+    "jobs.4": "Yard, Connewitz: wallbox and meter",
+    "reviews.eyebrow": "Feedback",
+    "reviews.title": "Three voices.",
+    "reviews.1": "Saturday evening, no light in the bathroom. By ten it was back. Price as said on the phone.",
+    "reviews.1n": "Ms K., Schleußig",
+    "reviews.2": "The board was a mess. Now everything is labelled and the RCD holds.",
+    "reviews.2n": "Mr B., Plagwitz",
+    "reviews.3": "Wallbox ordered, registered, fitted. One week, one contact.",
+    "reviews.3n": "The R. family, Connewitz",
+    "contact.eyebrow": "Contact",
+    "contact.title": "Write to us.",
+    "contact.lede": "For appointments and quotes. For emergencies please call; nobody reads the form at night.",
+    "form.name": "Your name",
+    "form.phone": "Phone",
+    "form.email": "Email",
+    "form.message": "What needs doing?",
+    "form.send": "Send request",
+    "form.privacy": "Demo form: nothing is sent.",
+    "contact.hoursTitle": "Reachable",
+    "contact.hours": "Mon–Fri 7:00–17:00 · emergency by arrangement",
+    "contact.addressTitle": "Workshop",
+    "contact.address": "Karl-Heine-Straße 44, 04229 Leipzig",
+    "foot.phone": "0341 555 02 44",
+    "foot.end": "A demo page by Uplift. Not a real business, no real jobs.",
+    "demo.lang": "Language"
+  }
+}
+</script>
+<script src="../demos.js?v=1.4.0" defer></script>
+</head>
+<body class="has-demo-bar">
+<a class="sr-only" href="#main" data-copy="skip">Zum Inhalt springen</a>
+<header class="wrap">
+  <div class="top">
+    <a class="brand" href="#main"><i aria-hidden="true"></i>Elektro Meyer</a>
+    <nav aria-label="Elektro Meyer">
+      <a href="#services" data-copy="nav.services">Leistungen</a>
+      <a href="#prices" data-copy="nav.prices">Preise</a>
+      <a href="#jobs" data-copy="nav.jobs">Arbeiten</a>
+      <a href="#contact" data-copy="nav.contact">Kontakt</a>
+    </nav>
+    <div class="top__side">
+      <div class="lang" role="group" aria-label="Sprache" data-copy-attr="aria-label:demo.lang">
+        <button type="button" data-lang="de" aria-pressed="true" aria-label="Deutsch"><span>DE</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" aria-label="English"><span>EN</span></button>
+      </div>
+      <a class="call" href="tel:+493415550244">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M6.5 4h3l1.5 4-2 1.5a12 12 0 0 0 5.5 5.5L16 13l4 1.5v3a2 2 0 0 1-2 2A15 15 0 0 1 4.5 6a2 2 0 0 1 2-2Z"></path></svg>
+        <span>0341 555 02 44</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="wrap hero">
+    <div>
+      <p class="eyebrow" data-copy="hero.eyebrow">Elektrohandwerk · Leipzig seit 1998</p>
+      <h1 data-copy-html="hero.title">Strom, Licht, <em>Sicherheit.</em></h1>
+      <p class="lede" data-copy="hero.lede">Installation, Reparatur und Notdienst in Leipzig und Umgebung. Festpreis vor der Arbeit, Termin am Telefon.</p>
+      <div class="row">
+        <a class="btn" href="tel:+493415550244" data-copy="hero.cta">Notdienst anrufen</a>
+        <a class="btn btn--line" href="#prices" data-copy="hero.prices">Preise ansehen</a>
+      </div>
+    </div>
+    <aside class="sos" aria-labelledby="sos-title">
+      <h2 id="sos-title" data-copy="sos.title">Notdienst</h2>
+      <a href="tel:+493415550244">0341 555 02 44</a>
+      <p data-copy="sos.note">Wochenende und Abend · Anfahrt 49 €, danach 69 € pro Stunde</p>
+    </aside>
+  </section>
+
+  <section class="wrap block" id="services">
+    <div class="head">
+      <p class="eyebrow" data-copy="services.eyebrow">Leistungen</p>
+      <h2 data-copy="services.title">Was wir machen.</h2>
+      <p data-copy="services.lede">Vom losen Kabel bis zur neuen Ladesäule. Wir arbeiten in Altbau, Neubau und Laden.</p>
+    </div>
+    <div class="services">
+      <article class="service">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"></rect><circle cx="9" cy="10" r="1.5"></circle><circle cx="15" cy="10" r="1.5"></circle><path d="M9 15h6"></path></svg>
+        <h3 data-copy="services.1">Steckdosen und Leitungen</h3><p data-copy="services.1p">Neue Leitungen, zusätzliche Steckdosen, alte Dose erneuern.</p>
+      </article>
+      <article class="service">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M9 18h6M10 21h4"></path><path d="M12 3a6 6 0 0 0-3 11v2h6v-2a6 6 0 0 0-3-11Z"></path></svg>
+        <h3 data-copy="services.2">Licht und Lampen</h3><p data-copy="services.2p">Deckenlampen, Spots, Außenlicht und dimmbare Schalter.</p>
+      </article>
+      <article class="service">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M8 7h8M8 11h8M8 15h8M8 19h8"></path></svg>
+        <h3 data-copy="services.3">Sicherungskasten</h3><p data-copy="services.3p">Prüfen, aufräumen, FI-Schutz und neue Automaten.</p>
+      </article>
+      <article class="service">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"></rect><path d="M12 8v4l2 2"></path></svg>
+        <h3 data-copy="services.4">E-Ladesäulen</h3><p data-copy="services.4p">Wallbox für Haus und Hof, mit Anmeldung beim Netzbetreiber.</p>
+      </article>
+      <article class="service">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v4M12 16h.01"></path></svg>
+        <h3 data-copy="services.5">Rauchmelder</h3><p data-copy="services.5p">Montage und jährliche Prüfung, auch für Mietwohnungen.</p>
+      </article>
+      <article class="service">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 20V9l8-5 8 5v11"></path><path d="M9 20v-6h6v6"></path></svg>
+        <h3 data-copy="services.6">Bad und Küche</h3><p data-copy="services.6p">Anschlüsse für Herd, Spülmaschine und Waschmaschine.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="wrap block" id="prices">
+    <div class="head">
+      <p class="eyebrow" data-copy="prices.eyebrow">Preise</p>
+      <h2 data-copy="prices.title">Feste Preise, vorher gesagt.</h2>
+      <p data-copy="prices.lede">Material rechnen wir zum Einkaufspreis ab. Die Anfahrt steht auf der Rechnung.</p>
+    </div>
+    <div class="prices">
+      <div><span data-copy="prices.1">Anfahrt und Prüfung</span><span>49 €</span></div>
+      <div><span data-copy="prices.2">Steckdose setzen</span><span>65 €</span></div>
+      <div><span data-copy="prices.3">Deckenlampe montieren</span><span>45 €</span></div>
+      <div><span data-copy="prices.4">Sicherungskasten erneuern</span><span>240 €</span></div>
+      <div><span data-copy="prices.5">Rauchmelder montieren</span><span>55 €</span></div>
+      <div><span data-copy="prices.6">Wallbox, ab</span><span>850 €</span></div>
+    </div>
+    <p class="prices__note" data-copy="prices.note">Alle Preise inklusive Mehrwertsteuer. Material kommt dazu. Demo-Preise.</p>
+  </section>
+
+  <section class="wrap block" id="jobs">
+    <div class="head">
+      <p class="eyebrow" data-copy="jobs.eyebrow">Arbeiten</p>
+      <h2 data-copy="jobs.title">Aus der letzten Woche.</h2>
+      <p data-copy="jobs.lede">Vier Baustellen, vier Fotos. Keine Stockbilder.</p>
+    </div>
+    <div class="jobs">
+      <figure class="job">
+        <svg viewBox="0 0 240 160" role="img" aria-label="Neue Leitungen in einem Altbauflur"><rect width="240" height="160" fill="#1a3142"></rect><path d="M0 120h240M40 0v160M200 0v160" stroke="#25455b" stroke-width="2"></path><path d="M60 30v90h50" stroke="#f4c65a" stroke-width="3" fill="none"></path><rect x="105" y="108" width="26" height="34" fill="#0f1d27"></rect><circle cx="118" cy="124" r="2" fill="#f4c65a"></circle></svg>
+        <figcaption data-copy="jobs.1">Altbau, Plagwitz: neue Leitungen im Flur</figcaption>
+      </figure>
+      <figure class="job">
+        <svg viewBox="0 0 240 160" role="img" aria-label="Licht über einer Ladentheke"><rect width="240" height="160" fill="#1a3142"></rect><path d="M0 118h240" stroke="#25455b" stroke-width="2"></path><circle cx="80" cy="34" r="12" fill="#f4c65a"></circle><circle cx="160" cy="34" r="12" fill="#f4c65a"></circle><path d="M80 46v20M160 46v20" stroke="#f4c65a" stroke-width="2"></path><rect x="50" y="100" width="140" height="18" fill="#0f1d27"></rect></svg>
+        <figcaption data-copy="jobs.2">Laden, Südvorstadt: Licht und Theke</figcaption>
+      </figure>
+      <figure class="job">
+        <svg viewBox="0 0 240 160" role="img" aria-label="Ein aufgeräumter Sicherungskasten"><rect width="240" height="160" fill="#1a3142"></rect><rect x="70" y="24" width="100" height="112" rx="4" fill="#0f1d27" stroke="#25455b"></rect><path d="M84 44h72M84 62h72M84 80h72M84 98h72" stroke="#f4c65a" stroke-width="3"></path><path d="M84 116h44" stroke="#7f97a7" stroke-width="3"></path></svg>
+        <figcaption data-copy="jobs.3">Reihenhaus, Grünau: Sicherungskasten</figcaption>
+      </figure>
+      <figure class="job">
+        <svg viewBox="0 0 240 160" role="img" aria-label="Eine Wallbox an einer Hofmauer"><rect width="240" height="160" fill="#1a3142"></rect><rect x="30" y="30" width="180" height="90" fill="#20384a"></rect><rect x="92" y="58" width="40" height="52" rx="6" fill="#0f1d27" stroke="#f4c65a" stroke-width="2"></rect><path d="M112 110v18a22 22 0 0 0 22 22" stroke="#f4c65a" stroke-width="3" fill="none"></path></svg>
+        <figcaption data-copy="jobs.4">Hof, Connewitz: Wallbox und Zähler</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="wrap block" id="reviews">
+    <div class="head">
+      <p class="eyebrow" data-copy="reviews.eyebrow">Rückmeldungen</p>
+      <h2 data-copy="reviews.title">Drei Stimmen.</h2>
+    </div>
+    <div class="reviews">
+      <blockquote class="review"><p data-copy="reviews.1">Samstagabend, kein Licht im Bad. Um zehn war alles wieder da. Preis wie am Telefon gesagt.</p><footer data-copy="reviews.1n">Frau K., Schleußig</footer></blockquote>
+      <blockquote class="review"><p data-copy="reviews.2">Der Kasten war ein Durcheinander. Jetzt ist alles beschriftet und der FI hält.</p><footer data-copy="reviews.2n">Herr B., Plagwitz</footer></blockquote>
+      <blockquote class="review"><p data-copy="reviews.3">Wallbox bestellt, angemeldet, montiert. Eine Woche, ein Ansprechpartner.</p><footer data-copy="reviews.3n">Familie R., Connewitz</footer></blockquote>
+    </div>
+  </section>
+
+  <section class="wrap block" id="contact">
+    <div class="head">
+      <p class="eyebrow" data-copy="contact.eyebrow">Kontakt</p>
+      <h2 data-copy="contact.title">Schreiben Sie uns.</h2>
+      <p data-copy="contact.lede">Für Termine und Angebote. Notfälle bitte anrufen; das Formular liest niemand nachts.</p>
+    </div>
+    <div class="contact">
+      <form class="demo-form" data-demo-form novalidate>
+        <label for="m-name" data-copy="form.name">Ihr Name</label>
+        <input id="m-name" name="name" autocomplete="name" required>
+        <label for="m-phone" data-copy="form.phone">Telefon</label>
+        <input id="m-phone" name="phone" type="tel" autocomplete="tel">
+        <label for="m-email" data-copy="form.email">E-Mail</label>
+        <input id="m-email" name="email" type="email" autocomplete="email">
+        <label for="m-msg" data-copy="form.message">Was ist zu tun?</label>
+        <textarea id="m-msg" name="message" rows="4"></textarea>
+        <button type="submit"><span data-copy="form.send">Anfrage senden</span></button>
+        <p class="demo-form__msg" data-form-msg role="status" hidden></p>
+        <p class="demo-form__note" data-copy="form.privacy">Demo-Formular: Es wird nichts gesendet.</p>
+      </form>
+      <div class="contact__side">
+        <div><h3 data-copy="contact.hoursTitle">Erreichbar</h3><p data-copy="contact.hours">Mo–Fr 7:00–17:00 · Notdienst nach Absprache</p></div>
+        <div><h3 data-copy="contact.addressTitle">Werkstatt</h3><p data-copy="contact.address">Karl-Heine-Straße 44, 04229 Leipzig</p></div>
+        <div><h3 data-copy="sos.title">Notdienst</h3><p><a href="tel:+493415550244" style="min-height:44px;display:inline-flex;align-items:center;color:inherit">0341 555 02 44</a></p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap site">
+  <div class="foot">
+    <p>Elektro Meyer · Karl-Heine-Straße 44 · 04229 Leipzig</p>
+    <p><a href="tel:+493415550244" data-copy="foot.phone">0341 555 02 44</a></p>
+    <p data-copy="contact.hours">Mo–Fr 7:00–17:00 · Notdienst nach Absprache</p>
+  </div>
+  <p class="foot__end" data-copy="foot.end">Demo-Seite von Uplift. Kein echter Betrieb, keine echten Aufträge.</p>
+</footer>
+
+<div class="demo-bar">
+  <span class="demo-bar__mark"><span class="demo-bar__dot" aria-hidden="true"></span><span data-copy="bar.demo">Eine Demo von Uplift</span></span>
+  <a href="../../index.html"><span data-copy="bar.cta">Eigene Seite bauen</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+</div>
+</body>
+</html>
