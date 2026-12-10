@@ -1,43 +1,56 @@
-// Uplift — the one seam for the next piece.
-//
-// TODAY: returns the demo page that ships with the site, so the whole result
-// flow can be built, tested and shown before the model exists.
-//
-// NEXT VERSION: this is the only function to change. Call the AI service with
-// the audited page (the audit findings and the original HTML), ask for one new
-// HTML page, and return that HTML string instead of the demo. The server will
-// hold the key; the browser never sees it. Keep the return shape the same so
-// the result screen keeps working.
-//
-// TODO(next piece): call the AI, pass { url, audit, html } and return the new
-// page HTML. No model and no key are used in this version on purpose.
+// Uplift — the browser side of the upgrade. The model key, if there is one,
+// lives only in the Supabase function. This file sends a page address and gets
+// back a finished page. Nothing else.
+import { UPGRADE_ENDPOINT, VERSION } from "../assets/js/config.js?v=1.1.0";
 
-const DEMO_URL = new URL("../demo/sample-upgrade.html", import.meta.url);
-export const UPGRADE_VERSION = "1.0.4";
+export class UpgradeError extends Error {}
 
 /**
  * Build a better version of a page.
- * @param {{url?: string, audit?: object|null, html?: string|null}} input
- * @returns {Promise<{html: string, mode: "demo", sourceUrl: string, auditScore: number|null, note: string}>}
+ * @param {{url?: string, html?: string|null, signal?: AbortSignal}} input
+ * @returns {Promise<{html: string, beforeHtml: string, changes: {what: string, why: string}[],
+ *   scoreBefore: number, scoreAfter: number, engine: "model"|"rules", engineDetail: string, version: string}>}
  */
-export async function generateUpgrade(input = {}) {
-  const { url = "", audit = null } = input;
-
-  // TODO(next piece): replace this fetch with the AI call and its response HTML.
-  const response = await fetch(`${DEMO_URL.href}?v=${UPGRADE_VERSION}`, {
-    headers: { accept: "text/html" },
-    credentials: "omit",
-  });
-  if (!response.ok) {
-    throw new Error("The demo upgrade could not load. Check the connection and try again.");
+export async function generateUpgrade({ url = "", html = "", signal } = {}) {
+  if (!url && !html) {
+    throw new UpgradeError("We need the address of a page first.");
   }
-  const html = await response.text();
+
+  let response;
+  try {
+    response = await fetch(UPGRADE_ENDPOINT, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ url, html: html || undefined }),
+      signal,
+      credentials: "omit",
+    });
+  } catch (error) {
+    if (error?.name === "AbortError") throw error;
+    throw new UpgradeError("We could not reach the upgrade service. Check your connection and try again.");
+  }
+
+  let payload = null;
+  try {
+    payload = await response.json();
+  } catch {
+    payload = null;
+  }
+
+  if (!response.ok || !payload?.ok || typeof payload.html !== "string" || !payload.html) {
+    throw new UpgradeError(
+      payload?.error?.message || "The upgrade did not finish. Try again in a minute.",
+    );
+  }
 
   return {
-    html,
-    mode: "demo",
-    sourceUrl: url,
-    auditScore: typeof audit?.score === "number" ? audit.score : null,
-    note: "This is the demo upgrade. The live upgrade for your site comes next.",
+    html: payload.html,
+    beforeHtml: typeof payload.beforeHtml === "string" ? payload.beforeHtml : "",
+    changes: Array.isArray(payload.changes) ? payload.changes : [],
+    scoreBefore: Number(payload.scoreBefore) || 0,
+    scoreAfter: Number(payload.scoreAfter) || 0,
+    engine: payload.engine === "model" ? "model" : "rules",
+    engineDetail: payload.engineDetail || payload.engine || "rules",
+    version: payload.version || VERSION,
   };
 }

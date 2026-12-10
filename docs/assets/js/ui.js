@@ -1,5 +1,5 @@
 // Uplift — shared UI: theme, reveal, waitlist, small format helpers.
-import { WAITLIST_ENDPOINT } from "./config.js?v=1.0.4";
+import { WAITLIST_ENDPOINT } from "./config.js?v=1.1.0";
 
 const THEME_KEY = "uplift:theme";
 

@@ -83,9 +83,26 @@ test("the browser bundle carries no key and no secret", async () => {
   assert.deepEqual(problems, [], `possible secret in the browser bundle: ${problems.join(", ")}`);
 });
 
-test("the upgrade seam returns the demo page and has a TODO", async () => {
+test("the bundled functions declare each name once", async () => {
+  // A duplicate top-level name is a SyntaxError in a module: the function boots
+  // and then fails on every request. This caught a real outage.
+  for (const name of ["upl-analyze", "upl-upgrade"]) {
+    const source = await readFile(path.join(root, `supabase/functions/${name}/index.ts`), "utf8");
+    const seen = new Map();
+    for (const match of source.matchAll(/^(?:async\s+)?(?:function|const|let|var|class)\s+([A-Za-z_$][\w$]*)/gm)) {
+      seen.set(match[1], (seen.get(match[1]) || 0) + 1);
+    }
+    const duplicates = [...seen].filter(([, count]) => count > 1).map(([key]) => key);
+    assert.deepEqual(duplicates, [], `${name} declares the same name twice: ${duplicates.join(", ")}`);
+  }
+});
+
+test("the upgrade seam calls the real function and keeps no demo", async () => {
   const seam = await readFile(path.join(docs, "lib/upgrade.js"), "utf8");
+  const config = await readFile(path.join(docs, "assets/js/config.js"), "utf8");
   assert.match(seam, /export async function generateUpgrade/);
-  assert.match(seam, /TODO\(next piece\)/);
-  assert.match(seam, /sample-upgrade\.html/);
+  assert.match(seam, /UPGRADE_ENDPOINT/);
+  assert.doesNotMatch(seam, /sample-upgrade\.html|TODO\(next piece\)/);
+  assert.match(config, /UPGRADE_ENDPOINT = `\$\{SUPABASE_URL\}\/functions\/v1\/upl-upgrade`/);
+  assert.ok(!/GEMINI_API_KEY|OPENAI_API_KEY|sk-[A-Za-z0-9]/.test(seam), "the seam carries no key");
 });

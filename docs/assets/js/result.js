@@ -1,6 +1,6 @@
 // Uplift — result screen. Reads the address from the URL hash, calls the
 // audit function, renders the score and the findings. No keys, no model.
-import { ANALYZE_ENDPOINT, VERSION } from "./config.js?v=1.0.4";
+import { ANALYZE_ENDPOINT, VERSION } from "./config.js?v=1.1.0";
 import {
   initTheme,
   initReveal,
@@ -9,9 +9,9 @@ import {
   formatBytes,
   formatDate,
   formatNumber,
-} from "./ui.js?v=1.0.4";
-import { initAllCompare } from "./slider.js?v=1.0.4";
-import { generateUpgrade } from "../../lib/upgrade.js?v=1.0.4";
+} from "./ui.js?v=1.1.0";
+import { initAllCompare } from "./slider.js?v=1.1.0";
+import { generateUpgrade } from "../../lib/upgrade.js?v=1.1.0";
 
 const els = {
   loading: document.querySelector("[data-loading]"),
@@ -30,11 +30,27 @@ const els = {
   clean: document.querySelector("[data-clean]"),
   checked: document.querySelector("[data-checked]"),
   announce: document.querySelector("[data-announce]"),
-  upgradeFrame: document.querySelector("[data-upgrade-frame]"),
-  upgradeNote: document.querySelector("[data-upgrade-note]"),
+  upgradeStart: document.querySelector("[data-upgrade-start]"),
+  upgradeProgress: document.querySelector("[data-upgrade-progress]"),
+  upgradeError: document.querySelector("[data-upgrade-error]"),
+  upgradeErrorMsg: document.querySelector("[data-upgrade-error-msg]"),
+  upgradeGo: document.querySelector("[data-upgrade-go]"),
+  upgradeRetry: document.querySelector("[data-upgrade-retry]"),
+  upgradeResult: document.querySelector("[data-upgrade-result]"),
+  upgradeBeforeFrame: document.querySelector("[data-upgrade-before-frame]"),
+  upgradeAfterFrame: document.querySelector("[data-upgrade-frame]"),
+  upgradeBefore: document.querySelector("[data-upgrade-before]"),
+  upgradeAfter: document.querySelector("[data-upgrade-after]"),
+  upgradeEngine: document.querySelector("[data-upgrade-engine]"),
+  upgradeChanges: document.querySelector("[data-upgrade-changes]"),
+  upgradeHost: document.querySelector("[data-upgrade-host]"),
+  upgradeCopied: document.querySelector("[data-upgrade-copied]"),
+  upgradeDownload: document.querySelector("[data-upgrade-download]"),
+  upgradeCopy: document.querySelector("[data-upgrade-copy]"),
 };
 
-const state = { url: "", data: null, controller: null, upgradeLoaded: false };
+const state = { url: "", data: null, controller: null };
+const upgrade = { data: null, loading: false, controller: null };
 const SEVERITIES = [
   { key: "high", label: "High — fix this first" },
   { key: "medium", label: "Medium — next" },
@@ -222,17 +238,104 @@ function renderFindings(findings) {
   }
 }
 
-function loadUpgrade() {
-  if (state.upgradeLoaded || !els.upgradeFrame) return;
-  state.upgradeLoaded = true;
-  generateUpgrade({ url: state.url, audit: state.data })
-    .then((upgrade) => {
-      els.upgradeFrame.srcdoc = upgrade.html;
-      if (els.upgradeNote && upgrade.note) els.upgradeNote.textContent = upgrade.note;
-    })
-    .catch(() => {
-      state.upgradeLoaded = false;
+function upgradeView(view) {
+  if (els.upgradeStart) els.upgradeStart.hidden = view !== "start";
+  if (els.upgradeProgress) els.upgradeProgress.hidden = view !== "progress";
+  if (els.upgradeError) els.upgradeError.hidden = view !== "error";
+  if (els.upgradeResult) els.upgradeResult.hidden = view !== "result";
+}
+
+function engineLine(data) {
+  if (data.engine === "model") {
+    return `Copy rewritten with a language model (${data.engineDetail || "model"}). Layout, fixes and checks by Uplift.`;
+  }
+  return "Built by Uplift's rule engine. No model, no key, nothing sent anywhere else.";
+}
+
+function renderUpgrade(data) {
+  upgrade.data = data;
+  if (els.upgradeBeforeFrame) els.upgradeBeforeFrame.srcdoc = data.beforeHtml || "";
+  if (els.upgradeAfterFrame) els.upgradeAfterFrame.srcdoc = data.html;
+  if (els.upgradeBefore) els.upgradeBefore.textContent = String(data.scoreBefore);
+  if (els.upgradeAfter) els.upgradeAfter.textContent = String(data.scoreAfter);
+  if (els.upgradeEngine) els.upgradeEngine.textContent = engineLine(data);
+  if (els.upgradeHost) els.upgradeHost.textContent = state.data?.host || hostOf(state.url);
+  if (els.upgradeCopied) els.upgradeCopied.textContent = "";
+
+  if (els.upgradeChanges) {
+    const items = data.changes.map((change) => {
+      const item = document.createElement("li");
+      const what = document.createElement("strong");
+      what.textContent = change.what;
+      const why = document.createElement("span");
+      why.textContent = change.why;
+      item.append(what, why);
+      return item;
     });
+    els.upgradeChanges.replaceChildren(...items);
+  }
+
+  upgradeView("result");
+  announce(`Better version ready. Score ${data.scoreBefore} before, ${data.scoreAfter} after. ${data.changes.length} changes.`);
+}
+
+async function startUpgrade() {
+  if (upgrade.loading) return;
+  upgrade.loading = true;
+  upgradeView("progress");
+  announce("Building the better version of your page.");
+
+  upgrade.controller?.abort();
+  const controller = new AbortController();
+  upgrade.controller = controller;
+  const timeout = window.setTimeout(() => controller.abort(), 45000);
+
+  try {
+    const data = await generateUpgrade({ url: state.url, signal: controller.signal });
+    renderUpgrade(data);
+  } catch (error) {
+    if (error?.name === "AbortError" && upgrade.controller !== controller) return;
+    const message =
+      error?.name === "AbortError"
+        ? "That took too long. The site may be slow right now."
+        : error?.message || "The upgrade did not finish. Try again in a minute.";
+    if (els.upgradeErrorMsg) els.upgradeErrorMsg.textContent = message;
+    upgradeView("error");
+    announce(message);
+  } finally {
+    window.clearTimeout(timeout);
+    if (upgrade.controller === controller) upgrade.controller = null;
+    upgrade.loading = false;
+  }
+}
+
+function downloadUpgrade() {
+  const html = upgrade.data?.html;
+  if (!html) return;
+  const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "index.html";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+  if (els.upgradeCopied) els.upgradeCopied.textContent = "Saved as index.html.";
+  announce("The new page is saved as index.html.");
+}
+
+async function copyUpgrade() {
+  const html = upgrade.data?.html;
+  if (!html) return;
+  try {
+    await navigator.clipboard.writeText(html);
+    if (els.upgradeCopied) els.upgradeCopied.textContent = "Copied. The whole page is on your clipboard.";
+    announce("The code is copied.");
+  } catch {
+    if (els.upgradeCopied) els.upgradeCopied.textContent = "Copy did not work in this browser. Use Download instead.";
+    announce("Copy did not work. Use Download instead.");
+  }
 }
 
 function render(data) {
@@ -257,13 +360,14 @@ function render(data) {
   document.title = `${data.host || hostOf(data.url)} — score ${score} · Uplift`;
   window.requestAnimationFrame(() => drawRing(score));
   announce(`Audit finished. Score ${score} out of 100. ${data.findings?.length || 0} findings.`);
-  loadUpgrade();
 }
 
 async function run(url) {
   state.url = url;
   state.data = null;
-  state.upgradeLoaded = false;
+  upgrade.controller?.abort();
+  upgrade.data = null;
+  upgradeView("start");
 
   if (els.host.length) els.host.forEach((node) => (node.textContent = hostOf(url)));
   show("loading");
@@ -316,6 +420,11 @@ function go(value) {
   if (window.location.hash !== hash) window.history.replaceState(null, "", hash);
   run(clean);
 }
+
+els.upgradeGo?.addEventListener("click", startUpgrade);
+els.upgradeRetry?.addEventListener("click", startUpgrade);
+els.upgradeDownload?.addEventListener("click", downloadUpgrade);
+els.upgradeCopy?.addEventListener("click", copyUpgrade);
 
 if (els.retry) {
   els.retry.addEventListener("click", () => run(state.url));

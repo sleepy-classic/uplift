@@ -1,7 +1,7 @@
 // Uplift — landing page.
-import { VERSION } from "./config.js?v=1.0.4";
-import { initTheme, initReveal, initWaitlist, registerServiceWorker } from "./ui.js?v=1.0.4";
-import { initAllCompare } from "./slider.js?v=1.0.4";
+import { VERSION } from "./config.js?v=1.1.0";
+import { initTheme, initReveal, initWaitlist, registerServiceWorker } from "./ui.js?v=1.1.0";
+import { initAllCompare } from "./slider.js?v=1.1.0";
 
 initTheme();
 initReveal();

@@ -9,8 +9,8 @@
 <meta name="color-scheme" content="dark light">
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%2308090b'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23e6d6b8'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/css/uplift.css?v=1.0.4">
-<link rel="stylesheet" href="assets/css/result.css?v=1.0.4">
+<link rel="stylesheet" href="assets/css/uplift.css?v=1.1.0">
+<link rel="stylesheet" href="assets/css/result.css?v=1.1.0">
 <script>
   try {
     var saved = localStorage.getItem("uplift:theme");
@@ -18,7 +18,7 @@
   } catch (e) {}
   document.documentElement.classList.add("js");
 </script>
-<script type="module" src="assets/js/result.js?v=1.0.4"></script>
+<script type="module" src="assets/js/result.js?v=1.1.0"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -75,39 +75,76 @@
         </div>
 
         <div class="result-actions section--tight">
-          <a class="btn btn--wide" href="#upgrade">See the upgrade
+          <a class="btn btn--wide" href="#upgrade">Show me the better version
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"></path></svg>
           </a>
-          <p class="result-note">Free to look. 29 EUR to download the code.</p>
+          <p class="result-note">Same words, new design. Look at it and keep the code, free.</p>
         </div>
 
         <section class="upgrade-section section--tight" id="upgrade" aria-labelledby="upgrade-title">
-          <div class="compare" data-compare>
-            <div class="compare__head reveal">
-              <p class="eyebrow">The upgrade</p>
-              <h2 class="h3" id="upgrade-title">What your page could look like</h2>
-              <p class="small muted" data-upgrade-note>This is the demo upgrade. The live upgrade for your site comes next.</p>
+          <div class="upgrade-head">
+            <p class="eyebrow">The upgrade</p>
+            <h2 class="h2" id="upgrade-title">The same page, better built</h2>
+            <p class="small muted">Uplift keeps your words, links, images and form labels, and fixes what the audit found. It builds one HTML file with its own styles.</p>
+          </div>
+
+          <div class="upgrade-start" data-upgrade-start>
+            <button class="btn btn--wide" type="button" data-upgrade-go>Show me the better version
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+            </button>
+            <p class="result-note">Runs only when you press it. About five seconds, rules only.</p>
+          </div>
+
+          <div class="upgrade-progress" data-upgrade-progress hidden role="status" aria-live="polite">
+            <div class="upgrade-progress__track" aria-hidden="true"><span></span></div>
+            <p>Building your better page. Same words, new design.</p>
+          </div>
+
+          <div class="upgrade-error" data-upgrade-error hidden role="alert">
+            <p data-upgrade-error-msg>We could not build the page just now.</p>
+            <button class="btn btn--quiet" type="button" data-upgrade-retry>Try again</button>
+          </div>
+
+          <div class="upgrade-result" data-upgrade-result hidden>
+            <div class="score-jump" aria-live="polite">
+              <p class="score-jump__row">
+                <span class="score-jump__cell"><span class="score-jump__num" data-upgrade-before>0</span><span class="score-jump__label">before</span></span>
+                <span class="score-jump__arrow" aria-hidden="true">→</span>
+                <span class="score-jump__cell score-jump__cell--after"><span class="score-jump__num" data-upgrade-after>0</span><span class="score-jump__label">after</span></span>
+              </p>
+              <p class="small muted">The same rules, run on the old page and on the new one.</p>
             </div>
-            <div class="compare__frame reveal" data-compare-frame role="slider" tabindex="0" aria-label="Before and after: a sample bakery site" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50 percent of the new page is visible">
-              <div class="compare__pane compare__pane--before">
-                <iframe src="demo/sample-before.html?v=1.0.4" title="The sample site before Uplift" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe>
+
+            <div class="compare" data-compare>
+              <div class="compare__frame" data-compare-frame role="slider" tabindex="0" aria-label="Before and after: your page" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50 percent of the new page is visible">
+                <div class="compare__pane compare__pane--before">
+                  <iframe data-upgrade-before-frame title="Your page now" sandbox="" referrerpolicy="no-referrer" tabindex="-1" aria-hidden="true" scrolling="no"></iframe>
+                </div>
+                <div class="compare__pane compare__pane--after">
+                  <iframe data-upgrade-frame title="Your page after Uplift" sandbox="" referrerpolicy="no-referrer" tabindex="-1" aria-hidden="true" scrolling="no"></iframe>
+                </div>
+                <div class="compare__divider" aria-hidden="true">
+                  <span class="compare__handle" data-compare-handle>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 6 4 12l5 6M15 6l5 6-5 6"></path></svg>
+                  </span>
+                </div>
+                <span class="compare__tag compare__tag--before">Before</span>
+                <span class="compare__tag compare__tag--after">After</span>
               </div>
-              <div class="compare__pane compare__pane--after">
-                <iframe data-upgrade-frame src="demo/sample-upgrade.html?v=1.0.4" title="The sample site after Uplift" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no" sandbox=""></iframe>
-              </div>
-              <div class="compare__divider" aria-hidden="true">
-                <span class="compare__handle" data-compare-handle>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 6 4 12l5 6M15 6l5 6-5 6"></path></svg>
-                </span>
-              </div>
-              <span class="compare__tag compare__tag--before">Before</span>
-              <span class="compare__tag compare__tag--after">After</span>
+              <p class="compare__hint"><span class="compare__drag">Drag to compare</span><span>Left is your page now. Right is the new one.</span></p>
             </div>
-            <p class="compare__hint"><span class="compare__drag">Drag to compare</span><span>Demo: Bäckerei Sommer, Leipzig</span></p>
-            <div class="upgrade-note">
-              <strong>Live upgrade coming next.</strong>
-              <span>For now this is one demo page. In the next version, Uplift rebuilds your page with your words, then you pay only if you want the code.</span>
+
+            <p class="upgrade-engine small muted" data-upgrade-engine></p>
+
+            <h3 class="h3">What changed</h3>
+            <ul class="changes" data-upgrade-changes></ul>
+
+            <div class="upgrade-actions">
+              <button class="btn btn--wide" type="button" data-upgrade-download>Download the code</button>
+              <button class="btn btn--quiet" type="button" data-upgrade-copy>Copy the code</button>
+              <p class="small muted" data-upgrade-copied role="status" aria-live="polite"></p>
             </div>
+            <p class="result-note">One file, no scripts, no trackers. Open it in any browser, or give it to your web person.</p>
           </div>
         </section>
 
@@ -166,7 +203,7 @@
         <a href="datenschutz.html">Datenschutz</a>
       </nav>
       <div class="site-footer__legal">
-        <span>© 2026 Uplift. Demo version <span data-version>1.0.4</span>.</span>
+        <span>© 2026 Uplift. Demo version <span data-version>1.1.0</span>.</span>
       </div>
     </div>
   </footer>

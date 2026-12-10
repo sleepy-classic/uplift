@@ -136,18 +136,94 @@
 }
 .clean-state svg { width: 26px; height: 26px; color: var(--ok); }
 
-.upgrade-section { scroll-margin-top: var(--s-5); }
-.upgrade-note {
+.upgrade-section { scroll-margin-top: var(--s-5); display: grid; gap: var(--s-5); }
+.upgrade-head { display: grid; gap: var(--s-2); }
+.upgrade-head .h2 { max-width: 24ch; }
+
+.upgrade-start { display: grid; gap: var(--s-3); }
+
+.upgrade-progress {
   display: grid;
-  gap: var(--s-2);
-  padding: var(--s-4);
-  border-left: 2px solid var(--accent);
-  background: var(--glass);
-  border-radius: 0 var(--r-sm) var(--r-sm) 0;
-  font-size: var(--t-small);
-  color: var(--text-2);
+  gap: var(--s-3);
+  padding: var(--s-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: linear-gradient(180deg, var(--glass-hi), var(--glass));
 }
-.upgrade-note strong { color: var(--text); font-weight: 600; }
+.upgrade-progress p { font-size: var(--t-small); color: var(--text-2); }
+.upgrade-progress__track {
+  height: 2px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--line);
+}
+.upgrade-progress__track span {
+  display: block;
+  width: 38%;
+  height: 100%;
+  background: var(--accent);
+  animation: uplift-progress 1.6s ease-in-out infinite;
+}
+@keyframes uplift-progress {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(280%); }
+}
+
+.upgrade-error {
+  display: grid;
+  gap: var(--s-4);
+  justify-items: start;
+  padding: var(--s-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--glass);
+}
+.upgrade-error p { font-size: var(--t-small); color: var(--text-2); }
+
+.upgrade-result { display: grid; gap: var(--s-6); }
+.score-jump { display: grid; gap: 4px; }
+.score-jump__row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 12vw, 3.4rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.score-jump__cell { display: inline-flex; align-items: baseline; gap: 6px; color: var(--text-3); }
+.score-jump__cell--after { color: var(--accent); }
+.score-jump__num { font-variant-numeric: tabular-nums; }
+.score-jump__label {
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.score-jump__arrow { color: var(--text-3); font-size: 0.6em; }
+
+.upgrade-engine { max-width: 44ch; }
+
+.changes { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.changes li {
+  display: grid;
+  gap: 3px;
+  padding: var(--s-3) 0;
+  border-top: 1px solid var(--line);
+}
+.changes li:first-child { border-top: 0; padding-top: 0; }
+.changes strong { font-weight: 600; font-size: var(--t-body); letter-spacing: -0.01em; }
+.changes span { font-size: var(--t-small); color: var(--text-2); }
+
+.upgrade-actions { display: grid; gap: var(--s-3); }
+.upgrade-actions [data-upgrade-copied]:empty { display: none; }
+
+/* Real pages in the slider are taller than the demo frames. */
+/* The chips would sit over the page content here; the caption says it instead. */
+.upgrade-section .compare__tag { display: none; }
+.upgrade-section .compare__frame { aspect-ratio: 9 / 14; max-height: 70svh; }
+.upgrade-section .compare__frame:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 /* Loading */
 .result-loading { display: grid; gap: var(--s-5); padding-block: var(--s-7); justify-items: center; text-align: center; }
@@ -189,4 +265,15 @@
   .findings { grid-template-columns: minmax(0, 1fr); max-width: 760px; margin-inline: auto; }
   .finding { padding: var(--s-5); }
   .result-actions { max-width: 560px; margin-inline: auto; }
+  .upgrade-head { max-width: 60ch; }
+  .upgrade-actions { grid-template-columns: 1fr auto; align-items: center; }
+  .upgrade-actions .btn--wide { width: auto; justify-self: start; }
+  /* The head sits above the slider now: one column, still phone-like. */
+  .upgrade-section .compare { grid-template-columns: minmax(0, 1fr); max-width: 540px; }
+  .upgrade-section .compare__frame { aspect-ratio: 4 / 5; max-height: 640px; }
+  .upgrade-section .compare__hint { grid-column: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .upgrade-progress__track span { animation: none; width: 100%; }
 }

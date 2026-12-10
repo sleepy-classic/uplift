@@ -1,7 +1,7 @@
 // Uplift service worker. Version the cache, skip waiting, delete old caches.
 // A new deploy must never leave an old screen on the phone.
 
-const VERSION = "1.0.4";
+const VERSION = "1.1.0";
 const CACHE = `uplift-${VERSION}`;
 const CACHE_PREFIX = "uplift-";
 
@@ -11,16 +11,16 @@ const PRECACHE = [
   "./result.html",
   "./impressum.html",
   "./datenschutz.html",
-  "./assets/css/uplift.css?v=1.0.4",
-  "./assets/css/result.css?v=1.0.4",
-  "./assets/js/config.js?v=1.0.4",
-  "./assets/js/ui.js?v=1.0.4",
-  "./assets/js/slider.js?v=1.0.4",
-  "./assets/js/app.js?v=1.0.4",
-  "./assets/js/result.js?v=1.0.4",
-  "./lib/upgrade.js?v=1.0.4",
-  "./demo/sample-before.html?v=1.0.4",
-  "./demo/sample-upgrade.html?v=1.0.4",
+  "./assets/css/uplift.css?v=1.1.0",
+  "./assets/css/result.css?v=1.1.0",
+  "./assets/js/config.js?v=1.1.0",
+  "./assets/js/ui.js?v=1.1.0",
+  "./assets/js/slider.js?v=1.1.0",
+  "./assets/js/app.js?v=1.1.0",
+  "./assets/js/result.js?v=1.1.0",
+  "./lib/upgrade.js?v=1.1.0",
+  "./demo/sample-before.html?v=1.1.0",
+  "./demo/sample-upgrade.html?v=1.1.0",
 ];
 
 self.addEventListener("install", (event) => {
