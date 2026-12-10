@@ -1,5 +1,6 @@
 // Uplift — before/after slider. Direct manipulation with Pointer Events.
 // The split follows the finger 1:1, works with a mouse, a finger and a keyboard.
+import { t } from "./i18n.js?v=1.2.0";
 
 export function initCompare(root) {
   if (!root) return;
@@ -11,7 +12,7 @@ export function initCompare(root) {
     const value = Math.max(0, Math.min(100, percent));
     frame.style.setProperty("--split", `${value}%`);
     frame.setAttribute("aria-valuenow", String(Math.round(value)));
-    frame.setAttribute("aria-valuetext", `${Math.round(value)} percent of the new page is visible`);
+    frame.setAttribute("aria-valuetext", t("compare.value").replace("%d", String(Math.round(value))));
   };
 
   const fromPointer = (event) => {
@@ -22,6 +23,7 @@ export function initCompare(root) {
 
   frame.addEventListener("pointerdown", (event) => {
     if (event.button !== undefined && event.button !== 0) return;
+    frame.classList.add("is-touched");
     dragging = true;
     frame.classList.add("is-dragging");
     try {

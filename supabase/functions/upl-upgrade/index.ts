@@ -1260,7 +1260,7 @@ function renderUpgrade(plan, page, options = {}) {
 <meta name="description" content="${escapeHtml(description)}">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<meta name="generator" content="Uplift ${escapeHtml(options.version || "1.1.0")}">
+<meta name="generator" content="Uplift ${escapeHtml(options.version || "1.2.0")}">
 <style>${PAGE_CSS}</style>
 </head>
 <body>
@@ -1283,54 +1283,63 @@ function buildChanges(page, before, after, options = {}) {
 
   if (beforeIds.has("title-missing") || beforeIds.has("title-short") || beforeIds.has("title-long")) {
     changes.push({
+      id: "title",
       what: `New page title: ${after.metrics.title}`,
       why: "It shows in the tab and in search results, and it names the page in plain words.",
     });
   }
   if (beforeIds.has("description-missing") || beforeIds.has("description-short") || beforeIds.has("description-long")) {
     changes.push({
+      id: "description",
       what: `New meta description of ${after.metrics.descriptionLength} characters`,
       why: "Search engines show this line under the link, so people know what they will find.",
     });
   }
   if (beforeIds.has("viewport-missing") || beforeIds.has("viewport-fixed")) {
     changes.push({
+      id: "viewport",
       what: "A phone-first layout",
       why: "The page fits the screen, so nobody needs to pinch or scroll sideways.",
     });
   }
   if (beforeIds.has("lang-missing")) {
     changes.push({
+      id: "lang",
       what: `The page now says its language (${page.lang})`,
       why: "Screen readers use the right voice and search engines know the market.",
     });
   }
   if (beforeIds.has("h1-missing") || beforeIds.has("h1-multiple")) {
     changes.push({
+      id: "h1",
       what: "One clear main heading",
       why: "Visitors see what the page is about in one look, and the page has one topic for search.",
     });
   }
   if (beforeIds.has("headings-skip")) {
     changes.push({
+      id: "headings",
       what: "Headings in a clean order",
       why: "Screen readers can follow the outline without jumps.",
     });
   }
   if (beforeIds.has("images-no-alt")) {
     changes.push({
+      id: "alt",
       what: `Alt text on ${after.metrics.images} ${after.metrics.images === 1 ? "image" : "images"}`,
       why: "People who cannot see the pictures hear what they show.",
     });
   }
   if (beforeIds.has("inputs-no-label")) {
     changes.push({
+      id: "labels",
       what: `Labels on ${page.fields.length} form ${page.fields.length === 1 ? "field" : "fields"}`,
       why: "Everyone can tell what to type, with a screen reader or by voice.",
     });
   }
   if (page.scriptTags > 0) {
     changes.push({
+      id: "scripts",
       what: "No scripts and no trackers",
       why: "The new page is one HTML file with inline CSS. It starts fast and runs no code.",
     });
@@ -1341,6 +1350,7 @@ function buildChanges(page, before, after, options = {}) {
 
   if (options.engine === "model") {
     changes.push({
+      id: "model",
       what: "Copy rewritten with a language model",
       why: "The words are shorter and easier to read, and they keep the meaning of your page.",
     });
@@ -1353,11 +1363,13 @@ function buildChanges(page, before, after, options = {}) {
     imagesKept ? `${imagesKept} ${imagesKept === 1 ? "image" : "images"}` : "",
   ].filter(Boolean);
   changes.push({
+    id: "kept",
     what: kept.length ? `Your words, ${kept.join(" and ")} kept` : "Your words kept",
     why: "Uplift changes the design. It does not invent offers, prices or opening hours.",
   });
 
   changes.push({
+    id: "contrast",
     what: "Readable contrast and 44 px tap targets",
     why: "Text is easy to read in daylight, and every link and button is easy to hit with a thumb.",
   });
@@ -1368,7 +1380,7 @@ function buildChanges(page, before, after, options = {}) {
 /**
  * Full report: old score, new page, new score, and the changes.
  */
-function buildUpgradeReport({ html, url = "", finalUrl = "", plan = null, engine = "rules", version = "1.1.0" }) {
+function buildUpgradeReport({ html, url = "", finalUrl = "", plan = null, engine = "rules", version = "1.2.0" }) {
   const page = extractPage(html, url, finalUrl);
   const rulesPlan = buildRulesPlan(page);
   const usedPlan = plan ? planFromModel(plan, page) : rulesPlan;
@@ -1420,7 +1432,7 @@ function buildBeforePreview(html, finalUrl) {
 const CACHE_TTL_MS = 10 * 60 * 1000;
 const CACHE_MAX_ENTRIES = 24;
 const MODEL_TIMEOUT_MS = 20_000;
-const VERSION = "1.1.0";
+const VERSION = "1.2.0";
 
 const CORS = {
   "access-control-allow-origin": "*",

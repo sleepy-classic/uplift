@@ -1,30 +1,40 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-design="quiet">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Uplift — Paste your site. Get a better one.</title>
-<meta name="description" content="Uplift reads your website, shows what is wrong in plain English, and rebuilds it with the same words and a new design. Free to look, free to download while we are in beta.">
+<title data-i18n="meta.title">Uplift — Paste your site. Get a better one.</title>
+<meta name="description" content="Uplift reads your website, shows what is wrong in plain English, and rebuilds it with the same words and a new design. Free to look, free to download while we are in beta." data-i18n-attr="content:meta.description">
 <meta name="theme-color" content="#08090b">
 <meta name="color-scheme" content="dark light">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%2308090b'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23e6d6b8'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/css/uplift.css?v=1.1.0">
+<link rel="stylesheet" href="assets/css/uplift.css?v=1.2.0">
 <script>
   try {
     var saved = localStorage.getItem("uplift:theme");
     if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+    var design = localStorage.getItem("uplift:design");
+    if (design) document.documentElement.dataset.design = design;
+    var lang = new URLSearchParams(location.search).get("lang") || localStorage.getItem("uplift:lang");
+    if (lang === "de" || lang === "en") document.documentElement.lang = lang;
   } catch (e) {}
   document.documentElement.classList.add("js");
 </script>
-<script type="module" src="assets/js/app.js?v=1.1.0"></script>
+<script type="module" src="assets/js/app.js?v=1.2.0"></script>
 </head>
 <body>
-<a class="skip-link" href="#main">Skip to content</a>
+<a class="skip-link" href="#main" data-i18n="a11y.skip">Skip to content</a>
+<div class="aura" aria-hidden="true"><span class="aura__one"></span><span class="aura__two"></span><span class="aura__three"></span></div>
+<div class="progress" data-progress hidden aria-hidden="true"><span></span></div>
 <div class="page">
   <header class="site-header">
     <div class="wrap site-header__inner">
-      <a class="wordmark" href="./" aria-label="Uplift, home"><span class="wordmark__mark" aria-hidden="true"></span>Uplift</a>
+      <a class="wordmark" href="./" aria-label="Uplift, home" data-i18n-attr="aria-label:a11y.home"><span class="wordmark__mark" aria-hidden="true"></span>Uplift</a>
       <div class="header-actions">
+        <div class="lang-switch" role="group" aria-label="Language" data-i18n-attr="aria-label:lang.label">
+          <button type="button" data-lang-switch="en" aria-pressed="true" aria-label="English" data-i18n-attr="aria-label:lang.en">EN</button>
+          <button type="button" data-lang-switch="de" aria-pressed="false" aria-label="German" data-i18n-attr="aria-label:lang.de">DE</button>
+        </div>
         <button class="icon-btn" type="button" data-theme-toggle aria-label="Use the light theme" aria-pressed="false">
           <svg class="icon-btn__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
           <svg class="icon-btn__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z"></path></svg>
@@ -35,89 +45,128 @@
 
   <main id="main">
     <section class="hero">
-      <div class="wrap hero__inner">
-        <p class="eyebrow">Website audit · for small shops</p>
-        <h1>Paste your site.<br>Get a <em>better</em> one.</h1>
-        <p class="hero__sub">See what is wrong with your site in 20 seconds. Then see what it could look like.</p>
+      <div class="wrap">
+        <div class="hero__panel">
+          <div class="hero__inner">
+            <p class="eyebrow" data-i18n="hero.eyebrow">Website audit · for small shops</p>
+            <h1 data-i18n-html="hero.title">Paste your site.<br>Get a <em>better</em> one.</h1>
+            <p class="hero__sub" data-i18n="hero.sub">See what is wrong with your site in 20 seconds. Then see what it could look like.</p>
 
-        <form class="intake" data-intake novalidate>
-          <div class="intake__shell">
-            <label class="sr-only" for="site-url">Your website address</label>
-            <input class="intake__input" id="site-url" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" placeholder="your-shop.de" required aria-describedby="intake-msg">
+            <form class="intake" data-intake novalidate>
+              <div class="intake__shell">
+                <label class="sr-only" for="site-url" data-i18n="hero.urlLabel">Your website address</label>
+                <input class="intake__input" id="site-url" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" placeholder="your-shop.de" required aria-describedby="intake-msg" data-i18n-attr="placeholder:hero.placeholder">
+              </div>
+              <button class="btn intake__btn" type="submit" data-magnetic>
+                <span data-i18n="hero.button">Audit my site</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+              </button>
+              <p class="intake__msg" id="intake-msg" data-intake-msg role="status" aria-live="polite"></p>
+            </form>
+
+            <p class="hero__note">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="3"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>
+              <span data-i18n="hero.note">Public pages only. No sign-up, no card.</span>
+            </p>
           </div>
-          <button class="btn intake__btn" type="submit">
-            Audit my site
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-          </button>
-          <p class="intake__msg" id="intake-msg" data-intake-msg role="status" aria-live="polite"></p>
-        </form>
-
-        <p class="hero__note">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="3"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>
-          Public pages only. No sign-up, no card.
-        </p>
+        </div>
       </div>
     </section>
 
     <section class="section section--edge" id="example">
       <div class="wrap compare" data-compare aria-labelledby="compare-title">
         <div class="compare__head reveal">
-          <p class="eyebrow">The upgrade</p>
-          <h2 class="h2" id="compare-title">Same shop. A calmer page.</h2>
-          <p class="lede">Drag the handle. The words stay, the design changes.</p>
+          <p class="eyebrow" data-i18n="example.eyebrow">The upgrade</p>
+          <h2 class="h2" id="compare-title" data-i18n="example.title">Same shop. A calmer page.</h2>
+          <p class="lede" data-i18n="example.lede">Drag the handle. The words stay, the design changes.</p>
         </div>
 
-        <div class="compare__frame reveal" data-compare-frame role="slider" tabindex="0" aria-label="Before and after: a sample bakery site" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50 percent of the new page is visible">
+        <div class="compare__frame reveal glass" data-compare-frame role="slider" tabindex="0" aria-label="Before and after: a sample bakery site" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50 percent of the new page is visible" data-i18n-attr="aria-label:example.aria">
           <div class="compare__pane compare__pane--before">
-            <iframe src="demo/sample-before.html?v=1.1.0" title="The sample site before Uplift" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe>
+            <iframe src="demo/sample-before.html?v=1.2.0" title="The sample site before Uplift" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe>
           </div>
           <div class="compare__pane compare__pane--after">
-            <iframe src="demo/sample-upgrade.html?v=1.1.0" title="The sample site after Uplift" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe>
+            <iframe data-demo-after src="demo/sample-upgrade.html?v=1.2.0" title="The sample site after Uplift" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe>
           </div>
           <div class="compare__divider" aria-hidden="true">
             <span class="compare__handle" data-compare-handle>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 6 4 12l5 6M15 6l5 6-5 6"></path></svg>
             </span>
           </div>
-          <span class="compare__tag compare__tag--before">Before</span>
-          <span class="compare__tag compare__tag--after">After</span>
+          <span class="compare__tag compare__tag--before" data-i18n="example.before">Before</span>
+          <span class="compare__tag compare__tag--after" data-i18n="example.after">After</span>
+          <span class="compare__nudge" data-i18n="example.hint" aria-hidden="true">Drag me</span>
         </div>
 
         <p class="compare__hint reveal">
           <span class="compare__drag">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 9 4 12l4 3M16 9l4 3-4 3"></path></svg>
-            Drag to compare
+            <span data-i18n="example.drag">Drag to compare</span>
           </span>
-          <span>Bäckerei Sommer, Leipzig — a demo</span>
+          <span data-i18n="example.demo">Bäckerei Sommer, Leipzig — a demo</span>
         </p>
-        <p class="sr-only">The sample shows a dated bakery website, and the same bakery rebuilt with large type, clear opening hours and one call to action.</p>
+        <p class="sr-only" data-i18n="example.sr">The sample shows a dated bakery website, and the same bakery rebuilt with large type, clear opening hours and one call to action.</p>
+      </div>
+    </section>
+
+    <section class="section section--tight" id="designs" aria-labelledby="designs-title">
+      <div class="wrap designs__wrap">
+        <div class="designs__head reveal">
+          <p class="eyebrow" data-i18n="designs.eyebrow">Designs</p>
+          <h2 class="h2" id="designs-title" data-i18n="designs.title">Pick a look. Watch it land.</h2>
+          <p class="lede" data-i18n="designs.lede">Four starts for your page. The demo above changes as you choose.</p>
+        </div>
+
+        <div class="designs" role="radiogroup" aria-label="Demo design" data-i18n-attr="aria-label:designs.group">
+          <button class="design-card reveal" type="button" role="radio" aria-checked="true" data-design="quiet">
+            <span class="design-card__preview design-card__preview--quiet" aria-hidden="true"><span class="design-card__aa">Aa</span><span class="design-card__lines"><i></i><i></i></span></span>
+            <span class="design-card__name" data-i18n="designs.quiet">Quiet</span>
+            <span class="design-card__note" data-i18n="designs.quietNote">Calm, warm, one light.</span>
+          </button>
+          <button class="design-card reveal" type="button" role="radio" aria-checked="false" tabindex="-1" data-design="editorial">
+            <span class="design-card__preview design-card__preview--editorial" aria-hidden="true"><span class="design-card__aa">Aa</span><span class="design-card__lines"><i></i><i></i></span></span>
+            <span class="design-card__name" data-i18n="designs.editorial">Editorial</span>
+            <span class="design-card__note" data-i18n="designs.editorialNote">Big serif, tight grid.</span>
+          </button>
+          <button class="design-card reveal" type="button" role="radio" aria-checked="false" tabindex="-1" data-design="noir">
+            <span class="design-card__preview design-card__preview--noir" aria-hidden="true"><span class="design-card__aa">Aa</span><span class="design-card__lines"><i></i><i></i></span></span>
+            <span class="design-card__name" data-i18n="designs.noir">Noir</span>
+            <span class="design-card__note" data-i18n="designs.noirNote">Near black, sharp accent.</span>
+          </button>
+          <button class="design-card reveal" type="button" role="radio" aria-checked="false" tabindex="-1" data-design="soft">
+            <span class="design-card__preview design-card__preview--soft" aria-hidden="true"><span class="design-card__aa">Aa</span><span class="design-card__lines"><i></i><i></i></span></span>
+            <span class="design-card__name" data-i18n="designs.soft">Soft</span>
+            <span class="design-card__note" data-i18n="designs.softNote">Warm light, rounded, gentle.</span>
+          </button>
+        </div>
+        <p class="small muted designs__note reveal" data-i18n="designs.note">Your choice is saved. The upgrade keeps your words and uses this direction.</p>
       </div>
     </section>
 
     <section class="section" id="how">
       <div class="wrap">
-        <p class="eyebrow">How it works</p>
-        <h2 class="h2">Three steps, no meetings.</h2>
+        <p class="eyebrow" data-i18n="how.eyebrow">How it works</p>
+        <h2 class="h2" data-i18n="how.title">Three steps, no meetings.</h2>
         <ol class="steps">
           <li class="step reveal">
             <span class="step__num" aria-hidden="true">01</span>
             <div>
-              <h3>Paste your address</h3>
-              <p>One public page. No sign-up and no card.</p>
+              <h3 data-i18n="how.1">Paste your address</h3>
+              <p data-i18n="how.1p">One public page. No sign-up and no card.</p>
             </div>
           </li>
           <li class="step reveal">
             <span class="step__num" aria-hidden="true">02</span>
             <div>
-              <h3>Read the audit</h3>
-              <p>A score and the real problems, in plain English.</p>
+              <h3 data-i18n="how.2">Read the audit</h3>
+              <p data-i18n="how.2p">A score and the real problems, in plain English.</p>
             </div>
           </li>
           <li class="step reveal">
             <span class="step__num" aria-hidden="true">03</span>
             <div>
-              <h3>See the upgrade</h3>
-              <p>A calmer, faster page built from your own words. Yours to keep.</p>
+              <h3 data-i18n="how.3">See the upgrade</h3>
+              <p data-i18n="how.3p">A calmer, faster page built from your own words. Yours to keep.</p>
             </div>
           </li>
         </ol>
@@ -128,22 +177,22 @@
       <div class="wrap">
         <div class="price-card reveal">
           <div>
-            <p class="eyebrow">Price</p>
-            <p class="price-card__line"><b>Free to look. Free to download while we are in beta.</b></p>
-            <p class="small muted" style="margin-top:8px">One page at a time. No account, no subscription. Payments come later.</p>
+            <p class="eyebrow" data-i18n="price.eyebrow">Price</p>
+            <p class="price-card__line"><b data-i18n="price.line">Free to look. Free to download while we are in beta.</b></p>
+            <p class="small muted price-card__note" data-i18n="price.note">One page at a time. No account, no subscription. Payments come later.</p>
           </div>
           <ul class="price-card__list">
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4 12 5 5L20 6"></path></svg>
-              The full audit, with every finding
+              <span data-i18n="price.1">The full audit, with every finding</span>
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4 12 5 5L20 6"></path></svg>
-              The new page as clean, static HTML and CSS
+              <span data-i18n="price.2">The new page as clean, static HTML and CSS</span>
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4 12 5 5L20 6"></path></svg>
-              Yours to keep. No lock-in.
+              <span data-i18n="price.3">Yours to keep. No lock-in.</span>
             </li>
           </ul>
         </div>
@@ -154,21 +203,21 @@
       <div class="wrap">
         <div class="waitlist" data-waitlist data-source="landing">
           <div>
-            <p class="eyebrow">Waitlist</p>
-            <h2 class="h2">The upgrade is live. More comes next.</h2>
-            <p class="lede" style="margin-top:12px">Leave your email. We write once, when the next piece is ready.</p>
+            <p class="eyebrow" data-i18n="wait.eyebrow">Waitlist</p>
+            <h2 class="h2" data-i18n="wait.title">The upgrade is live. More comes next.</h2>
+            <p class="lede waitlist__lede" data-i18n="wait.lede">Leave your email. We write once, when the next piece is ready.</p>
           </div>
           <form class="waitlist__form" novalidate>
-            <label class="field-label" for="waitlist-email">Email</label>
+            <label class="field-label" for="waitlist-email" data-i18n="wait.label">Email</label>
             <div class="waitlist__row">
-              <input class="field-input" id="waitlist-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@your-shop.de" required aria-describedby="waitlist-msg">
-              <button class="btn btn--quiet" type="submit">Join the waitlist</button>
+              <input class="field-input" id="waitlist-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@your-shop.de" required aria-describedby="waitlist-msg" data-i18n-attr="placeholder:wait.placeholder">
+              <button class="btn btn--quiet" type="submit"><span data-i18n="wait.button">Join the waitlist</span></button>
             </div>
             <p class="waitlist__msg" id="waitlist-msg" data-waitlist-msg role="status" aria-live="polite"></p>
           </form>
           <div class="waitlist__done" data-waitlist-done role="status">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4 12 5 5L20 6"></path></svg>
-            You are on the list. We write once, and then only when it is ready.
+            <span data-i18n="wait.done">You are on the list. We write once, and then only when it is ready.</span>
           </div>
         </div>
       </div>
@@ -179,16 +228,17 @@
     <div class="wrap site-footer__inner">
       <div class="site-footer__brand">
         <strong>Uplift</strong>
-        <span>Better web pages for small shops.</span>
-        <span>Leipzig, Germany</span>
+        <span data-i18n="foot.tagline">Better web pages for small shops.</span>
+        <span data-i18n="foot.place">Leipzig, Germany</span>
       </div>
       <nav aria-label="Legal">
-        <a href="impressum.html">Impressum</a>
-        <a href="datenschutz.html">Datenschutz</a>
+        <a href="impressum.html" data-i18n="foot.legal">Impressum</a>
+        <a href="datenschutz.html" data-i18n="foot.privacy">Datenschutz</a>
       </nav>
       <div class="site-footer__legal">
-        <span>© 2026 Uplift. Demo version <span data-version>1.1.0</span>.</span>
-        <span>Impressum and Datenschutz are placeholders until launch.</span>
+        <span>© 2026 Uplift · <span data-i18n="foot.version">Version</span> <span data-version>1.2.0</span></span>
+        <span class="site-footer__what" data-i18n="foot.what">What it checks: title, description, language, headings, alt text, form labels, contrast, tap targets, page weight.</span>
+        <span data-i18n="foot.status">Impressum and Datenschutz are placeholders until launch.</span>
       </div>
     </div>
   </footer>

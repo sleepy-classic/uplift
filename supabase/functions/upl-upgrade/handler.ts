@@ -14,7 +14,7 @@
 const CACHE_TTL_MS = 10 * 60 * 1000;
 const CACHE_MAX_ENTRIES = 24;
 const MODEL_TIMEOUT_MS = 20_000;
-const VERSION = "1.1.0";
+const VERSION = "1.2.0";
 
 const CORS = {
   "access-control-allow-origin": "*",

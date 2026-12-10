@@ -1,17 +1,30 @@
 // Uplift — result screen. Reads the address from the URL hash, calls the
 // audit function, renders the score and the findings. No keys, no model.
-import { ANALYZE_ENDPOINT, VERSION } from "./config.js?v=1.1.0";
+import { ANALYZE_ENDPOINT, VERSION } from "./config.js?v=1.2.0";
 import {
   initTheme,
   initReveal,
   initWaitlist,
+  initAura,
+  initMagnetic,
+  onceInView,
+  progressStart,
+  progressStop,
   registerServiceWorker,
   formatBytes,
   formatDate,
   formatNumber,
-} from "./ui.js?v=1.1.0";
-import { initAllCompare } from "./slider.js?v=1.1.0";
-import { generateUpgrade } from "../../lib/upgrade.js?v=1.1.0";
+} from "./ui.js?v=1.2.0";
+import { initAllCompare } from "./slider.js?v=1.2.0";
+import { generateUpgrade } from "../../lib/upgrade.js?v=1.2.0";
+import {
+  changeText,
+  findingText,
+  initLanguage,
+  severityLabels,
+  summaryText,
+  t,
+} from "./i18n.js?v=1.2.0";
 
 const els = {
   loading: document.querySelector("[data-loading]"),
@@ -30,6 +43,7 @@ const els = {
   clean: document.querySelector("[data-clean]"),
   checked: document.querySelector("[data-checked]"),
   announce: document.querySelector("[data-announce]"),
+  ring: document.querySelector("[data-ring]"),
   upgradeStart: document.querySelector("[data-upgrade-start]"),
   upgradeProgress: document.querySelector("[data-upgrade-progress]"),
   upgradeError: document.querySelector("[data-upgrade-error]"),
@@ -43,7 +57,6 @@ const els = {
   upgradeAfter: document.querySelector("[data-upgrade-after]"),
   upgradeEngine: document.querySelector("[data-upgrade-engine]"),
   upgradeChanges: document.querySelector("[data-upgrade-changes]"),
-  upgradeHost: document.querySelector("[data-upgrade-host]"),
   upgradeCopied: document.querySelector("[data-upgrade-copied]"),
   upgradeDownload: document.querySelector("[data-upgrade-download]"),
   upgradeCopy: document.querySelector("[data-upgrade-copy]"),
@@ -51,16 +64,14 @@ const els = {
 
 const state = { url: "", data: null, controller: null };
 const upgrade = { data: null, loading: false, controller: null };
-const SEVERITIES = [
-  { key: "high", label: "High — fix this first" },
-  { key: "medium", label: "Medium — next" },
-  { key: "low", label: "Low — polish" },
-];
 
+initLanguage();
 initTheme();
 initReveal();
 initWaitlist();
 initAllCompare();
+initAura();
+initMagnetic();
 registerServiceWorker();
 
 function readHash() {
@@ -90,10 +101,11 @@ function announce(text) {
 }
 
 function showError(message, hint) {
-  if (els.errorTitle) els.errorTitle.textContent = "We could not read that site";
+  if (els.errorTitle) els.errorTitle.textContent = t("error.title");
   if (els.errorMessage) els.errorMessage.textContent = message;
-  if (els.errorHint) els.errorHint.textContent = hint || "Check the address, or try the home page of the site.";
+  if (els.errorHint) els.errorHint.textContent = hint || t("error.hint");
   show("error");
+  progressStop();
   els.retry?.focus({ preventScroll: true });
 }
 
@@ -104,7 +116,7 @@ function scoreTier(score) {
 }
 
 function drawRing(score) {
-  const canvas = document.querySelector("[data-ring]");
+  const canvas = els.ring;
   if (!canvas) return;
   const styles = getComputedStyle(document.documentElement);
   const accent = styles.getPropertyValue("--accent").trim() || "#e6d6b8";
@@ -122,7 +134,7 @@ function drawRing(score) {
   const radius = center - 2;
   const start = -Math.PI / 2;
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const duration = reduce ? 0 : 720;
+  const duration = reduce ? 0 : 900;
 
   const paint = (fraction) => {
     ctx.clearRect(0, 0, size, size);
@@ -147,10 +159,10 @@ function drawRing(score) {
   }
   const began = performance.now();
   const tick = (now) => {
-    const t = Math.min(1, (now - began) / duration);
-    const eased = 1 - Math.pow(1 - t, 3);
+    const progress = Math.min(1, (now - began) / duration);
+    const eased = 1 - Math.pow(1 - progress, 3);
     paint((score / 100) * eased);
-    if (t < 1) requestAnimationFrame(tick);
+    if (progress < 1) requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
 }
@@ -159,12 +171,12 @@ function renderMeta(data) {
   if (!els.meta) return;
   const m = data.metrics || {};
   const parts = [
-    `${formatNumber(m.words)} words`,
-    `${formatNumber(m.links)} links`,
-    `${formatNumber(m.images)} images`,
+    `${formatNumber(m.words)} ${t("result.words")}`,
+    `${formatNumber(m.links)} ${t("result.links")}`,
+    `${formatNumber(m.images)} ${t("result.images")}`,
     `${formatBytes(m.htmlBytes)} HTML`,
   ];
-  if (m.javaScriptRequired) parts.push("needs JavaScript");
+  if (m.javaScriptRequired) parts.push(t("result.needsJs"));
   const nodes = parts.map((part) => {
     const span = document.createElement("span");
     span.textContent = part;
@@ -173,7 +185,8 @@ function renderMeta(data) {
   els.meta.replaceChildren(...nodes);
 }
 
-function findingCard(finding) {
+function findingCard(raw) {
+  const finding = findingText(raw);
   const article = document.createElement("article");
   article.className = "finding";
   article.dataset.severity = finding.severity;
@@ -195,7 +208,7 @@ function findingCard(finding) {
   const fix = document.createElement("p");
   fix.className = "finding__fix";
   const label = document.createElement("b");
-  label.textContent = "Fix";
+  label.textContent = t("result.fix");
   fix.append(label, document.createTextNode(finding.fix));
 
   article.append(top, why, fix);
@@ -209,7 +222,7 @@ function renderFindings(findings) {
 
   if (els.clean) els.clean.hidden = list.length > 0;
 
-  for (const severity of SEVERITIES) {
+  for (const severity of severityLabels()) {
     const group = list.filter((finding) => finding.severity === severity.key);
     if (!group.length) continue;
 
@@ -246,10 +259,24 @@ function upgradeView(view) {
 }
 
 function engineLine(data) {
-  if (data.engine === "model") {
-    return `Copy rewritten with a language model (${data.engineDetail || "model"}). Layout, fixes and checks by Uplift.`;
-  }
-  return "Built by Uplift's rule engine. No model, no key, nothing sent anywhere else.";
+  return data.engine === "model"
+    ? t("upgrade.engineModel").replace("{engine}", data.engineDetail || "model")
+    : t("upgrade.engineRules");
+}
+
+function renderChanges(changes) {
+  if (!els.upgradeChanges) return;
+  const items = (changes || []).map((raw) => {
+    const change = changeText(raw);
+    const item = document.createElement("li");
+    const what = document.createElement("strong");
+    what.textContent = change.what;
+    const why = document.createElement("span");
+    why.textContent = change.why;
+    item.append(what, why);
+    return item;
+  });
+  els.upgradeChanges.replaceChildren(...items);
 }
 
 function renderUpgrade(data) {
@@ -259,31 +286,21 @@ function renderUpgrade(data) {
   if (els.upgradeBefore) els.upgradeBefore.textContent = String(data.scoreBefore);
   if (els.upgradeAfter) els.upgradeAfter.textContent = String(data.scoreAfter);
   if (els.upgradeEngine) els.upgradeEngine.textContent = engineLine(data);
-  if (els.upgradeHost) els.upgradeHost.textContent = state.data?.host || hostOf(state.url);
   if (els.upgradeCopied) els.upgradeCopied.textContent = "";
 
-  if (els.upgradeChanges) {
-    const items = data.changes.map((change) => {
-      const item = document.createElement("li");
-      const what = document.createElement("strong");
-      what.textContent = change.what;
-      const why = document.createElement("span");
-      why.textContent = change.why;
-      item.append(what, why);
-      return item;
-    });
-    els.upgradeChanges.replaceChildren(...items);
-  }
-
+  renderChanges(data.changes);
   upgradeView("result");
-  announce(`Better version ready. Score ${data.scoreBefore} before, ${data.scoreAfter} after. ${data.changes.length} changes.`);
+  announce(
+    t("upgrade.eyebrow") + ": " + data.scoreBefore + " → " + data.scoreAfter + " · " + data.changes.length,
+  );
 }
 
 async function startUpgrade() {
   if (upgrade.loading) return;
   upgrade.loading = true;
   upgradeView("progress");
-  announce("Building the better version of your page.");
+  progressStart();
+  announce(t("upgrade.building"));
 
   upgrade.controller?.abort();
   const controller = new AbortController();
@@ -293,15 +310,15 @@ async function startUpgrade() {
   try {
     const data = await generateUpgrade({ url: state.url, signal: controller.signal });
     renderUpgrade(data);
+    progressStop();
   } catch (error) {
     if (error?.name === "AbortError" && upgrade.controller !== controller) return;
     const message =
-      error?.name === "AbortError"
-        ? "That took too long. The site may be slow right now."
-        : error?.message || "The upgrade did not finish. Try again in a minute.";
+      error?.name === "AbortError" ? t("upgrade.timeout") : error?.message || t("upgrade.error");
     if (els.upgradeErrorMsg) els.upgradeErrorMsg.textContent = message;
     upgradeView("error");
     announce(message);
+    progressStop();
   } finally {
     window.clearTimeout(timeout);
     if (upgrade.controller === controller) upgrade.controller = null;
@@ -321,8 +338,8 @@ function downloadUpgrade() {
   link.click();
   link.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 4000);
-  if (els.upgradeCopied) els.upgradeCopied.textContent = "Saved as index.html.";
-  announce("The new page is saved as index.html.");
+  if (els.upgradeCopied) els.upgradeCopied.textContent = t("upgrade.saved");
+  announce(t("upgrade.saved"));
 }
 
 async function copyUpgrade() {
@@ -330,11 +347,11 @@ async function copyUpgrade() {
   if (!html) return;
   try {
     await navigator.clipboard.writeText(html);
-    if (els.upgradeCopied) els.upgradeCopied.textContent = "Copied. The whole page is on your clipboard.";
-    announce("The code is copied.");
+    if (els.upgradeCopied) els.upgradeCopied.textContent = t("upgrade.copied");
+    announce(t("upgrade.copied"));
   } catch {
-    if (els.upgradeCopied) els.upgradeCopied.textContent = "Copy did not work in this browser. Use Download instead.";
-    announce("Copy did not work. Use Download instead.");
+    if (els.upgradeCopied) els.upgradeCopied.textContent = t("upgrade.copyFail");
+    announce(t("upgrade.copyFail"));
   }
 }
 
@@ -352,15 +369,29 @@ function render(data) {
     els.score.textContent = String(score);
     els.score.dataset.tier = tier;
   }
-  if (els.summary) els.summary.textContent = data.summary || "";
+  if (els.summary) els.summary.textContent = summaryText(data);
   if (els.checked) els.checked.textContent = formatDate(data.checkedAt);
   renderMeta(data);
   renderFindings(data.findings);
   show("result");
-  document.title = `${data.host || hostOf(data.url)} — score ${score} · Uplift`;
-  window.requestAnimationFrame(() => drawRing(score));
-  announce(`Audit finished. Score ${score} out of 100. ${data.findings?.length || 0} findings.`);
+  progressStop();
+  document.title = `${data.host || hostOf(data.url)} — ${score}/100 · Uplift`;
+  onceInView(els.ring, () => drawRing(score));
 }
+
+/** Text that depends on the language, repainted in place. */
+function relocalize() {
+  if (state.data) {
+    if (els.summary) els.summary.textContent = summaryText(state.data);
+    renderMeta(state.data);
+    renderFindings(state.data.findings);
+  }
+  if (upgrade.data) {
+    renderChanges(upgrade.data.changes);
+    if (els.upgradeEngine) els.upgradeEngine.textContent = engineLine(upgrade.data);
+  }
+}
+document.addEventListener("uplift:lang", relocalize);
 
 async function run(url) {
   state.url = url;
@@ -371,7 +402,8 @@ async function run(url) {
 
   if (els.host.length) els.host.forEach((node) => (node.textContent = hostOf(url)));
   show("loading");
-  announce("Reading the site now.");
+  progressStart();
+  announce(t("result.loading"));
 
   state.controller?.abort();
   const controller = new AbortController();
@@ -393,19 +425,15 @@ async function run(url) {
     }
 
     if (!response.ok || !payload?.ok) {
-      const message =
-        payload?.error?.message || "That site did not answer. It may be offline, slow, or closed to visitors.";
-      showError(message);
+      showError(payload?.error?.message || t("error.message"));
       return;
     }
     render(payload);
   } catch (error) {
     if (error?.name === "AbortError" && state.controller !== controller) return;
     showError(
-      error?.name === "AbortError"
-        ? "The check took too long. That site may be slow right now."
-        : "We could not reach the audit service. Check your connection and try again.",
-      "You can try again, or try the home page of the site.",
+      error?.name === "AbortError" ? t("error.slow") : t("error.network"),
+      t("error.hint"),
     );
   } finally {
     window.clearTimeout(timeout);
@@ -445,10 +473,7 @@ const initial = readHash();
 if (initial) {
   go(initial);
 } else {
-  showError(
-    "No website address was given.",
-    "Paste an address below, or go back and start from the top of the page.",
-  );
+  showError(t("error.noUrl"), t("error.noUrlHint"));
 }
 
 window.addEventListener("hashchange", () => {

@@ -1,5 +1,6 @@
 // Uplift — shared UI: theme, reveal, waitlist, small format helpers.
-import { WAITLIST_ENDPOINT } from "./config.js?v=1.1.0";
+import { WAITLIST_ENDPOINT } from "./config.js?v=1.2.0";
+import { dateLocale, numberLocale, t } from "./i18n.js?v=1.2.0";
 
 const THEME_KEY = "uplift:theme";
 
@@ -16,8 +17,8 @@ export function initTheme() {
     const light = isLight();
     for (const button of toggles) {
       button.setAttribute("aria-pressed", light ? "true" : "false");
-      button.setAttribute("aria-label", light ? "Use the dark theme" : "Use the light theme");
-      button.title = light ? "Dark theme" : "Light theme";
+      button.setAttribute("aria-label", light ? t("theme.dark") : t("theme.light"));
+      button.title = light ? t("theme.darkTitle") : t("theme.lightTitle");
     }
   };
 
@@ -40,6 +41,7 @@ export function initTheme() {
       if (!root.dataset.theme) sync();
     });
   }
+  document.addEventListener("uplift:lang", sync);
   sync();
 }
 
@@ -64,6 +66,92 @@ export function initReveal() {
   items.forEach((item) => observer.observe(item));
 }
 
+/** Stop the background drift when the tab is hidden: no frames, no battery. */
+export function initAura() {
+  if (!document.querySelector(".aura")) return;
+  const sync = () => document.documentElement.classList.toggle("is-paused", document.hidden);
+  document.addEventListener("visibilitychange", sync);
+  sync();
+}
+
+/** A small pull toward the pointer on the primary button. Fine pointers only. */
+export function initMagnetic() {
+  const buttons = Array.from(document.querySelectorAll("[data-magnetic]"));
+  if (!buttons.length) return;
+  if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  for (const button of buttons) {
+    let frame = 0;
+    const move = (event) => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        const rect = button.getBoundingClientRect();
+        const x = Math.max(-1, Math.min(1, (event.clientX - rect.left - rect.width / 2) / (rect.width / 2)));
+        const y = Math.max(-1, Math.min(1, (event.clientY - rect.top - rect.height / 2) / (rect.height / 2)));
+        button.style.setProperty("--mx", `${(x * 6).toFixed(1)}px`);
+        button.style.setProperty("--my", `${(y * 4).toFixed(1)}px`);
+      });
+    };
+    const reset = () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      frame = 0;
+      button.style.setProperty("--mx", "0px");
+      button.style.setProperty("--my", "0px");
+    };
+    button.addEventListener("pointermove", move);
+    button.addEventListener("pointerleave", reset);
+    button.addEventListener("blur", reset);
+  }
+}
+
+let progressTimer = 0;
+
+/** A thin line at the top while a check runs. */
+export function progressStart() {
+  const bar = document.querySelector("[data-progress]");
+  if (!bar) return;
+  bar.hidden = false;
+  bar.dataset.state = "running";
+  document.documentElement.dataset.busy = "true";
+  window.clearTimeout(progressTimer);
+  progressTimer = window.setTimeout(() => progressStop(), 45000);
+}
+
+export function progressStop() {
+  const bar = document.querySelector("[data-progress]");
+  window.clearTimeout(progressTimer);
+  delete document.documentElement.dataset.busy;
+  if (!bar) return;
+  bar.dataset.state = "done";
+  window.setTimeout(() => {
+    bar.hidden = true;
+    bar.dataset.state = "";
+  }, 320);
+}
+
+/** Call once when an element first scrolls into view. */
+export function onceInView(element, callback, options = {}) {
+  if (!element) return;
+  if (!("IntersectionObserver" in window)) {
+    callback();
+    return;
+  }
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        observer.disconnect();
+        callback();
+        return;
+      }
+    },
+    { threshold: 0.35, ...options },
+  );
+  observer.observe(element);
+}
+
 export function formatBytes(bytes) {
   const value = Number(bytes) || 0;
   if (value < 1024) return `${value} bytes`;
@@ -72,13 +160,13 @@ export function formatBytes(bytes) {
 }
 
 export function formatNumber(value) {
-  return new Intl.NumberFormat("de-DE").format(Number(value) || 0);
+  return new Intl.NumberFormat(numberLocale()).format(Number(value) || 0);
 }
 
 export function formatDate(value) {
   const date = value ? new Date(value) : new Date();
   if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  return date.toLocaleDateString(dateLocale(), { day: "numeric", month: "short", year: "numeric" });
 }
 
 export function isEmail(value) {
@@ -107,14 +195,15 @@ export function initWaitlist() {
       event.preventDefault();
       const email = input.value.trim();
       if (!isEmail(email)) {
-        setMessage(message, "Check the address. It needs an @ and a dot, like you@your-shop.de.", "error");
+        setMessage(message, t("wait.bad"), "error");
         input.focus();
         return;
       }
 
-      const label = button.textContent;
+      const labelNode = button.querySelector("span") || button;
+      const label = labelNode.textContent;
       button.disabled = true;
-      button.textContent = "Saving…";
+      labelNode.textContent = t("wait.saving");
       setMessage(message, "", null);
 
       try {
@@ -143,12 +232,12 @@ export function initWaitlist() {
           setMessage(message, payload.error.message, "error");
           return;
         }
-        setMessage(message, "We could not save that just now. Try again in a minute.", "error");
+        setMessage(message, t("wait.failed"), "error");
       } catch {
-        setMessage(message, "No connection to the server. Try again in a minute.", "error");
+        setMessage(message, t("wait.offline"), "error");
       } finally {
         button.disabled = false;
-        button.textContent = label;
+        labelNode.textContent = label;
       }
     });
   }

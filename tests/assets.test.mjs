@@ -106,3 +106,44 @@ test("the upgrade seam calls the real function and keeps no demo", async () => {
   assert.match(config, /UPGRADE_ENDPOINT = `\$\{SUPABASE_URL\}\/functions\/v1\/upl-upgrade`/);
   assert.ok(!/GEMINI_API_KEY|OPENAI_API_KEY|sk-[A-Za-z0-9]/.test(seam), "the seam carries no key");
 });
+
+test("every interface key exists in English and German", async () => {
+  const { hasKey } = await import(path.join(docs, "assets/js/i18n.js"));
+  const keys = new Set();
+  for (const file of htmlFiles) {
+    const html = await readFile(file, "utf8");
+    for (const match of html.matchAll(/data-i18n(?:-html)?="([^"]+)"/g)) keys.add(match[1]);
+    for (const match of html.matchAll(/data-i18n-attr="([^"]+)"/g)) {
+      for (const pair of match[1].split(";")) {
+        const key = pair.split(":")[1]?.trim();
+        if (key) keys.add(key);
+      }
+    }
+  }
+  for (const file of jsFiles) {
+    const source = await readFile(file, "utf8");
+    for (const match of source.matchAll(/\bt\("([a-zA-Z]+\.[a-zA-Z0-9.]+)"\)/g)) keys.add(match[1]);
+  }
+  const missing = [...keys].filter((key) => !hasKey(key)).sort();
+  assert.deepEqual(missing, [], `keys missing from a language: ${missing.join(", ")}`);
+  assert.ok(keys.size > 60, `expected a real dictionary, found ${keys.size} keys`);
+});
+
+test("the shipped page assets stay inside the weight budget", async () => {
+  // Raw bytes, measured before deploy; gzip lands far below this.
+  const budget = 260 * 1024;
+  const assets = [
+    "assets/css/uplift.css",
+    "assets/css/result.css",
+    "assets/js/config.js",
+    "assets/js/ui.js",
+    "assets/js/slider.js",
+    "assets/js/i18n.js",
+    "assets/js/design.js",
+    "assets/js/app.js",
+    "assets/js/result.js",
+  ];
+  let total = 0;
+  for (const asset of assets) total += (await readFile(path.join(docs, asset))).byteLength;
+  assert.ok(total < budget, `raw assets are ${Math.round(total / 1024)} KB, budget ${budget / 1024} KB`);
+});

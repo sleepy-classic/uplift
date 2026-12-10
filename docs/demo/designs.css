@@ -1,0 +1,151 @@
+/* Uplift — demo design directions. Linked after the demo's own styles so one
+   query (?design=editorial|noir|soft) restyles the same words and layout. */
+
+html[data-design="editorial"] {
+  --ink: #17130e;
+  --muted: #6d6255;
+  --warm: #8a5a2b;
+  --bg: #f4eee2;
+  --line: rgba(23, 19, 14, 0.18);
+  --card: rgba(255, 255, 255, 0.5);
+}
+html[data-design="editorial"] body {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 40%),
+    var(--bg);
+  letter-spacing: -0.01em;
+}
+html[data-design="editorial"] header { border-bottom-color: var(--line); }
+html[data-design="editorial"] .brand { font-size: clamp(16px, 4.8vw, 26px); }
+html[data-design="editorial"] .brand i { background: var(--ink); }
+html[data-design="editorial"] nav a { color: var(--muted); letter-spacing: 0.18em; }
+html[data-design="editorial"] nav a:last-child { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+html[data-design="editorial"] .tag { color: var(--warm); letter-spacing: 0.24em; }
+html[data-design="editorial"] h1 {
+  font-size: clamp(32px, 10.4vw, 66px);
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  max-width: 12ch;
+}
+html[data-design="editorial"] .sub { color: var(--muted); max-width: 30ch; }
+html[data-design="editorial"] .cta {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  padding: clamp(8px, 2.4vw, 13px) clamp(14px, 4vw, 22px);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+html[data-design="editorial"] .hours { color: var(--muted); }
+html[data-design="editorial"] .card {
+  border-radius: 0;
+  border: 0;
+  border-top: 2px solid var(--ink);
+  background: transparent;
+  padding-left: 0;
+  padding-right: 0;
+}
+html[data-design="editorial"] .card__head { color: var(--ink); letter-spacing: 0.2em; }
+html[data-design="editorial"] .card__head span:last-child { color: var(--muted); }
+html[data-design="editorial"] .card .item { border-top-color: var(--line); }
+html[data-design="editorial"] .card .item span { color: var(--warm); }
+html[data-design="editorial"] footer { border-top: 1px solid var(--ink); color: var(--muted); }
+@media (min-width: 520px) {
+  html[data-design="editorial"] main { grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr); }
+}
+
+html[data-design="noir"] {
+  --ink: #f6f2ea;
+  --muted: #8d8880;
+  --warm: #f3c969;
+  --bg: #050506;
+  --line: rgba(255, 255, 255, 0.14);
+  --card: rgba(255, 255, 255, 0.03);
+}
+html[data-design="noir"] body {
+  background:
+    radial-gradient(60% 40% at 90% 0%, rgba(243, 201, 105, 0.09), rgba(243, 201, 105, 0) 60%),
+    var(--bg);
+}
+html[data-design="noir"] header { border-bottom: 1px solid rgba(255, 255, 255, 0.22); }
+html[data-design="noir"] .brand {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: clamp(12px, 3.8vw, 20px);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+html[data-design="noir"] .brand i { border-radius: 0; background: var(--warm); }
+html[data-design="noir"] nav a { letter-spacing: 0.2em; color: var(--muted); }
+html[data-design="noir"] nav a:last-child { color: var(--warm); }
+html[data-design="noir"] .tag { color: var(--warm); letter-spacing: 0.28em; }
+html[data-design="noir"] h1 {
+  font-size: clamp(28px, 9vw, 58px);
+  line-height: 0.94;
+  letter-spacing: -0.045em;
+  max-width: 13ch;
+}
+html[data-design="noir"] .sub { color: var(--muted); }
+html[data-design="noir"] .cta {
+  background: var(--warm);
+  color: #0a0908;
+  border-radius: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: clamp(9px, 2.4vw, 12px);
+}
+html[data-design="noir"] .hours { color: var(--muted); }
+html[data-design="noir"] .card {
+  border-radius: 0;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+html[data-design="noir"] .card__head { color: var(--warm); letter-spacing: 0.22em; }
+html[data-design="noir"] .card .item { border-top-color: rgba(255, 255, 255, 0.12); }
+html[data-design="noir"] .card .item span { color: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+html[data-design="noir"] footer { border-top-color: rgba(255, 255, 255, 0.2); color: var(--muted); }
+
+html[data-design="soft"] {
+  --ink: #33261d;
+  --muted: #7d6a5b;
+  --warm: #a9613a;
+  --bg: #f8efe2;
+  --line: rgba(51, 38, 29, 0.13);
+  --card: rgba(255, 255, 255, 0.62);
+}
+html[data-design="soft"] body {
+  background:
+    radial-gradient(60% 44% at 88% 4%, rgba(169, 97, 58, 0.14), rgba(169, 97, 58, 0) 62%),
+    var(--bg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+html[data-design="soft"] .brand {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+html[data-design="soft"] .brand i { background: var(--warm); }
+html[data-design="soft"] nav a { color: var(--muted); letter-spacing: 0.1em; text-transform: none; }
+html[data-design="soft"] nav a:last-child { color: var(--warm); }
+html[data-design="soft"] .tag { color: var(--warm); letter-spacing: 0.14em; }
+html[data-design="soft"] h1 {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(26px, 8vw, 52px);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  max-width: 15ch;
+}
+html[data-design="soft"] .sub { color: var(--muted); }
+html[data-design="soft"] .cta { background: var(--warm); color: #fff8f0; border-radius: 999px; }
+html[data-design="soft"] .hours { color: var(--warm); }
+html[data-design="soft"] .card {
+  border-radius: clamp(16px, 4vw, 24px);
+  background: rgba(255, 255, 255, 0.62);
+  border-color: rgba(51, 38, 29, 0.1);
+  box-shadow: 0 16px 36px rgba(80, 52, 32, 0.1);
+}
+html[data-design="soft"] .card__head { color: var(--warm); letter-spacing: 0.1em; text-transform: none; }
+html[data-design="soft"] .card .item { border-top-color: var(--line); }
+html[data-design="soft"] .card .item span { color: var(--warm); }
+html[data-design="soft"] footer { border-top-color: var(--line); color: var(--muted); }
