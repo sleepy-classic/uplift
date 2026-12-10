@@ -8,7 +8,7 @@ and shows what the page could look like. Free to look, 29 EUR to download the co
 ## Live
 
 - Freebuff Site: https://uplift-nro00c.freebuff.site
-- GitHub Pages: https://sleepy-classic.github.io/uplift/ (serves `docs/`)
+- GitHub: https://github.com/sleepy-classic/uplift (public, site in `docs/`)
 
 Version 1.0.4.
 
@@ -61,9 +61,15 @@ insert only. The function writes with the service role from the Supabase runtime
 
 ## GitHub Pages
 
-The repository keeps the site in `docs/`. In the repository settings choose
-Pages → Deploy from a branch → `main` / `docs`. All asset paths are relative, so
-the site works at `username.github.io/repo/`.
+The repository keeps the site in `docs/` and has a Pages workflow
+(`.github/workflows/pages.yml`). Pages must be switched on once, by the owner:
+Settings → Pages → Build and deployment → Source: **GitHub Actions**. After that
+the workflow deploys on every push to `main`, and the site is at
+https://sleepy-classic.github.io/uplift/.
+
+If you prefer a branch instead: Settings → Pages → Source: Deploy from a branch →
+`main` / `docs`, and delete the workflow. All asset paths are relative, so the
+site works at `username.github.io/repo/` either way.
 
 ## Bump the version
 
