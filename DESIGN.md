@@ -1,0 +1,164 @@
+# Uplift — Design System
+
+Version 1.0.0. Dark first. Light theme is a quiet twin, not a second brand.
+
+## The idea
+
+Uplift is a calm, expensive tool for people who are not designers.
+The page should feel like a dark studio at night: one warm light, a lot of air,
+big type, and surfaces that look like glass. Nothing shouts.
+No emoji. No stock-photo look. No rainbow gradients.
+
+Design principles, in order:
+
+1. **One promise per screen.** The headline carries the page.
+2. **Calm over clever.** Motion is short and soft. Nothing loops.
+3. **Touch first.** Every control is at least 44 px tall. The page is designed at 390 px.
+4. **Glass is a layer, not a texture.** Blur only where something floats.
+5. **Restraint.** One accent colour. No decoration that does not help.
+
+## Colour tokens
+
+All colours are CSS custom properties on `:root`. Dark is the default.
+Light values are set in `@media (prefers-color-scheme: light)` and by the
+`data-theme="light"` attribute on `<html>` (manual switch, stored in `localStorage`).
+
+| Token | Dark | Light | Use |
+| --- | --- | --- | --- |
+| `--bg` | `#08090b` | `#f4f2ee` | Page base |
+| `--bg-soft` | `#0d0f12` | `#eae7e1` | Section base |
+| `--text` | `#f2f0ea` | `#111315` | Primary text |
+| `--text-2` | `#b6bcc2` | `#4a5058` | Secondary text |
+| `--text-3` | `#868e96` | `#6b7178` | Meta, captions |
+| `--line` | `rgba(255,255,255,.10)` | `rgba(17,19,21,.12)` | Hairlines |
+| `--line-strong` | `rgba(255,255,255,.18)` | `rgba(17,19,21,.20)` | Field edges |
+| `--glass` | `rgba(255,255,255,.055)` | `rgba(255,255,255,.62)` | Glass surface |
+| `--glass-hi` | `rgba(255,255,255,.10)` | `rgba(255,255,255,.80)` | Raised glass |
+| `--accent` | `#e6d6b8` | `#8a6a35` | Champagne accent, focus, key numbers |
+| `--accent-ink` | `#1a1712` | `#fdfaf4` | Text on accent |
+| `--high` | `#e78e78` | `#a83c28` | High severity |
+| `--medium` | `#dcb26e` | `#8a5e14` | Medium severity |
+| `--low` | `#8fb9a8` | `#2f6b57` | Low severity |
+| `--ok` | `#9ecfae` | `#2f6b45` | Success |
+| `--scrim` | `rgba(4,5,7,.62)` | `rgba(244,242,238,.72)` | Behind floating UI |
+
+Accent is used for at most one element per screen. Severity colours appear only
+on the result screen, as a 6 px dot and a small label, never as a filled block.
+
+## Type
+
+System font stack (SF Pro on iPhone, Segoe on Windows, Roboto on Android),
+with a serif display face for the hero headline only. No webfont files: the
+first paint stays light, and iOS gives us optical sizing for free.
+
+```
+--font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "Helvetica Neue", Arial, sans-serif;
+--font-display: ui-serif, "New York", "Iowan Old Style", Georgia, "Times New Roman", serif;
+--font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+```
+
+Scale. Fluid, clamped, mobile first:
+
+| Token | Size | Line height | Tracking | Use |
+| --- | --- | --- | --- | --- |
+| `--t-display` | `clamp(2.9rem, 13.2vw, 5.4rem)` | 0.98 | -0.028em | Hero h1 |
+| `--t-h2` | `clamp(1.65rem, 6.4vw, 2.35rem)` | 1.10 | -0.018em | Section titles |
+| `--t-h3` | `1.0625rem` | 1.35 | -0.005em | Card titles |
+| `--t-body` | `1rem` | 1.6 | 0 | Paragraphs |
+| `--t-small` | `0.875rem` | 1.5 | 0.005em | Notes, labels |
+| `--t-micro` | `0.75rem` | 1.4 | 0.10em (uppercase) | Eyebrow, meta |
+| `--t-score` | `clamp(5rem, 30vw, 8.5rem)` | 0.86 | -0.05em | Audit score |
+
+Rules: tighten large text, leave body near zero. Never set one tracking value
+for all sizes. Headline max width is 16 characters per line at 390 px.
+Body text is never below 14 px, and never wider than 62 characters.
+
+## Spacing
+
+A 4 px base scale: `--s-1: 4px`, `--s-2: 8px`, `--s-3: 12px`, `--s-4: 16px`,
+`--s-5: 20px`, `--s-6: 24px`, `--s-7: 32px`, `--s-8: 40px`, `--s-9: 56px`,
+`--s-10: 72px`, `--s-11: 96px`.
+
+Page gutter: 20 px at 390 px wide, 24 px above 480 px, 32 px above 900 px.
+Section rhythm: 72 px between sections on mobile, 112 px on desktop.
+Content column: `min(100% - 2 * gutter, 1040px)`, centred.
+
+## Radii
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `--r-sm` | 10px | Chips, small inputs |
+| `--r-md` | 16px | Cards, findings |
+| `--r-lg` | 22px | Panels, before/after frame |
+| `--r-xl` | 28px | Hero input shell |
+| `--r-pill` | 999px | Buttons |
+
+Field shell and its button share one pill: the input is a glass capsule, the
+button sits inside it on desktop and below it on mobile.
+
+## Motion
+
+Short, one-directional, never looping. Springs are approximated with CSS easings:
+
+```
+--ease-out: cubic-bezier(.16, 1, .3, 1);      /* enter, settle */
+--ease-in-out: cubic-bezier(.65, 0, .35, 1);  /* move */
+--dur-1: 120ms;  /* press feedback */
+--dur-2: 220ms;  /* colour, opacity */
+--dur-3: 420ms;  /* layout, reveal */
+```
+
+Rules:
+
+- Press feedback starts on pointer-down: `transform: scale(.985)` in 120 ms.
+- Reveal on scroll: opacity 0 to 1 and 12 px rise, once, `--dur-3`. Never
+  animate large surfaces while scrolling.
+- The before/after slider is direct manipulation: 1:1 with the finger, no
+  transition on the divider while dragging, and the split stays where the
+  finger leaves it.
+- Hover effects exist only inside `@media (hover: hover)`.
+- `prefers-reduced-motion: reduce`: no transform, no rise, only a 200 ms
+  opacity cross-fade. The slider still works, it just stops easing.
+- `prefers-reduced-transparency: reduce`: glass becomes solid `--bg-soft`,
+  blur removed.
+- Never put fixed or sticky UI over a button. The header scrolls away.
+
+## Components
+
+**Button, primary.** Pill, 56 px tall (min 44), `--accent` background on dark
+with `--accent-ink` text; full width under 480 px. Label is a verb in plain
+English: "Audit my site", "See the upgrade", "Join the waitlist".
+
+**Button, quiet.** Transparent, 1 px `--line`, `--text` label, same height.
+
+**Field.** Glass capsule, 1 px `--line-strong`, 16 px inner padding, 56 px tall,
+label above at `--t-small`, hint below. Focus: 2 px `--accent` ring, offset 3 px.
+Error text is one line, calm, in `--high`; never red flash, never shake.
+
+**Finding.** Glass card, radius `--r-md`, one severity dot, title at `--t-h3`,
+one line of why, one line of what to do. Grouped under severity headings with a
+count. No accordions: everything is readable at a glance.
+
+**Score.** Huge number, `--accent` only when the score is 80 or more, otherwise
+`--text`. A ring is drawn with one small canvas: 2 px stroke, one sweep on load,
+no animation after. Under the number: one plain sentence.
+
+**Before/after.** 3:4 portrait frame on a phone (a screen you can read), 4:3 on wide
+screens, radius `--r-lg`, 1 px `--line-strong`, two live panes, vertical divider
+with a 44 px grab handle. Label chips "Before" and "After" sit at the bottom
+corners of the frame.
+
+## Copy
+
+Simple English, short sentences, active voice. No jargon ("SSRF" stays in code).
+Numbers are exact: "29 EUR". One idea per line. Errors say what happened and
+what to do next, never blame the visitor.
+
+## Accessibility floor
+
+- Contrast: text at 4.5:1 or better against its own surface.
+- Focus ring on every interactive element, 2 px, visible on both themes.
+- Slider: `role="slider"`, `aria-valuemin/max/now`, arrow keys, Home and End.
+- Live regions announce the audit result and the waitlist confirmation.
+- Icons are inline SVG with `aria-hidden="true"`; no icon font.
+- Touch targets 44 px or more, with 8 px of space between them.

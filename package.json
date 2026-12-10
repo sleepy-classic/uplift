@@ -1,0 +1,12 @@
+{
+  "name": "uplift",
+  "version": "1.0.4",
+  "private": true,
+  "type": "module",
+  "description": "Uplift — paste your site, get a better one.",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "bundle": "node scripts/bundle-functions.mjs",
+    "serve": "python3 -m http.server 3000 --directory docs"
+  }
+}

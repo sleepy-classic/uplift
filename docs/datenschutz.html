@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Datenschutz — Uplift</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#08090b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%2308090b'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23e6d6b8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/uplift.css?v=1.0.4">
+<script>
+  try {
+    var saved = localStorage.getItem("uplift:theme");
+    if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+  } catch (e) {}
+  document.documentElement.classList.add("js");
+</script>
+<script type="module" src="assets/js/app.js?v=1.0.4"></script>
+<style>
+  .legal { max-width: 62ch; display: grid; gap: var(--s-5); padding-block: var(--s-7) var(--s-10); }
+  .legal h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(2rem, 9vw, 3rem); line-height: 1.02; letter-spacing: -0.025em; }
+  .legal h2 { font-size: 1.0625rem; letter-spacing: -0.01em; margin-bottom: 6px; }
+  .legal p { color: var(--text-2); }
+  .legal ul { display: grid; gap: 8px; margin-top: 8px; }
+  .legal li { display: flex; gap: 10px; color: var(--text-2); font-size: var(--t-small); }
+  .legal li::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); margin-top: 8px; flex: none; }
+  .placeholder { padding: var(--s-4); border: 1px dashed var(--line-strong); border-radius: var(--r-md); font-size: var(--t-small); color: var(--text-3); }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="site-header">
+    <div class="wrap site-header__inner">
+      <a class="wordmark" href="./" aria-label="Uplift, home"><span class="wordmark__mark" aria-hidden="true"></span>Uplift</a>
+      <div class="header-actions">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Use the light theme" aria-pressed="false">
+          <svg class="icon-btn__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+          <svg class="icon-btn__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z"></path></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <article class="legal">
+      <div>
+        <p class="eyebrow">Placeholder</p>
+        <h1>Datenschutz</h1>
+      </div>
+      <p class="placeholder">This page is a placeholder. A lawyer must check the final text before launch. Below is what this demo really does with data.</p>
+      <section>
+        <h2>What Uplift stores</h2>
+        <ul>
+          <li>The address you paste. It is fetched once and kept in server memory for five minutes, then dropped.</li>
+          <li>The HTML of that page, for the same five minutes, to build the audit. It is not saved.</li>
+          <li>Your email, if you join the waitlist. It is stored with the source page and the date.</li>
+          <li>Your theme choice (dark or light) in your own browser. It never leaves your device.</li>
+        </ul>
+      </section>
+      <section>
+        <h2>What Uplift does not do</h2>
+        <ul>
+          <li>No advertising, no tracking pixels, no third-party analytics.</li>
+          <li>No account, no password, no card in this version.</li>
+          <li>No model reads your page in this version. The audit is a set of rules.</li>
+        </ul>
+      </section>
+      <section>
+        <h2>Your rights</h2>
+        <p>Write to [hello@your-domain.de] to see or delete your waitlist email. We answer within 30 days.</p>
+      </section>
+      <section>
+        <h2>Hosting</h2>
+        <p>The site is served as static files. The audit and the waitlist run on Supabase in the EU (Frankfurt). [Add your host and the data processing agreement before launch.]</p>
+      </section>
+      <p><a href="./">Back to Uplift</a></p>
+    </article>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap site-footer__inner">
+      <div class="site-footer__brand"><strong>Uplift</strong><span>Demo version 1.0.4</span></div>
+      <nav aria-label="Legal"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></nav>
+    </div>
+  </footer>
+</div>
+</body>
+</html>

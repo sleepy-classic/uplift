@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your audit — Uplift</title>
+<meta name="description" content="The Uplift audit: a score out of 100 and the real problems on your page, in plain English.">
+<meta name="theme-color" content="#08090b">
+<meta name="color-scheme" content="dark light">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%2308090b'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23e6d6b8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/uplift.css?v=1.0.4">
+<link rel="stylesheet" href="assets/css/result.css?v=1.0.4">
+<script>
+  try {
+    var saved = localStorage.getItem("uplift:theme");
+    if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+  } catch (e) {}
+  document.documentElement.classList.add("js");
+</script>
+<script type="module" src="assets/js/result.js?v=1.0.4"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="page">
+  <header class="site-header">
+    <div class="wrap site-header__inner">
+      <a class="wordmark" href="./" aria-label="Uplift, home"><span class="wordmark__mark" aria-hidden="true"></span>Uplift</a>
+      <div class="header-actions">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Use the light theme" aria-pressed="false">
+          <svg class="icon-btn__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+          <svg class="icon-btn__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z"></path></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="result-main">
+    <div class="wrap">
+      <div class="result-top">
+        <p class="result-host"><span class="result-host__dot" aria-hidden="true"></span><span data-host>your site</span></p>
+        <a href="./">Check another</a>
+      </div>
+
+      <section class="result-loading" data-loading role="status" aria-live="polite">
+        <div class="skeleton-ring" aria-hidden="true"></div>
+        <p>Reading your page now. This takes about ten seconds.</p>
+        <div class="loading-steps">
+          <span>Fetching the HTML</span>
+          <span>Checking the rules</span>
+          <span>Writing the findings</span>
+        </div>
+      </section>
+
+      <section data-result hidden>
+        <div class="score-block">
+          <div class="score-ring">
+            <canvas data-ring aria-hidden="true"></canvas>
+            <div class="score-ring__inner">
+              <span class="score-value" data-score>0</span>
+              <span class="score-scale">out of 100</span>
+            </div>
+          </div>
+          <h1 class="score-summary" data-summary></h1>
+          <p class="score-meta" data-meta></p>
+          <p class="small muted">Checked <span data-checked></span>. Rules only, no model.</p>
+        </div>
+
+        <h2 class="h2" id="findings-title">What to fix</h2>
+        <div class="findings" data-findings aria-labelledby="findings-title"></div>
+        <div class="clean-state" data-clean hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m4 12 5 5L20 6"></path></svg>
+          <h3 class="h3">This page passes every check.</h3>
+          <p class="small muted">Add links, text and labels as your shop grows, and run the audit again.</p>
+        </div>
+
+        <div class="result-actions section--tight">
+          <a class="btn btn--wide" href="#upgrade">See the upgrade
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"></path></svg>
+          </a>
+          <p class="result-note">Free to look. 29 EUR to download the code.</p>
+        </div>
+
+        <section class="upgrade-section section--tight" id="upgrade" aria-labelledby="upgrade-title">
+          <div class="compare" data-compare>
+            <div class="compare__head reveal">
+              <p class="eyebrow">The upgrade</p>
+              <h2 class="h3" id="upgrade-title">What your page could look like</h2>
+              <p class="small muted" data-upgrade-note>This is the demo upgrade. The live upgrade for your site comes next.</p>
+            </div>
+            <div class="compare__frame reveal" data-compare-frame role="slider" tabindex="0" aria-label="Before and after: a sample bakery site" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50 percent of the new page is visible">
+              <div class="compare__pane compare__pane--before">
+                <iframe src="demo/sample-before.html?v=1.0.4" title="The sample site before Uplift" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe>
+              </div>
+              <div class="compare__pane compare__pane--after">
+                <iframe data-upgrade-frame src="demo/sample-upgrade.html?v=1.0.4" title="The sample site after Uplift" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no" sandbox=""></iframe>
+              </div>
+              <div class="compare__divider" aria-hidden="true">
+                <span class="compare__handle" data-compare-handle>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 6 4 12l5 6M15 6l5 6-5 6"></path></svg>
+                </span>
+              </div>
+              <span class="compare__tag compare__tag--before">Before</span>
+              <span class="compare__tag compare__tag--after">After</span>
+            </div>
+            <p class="compare__hint"><span class="compare__drag">Drag to compare</span><span>Demo: Bäckerei Sommer, Leipzig</span></p>
+            <div class="upgrade-note">
+              <strong>Live upgrade coming next.</strong>
+              <span>For now this is one demo page. In the next version, Uplift rebuilds your page with your words, then you pay only if you want the code.</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="section--tight" id="waitlist">
+          <div class="waitlist" data-waitlist data-source="result">
+            <div>
+              <p class="eyebrow">Waitlist</p>
+              <h2 class="h3">Be first when the live upgrade opens.</h2>
+            </div>
+            <form class="waitlist__form" novalidate>
+              <label class="field-label" for="result-waitlist-email">Email</label>
+              <div class="waitlist__row">
+                <input class="field-input" id="result-waitlist-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@your-shop.de" required aria-describedby="result-waitlist-msg">
+                <button class="btn btn--quiet" type="submit">Join the waitlist</button>
+              </div>
+              <p class="waitlist__msg" id="result-waitlist-msg" data-waitlist-msg role="status" aria-live="polite"></p>
+            </form>
+            <div class="waitlist__done" data-waitlist-done role="status">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4 12 5 5L20 6"></path></svg>
+              You are on the list. We write once, and then only when it is ready.
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <section class="result-error" data-error hidden>
+        <div class="error-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16.5v.01"></path></svg>
+        </div>
+        <h1 data-error-title>We could not read that site</h1>
+        <p data-error-message>That site did not answer. It may be offline, slow, or closed to visitors.</p>
+        <p class="muted small" data-error-hint>Check the address, or try the home page of the site.</p>
+        <div class="error-actions">
+          <button class="btn btn--quiet" type="button" data-retry>Try again</button>
+          <a class="btn btn--quiet" href="./">Start over</a>
+        </div>
+        <form class="intake" data-error-form novalidate>
+          <div class="intake__shell">
+            <label class="sr-only" for="error-url">Another website address</label>
+            <input class="intake__input" id="error-url" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" placeholder="another-shop.de">
+          </div>
+          <button class="btn" type="submit">Audit this site</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap site-footer__inner">
+      <div class="site-footer__brand">
+        <strong>Uplift</strong>
+        <span>Better web pages for small shops.</span>
+      </div>
+      <nav aria-label="Legal">
+        <a href="impressum.html">Impressum</a>
+        <a href="datenschutz.html">Datenschutz</a>
+      </nav>
+      <div class="site-footer__legal">
+        <span>© 2026 Uplift. Demo version <span data-version>1.0.4</span>.</span>
+      </div>
+    </div>
+  </footer>
+</div>
+<p class="sr-only" data-announce role="status" aria-live="polite"></p>
+<noscript><p class="wrap small muted">The audit needs JavaScript. Turn it on and reload this page.</p></noscript>
+</body>
+</html>

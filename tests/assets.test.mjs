@@ -1,0 +1,91 @@
+// Uplift — every local .css and .js must carry ?v=<version>, and the service
+// worker must use the same version.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile, readdir } from "node:fs/promises";
+import path from "node:path";
+
+const root = process.cwd();
+const docs = path.join(root, "docs");
+
+async function walk(dir) {
+  const entries = await readdir(dir, { withFileTypes: true });
+  const files = [];
+  for (const entry of entries) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) files.push(...(await walk(full)));
+    else files.push(full);
+  }
+  return files;
+}
+
+const files = await walk(docs);
+const htmlFiles = files.filter((file) => file.endsWith(".html"));
+const jsFiles = files.filter((file) => file.endsWith(".js"));
+
+test("the version in config and the service worker match", async () => {
+  const config = await readFile(path.join(docs, "assets/js/config.js"), "utf8");
+  const sw = await readFile(path.join(docs, "sw.js"), "utf8");
+  const version = /export const VERSION = "([^"]+)"/.exec(config)?.[1];
+  const swVersion = /const VERSION = "([^"]+)"/.exec(sw)?.[1];
+  assert.ok(version, "config.js needs a VERSION");
+  assert.equal(swVersion, version, "sw.js cache version must equal config VERSION");
+});
+
+test("every local .css and .js reference in HTML carries ?v=", async () => {
+  const problems = [];
+  let checked = 0;
+  for (const file of htmlFiles) {
+    const html = await readFile(file, "utf8");
+    const refs = [...html.matchAll(/(?:src|href)\s*=\s*["']([^"']+)["']/gi)].map((match) => match[1]);
+    for (const ref of refs) {
+      if (!/\.(css|js)(?:$|\?)/i.test(ref)) continue;
+      if (/^https?:|^\/\//i.test(ref)) continue;
+      checked += 1;
+      if (!/[?&]v=\d+\.\d+\.\d+/.test(ref)) {
+        problems.push(`${path.relative(root, file)} → ${ref}`);
+      }
+    }
+  }
+  assert.ok(checked > 0, "no local assets found to check");
+  assert.deepEqual(problems, [], `assets without ?v=:\n${problems.join("\n")}`);
+});
+
+test("every local module import carries ?v=", async () => {
+  const problems = [];
+  for (const file of jsFiles) {
+    const source = await readFile(file, "utf8");
+    const imports = [...source.matchAll(/from\s+["'](\.{1,2}\/[^"']+)["']/g)].map((match) => match[1]);
+    for (const spec of imports) {
+      if (!/\.js(?:$|\?)/.test(spec)) continue;
+      if (!/[?&]v=\d+\.\d+\.\d+/.test(spec)) problems.push(`${path.relative(root, file)} → ${spec}`);
+    }
+  }
+  assert.deepEqual(problems, [], `imports without ?v=:\n${problems.join("\n")}`);
+});
+
+test("the service worker deletes old caches, claims clients and skips waiting", async () => {
+  const sw = await readFile(path.join(docs, "sw.js"), "utf8");
+  assert.match(sw, /skipWaiting\(\)/);
+  assert.match(sw, /clients\.claim\(\)/);
+  assert.match(sw, /caches\.delete\(name\)/);
+  assert.match(sw, /startsWith\(CACHE_PREFIX\)/);
+});
+
+test("the browser bundle carries no key and no secret", async () => {
+  const problems = [];
+  for (const file of jsFiles) {
+    const source = await readFile(file, "utf8");
+    if (/service_role|SUPABASE_SERVICE|eyJhbGciOi|apikey\s*[:=]\s*["'][A-Za-z0-9._-]{20,}/.test(source)) {
+      problems.push(path.relative(root, file));
+    }
+  }
+  assert.deepEqual(problems, [], `possible secret in the browser bundle: ${problems.join(", ")}`);
+});
+
+test("the upgrade seam returns the demo page and has a TODO", async () => {
+  const seam = await readFile(path.join(docs, "lib/upgrade.js"), "utf8");
+  assert.match(seam, /export async function generateUpgrade/);
+  assert.match(seam, /TODO\(next piece\)/);
+  assert.match(seam, /sample-upgrade\.html/);
+});
