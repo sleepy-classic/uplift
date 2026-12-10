@@ -1,0 +1,23 @@
+name: Sync site
+on: push
+permissions:
+  contents: write
+jobs:
+  sync:
+    if: startsWith(github.event.head_commit.message, 'Sync 1.4')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack the built site
+        run: |
+          curl -fsSL "https://uplift-nro00c-preview.freebuff.site/uplift-sync.tar.gz" -o /tmp/site.tar.gz
+          rm -rf docs supabase shared scripts tests worker
+          tar -xzf /tmp/site.tar.gz
+          node scripts/bundle-functions.mjs
+      - name: Commit the files
+        run: |
+          git config user.name "uplift-sync"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A docs supabase shared scripts tests worker README.md package.json site.manifest.json DESIGN.md
+          git commit -m "Import 1.4.0 site"
+          git push
