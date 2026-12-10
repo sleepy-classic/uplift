@@ -1,6 +1,6 @@
 // Uplift — result screen. Reads the address from the URL hash, calls the
 // audit function, renders the score and the findings. No keys, no model.
-import { ANALYZE_ENDPOINT, VERSION } from "./config.js?v=1.2.0";
+import { ANALYZE_ENDPOINT, VERSION } from "./config.js?v=1.3.0";
 import {
   initTheme,
   initReveal,
@@ -14,9 +14,9 @@ import {
   formatBytes,
   formatDate,
   formatNumber,
-} from "./ui.js?v=1.2.0";
-import { initAllCompare } from "./slider.js?v=1.2.0";
-import { generateUpgrade } from "../../lib/upgrade.js?v=1.2.0";
+} from "./ui.js?v=1.3.0";
+import { initAllCompare } from "./slider.js?v=1.3.0";
+import { generateUpgrade } from "../../lib/upgrade.js?v=1.3.0";
 import {
   changeText,
   findingText,
@@ -24,7 +24,7 @@ import {
   severityLabels,
   summaryText,
   t,
-} from "./i18n.js?v=1.2.0";
+} from "./i18n.js?v=1.3.0";
 
 const els = {
   loading: document.querySelector("[data-loading]"),

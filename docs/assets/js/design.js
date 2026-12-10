@@ -1,5 +1,5 @@
-// Uplift — the design picker. One choice restyles the demo page in the slider
-// and is remembered on this device. The demo pages read ?design= themselves.
+// Uplift — the design picker. One choice restyles every demo page and is
+// remembered on this device. Demo pages read ?design= themselves.
 
 export const DESIGNS = ["quiet", "editorial", "noir", "soft"];
 const STORE_KEY = "uplift:design";
@@ -14,17 +14,22 @@ export function getDesign() {
   return "quiet";
 }
 
-function demoSources(design) {
-  if (design === "quiet") return [];
-  return Array.from(document.querySelectorAll("[data-demo-after]"));
+/** Add the current design to one demo URL. */
+export function demoUrl(path) {
+  const design = getDesign();
+  const url = new URL(path, window.location.href);
+  if (design === "quiet") url.searchParams.delete("design");
+  else url.searchParams.set("design", design);
+  return url.toString();
 }
 
-function setDemo(design) {
-  for (const frame of demoSources(design)) {
-    const url = new URL(frame.getAttribute("src"), window.location.href);
-    if (design === "quiet") url.searchParams.delete("design");
-    else url.searchParams.set("design", design);
-    if (url.toString() !== frame.src) frame.src = url.toString();
+/** Rebuild every after-frame from its base URL. */
+export function refreshDemo() {
+  for (const frame of document.querySelectorAll("[data-demo-after]")) {
+    const base = frame.getAttribute("data-src");
+    if (!base) continue;
+    const next = demoUrl(base);
+    if (frame.src !== next) frame.src = next;
   }
 }
 
@@ -40,7 +45,6 @@ export function initDesigns() {
       button.setAttribute("aria-checked", active ? "true" : "false");
       button.tabIndex = active ? 0 : -1;
     }
-    setDemo(design);
     if (save) {
       try {
         localStorage.setItem(STORE_KEY, design);
@@ -48,6 +52,8 @@ export function initDesigns() {
         /* private mode */
       }
     }
+    refreshDemo();
+    document.dispatchEvent(new CustomEvent("uplift:design", { detail: { design } }));
   };
 
   for (const button of buttons) {

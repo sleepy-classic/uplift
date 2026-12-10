@@ -1,6 +1,6 @@
 // Uplift — shared UI: theme, reveal, waitlist, small format helpers.
-import { WAITLIST_ENDPOINT } from "./config.js?v=1.2.0";
-import { dateLocale, numberLocale, t } from "./i18n.js?v=1.2.0";
+import { WAITLIST_ENDPOINT } from "./config.js?v=1.3.0";
+import { dateLocale, numberLocale, t } from "./i18n.js?v=1.3.0";
 
 const THEME_KEY = "uplift:theme";
 
@@ -150,6 +150,149 @@ export function onceInView(element, callback, options = {}) {
     { threshold: 0.35, ...options },
   );
   observer.observe(element);
+}
+
+/** Scroll depth: one passive listener, one rAF, no layout reads. */
+export function initScrollScene() {
+  const root = document.documentElement;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    root.style.setProperty("--sy", "0");
+    root.style.setProperty("--glow", "1");
+    return;
+  }
+  let target = window.scrollY;
+  let current = target;
+  let frame = 0;
+
+  const paint = () => {
+    frame = 0;
+    current += (target - current) * 0.2;
+    if (Math.abs(target - current) < 0.5) current = target;
+    root.style.setProperty("--sy", current.toFixed(1));
+    root.style.setProperty("--glow", (1 + Math.min(current / 1100, 0.7)).toFixed(3));
+    if (current !== target) frame = window.requestAnimationFrame(paint);
+  };
+  const onScroll = () => {
+    target = window.scrollY;
+    if (!frame) frame = window.requestAnimationFrame(paint);
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  paint();
+}
+
+/** Glass panels brighten a little as they enter the viewport. */
+export function initGlassLit() {
+  const panels = Array.from(document.querySelectorAll(".glass"));
+  if (!panels.length || !("IntersectionObserver" in window)) return;
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) entry.target.classList.toggle("is-lit", entry.isIntersecting);
+    },
+    { rootMargin: "-8% 0px -12% 0px", threshold: 0.05 },
+  );
+  panels.forEach((panel) => observer.observe(panel));
+}
+
+/** Small 3D tilt on cards. Fine pointers only, never on touch. */
+export function initTilt() {
+  const cards = Array.from(document.querySelectorAll("[data-tilt]"));
+  if (!cards.length) return;
+  if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const MAX = 6;
+
+  for (const card of cards) {
+    let frame = 0;
+    let rx = 0;
+    let ry = 0;
+    const apply = () => {
+      frame = 0;
+      card.style.setProperty("--rx", `${rx.toFixed(2)}deg`);
+      card.style.setProperty("--ry", `${ry.toFixed(2)}deg`);
+    };
+    card.addEventListener("pointermove", (event) => {
+      const rect = card.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const x = (event.clientX - rect.left) / rect.width;
+      const y = (event.clientY - rect.top) / rect.height;
+      rx = (0.5 - y) * 2 * MAX;
+      ry = (x - 0.5) * 2 * MAX;
+      card.classList.add("is-tilting");
+      if (!frame) frame = window.requestAnimationFrame(apply);
+    });
+    const reset = () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      frame = 0;
+      rx = 0;
+      ry = 0;
+      card.classList.remove("is-tilting");
+      card.style.setProperty("--rx", "0deg");
+      card.style.setProperty("--ry", "0deg");
+    };
+    card.addEventListener("pointerleave", reset);
+    card.addEventListener("blur", reset, true);
+  }
+}
+
+/** The category bar follows the section in the middle of the screen. */
+export function initSectionSpy() {
+  const links = Array.from(document.querySelectorAll(".catbar a[href^='#']"));
+  if (!links.length || !("IntersectionObserver" in window)) return;
+  const bar = document.querySelector("[data-catbar]");
+  const byId = new Map();
+  for (const link of links) {
+    const id = link.getAttribute("href").slice(1);
+    const section = document.getElementById(id);
+    if (section) byId.set(section, link);
+  }
+  if (!byId.size) return;
+
+  const setActive = (link) => {
+    for (const item of links) item.setAttribute("aria-current", item === link ? "true" : "false");
+    if (bar && link && bar.scrollWidth > bar.clientWidth) {
+      bar.scrollTo({ left: link.offsetLeft - bar.clientWidth / 2 + link.clientWidth / 2, behavior: "smooth" });
+    }
+  };
+  const observer = new IntersectionObserver(
+    (entries) => {
+      let best = null;
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        if (!best || entry.intersectionRatio > best.intersectionRatio) best = entry;
+      }
+      const link = best && byId.get(best.target);
+      if (link) setActive(link);
+    },
+    { rootMargin: "-42% 0px -50% 0px", threshold: [0, 0.15, 0.4, 0.75] },
+  );
+  byId.forEach((link, section) => observer.observe(section));
+  links.forEach((link) => link.addEventListener("click", () => setActive(link)));
+}
+
+/** Touch pauses a ticker for a moment; hover pause is in CSS.
+ *  Offscreen strips stop too: no compositing work while you read. */
+export function initTicker() {
+  const strips = Array.from(document.querySelectorAll("[data-ticker]"));
+  for (const ticker of strips) {
+    let timer = 0;
+    ticker.addEventListener(
+      "pointerdown",
+      () => {
+        ticker.classList.add("is-paused");
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => ticker.classList.remove("is-paused"), 2600);
+      },
+      { passive: true },
+    );
+  }
+  if (!strips.length || !("IntersectionObserver" in window)) return;
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) entry.target.classList.toggle("is-idle", !entry.isIntersecting);
+    },
+    { rootMargin: "64px 0px" },
+  );
+  strips.forEach((strip) => observer.observe(strip));
 }
 
 export function formatBytes(bytes) {

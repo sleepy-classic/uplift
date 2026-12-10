@@ -11,7 +11,7 @@ can look at, copy and download. Free while it is in beta.
 - Freebuff Site: https://uplift-nro00c.freebuff.site
 - GitHub: https://github.com/sleepy-classic/uplift (public, site in `docs/`)
 
-Version 1.2.0.
+Version 1.3.0.
 
 ## What is here
 
