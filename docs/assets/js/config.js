@@ -1,7 +1,7 @@
 // Uplift — public config. No keys, no secrets: the audit, upgrade and waitlist
 // functions are open endpoints that read their secrets on the server.
 
-export const VERSION = "1.4.0";
+export const VERSION = "1.5.0";
 // Swap this one line when the Discord invite is ready.
 export const COMMUNITY_URL = "https://discord.gg/";
 export const SUPABASE_URL = "https://lwxtgbleoysggleccprd.supabase.co";

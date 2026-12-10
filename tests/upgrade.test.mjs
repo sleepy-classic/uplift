@@ -39,7 +39,7 @@ test("the builder returns a complete, valid page", () => {
   const html = report.html;
 
   assert.match(html, /^<!doctype html>/i);
-  assert.match(html, /<html lang="de">/);
+  assert.match(html, /<html lang="de" data-style="brand">/);
   assert.match(html, /<meta charset="utf-8">/);
   assert.match(html, /<meta name="viewport" content="width=device-width, initial-scale=1/);
 
@@ -141,7 +141,7 @@ test("a page without a language gets one, never none", () => {
   const report = buildUpgradeReport({
     html: `<html><head><title>No language here at all</title></head><body><h1>Hello</h1><p>Some words for the page body, long enough to keep.</p></body></html>`,
   });
-  assert.match(report.html, /<html lang="[a-z]{2}">/);
+  assert.match(report.html, /<html lang="[a-z]{2}" data-style="brand">/);
   assert.equal(report.after.metrics.lang.length >= 2, true);
   assert.ok(report.changes.some((change) => /language/i.test(change.what)));
 });
@@ -186,4 +186,32 @@ test("extraction keeps language, title, links and fields", () => {
   assert.ok(page.links.length >= 2);
   assert.equal(page.fields.length, 2);
   assert.equal(page.scriptTags, 2);
+});
+
+test("the rebuild wears the customer's colours, never Uplift gold", () => {
+  const source = `<html lang="en"><head><title>A bike shop in the old town</title>
+    <meta name="theme-color" content="#0d2b45">
+    <style>:root{--brand:#c8102e;--paper:#f2efe6} body{background:#f2efe6;color:#171717} .btn{background:#c8102e}</style>
+    </head><body><h1>Bikes for the city</h1><p>We repair and sell city bikes in the old town, with a workshop behind the shop.</p>
+    <a href="/contact">Visit the shop</a><img src="/store.jpg" alt="Our workshop"></body></html>`;
+  const report = buildUpgradeReport({ html: source, url: "https://bikes.example/" });
+  assert.match(report.html, /data-style="brand"/);
+  assert.doesNotMatch(report.html, /#e6d6b8/i, "Uplift gold is not used");
+  assert.ok(report.brand.accent && report.brand.accent !== "#e6d6b8");
+  assert.match(report.html, /html\[data-style=neon\]/);
+  assert.match(report.html, /html\[data-style=hologram\]/);
+});
+
+test("a content-rich page reaches 100 and keeps every paragraph", () => {
+  const paragraph = (n) => `<p>Paragraph ${n}: we bake bread every morning, sell it in the shop and bring it to the market on Saturday. Call us for a large order or a cake for a birthday.</p>`;
+  const source = `<html lang="en"><head><title>A bakery with a long history</title>
+    <meta name="description" content="A small bakery in the old town with fresh bread, cakes and a warm welcome every morning of the week.">
+    <meta name="theme-color" content="#96431f"></head><body>
+    <h1>Bread from the stone oven</h1>${Array.from({length: 8}, (_, i) => paragraph(i + 1)).join("")}
+    <h2>Our bread</h2><p>Rye, wheat and spelt, all baked without additives and sold the same day.</p>
+    <a href="/contact">Contact the bakery</a><img src="/bread.jpg" alt="Fresh bread"></body></html>`;
+  const report = buildUpgradeReport({ html: source, url: "https://bakery.example/" });
+  assert.equal(report.scoreAfter, 100, report.after.findings.map((f) => f.id).join(","));
+  assert.match(report.html, /Paragraph 8/);
+  assert.equal((report.html.match(/<h1\b/g) || []).length, 1);
 });

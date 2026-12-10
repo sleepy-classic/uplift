@@ -9,8 +9,8 @@
 <meta name="color-scheme" content="dark light">
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%2308090b'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23e6d6b8'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/css/uplift.css?v=1.4.0">
-<link rel="stylesheet" href="assets/css/result.css?v=1.4.0">
+<link rel="stylesheet" href="assets/css/uplift.css?v=1.5.0">
+<link rel="stylesheet" href="assets/css/result.css?v=1.5.0">
 <script>
   try {
     var saved = localStorage.getItem("uplift:theme");
@@ -20,7 +20,7 @@
   } catch (e) {}
   document.documentElement.classList.add("js");
 </script>
-<script type="module" src="assets/js/result.js?v=1.4.0"></script>
+<script type="module" src="assets/js/result.js?v=1.5.0"></script>
 </head>
 <body>
 <a class="skip-link" href="#main" data-i18n="a11y.skip">Skip to content</a>
@@ -130,7 +130,7 @@
                   <iframe data-upgrade-before-frame title="Your page now" sandbox="" referrerpolicy="no-referrer" tabindex="-1" aria-hidden="true" scrolling="no"></iframe>
                 </div>
                 <div class="compare__pane compare__pane--after">
-                  <iframe data-upgrade-frame title="Your page after Uplift" sandbox="" referrerpolicy="no-referrer" tabindex="-1" aria-hidden="true" scrolling="no"></iframe>
+                  <iframe data-upgrade-frame title="Your page after Uplift" sandbox="allow-same-origin" referrerpolicy="no-referrer" tabindex="-1" aria-hidden="true" scrolling="no"></iframe>
                 </div>
                 <div class="compare__divider" aria-hidden="true">
                   <span class="compare__handle" data-compare-handle>
@@ -143,6 +143,51 @@
               </div>
               <p class="compare__hint"><span class="compare__drag" data-i18n="example.drag">Drag to compare</span><span data-i18n="upgrade.hint">Left is your page now. Right is the new one.</span></p>
             </div>
+
+            <section class="styles" data-styles aria-labelledby="styles-title">
+              <div class="styles__head">
+                <p class="eyebrow" data-i18n="styles.eyebrow">Your style</p>
+                <h3 class="h3" id="styles-title" data-i18n="styles.title">Pick a look for your new page</h3>
+                <p class="small muted" data-i18n="styles.lede">Tap one. The preview changes at once, and the file you download keeps it.</p>
+              </div>
+              <div class="styles__grid" role="group" aria-label="Page styles" data-style-group data-i18n-attr="aria-label:styles.group">
+                <button class="style-option" type="button" data-style="brand" aria-pressed="true">
+                  <span class="style-option__swatch" data-style-swatch aria-hidden="true"></span>
+                  <span class="style-option__name" data-i18n="styles.brand">Your brand</span>
+                  <span class="style-option__note" data-i18n="styles.brandNote">Your own colours, kept.</span>
+                </button>
+                <button class="style-option" type="button" data-style="aurora" aria-pressed="false">
+                  <span class="style-option__swatch" aria-hidden="true"></span>
+                  <span class="style-option__name" data-i18n="styles.aurora">Aurora glass</span>
+                  <span class="style-option__note" data-i18n="styles.auroraNote">Cool glass, mint light.</span>
+                </button>
+                <button class="style-option" type="button" data-style="neon" aria-pressed="false">
+                  <span class="style-option__swatch" aria-hidden="true"></span>
+                  <span class="style-option__name" data-i18n="styles.neon">Neon grid</span>
+                  <span class="style-option__note" data-i18n="styles.neonNote">Black grid, pink edges.</span>
+                </button>
+                <button class="style-option" type="button" data-style="space" aria-pressed="false">
+                  <span class="style-option__swatch" aria-hidden="true"></span>
+                  <span class="style-option__name" data-i18n="styles.space">Deep space</span>
+                  <span class="style-option__note" data-i18n="styles.spaceNote">Deep blue, quiet light.</span>
+                </button>
+                <button class="style-option" type="button" data-style="solar" aria-pressed="false">
+                  <span class="style-option__swatch" aria-hidden="true"></span>
+                  <span class="style-option__name" data-i18n="styles.solar">Solar flare</span>
+                  <span class="style-option__note" data-i18n="styles.solarNote">Warm orange, late sun.</span>
+                </button>
+                <button class="style-option" type="button" data-style="chrome" aria-pressed="false">
+                  <span class="style-option__swatch" aria-hidden="true"></span>
+                  <span class="style-option__name" data-i18n="styles.chrome">Monochrome chrome</span>
+                  <span class="style-option__note" data-i18n="styles.chromeNote">Silver lines, sharp type.</span>
+                </button>
+                <button class="style-option" type="button" data-style="hologram" aria-pressed="false">
+                  <span class="style-option__swatch" aria-hidden="true"></span>
+                  <span class="style-option__name" data-i18n="styles.hologram">Hologram</span>
+                  <span class="style-option__note" data-i18n="styles.hologramNote">Pale rainbow sheen.</span>
+                </button>
+              </div>
+            </section>
 
             <p class="upgrade-engine small muted" data-upgrade-engine></p>
 
@@ -214,7 +259,7 @@
         <a href="datenschutz.html" data-i18n="foot.privacy">Datenschutz</a>
       </nav>
       <div class="site-footer__legal">
-        <span>© 2026 Uplift · <span data-i18n="foot.version">Version</span> <span data-version>1.4.0</span></span>
+        <span>© 2026 Uplift · <span data-i18n="foot.version">Version</span> <span data-version>1.5.0</span></span>
         <span class="site-footer__what" data-i18n="foot.what">What it checks: title, description, language, headings, alt text, form labels, contrast, tap targets, page weight.</span>
       </div>
     </div>

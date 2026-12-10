@@ -14,7 +14,7 @@
 const CACHE_TTL_MS = 10 * 60 * 1000;
 const CACHE_MAX_ENTRIES = 24;
 const MODEL_TIMEOUT_MS = 20_000;
-const VERSION = "1.2.0";
+const VERSION = "1.5.0";
 
 const CORS = {
   "access-control-allow-origin": "*",
@@ -292,6 +292,7 @@ async function handle(request: Request) {
     checkedAt: new Date().toISOString(),
     cached: false,
     html: report.html,
+    brand: report.brand,
     beforeHtml: buildBeforePreview(html, base),
     changes: report.changes,
     scoreBefore: report.scoreBefore,

@@ -29,6 +29,11 @@ const STRINGS = {
     yourPage: "Your page",
     website: "website",
     tail: "Clear text, larger buttons and a page that fits a phone.",
+    cta: "Get in touch",
+    skip: "Skip to content",
+    about: "About this page",
+    more: "More about this page",
+    footerNote: "All words, links and pictures come from the original page. Nothing was added or invented.",
   },
   de: {
     links: "Links",
@@ -43,6 +48,11 @@ const STRINGS = {
     yourPage: "Ihre Seite",
     website: "Webseite",
     tail: "Klarer Text, größere Schaltflächen und eine Seite, die aufs Telefon passt.",
+    cta: "Kontakt aufnehmen",
+    skip: "Zum Inhalt springen",
+    about: "Über diese Seite",
+    more: "Mehr zur Seite",
+    footerNote: "Alle Texte, Links und Bilder stammen von der ursprünglichen Seite. Nichts wurde hinzugefügt oder erfunden.",
   },
 };
 
@@ -131,6 +141,7 @@ export function extractPage(html, url = "", finalUrl = "") {
   const body = (source.match(/<body[^>]*>([\s\S]*)<\/body>/i) || [])[1] || source;
   const cleaned = body
     .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/<div[^>]*class="[^"]*\bdemo-bar\b[^"]*"[^>]*>[\s\S]*?<\/div>/gi, " ")
     .replace(/<(script|style|noscript|template|svg|iframe|object|embed|canvas)\b[\s\S]*?<\/\1>/gi, " ")
     .replace(/<(script|style|link|meta|base|source|track)\b[^>]*>/gi, " ");
 
@@ -162,6 +173,14 @@ export function extractPage(html, url = "", finalUrl = "") {
     const provided = "alt" in attrs;
     images.push({ src, alt: provided ? cleanText(attrs.alt) : "", name, hasAlt: provided });
     if (images.length >= MAX_IMAGES) break;
+  }
+
+  if (!images.length) {
+    const ogImage = readMeta(head, "og:image");
+    const src = ogImage ? absoluteUrl(ogImage, base) : "";
+    if (src) {
+      images.push({ src, alt: "", name: humanize(src.split("/").pop() || ""), hasAlt: false });
+    }
   }
 
   const labelsById = new Map();
@@ -352,58 +371,243 @@ function altFor(image, page, index) {
   return `${s.photo} ${index + 1} — ${page.siteName || page.host}`;
 }
 
-const PAGE_CSS = `
-:root{color-scheme:dark;--bg:#08090b;--soft:#0d0f12;--ink:#f2f0ea;--muted:#b3b9bf;--line:rgba(255,255,255,.12);--warm:#e6d6b8;--card:rgba(255,255,255,.055)}
-*,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:clip;scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,"Helvetica Neue",Arial,sans-serif;font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:clip}
-body::before{content:"";position:fixed;inset:0 0 auto 0;height:60vh;pointer-events:none;background:radial-gradient(58% 55% at 50% 0%,rgba(230,214,184,.1),rgba(230,214,184,0) 70%)}
-a{color:inherit;text-underline-offset:3px;text-decoration-color:rgba(230,214,184,.5)}
-img{max-width:100%;height:auto;display:block}
-.wrap{width:100%;max-width:760px;margin:0 auto;padding:0 20px}
-header{padding:calc(18px + env(safe-area-inset-top)) 0 18px}
-.bar{display:flex;align-items:center;gap:10px;min-height:44px;font-family:ui-serif,"New York",Georgia,serif;font-size:20px;letter-spacing:-.01em}
-.mark{width:9px;height:9px;border-radius:50%;background:var(--warm);flex:none;box-shadow:0 0 0 4px rgba(230,214,184,.12)}
-main{padding-bottom:8px}
-.hero{padding:20px 0 28px;border-top:1px solid var(--line)}
-.eyebrow{margin:0 0 14px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-h1{font-family:ui-serif,"New York","Iowan Old Style",Georgia,serif;font-weight:400;font-size:clamp(2.1rem,10.5vw,3.6rem);line-height:1.02;letter-spacing:-.03em;margin:0 0 16px;overflow-wrap:break-word}
-h1,h2,h3{text-wrap:balance}
-.lede{margin:0;color:var(--muted);font-size:1.0625rem;max-width:38ch}
-.copy{padding:6px 0 10px}
-.copy p{margin:0 0 18px;color:#dfe3e7}
-section.block{padding:30px 0;border-top:1px solid var(--line)}
-h2{font-size:1.35rem;line-height:1.2;letter-spacing:-.02em;margin:0 0 14px;font-weight:600}
-.block p{margin:0 0 16px;color:#dfe3e7}
-.block p:last-child{margin-bottom:0}
-ul.plain{list-style:none;margin:0;padding:0}
-ul.plain li{padding:0 0 14px;color:#dfe3e7}
-.gallery{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
-.gallery figure{margin:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card)}
-.gallery img{width:100%;aspect-ratio:4/3;object-fit:cover}
-.gallery figcaption{padding:10px 12px;font-size:.8125rem;color:var(--muted)}
-.links{display:grid;gap:2px}
-.links a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-decoration:none;font-weight:500}
-.links a span{color:var(--warm);font-size:1.1rem;line-height:1}
-form{display:grid;gap:16px;padding:18px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.07),var(--card))}
-.field{display:grid;gap:7px}
-label{font-size:.875rem;color:var(--muted)}
-input,select,textarea{width:100%;min-height:48px;padding:12px 14px;border:1px solid rgba(255,255,255,.2);border-radius:12px;background:rgba(255,255,255,.05);color:var(--ink);font:inherit;font-size:16px}
-textarea{min-height:110px;resize:vertical}
-input::placeholder,textarea::placeholder{color:#8b939a}
-button{min-height:50px;padding:14px 22px;border:0;border-radius:999px;background:var(--warm);color:#1a1712;font:inherit;font-weight:600;cursor:pointer}
-:focus-visible{outline:2px solid var(--warm);outline-offset:3px;border-radius:6px}
-footer{margin-top:20px;border-top:1px solid var(--line);padding:26px 0 calc(30px + env(safe-area-inset-bottom));font-size:.875rem;color:var(--muted)}
-footer p{margin:0 0 8px}
-footer a{display:inline-flex;align-items:center;min-height:44px}
-.fine{font-size:.75rem;letter-spacing:.04em;color:#8b939a}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-@media (min-width:720px){body{font-size:18px}.wrap{padding:0 32px}.hero{padding:36px 0 44px}.gallery{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* ---------- Brand reading: palette, logo, type ---------- */
+
+function hexOf(value) {
+  const raw = String(value || "").trim();
+  let m = raw.match(/^#([0-9a-f]{3,8})$/i);
+  if (m) {
+    let hex = m[1];
+    if (hex.length === 3 || hex.length === 4) hex = hex.split("").map((c) => c + c).join("");
+    if (hex.length === 6 || hex.length === 8) {
+      return {
+        r: parseInt(hex.slice(0, 2), 16),
+        g: parseInt(hex.slice(2, 4), 16),
+        b: parseInt(hex.slice(4, 6), 16),
+        a: hex.length === 8 ? parseInt(hex.slice(6, 8), 16) / 255 : 1,
+      };
+    }
+    return null;
+  }
+  m = raw.match(/^rgba?\(([^)]+)\)$/i);
+  if (m) {
+    const parts = m[1].split(/[, /]+/).map(Number);
+    if (parts.length >= 3 && parts.slice(0, 3).every((n) => Number.isFinite(n))) {
+      return { r: parts[0], g: parts[1], b: parts[2], a: parts.length > 3 ? parts[3] : 1 };
+    }
+  }
+  return null;
+}
+
+function hslToHex(h, s, l) {
+  const sat = Math.max(0, Math.min(1, s));
+  const light = Math.max(0, Math.min(1, l));
+  const k = (n) => (n + h / 30) % 12;
+  const a = sat * Math.min(light, 1 - light);
+  const f = (n) => light - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  const to = (x) => Math.round(255 * x).toString(16).padStart(2, "0");
+  return `#${to(f(0))}${to(f(8))}${to(f(4))}`;
+}
+
+function hueOf(c) {
+  const r = c.r / 255, g = c.g / 255, b = c.b / 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  if (max === min) return 0;
+  const d = max - min;
+  let h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  h *= 60;
+  return h < 0 ? h + 360 : h;
+}
+
+function lumOf(c) {
+  const v = [c.r, c.g, c.b].map((x) => {
+    const n = x / 255;
+    return n <= 0.03928 ? n / 12.92 : Math.pow((n + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+}
+
+function contrastOf(a, b) {
+  const l1 = Math.max(lumOf(a), lumOf(b));
+  const l2 = Math.min(lumOf(a), lumOf(b));
+  return (l1 + 0.05) / (l2 + 0.05);
+}
+
+function rgbToHsl(c) {
+  const r = c.r / 255, g = c.g / 255, b = c.b / 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  if (max === min) return { h: 0, s: 0, l };
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  return { h: hueOf(c), s, l };
+}
+
+function readable(accent, bg, lighten) {
+  let color = hexOf(accent);
+  for (let step = 0; step < 20 && color && contrastOf(color, bg) < 4.6; step += 1) {
+    const hsl = rgbToHsl(color);
+    color = hexOf(hslToHex(hsl.h, hsl.s, lighten ? Math.min(1, hsl.l + 0.045) : Math.max(0, hsl.l - 0.045)));
+  }
+  return color ? `#${[color.r, color.g, color.b].map((n) => Math.round(n).toString(16).padStart(2, "0")).join("")}` : "#ffffff";
+}
+
+function colorCandidates(html) {
+  const css = [...String(html).matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]).join(" ");
+  const inline = [...String(html).matchAll(/\sstyle\s*=\s*"([^"]*)"/gi)].map((m) => m[1]).join(" ");
+  const raw = `${readMeta(html, "theme-color")} ${css} ${inline}`;
+  const found = [];
+  for (const token of raw.match(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)/gi) || []) {
+    const c = hexOf(token);
+    if (c && c.a > 0.5) found.push(c);
+  }
+  return found;
+}
+
+function hashHue(text) {
+  let h = 0;
+  for (const ch of String(text || "site")) h = (h * 31 + ch.charCodeAt(0)) % 360;
+  return h;
+}
+
+/** A palette from the customer's own colours. Never Uplift gold and ink. */
+export function extractBrand(html, page) {
+  const candidates = colorCandidates(html);
+  let best = null;
+  let bestScore = -1;
+  for (const c of candidates) {
+    const hsl = rgbToHsl(c);
+    if (c.r > 248 && c.g > 248 && c.b > 248) continue;
+    if (c.r < 8 && c.g < 8 && c.b < 8) continue;
+    if (hsl.s < 0.2 || hsl.l < 0.12 || hsl.l > 0.86) continue;
+    if (hsl.h > 28 && hsl.h < 58 && hsl.s < 0.45) continue;
+    const score = hsl.s * 1.5 + (1 - Math.abs(hsl.l - 0.5)) * 0.5;
+    if (score > bestScore) { bestScore = score; best = c; }
+  }
+  const fallbackHue = hashHue(page.host || page.title || "site");
+  const base = best || hexOf(hslToHex(fallbackHue, 0.62, 0.42));
+  const accentHsl = rgbToHsl(base);
+  const theme = hexOf(readMeta(html, "theme-color"));
+  const dark = theme ? lumOf(theme) < 0.3 : accentHsl.l > 0.56;
+  const hue = Math.round(accentHsl.h);
+  const bg = hexOf(dark ? hslToHex(hue, 0.24, 0.07) : hslToHex(hue, 0.2, 0.97));
+  const surface = hexOf(dark ? hslToHex(hue, 0.2, 0.11) : hslToHex(hue, 0.26, 1));
+  const ink = hexOf(dark ? hslToHex(hue, 0.1, 0.96) : hslToHex(hue, 0.2, 0.1));
+  const muted = hexOf(dark ? hslToHex(hue, 0.12, 0.72) : hslToHex(hue, 0.1, 0.34));
+  const accent = hexOf(hslToHex(hue, Math.max(0.5, Math.min(0.88, accentHsl.s)), dark ? Math.max(0.55, accentHsl.l) : Math.max(0.34, Math.min(0.5, accentHsl.l))));
+  const accentHex = accent ? `#${[accent.r, accent.g, accent.b].map((n) => Math.round(n).toString(16).padStart(2, "0")).join("")}` : "#3f6bd8";
+  const accentText = readable(accentHex, bg, dark);
+  const accentInk = contrastOf(accent, { r: 255, g: 255, b: 255, a: 1 }) >= contrastOf(accent, { r: 10, g: 10, b: 12, a: 1 }) ? "#ffffff" : "#101114";
+  const line = dark ? "rgba(255,255,255,.14)" : "rgba(16,18,24,.12)";
+  const scene = `radial-gradient(60% 48% at 82% 0%, ${accentText}26 0%, transparent 70%)`;
+
+  let logo = null;
+  const header = String(html).match(/<header\b[\s\S]*?<\/header>/i)?.[0] || "";
+  for (const match of (header || String(html)).matchAll(/<img\b[^>]*>/gi)) {
+    const attrs = parseAttributes(match[0]);
+    if (!attrs.src) continue;
+    if (!/logo|brand|mark|wappen/i.test(`${attrs.class || ""} ${attrs.id || ""} ${attrs.alt || ""} ${attrs.src}`)) continue;
+    const src = absoluteUrl(attrs.src, page.url);
+    if (src) {
+      logo = { src, alt: cleanText(attrs.alt) || `${page.siteName || page.host} logo` };
+      break;
+    }
+  }
+
+  const serif = /font-family\s*:[^;}]*\b(serif|georgia|times|garamond|playfair|merriweather|lora|baskerville)/i.test(html);
+  return {
+    dark,
+    accent: accentHex,
+    accentInk,
+    accentText,
+    bg: `#${[bg.r, bg.g, bg.b].map((n) => n.toString(16).padStart(2, "0")).join("")}`,
+    surface: `#${[surface.r, surface.g, surface.b].map((n) => n.toString(16).padStart(2, "0")).join("")}`,
+    ink: `#${[ink.r, ink.g, ink.b].map((n) => n.toString(16).padStart(2, "0")).join("")}`,
+    muted: `#${[muted.r, muted.g, muted.b].map((n) => n.toString(16).padStart(2, "0")).join("")}`,
+    line,
+    scene,
+    logo,
+    serif,
+  };
+}
+
+const STYLE_CSS = `
+html[data-style=aurora]{--bg:#061a20;--surface:#0c2a31;--ink:#f2fbfa;--muted:#b9d2d0;--accent:#7ff0d0;--accent-ink:#06231d;--accent-text:#8ef4d8;--line:rgba(210,255,246,.2);--scene:radial-gradient(60% 50% at 80% 0%,rgba(127,240,208,.22),transparent 70%),radial-gradient(50% 40% at 10% 90%,rgba(120,160,255,.18),transparent 72%)}
+html[data-style=neon]{--bg:#05060a;--surface:#0d1018;--ink:#f5f3ff;--muted:#bcb7d6;--accent:#ff3df2;--accent-ink:#160016;--accent-text:#ff86f7;--line:#2a2440;--scene:linear-gradient(rgba(255,61,242,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(61,235,255,.07) 1px,transparent 1px),radial-gradient(60% 40% at 80% 0%,rgba(255,61,242,.16),transparent 70%);background-size:48px 48px,48px 48px,auto}
+html[data-style=space]{--bg:#070b18;--surface:#101528;--ink:#eef1ff;--muted:#b9c0dd;--accent:#9db4ff;--accent-ink:#081026;--accent-text:#b7c8ff;--line:#232c4a;--scene:radial-gradient(50% 45% at 70% 0%,rgba(120,140,255,.2),transparent 72%)}
+html[data-style=solar]{--bg:#170b06;--surface:#24130b;--ink:#fff3e6;--muted:#e0b9a4;--accent:#ffb347;--accent-ink:#241000;--accent-text:#ffc46d;--line:rgba(255,200,150,.22);--scene:radial-gradient(60% 50% at 80% -5%,rgba(255,140,60,.26),transparent 68%),radial-gradient(50% 40% at 5% 90%,rgba(255,80,40,.14),transparent 72%)}
+html[data-style=chrome]{--bg:#0b0c0e;--surface:#16181c;--ink:#f4f5f7;--muted:#b9bec7;--accent:#d7dbe2;--accent-ink:#101215;--accent-text:#eef1f5;--line:#30353d;--scene:linear-gradient(135deg,rgba(255,255,255,.09),transparent 45%),radial-gradient(50% 40% at 80% 0%,rgba(180,195,215,.16),transparent 72%)}
+html[data-style=hologram]{--bg:#f4f0ff;--surface:#ffffff;--ink:#171226;--muted:#56506b;--accent:#7c4dff;--accent-ink:#ffffff;--accent-text:#5b2fd6;--line:#ddd6f0;--scene:linear-gradient(120deg,rgba(124,77,255,.14),rgba(0,220,255,.12) 45%,rgba(255,120,220,.14) 80%,transparent)}
 `;
 
-/**
- * Turn an extracted page into a plan the renderer understands.
- */
+const PAGE_CSS = `
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:clip;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:clamp(1rem,.96rem + .15vw,1.0625rem);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--scene)}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--accent-text);text-underline-offset:3px}
+h1,h2,h3,p,ul,figure{margin:0}
+.wrap{width:100%;max-width:1180px;margin-inline:auto;padding-inline:clamp(18px,4vw,40px)}
+.skip{position:absolute;left:-9999px;top:8px;z-index:9;background:var(--accent);color:var(--accent-ink);padding:10px 14px;border-radius:8px}
+.skip:focus{left:12px}
+.site-head{border-bottom:1px solid var(--line)}
+.head-row{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:74px;flex-wrap:wrap;padding-block:8px}
+.brand{display:inline-flex;align-items:center;gap:10px;min-height:44px;text-decoration:none;color:var(--ink);font-weight:700;letter-spacing:-.015em;font-size:1.15rem}
+.brand img{height:38px;width:auto;max-width:170px;object-fit:contain}
+.brand-mark{width:11px;height:11px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 18%,transparent);flex:none}
+.head-nav{display:flex;flex-wrap:wrap;gap:0 2px}
+.head-nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 11px;color:var(--muted);text-decoration:none;font-size:.875rem}
+.head-nav a:hover{color:var(--ink)}
+.hero{padding:clamp(36px,8vw,92px) 0 clamp(30px,5vw,56px)}
+.hero-grid{display:grid;gap:clamp(26px,4vw,48px);align-items:center}
+.eyebrow{margin:0 0 14px;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent-text);font-weight:700}
+h1{font-family:var(--display);font-weight:var(--display-weight);font-size:clamp(2.5rem,8.2vw,5.1rem);line-height:.98;letter-spacing:-.035em;margin:0 0 18px;text-wrap:balance;overflow-wrap:break-word}
+.hero-lede{font-size:clamp(1.05rem,2.2vw,1.28rem);color:var(--muted);max-width:40ch;margin:0 0 26px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:14px 24px;border-radius:var(--r-pill);background:var(--accent);color:var(--accent-ink);font-weight:650;text-decoration:none;border:1px solid transparent;font-size:1rem}
+.btn--ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.hero-media img{width:100%;max-height:500px;object-fit:cover;border-radius:var(--r-lg);border:1px solid var(--line);box-shadow:0 30px 70px -40px rgba(0,0,0,.65)}
+.hero-card{display:grid;gap:12px;padding:clamp(20px,3vw,30px);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:0 30px 70px -50px rgba(0,0,0,.6)}
+.hero-card__name{font-family:var(--display);font-weight:var(--display-weight);font-size:clamp(1.3rem,2.4vw,1.9rem);line-height:1.1;letter-spacing:-.02em}
+.hero-card p{color:var(--muted);font-size:.9rem;margin:0}
+.hero-card__links{display:grid;gap:2px;margin-top:4px}
+.hero-card__links a{display:flex;align-items:center;justify-content:space-between;min-height:44px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:.92rem}
+.hero-card__links a span:last-child{color:var(--accent-text)}
+.blocks{padding-bottom:clamp(34px,6vw,70px);display:grid;gap:clamp(26px,4vw,44px)}
+.block{padding-top:clamp(24px,4vw,40px);border-top:1px solid var(--line);display:grid;gap:16px}
+.block-head .num{display:block;font-size:.7rem;letter-spacing:.16em;color:var(--accent-text);font-weight:700;margin-bottom:10px}
+h2{font-family:var(--display);font-weight:var(--display-weight);font-size:clamp(1.65rem,3.6vw,2.7rem);line-height:1.04;letter-spacing:-.025em;text-wrap:balance}
+.block-body p{margin:0 0 15px;color:var(--muted)}
+.block-body p:last-child{margin-bottom:0}
+.block-body>img{margin-top:16px;border-radius:var(--r-md);border:1px solid var(--line)}
+.gallery{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.gallery figure{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden}
+.gallery img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.gallery figcaption{padding:10px 12px;font-size:.78rem;color:var(--muted)}
+.links{display:grid;gap:8px}
+.links a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:12px 16px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);color:var(--ink);text-decoration:none;font-weight:550}
+.links a span:last-child{color:var(--accent-text)}
+form{display:grid;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:clamp(18px,3vw,28px)}
+.field{display:grid;gap:6px}
+label{font-size:.85rem;color:var(--muted)}
+input,select,textarea{width:100%;min-height:48px;padding:12px 14px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px}
+textarea{min-height:110px;resize:vertical}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:.85}
+button{min-height:50px;padding:13px 22px;border:0;border-radius:var(--r-pill);background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:650;cursor:pointer}
+.site-foot{border-top:1px solid var(--line);padding:32px 0 40px;background:var(--surface)}
+.foot-grid{display:grid;gap:24px}
+.foot-brand{font-weight:700;font-size:1.05rem;margin-bottom:8px}
+.site-foot p{margin:0 0 8px;color:var(--muted);font-size:.9rem}
+.foot-links{display:grid;gap:2px}
+.foot-links a,.foot-contact a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);text-decoration:none;font-size:.9rem}
+.small{font-size:.75rem;color:var(--muted);margin-top:14px}
+:focus-visible{outline:2px solid var(--accent-text);outline-offset:3px;border-radius:4px}
+@media (min-width:720px){.foot-grid{grid-template-columns:1.25fr 1fr 1fr}}
+@media (min-width:900px){body{font-size:1.0625rem}.hero-grid{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}.block{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:clamp(28px,5vw,60px);align-items:start}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+`;
+
 export function buildRulesPlan(page) {
   const paragraphs = page.paragraphs.slice();
   const intro = paragraphs.shift() || page.description || "";
@@ -455,119 +659,159 @@ function planFromModel(modelPlan, page) {
   };
 }
 
-/**
- * Render the new page.
- * @param {object} plan
- * @param {object} page
- * @param {{engine?: string}} options
- */
+function shortBrandName(page) {
+  const raw = cleanText(page.siteName || page.title || page.host || "Website");
+  const first = raw.split(/\s+[—–|·]\s+|\s+-\s+/)[0].trim();
+  if (first.length >= 3 && first.length <= 48) return first;
+  return raw.length > 48 ? `${raw.slice(0, 47).trim()}…` : raw;
+}
+
+function buildSections(plan, page, stringsTable) {
+  const list = (plan.sections || []).map((section) => ({ heading: section.heading, paragraphs: section.paragraphs.slice(), kind: "text" }));
+  if (list.length && plan.paragraphs && plan.paragraphs.length) list[0].paragraphs = [...plan.paragraphs, ...list[0].paragraphs];
+  const extra = list.slice(3);
+  if (extra.length) list[2].paragraphs.push(...extra.flatMap((section) => section.paragraphs));
+  if (!list.length && plan.paragraphs?.length) list.push({ heading: stringsTable.about, paragraphs: plan.paragraphs.slice(), kind: "text" });
+  const sections = list.slice(0, 3);
+  const images = page.images || [];
+  if (images.length > 1) sections.push({ heading: stringsTable.photos, paragraphs: [], kind: "gallery", images: images.slice(1) });
+  if (page.fields?.length) sections.push({ heading: stringsTable.contact, paragraphs: [], kind: "form" });
+  else if ((page.links || []).some((link) => /^(mailto:|tel:)/i.test(link.href))) sections.push({ heading: stringsTable.contact, paragraphs: [], kind: "contact" });
+  if (page.links?.length) sections.push({ heading: stringsTable.links, paragraphs: [], kind: "links" });
+  if (sections.length < 3) {
+    const hasAbout = sections.some((section) => section.heading.toLowerCase() === stringsTable.about.toLowerCase());
+    sections.push({ heading: hasAbout ? stringsTable.more : stringsTable.about, paragraphs: [plan.intro || page.description || stringsTable.tail], kind: "text" });
+  }
+  return sections.slice(0, 5);
+}
+
+function heroAction(page, stringsTable) {
+  if (page.fields?.length) return { href: "#contact", text: stringsTable.cta };
+  const links = page.links || [];
+  const preferred = links.find((link) => /kontakt|contact|termin|buchen|book|anfrage|request|preis|price|leistung|service|shop/i.test(link.text));
+  if (preferred) return { href: preferred.href, text: preferred.text };
+  const direct = links.find((link) => /^(tel|mailto):/i.test(link.href));
+  if (direct) return { href: direct.href, text: direct.text };
+  if (links[0]) return { href: links[0].href, text: links[0].text };
+  return { href: "#contact", text: stringsTable.cta };
+}
+
+/** Render the new page: colours, type, logo and words come from the customer. */
 export function renderUpgrade(plan, page, options = {}) {
   const s = strings(page.lang);
+  const brand = options.brand || extractBrand(options.html || "", page);
   const headline = cleanText(plan.h1) || s.yourPage;
   const title = fitTitle(page.title || headline, page);
   const description = fitDescription(page.description || plan.intro, page);
-  const images = page.images.map((image, index) => ({ ...image, alt: altFor(image, page, index) }));
+  const images = (page.images || []).map((image, index) => ({ ...image, alt: altFor(image, page, index) }));
   const links = page.links.slice();
   const fields = page.fields.slice();
-  const brand = page.siteName || page.host || "Website";
+  const brandName = shortBrandName(page);
+  const logo = brand.logo;
+  const heroImage = images[0] || null;
+  const action = heroAction(page, s);
+  const sections = buildSections(plan, page, s);
+  const display = brand.serif
+    ? `ui-serif, "Iowan Old Style", "Palatino Linotype", Georgia, serif`
+    : `system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+  const root = `:root{--bg:${brand.bg};--surface:${brand.surface};--ink:${brand.ink};--muted:${brand.muted};--accent:${brand.accent};--accent-ink:${brand.accentInk};--accent-text:${brand.accentText};--line:${brand.line};--scene:${brand.scene};--display:${display};--display-weight:${brand.serif ? 500 : 750};--sans:system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;--r-sm:10px;--r-md:16px;--r-lg:24px;--r-pill:999px}`;
 
-  const body = [];
-
-  body.push(`<header><div class="wrap"><p class="bar"><span class="mark" aria-hidden="true"></span>${escapeHtml(brand)}</p></div></header>`);
-
-  body.push(`<main class="wrap">`);
-  body.push(`<section class="hero"><p class="eyebrow">${escapeHtml(page.host)}</p><h1>${escapeHtml(headline)}</h1>`);
-  if (plan.intro) body.push(`<p class="lede">${escapeHtml(plan.intro)}</p>`);
-  body.push(`</section>`);
-
-  if (plan.paragraphs && plan.paragraphs.length) {
-    body.push(`<div class="copy">${plan.paragraphs.map((text) => `<p>${escapeHtml(text)}</p>`).join("")}</div>`);
-  }
-
-  for (const section of plan.sections || []) {
-    body.push(`<section class="block"><h2>${escapeHtml(section.heading)}</h2>`);
-    if (section.paragraphs.length) {
-      body.push(section.paragraphs.map((text) => `<p>${escapeHtml(text)}</p>`).join(""));
-    }
-    body.push(`</section>`);
-  }
-
-  if (images.length) {
-    body.push(`<section class="block"><h2>${escapeHtml(s.photos)}</h2><div class="gallery">`);
-    for (const image of images) {
-      body.push(
-        `<figure><img src="${escapeHtml(image.src)}" alt="${escapeHtml(image.alt)}" loading="lazy" decoding="async"><figcaption>${escapeHtml(image.alt)}</figcaption></figure>`,
-      );
-    }
-    body.push(`</div></section>`);
-  }
-
+  const head = [`<header class="site-head"><div class="wrap head-row">`];
+  head.push(`<a class="brand" href="${escapeHtml(page.url || "#main")}">${logo ? `<img src="${escapeHtml(logo.src)}" alt="${escapeHtml(logo.alt)}">` : `<span class="brand-mark" aria-hidden="true"></span>`}<span>${escapeHtml(brandName)}</span></a>`);
   if (links.length) {
-    body.push(`<section class="block"><h2>${escapeHtml(s.links)}</h2><nav class="links" aria-label="${escapeHtml(s.links)}">`);
-    for (const link of links) {
-      body.push(
-        `<a href="${escapeHtml(link.href)}"><span>${escapeHtml(link.text)}</span><span aria-hidden="true">→</span></a>`,
-      );
-    }
-    body.push(`</nav></section>`);
+    head.push(`<nav class="head-nav" aria-label="${escapeHtml(s.links)}">`);
+    head.push(links.slice(0, 4).map((link) => `<a href="${escapeHtml(link.href)}">${escapeHtml(link.text)}</a>`).join(""));
+    head.push(`</nav>`);
   }
+  head.push(`</div></header>`);
 
-  if (fields.length) {
-    body.push(`<section class="block"><h2>${escapeHtml(s.contact)}</h2>`);
-    body.push(
-      `<form${page.form.action ? ` action="${escapeHtml(page.form.action)}" method="${escapeHtml(page.form.method)}"` : ""}>`,
-    );
-    fields.forEach((field, index) => {
-      const id = `f${index + 1}`;
-      const required = field.required ? " required" : "";
-      body.push(`<div class="field"><label for="${id}">${escapeHtml(field.label)}</label>`);
-      if (field.type === "select") {
-        body.push(`<select id="${id}"${field.name ? ` name="${escapeHtml(field.name)}"` : ""}${required}>`);
-        if (!field.options.length) body.push(`<option value="">${escapeHtml(field.label)}</option>`);
-        for (const option of field.options) {
-          body.push(`<option value="${escapeHtml(option.value)}">${escapeHtml(option.text || option.value)}</option>`);
-        }
-        body.push(`</select>`);
-      } else if (field.type === "textarea") {
-        body.push(`<textarea id="${id}"${field.name ? ` name="${escapeHtml(field.name)}"` : ""}${field.placeholder ? ` placeholder="${escapeHtml(field.placeholder)}"` : ""}${required}></textarea>`);
-      } else {
-        const type = ["email", "tel", "number", "date", "search", "url", "password", "text"].includes(field.type)
-          ? field.type
-          : "text";
-        body.push(
-          `<input id="${id}" type="${type}"${field.name ? ` name="${escapeHtml(field.name)}"` : ""}${field.placeholder ? ` placeholder="${escapeHtml(field.placeholder)}"` : ""}${required}>`,
-        );
+  const hero = [`<section class="hero"><div class="wrap hero-grid"><div>`];
+  hero.push(`<p class="eyebrow">${escapeHtml(page.host || brandName)}</p>`);
+  hero.push(`<h1>${escapeHtml(headline)}</h1>`);
+  if (plan.intro) hero.push(`<p class="hero-lede">${escapeHtml(plan.intro)}</p>`);
+  hero.push(`<div class="hero-actions"><a class="btn" href="${escapeHtml(action.href)}">${escapeHtml(action.text)}</a></div>`);
+  hero.push(`</div>`);
+  if (heroImage) {
+    hero.push(`<div class="hero-media"><img src="${escapeHtml(heroImage.src)}" alt="${escapeHtml(heroImage.alt)}" decoding="async"></div>`);
+  } else if (links.length) {
+    hero.push(`<aside class="hero-card"><p class="hero-card__name">${escapeHtml(brandName)}</p><p>${escapeHtml(page.host || "")}</p><div class="hero-card__links">`);
+    hero.push(links.slice(0, 3).map((link) => `<a href="${escapeHtml(link.href)}"><span>${escapeHtml(link.text)}</span><span aria-hidden="true">→</span></a>`).join(""));
+    hero.push(`</div></aside>`);
+  }
+  hero.push(`</div></section>`);
+
+  const blocks = [];
+  sections.forEach((section, index) => {
+    blocks.push(`<section class="block${section.kind === "form" ? ' id="contact"' : ""}">`);
+    blocks.push(`<div class="block-head"><span class="num" aria-hidden="true">${String(index + 1).padStart(2, "0")}</span><h2>${escapeHtml(section.heading)}</h2></div>`);
+    blocks.push(`<div class="block-body">`);
+    if (section.paragraphs?.length) blocks.push(section.paragraphs.map((text) => `<p>${escapeHtml(text)}</p>`).join(""));
+    if (section.kind === "gallery") {
+      blocks.push(`<div class="gallery">`);
+      for (const image of section.images || []) {
+        blocks.push(`<figure><img src="${escapeHtml(image.src)}" alt="${escapeHtml(image.alt)}" loading="lazy" decoding="async"><figcaption>${escapeHtml(image.alt)}</figcaption></figure>`);
       }
-      body.push(`</div>`);
-    });
-    body.push(`<button type="submit">${escapeHtml(s.send)}</button></form></section>`);
-  }
+      blocks.push(`</div>`);
+    }
+    if (section.kind === "links") {
+      blocks.push(`<nav class="links" aria-label="${escapeHtml(s.links)}">`);
+      blocks.push(links.map((link) => `<a href="${escapeHtml(link.href)}"><span>${escapeHtml(link.text)}</span><span aria-hidden="true">→</span></a>`).join(""));
+      blocks.push(`</nav>`);
+    }
+    if (section.kind === "form") {
+      blocks.push(`<form${page.form.action ? ` action="${escapeHtml(page.form.action)}" method="${escapeHtml(page.form.method)}"` : ""}>`);
+      fields.forEach((field, fieldIndex) => {
+        const id = `f${fieldIndex + 1}`;
+        const required = field.required ? " required" : "";
+        blocks.push(`<div class="field"><label for="${id}">${escapeHtml(field.label)}</label>`);
+        if (field.type === "select") {
+          blocks.push(`<select id="${id}"${field.name ? ` name="${escapeHtml(field.name)}"` : ""}${required}>`);
+          if (!field.options.length) blocks.push(`<option value="">${escapeHtml(field.label)}</option>`);
+          for (const option of field.options) blocks.push(`<option value="${escapeHtml(option.value)}">${escapeHtml(option.text || option.value)}</option>`);
+          blocks.push(`</select>`);
+        } else if (field.type === "textarea") {
+          blocks.push(`<textarea id="${id}"${field.name ? ` name="${escapeHtml(field.name)}"` : ""}${field.placeholder ? ` placeholder="${escapeHtml(field.placeholder)}"` : ""}${required}></textarea>`);
+        } else {
+          const type = ["email", "tel", "number", "date", "search", "url", "password", "text"].includes(field.type) ? field.type : "text";
+          blocks.push(`<input id="${id}" type="${type}"${field.name ? ` name="${escapeHtml(field.name)}"` : ""}${field.placeholder ? ` placeholder="${escapeHtml(field.placeholder)}"` : ""}${required}>`);
+        }
+        blocks.push(`</div>`);
+      });
+      blocks.push(`<button type="submit">${escapeHtml(s.send)}</button></form>`);
+    }
+    if (section.kind === "contact") {
+      const contact = links.filter((link) => /^(tel|mailto):/i.test(link.href));
+      blocks.push(`<div class="links">${contact.map((link) => `<a href="${escapeHtml(link.href)}"><span>${escapeHtml(link.text)}</span><span aria-hidden="true">→</span></a>`).join("")}</div>`);
+    }
+    blocks.push(`</div></section>`);
+  });
 
-  body.push(`</main>`);
-  body.push(`<footer><div class="wrap">`);
-  body.push(`<p>${escapeHtml(brand)}</p>`);
-  if (page.url) {
-    body.push(`<p><a href="${escapeHtml(page.url)}">${escapeHtml(s.original)}</a></p>`);
-  }
-  body.push(`<p class="fine">${escapeHtml(s.rebuilt)}.</p></div></footer>`);
+  const footer = [`<footer class="site-foot"><div class="wrap"><div class="foot-grid">`];
+  footer.push(`<div><p class="foot-brand">${escapeHtml(brandName)}</p><p>${escapeHtml(description)}</p></div>`);
+  footer.push(`<div class="foot-links"><p>${escapeHtml(s.links)}</p>${links.slice(0, 6).map((link) => `<a href="${escapeHtml(link.href)}">${escapeHtml(link.text)}</a>`).join("")}</div>`);
+  footer.push(`<div class="foot-contact"><p>${escapeHtml(s.contact)}</p>${links.filter((link) => /^(tel|mailto):/i.test(link.href)).map((link) => `<a href="${escapeHtml(link.href)}">${escapeHtml(link.text)}</a>`).join("")}${page.url ? `<a href="${escapeHtml(page.url)}">${escapeHtml(s.original)}</a>` : ""}</div>`);
+  footer.push(`</div><p class="small">${escapeHtml(s.footerNote)} · ${escapeHtml(s.rebuilt)}</p></div></footer>`);
 
   const html = `<!doctype html>
-<html lang="${escapeHtml(page.lang)}">
+<html lang="${escapeHtml(page.lang)}" data-style="brand">
 <head>
 <meta charset="utf-8">
 <title>${escapeHtml(title)}</title>
 <meta name="description" content="${escapeHtml(description)}">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
-<meta name="generator" content="Uplift ${escapeHtml(options.version || "1.2.0")}">
-<style>${PAGE_CSS}</style>
+<meta name="color-scheme" content="dark light">
+<meta name="generator" content="Uplift ${escapeHtml(options.version || "1.5.0")}">
+<style>${root}${STYLE_CSS}${PAGE_CSS}</style>
 </head>
 <body>
-${body.join("\n")}
+<a class="skip" href="#main">${escapeHtml(s.skip)}</a>
+${head.join("")}
+<main id="main">${hero.join("")}<div class="wrap blocks">${blocks.join("")}</div></main>
+${footer.join("")}
 </body>
 </html>`;
 
-  return { html, title, description, engine: options.engine || "rules" };
+  return { html, title, description, engine: options.engine || "rules", brand: { ...brand, name: brandName } };
 }
 
 /**
@@ -679,11 +923,12 @@ export function buildChanges(page, before, after, options = {}) {
 /**
  * Full report: old score, new page, new score, and the changes.
  */
-export function buildUpgradeReport({ html, url = "", finalUrl = "", plan = null, engine = "rules", version = "1.2.0" }) {
+export function buildUpgradeReport({ html, url = "", finalUrl = "", plan = null, engine = "rules", version = "1.5.0" }) {
   const page = extractPage(html, url, finalUrl);
   const rulesPlan = buildRulesPlan(page);
   const usedPlan = plan ? planFromModel(plan, page) : rulesPlan;
-  const built = renderUpgrade(usedPlan, page, { engine, version });
+  const brand = extractBrand(html, page);
+  const built = renderUpgrade(usedPlan, page, { engine, version, brand, html });
   const before = analyzeHtml(html, { url, finalUrl });
   const after = analyzeHtml(built.html, { url, finalUrl });
   return {
@@ -691,6 +936,7 @@ export function buildUpgradeReport({ html, url = "", finalUrl = "", plan = null,
     changes: buildChanges(page, before, after, { engine }),
     scoreBefore: before.score,
     scoreAfter: after.score,
+    brand: built.brand,
     page,
     before,
     after,

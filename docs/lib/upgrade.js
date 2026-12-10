@@ -1,7 +1,7 @@
 // Uplift — the browser side of the upgrade. The model key, if there is one,
 // lives only in the Supabase function. This file sends a page address and gets
 // back a finished page. Nothing else.
-import { UPGRADE_ENDPOINT, VERSION } from "../assets/js/config.js?v=1.4.0";
+import { UPGRADE_ENDPOINT, VERSION } from "../assets/js/config.js?v=1.5.0";
 
 export class UpgradeError extends Error {}
 
@@ -49,6 +49,7 @@ export async function generateUpgrade({ url = "", html = "", signal } = {}) {
     changes: Array.isArray(payload.changes) ? payload.changes : [],
     scoreBefore: Number(payload.scoreBefore) || 0,
     scoreAfter: Number(payload.scoreAfter) || 0,
+    brand: payload.brand && typeof payload.brand === "object" ? payload.brand : null,
     engine: payload.engine === "model" ? "model" : "rules",
     engineDetail: payload.engineDetail || payload.engine || "rules",
     version: payload.version || VERSION,

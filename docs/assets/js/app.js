@@ -1,5 +1,5 @@
 // Uplift — landing page: scene, categories, examples, small features, intake.
-import { COMMUNITY_URL, VERSION } from "./config.js?v=1.4.0";
+import { COMMUNITY_URL, VERSION } from "./config.js?v=1.5.0";
 import {
   initTheme,
   initReveal,
@@ -13,10 +13,10 @@ import {
   initTicker,
   progressStart,
   registerServiceWorker,
-} from "./ui.js?v=1.4.0";
-import { initAllCompare } from "./slider.js?v=1.4.0";
-import { initLanguage, t } from "./i18n.js?v=1.4.0";
-import { demoUrl, initDesigns } from "./design.js?v=1.4.0";
+} from "./ui.js?v=1.5.0";
+import { initAllCompare } from "./slider.js?v=1.5.0";
+import { initLanguage, t } from "./i18n.js?v=1.5.0";
+import { demoUrl, initDesigns } from "./design.js?v=1.5.0";
 
 initLanguage();
 initTheme();

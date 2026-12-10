@@ -1,6 +1,6 @@
 // Uplift — result screen. Reads the address from the URL hash, calls the
 // audit function, renders the score and the findings. No keys, no model.
-import { ANALYZE_ENDPOINT, VERSION } from "./config.js?v=1.4.0";
+import { ANALYZE_ENDPOINT, VERSION } from "./config.js?v=1.5.0";
 import {
   initTheme,
   initReveal,
@@ -14,9 +14,9 @@ import {
   formatBytes,
   formatDate,
   formatNumber,
-} from "./ui.js?v=1.4.0";
-import { initAllCompare } from "./slider.js?v=1.4.0";
-import { generateUpgrade } from "../../lib/upgrade.js?v=1.4.0";
+} from "./ui.js?v=1.5.0";
+import { fitCompare, initAllCompare } from "./slider.js?v=1.5.0";
+import { generateUpgrade } from "../../lib/upgrade.js?v=1.5.0";
 import {
   changeText,
   findingText,
@@ -24,7 +24,7 @@ import {
   severityLabels,
   summaryText,
   t,
-} from "./i18n.js?v=1.4.0";
+} from "./i18n.js?v=1.5.0";
 
 const els = {
   loading: document.querySelector("[data-loading]"),
@@ -63,13 +63,14 @@ const els = {
 };
 
 const state = { url: "", data: null, controller: null };
-const upgrade = { data: null, loading: false, controller: null };
+const upgrade = { data: null, baseHtml: "", style: "brand", loading: false, controller: null };
 
 initLanguage();
 initTheme();
 initReveal();
 initWaitlist();
 initAllCompare();
+initStyles();
 initAura();
 initMagnetic();
 registerServiceWorker();
@@ -251,6 +252,41 @@ function renderFindings(findings) {
   }
 }
 
+function paintBrandSwatch(brand) {
+  const swatch = document.querySelector("[data-style-swatch]");
+  if (!swatch || !brand) return;
+  swatch.style.background = `linear-gradient(135deg, ${brand.bg} 0 33%, ${brand.accent} 33% 67%, ${brand.ink} 67%)`;
+}
+
+/** Apply a look in place: no reload, no flash, and the download keeps it. */
+function applyStyle(key, silent = false) {
+  if (!upgrade.data) return;
+  const base = upgrade.baseHtml || upgrade.data.html;
+  if (key !== "brand" && !document.querySelector(`[data-style="${key}"]`)) return;
+  upgrade.style = key;
+  upgrade.data.html = base.replace(/data-style="[a-z-]+"/i, `data-style="${key}"`);
+  const doc = els.upgradeAfterFrame?.contentDocument;
+  if (doc?.documentElement) doc.documentElement.dataset.style = key;
+  document.querySelectorAll("[data-style][aria-pressed]").forEach((button) => {
+    button.setAttribute("aria-pressed", button.getAttribute("data-style") === key ? "true" : "false");
+  });
+  if (!silent) {
+    const label = document.querySelector(`[data-style="${key}"] .style-option__name`)?.textContent || key;
+    announce(`${t("styles.applied")}: ${label}`);
+  }
+}
+
+function initStyles() {
+  document.querySelectorAll("[data-style][aria-pressed]").forEach((button) => {
+    button.addEventListener("click", () => applyStyle(button.getAttribute("data-style")));
+  });
+  els.upgradeAfterFrame?.addEventListener("load", () => {
+    if (!upgrade.data) return;
+    applyStyle(upgrade.style, true);
+    fitCompare(els.upgradeAfterFrame.closest("[data-compare-frame]"));
+  });
+}
+
 function upgradeView(view) {
   if (els.upgradeStart) els.upgradeStart.hidden = view !== "start";
   if (els.upgradeProgress) els.upgradeProgress.hidden = view !== "progress";
@@ -281,6 +317,10 @@ function renderChanges(changes) {
 
 function renderUpgrade(data) {
   upgrade.data = data;
+  upgrade.baseHtml = data.html;
+  upgrade.style = "brand";
+  paintBrandSwatch(data.brand);
+  applyStyle("brand", true);
   if (els.upgradeBeforeFrame) els.upgradeBeforeFrame.srcdoc = data.beforeHtml || "";
   if (els.upgradeAfterFrame) els.upgradeAfterFrame.srcdoc = data.html;
   if (els.upgradeBefore) els.upgradeBefore.textContent = String(data.scoreBefore);
@@ -290,6 +330,7 @@ function renderUpgrade(data) {
 
   renderChanges(data.changes);
   upgradeView("result");
+  window.requestAnimationFrame(() => fitCompare(els.upgradeAfterFrame?.closest("[data-compare-frame]")));
   announce(
     t("upgrade.eyebrow") + ": " + data.scoreBefore + " → " + data.scoreAfter + " · " + data.changes.length,
   );

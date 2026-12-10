@@ -15,7 +15,7 @@
     --card: rgba(255, 255, 255, 0.05);
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; overflow: hidden; }
+  html, body { margin: 0; height: auto; min-height: 100%; overflow-x: hidden; overflow-y: auto; }
   body {
     background:
       radial-gradient(58% 46% at 86% 6%, rgba(227, 199, 156, 0.14), rgba(227, 199, 156, 0) 64%),
@@ -26,7 +26,8 @@
     line-height: 1.42;
     display: flex;
     flex-direction: column;
-    height: 100svh;
+    height: auto;
+    min-height: 100svh;
     padding: 0 clamp(15px, 4.4vw, 44px);
     letter-spacing: -0.005em;
   }
@@ -64,7 +65,7 @@
     min-height: 0;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
     gap: clamp(10px, 2.6vh, 22px);
     padding: clamp(10px, 3vh, 28px) 0;
   }
@@ -171,7 +172,7 @@
     main {
       display: grid;
       grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-      align-content: center;
+      align-content: start;
       align-items: center;
       column-gap: clamp(20px, 4vw, 44px);
       row-gap: clamp(14px, 3vh, 26px);
@@ -196,7 +197,7 @@
   }
 </style>
 <script>try{var d=new URLSearchParams(location.search).get("design");if(d==="editorial"||d==="noir"||d==="soft")document.documentElement.dataset.design=d;}catch(e){}</script>
-<link rel="stylesheet" href="designs.css?v=1.4.0">
+<link rel="stylesheet" href="designs.css?v=1.5.0">
 </head>
 <body>
   <header>
