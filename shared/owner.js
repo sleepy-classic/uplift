@@ -344,6 +344,79 @@ async function readSites(fetchImpl, env) {
   return (Array.isArray(rows) ? rows : []).map(cleanSite);
 }
 
+/** The three demo pages and the words inside them. */
+async function readDemos(fetchImpl, env) {
+  let rows = [];
+  try {
+    const response = await rest(fetchImpl, env, "upl_demo_copy?select=demo,copy,updated_at&order=demo.asc");
+    if (response.ok) rows = await response.json();
+  } catch {
+    rows = [];
+  }
+  const seen = new Map();
+  for (const row of Array.isArray(rows) ? rows : []) {
+    seen.set(String(row.demo), {
+      demo: String(row.demo),
+      name: text(row.copy?.en?.name || row.copy?.de?.name, 80) || "Demo page",
+      languages: ["de", "en"].filter((code) => Boolean(row.copy?.[code])),
+      updatedAt: row.updated_at || null,
+      url: `/demos/${encodeURIComponent(String(row.demo))}/`,
+    });
+  }
+  for (const demo of DEMOS) {
+    if (!seen.has(demo)) seen.set(demo, { demo, name: "Demo page", languages: [], updatedAt: null, url: `/demos/${demo}/` });
+  }
+  return json({ ok: true, demos: [...seen.values()] });
+}
+
+/** The newest builds, with the account name when there is one. */
+async function readBuilds(fetchImpl, env) {
+  let rows = [];
+  let profiles = [];
+  try {
+    const [builds, people] = await Promise.all([
+      rest(fetchImpl, env, "upl_builds?select=id,owner_id,style,language,score,version,created_at,expires_at&order=created_at.desc&limit=100"),
+      rest(fetchImpl, env, "upl_profiles?select=id,name&limit=1000"),
+    ]);
+    if (builds.ok) rows = await builds.json();
+    if (people.ok) profiles = await people.json();
+  } catch {
+    return failure(502, "UPSTREAM", "The builds could not be read.");
+  }
+  const names = new Map((Array.isArray(profiles) ? profiles : []).map((row) => [row.id, row.name]));
+  const now = Date.now();
+  const list = (Array.isArray(rows) ? rows : []).map((row) => ({
+    id: String(row.id),
+    style: row.style || "brand",
+    language: row.language || "de",
+    score: Number(row.score) || 0,
+    version: Number(row.version) || 1,
+    owner: row.owner_id ? names.get(row.owner_id) || "Account" : "Guest",
+    createdAt: row.created_at,
+    live: Boolean(row.expires_at && Date.parse(row.expires_at) > now),
+  }));
+  return json({ ok: true, builds: list, total: list.length });
+}
+
+/** The people with an account. No emails leave the auth server. */
+async function readAccounts(fetchImpl, env) {
+  let rows = [];
+  try {
+    const response = await rest(fetchImpl, env, "upl_profiles?select=id,name,plan,created_at&order=created_at.desc&limit=200");
+    if (!response.ok) return failure(502, "UPSTREAM", "The accounts could not be read.");
+    rows = await response.json();
+  } catch {
+    return failure(502, "UPSTREAM", "The accounts could not be read.");
+  }
+  const accounts = (Array.isArray(rows) ? rows : []).map((row) => ({
+    id: String(row.id),
+    name: text(row.name, 80) || "Account",
+    plan: row.plan === "premium" ? "premium" : "free",
+    createdAt: row.created_at,
+  }));
+  return json({ ok: true, accounts, total: accounts.length });
+}
+
 async function updateSite(fetchImpl, env, body) {
   const id = String(body?.id || "").trim();
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
@@ -903,6 +976,9 @@ export async function handleOwner(request, deps = {}) {
     if (!links) return failure(502, "UPSTREAM", "The Discord links could not be read.");
     return json({ ok: true, ...links });
   }
+  if (request.method === "GET" && action === "demos") return readDemos(fetchImpl, env);
+  if (request.method === "GET" && action === "builds") return readBuilds(fetchImpl, env);
+  if (request.method === "GET" && action === "accounts") return readAccounts(fetchImpl, env);
 
   if (request.method === "POST") {
     let body = {};
