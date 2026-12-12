@@ -431,10 +431,12 @@ test("the mail module ships the three files in mail/ unchanged", async () => {
   assert.doesNotMatch(generated, /^import /m, "the edge file is one file");
 });
 
-test("every mail is pure black behind the gold card, with the attribute form Gmail keeps", async () => {
+test("the card is black and gold in every mail, with the attribute form Gmail keeps", async () => {
   for (const file of ["mail/magic-link.html", "mail/password-recovery.html", "mail/invite.html"]) {
     const html = await read(file);
     assert.doesNotMatch(html, /#08080a/i, `${file} keeps no near-black`);
+    assert.doesNotMatch(html, /#14110f/i, `${file} keeps no dark cream panel`);
+    // The outer black, for apps that drop every style.
     assert.match(html, /<body style="margin:0;padding:0;background:#000000;">/, `${file} paints the body black`);
     assert.match(
       html,
@@ -446,9 +448,23 @@ test("every mail is pure black behind the gold card, with the attribute form Gma
       /<td align="center" bgcolor="#000000" style="padding:28px 12px;background:#000000;">/,
       `${file} carries the attribute and the style on the outer cell`,
     );
-    assert.match(html, /<meta name="color-scheme" content="dark">/, `${file} keeps its colour scheme`);
-    assert.match(html, /background:#14110f;/, `${file} keeps the gold glass card`);
+    // The card carries its own black and its own gold line. Gmail drops the
+    // outer black, so the panel may not lean on it.
+    assert.match(
+      html,
+      /<td bgcolor="#000000" style="background:#000000;border:1px solid #e8c766;border-radius:16px;/,
+      `${file} paints the card cell black with a gold border`,
+    );
+    // Phone mail apps must not invert it to light.
+    assert.match(html, /<meta name="color-scheme" content="dark only">/, `${file} asks for dark only`);
+    assert.match(html, /<meta name="supported-color-schemes" content="dark only">/, `${file} declares dark only`);
+    // Gmail drops these, and they are why the card looked pale.
+    assert.doesNotMatch(html, /rgba\(|linear-gradient|radial-gradient|backdrop-filter|opacity:/i, `${file} uses flat solid colours`);
+    // The gold accent and the light grey copy stay.
     assert.match(html, /#e8c766/, `${file} keeps the gold button`);
+    assert.match(html, /color:#f0d79a/, `${file} keeps the gold wordmark`);
+    assert.match(html, /color:#d6cdbb/, `${file} keeps the light grey body text`);
+    assert.match(html, /color:#14100a;text-decoration:none;border-radius:999px;">/, `${file} keeps the dark button label`);
   }
 });
 
