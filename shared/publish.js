@@ -2,7 +2,7 @@
 // The browser talks to the same-origin /publish/api door. Files and claim keys
 // are checked here; the service role never reaches a page.
 import { parseBrief } from "./build.js";
-import { dataUrl, qrPng, shareCardPng } from "./png.js";
+import { dataUrl, qrPng, siteShareCardPng } from "./png.js";
 import { linkDisconnect, linkMakeCode, linkStatus } from "./link.js";
 
 export const PUBLISH_VERSION = "1.40.0";
@@ -767,7 +767,7 @@ export async function handlePublish(request, deps = {}) {
   files["sitemap.xml"] = sitemap(env, rule.slug, files);
   files["robots.txt"] = `User-agent: *\nAllow: /\nSitemap: ${address}/sitemap.xml\n`;
   files["qr.png"] = dataUrl(qrPng(address, 512));
-  files["share.png"] = dataUrl(shareCardPng({ title, host: address.replace(/^https?:\/\//, ""), url: address }));
+  files["share.png"] = dataUrl(siteShareCardPng({ title, host: address.replace(/^https?:\/\//, ""), url: address }));
 
   const claim = ownerId ? "" : (suppliedClaim || body.claimKey || pubRandomKey());
   const claimHash = ownerId ? null : await pubHash(claim, "claim");

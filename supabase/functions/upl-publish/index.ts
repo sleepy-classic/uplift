@@ -4915,7 +4915,7 @@ function qrPng(value, size = 512) {
   return view.png();
 }
 
-function shareCardPng({ title = "Uplift site", host = "uplift", url = "" } = {}) {
+function siteShareCardPng({ title = "Uplift site", host = "uplift", url = "" } = {}) {
   const width = 1200;
   const height = 630;
   const view = canvas(width, height, "#08090b");
@@ -6184,7 +6184,7 @@ async function handlePublish(request, deps = {}) {
   files["sitemap.xml"] = sitemap(env, rule.slug, files);
   files["robots.txt"] = `User-agent: *\nAllow: /\nSitemap: ${address}/sitemap.xml\n`;
   files["qr.png"] = dataUrl(qrPng(address, 512));
-  files["share.png"] = dataUrl(shareCardPng({ title, host: address.replace(/^https?:\/\//, ""), url: address }));
+  files["share.png"] = dataUrl(siteShareCardPng({ title, host: address.replace(/^https?:\/\//, ""), url: address }));
 
   const claim = ownerId ? "" : (suppliedClaim || body.claimKey || pubRandomKey());
   const claimHash = ownerId ? null : await pubHash(claim, "claim");

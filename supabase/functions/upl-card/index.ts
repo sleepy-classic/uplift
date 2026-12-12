@@ -348,7 +348,7 @@ function qrPng(value, size = 512) {
   return view.png();
 }
 
-function shareCardPng({ title = "Uplift site", host = "uplift", url = "" } = {}) {
+function siteShareCardPng({ title = "Uplift site", host = "uplift", url = "" } = {}) {
   const width = 1200;
   const height = 630;
   const view = canvas(width, height, "#08090b");
