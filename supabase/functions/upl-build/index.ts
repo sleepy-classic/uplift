@@ -2225,7 +2225,10 @@ async function handleBuild(request, deps = {}) {
   }
   const used = await recentCount(fetchImpl, env, { ownerId, visitorHash });
   const cap = ownerId ? BUILD_ACCOUNT_HOURLY : BUILD_IP_HOURLY;
-  if (used >= cap) return failure(429, "RATE_LIMIT", ownerId ? "This account has made too many builds this hour. Try again later." : "This browser has made too many builds this hour. Try again later.");
+  if (used >= cap) {
+    deps.logger?.("upl-build: hourly cap reached", ownerId ? "account" : "browser", used, cap);
+    return failure(429, "RATE_LIMIT", `Too many builds this hour (${cap} an hour). Wait an hour and try again.`);
+  }
   if (ownerId) {
     const limit = await getSetting(fetchImpl, env);
     if ((await ownerBuildKeys(fetchImpl, env, ownerId)) >= limit) {
@@ -2235,10 +2238,18 @@ async function handleBuild(request, deps = {}) {
 
   const briefInfo = parseBrief(brief, language);
   const aiCopy = await composeWithModel({ brief, briefInfo, fetchImpl, env, logger: deps.logger });
+  deps.logger?.("upl-build: copy", aiCopy ? "model" : "rules", "style", style, "language", language);
   const recent = await recentDesigns(fetchImpl, env);
   const input = { brief, style, seed, language, image, aiCopy, salt, recentKeys: recent.map((item) => item.key), recentDesigns: recent };
   const created = createSite(input);
-  if (created.score < 100) return failure(422, "CHECK", "The site did not pass our page check. Nothing was saved. Try again with a little more detail.");
+  if (created.score < 100) {
+    const failing = Object.entries(created.pages || {})
+      .filter(([, info]) => Number(info?.score) < 100)
+      .map(([page, info]) => `${page} ${info?.score}: ${(info?.findings || [])[0]?.id || "below 100"}`)
+      .slice(0, 3);
+    deps.logger?.("upl-build: page check failed", created.score, failing.join(" | "));
+    return failure(422, "CHECK", `The page check failed. The built page scored ${created.score} of 100, not 100, so nothing was saved. Try again with a little more detail.`);
+  }
   if (buildFilesTotal(created.files) > MAX_BUILD_BYTES) return failure(413, "TOO_LARGE", "That picture is too large for the download. Use a smaller file.");
   // A new build always gets a new key. Reusing an expired browser key would
   // collide with its old version 1 and leave the visitor unable to build again.
@@ -2258,7 +2269,10 @@ async function handleBuild(request, deps = {}) {
     image: image ? { ...image, ext: created.image?.ext } : null,
     design: created.design,
   });
-  if (!saved) return failure(502, "SAVE", "The site was built but could not be saved. Try again.");
+  if (!saved) {
+    deps.logger?.("upl-build: save failed", ownerId ? "account" : "browser", buildKey.slice(0, 6));
+    return failure(502, "SAVE", "The site was built but could not be saved. Try again.");
+  }
   const response = json({
     ok: true,
     build: publicBuild(saved),
@@ -2274,9 +2288,27 @@ async function handleBuild(request, deps = {}) {
 // Uplift \u2014 the site builder. The browser calls this function through the
 // same-origin /build/api door. The site key and the service role stay here.
 
-Deno.serve((request: Request) =>
-  handleBuild(request, {
-    env: { get: (name: string) => Deno.env.get(name) },
-    fetch,
-  }),
-);
+function broken(status: number, code: string, message: string) {
+  return new Response(JSON.stringify({ ok: false, error: { code, message } }), {
+    status,
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store",
+      "access-control-allow-origin": "*",
+    },
+  });
+}
+
+Deno.serve(async (request: Request) => {
+  try {
+    return await handleBuild(request, {
+      env: { get: (name: string) => Deno.env.get(name) },
+      fetch,
+      // The detail goes to the function log, so a phone report can be traced.
+      logger: (...args: unknown[]) => console.log(...args),
+    });
+  } catch (error) {
+    console.error("upl-build failed", error);
+    return broken(500, "INTERNAL", "The builder broke on our side. Try again in a minute.");
+  }
+});
