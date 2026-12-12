@@ -127,7 +127,7 @@ async function readResponse(response) {
   return { ok: response.ok, status: response.status, payload, text };
 }
 
-async function reserve({ base, service, hash, kind, provider, fetchImpl }) {
+async function reserve({ base, service, hash, kind, fetchImpl }) {
   let response;
   try {
     response = await fetchImpl(`${base}/rest/v1/rpc/upl_mail_reserve`, {
@@ -138,7 +138,6 @@ async function reserve({ base, service, hash, kind, provider, fetchImpl }) {
         p_kind: kind,
         p_window_seconds: RATE_WINDOW_SECONDS,
         p_max: RATE_MAX,
-        p_provider: provider,
       }),
     });
   } catch {
@@ -242,9 +241,6 @@ async function sendMail({ provider, key, email, subject, html, fetchImpl }) {
   return sendResend({ key, email, subject, html, fetchImpl });
 }
 
-// One table read per key name per warm isolate. The environment always wins,
-// so a changed secret takes effect at once. A key that is not there is looked
-// for again on the next request, so a row added later starts to work by itself.
 /** Stamp the provider on the row the reserve call already wrote. Best effort. */
 async function markProvider({ base, service, id, provider, fetchImpl }) {
   if (!id || !base || !service) return;
@@ -259,6 +255,9 @@ async function markProvider({ base, service, id, provider, fetchImpl }) {
   }
 }
 
+// One table read per key name per warm isolate. The environment always wins,
+// so a changed secret takes effect at once. A key that is not there is looked
+// for again on the next request, so a row added later starts to work by itself.
 const storedKeys = new Map();
 const storedKeysRead = new Set();
 
@@ -340,7 +339,7 @@ async function handleMail(request, deps = {}) {
   const hashEmail = typeof deps.hashEmail === "function" ? deps.hashEmail : defaultHashEmail;
   const hash = await hashEmail(email);
 
-  const limit = await reserve({ base, service, hash, kind, provider: send.provider, fetchImpl });
+  const limit = await reserve({ base, service, hash, kind, fetchImpl });
   if (!limit.ok) {
     if (limit.reason === "rate") {
       return json({ error: "rate_limited", retryAfter: limit.retryAfter }, 429);

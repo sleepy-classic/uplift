@@ -112,7 +112,7 @@ async function readResponse(response) {
   return { ok: response.ok, status: response.status, payload, text };
 }
 
-async function reserve({ base, service, hash, kind, provider, fetchImpl }) {
+async function reserve({ base, service, hash, kind, fetchImpl }) {
   let response;
   try {
     response = await fetchImpl(`${base}/rest/v1/rpc/upl_mail_reserve`, {
@@ -123,7 +123,6 @@ async function reserve({ base, service, hash, kind, provider, fetchImpl }) {
         p_kind: kind,
         p_window_seconds: RATE_WINDOW_SECONDS,
         p_max: RATE_MAX,
-        p_provider: provider,
       }),
     });
   } catch {
@@ -325,7 +324,7 @@ export async function handleMail(request, deps = {}) {
   const hashEmail = typeof deps.hashEmail === "function" ? deps.hashEmail : defaultHashEmail;
   const hash = await hashEmail(email);
 
-  const limit = await reserve({ base, service, hash, kind, provider: send.provider, fetchImpl });
+  const limit = await reserve({ base, service, hash, kind, fetchImpl });
   if (!limit.ok) {
     if (limit.reason === "rate") {
       return json({ error: "rate_limited", retryAfter: limit.retryAfter }, 429);
