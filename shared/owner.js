@@ -3,6 +3,8 @@
 // that token in an HttpOnly cookie. No email, IP or key is returned here.
 
 const DEMOS = ["sommer", "meyer", "feld"];
+// The owner accounts. The email is read from a verified session on the server.
+const OWNER_EMAILS = ["brojruh@gmail.com"];
 const PAGE_SIZE = 50;
 const MAX_EXPORT = 5000;
 const MAX_FAILURES = 10;
@@ -152,18 +154,19 @@ async function makeToken(secret, nowMs) {
 }
 
 async function verifyToken(token, secret, nowMs) {
-  const [body, signature] = String(token || "").split(".");
-  if (!body || !signature) return false;
-  const expected = await hmac(secret, body);
-  const given = fromBase64url(signature);
-  if (given.length !== expected.length) return false;
-  let diff = 0;
-  for (let i = 0; i < expected.length; i += 1) diff |= expected[i] ^ given[i];
-  if (diff !== 0) return false;
   try {
+    const [body, signature] = String(token || "").split(".");
+    if (!body || !signature) return false;
+    const expected = await hmac(secret, body);
+    const given = fromBase64url(signature);
+    if (given.length !== expected.length) return false;
+    let diff = 0;
+    for (let i = 0; i < expected.length; i += 1) diff |= expected[i] ^ given[i];
+    if (diff !== 0) return false;
     const payload = JSON.parse(new TextDecoder().decode(fromBase64url(body)));
     return payload.v === 1 && Number(payload.exp) > nowMs;
   } catch {
+    // A real session token is not an owner token. Never throw on bad input.
     return false;
   }
 }
@@ -171,6 +174,38 @@ async function verifyToken(token, secret, nowMs) {
 function bearer(request) {
   const header = request.headers.get("authorization") || "";
   return header.replace(/^Bearer\s+/i, "").trim();
+}
+
+function ownerEmailSet(env) {
+  const extra = envValue(env, "OWNER_EMAILS")
+    .split(",")
+    .map((value) => value.trim().toLowerCase())
+    .filter(Boolean);
+  return new Set([...OWNER_EMAILS, ...extra]);
+}
+
+/**
+ * Read the email from a Supabase session on the server. The page never sends an
+ * email, so a browser cannot claim to be the owner.
+ */
+async function sessionOwner(fetchImpl, env, request) {
+  const token = bearer(request);
+  if (!token || token.split(".").length !== 3) return { checked: false, allowed: false, email: "" };
+  const base = envValue(env, "SUPABASE_URL").replace(/\/+$/, "");
+  const key = envValue(env, "SUPABASE_ANON_KEY") || envValue(env, "SUPABASE_SERVICE_ROLE_KEY");
+  if (!base || !key) return { checked: true, allowed: false, email: "" };
+  try {
+    const response = await fetchImpl(`${base}/auth/v1/user`, {
+      headers: { apikey: key, authorization: `Bearer ${token}` },
+      cache: "no-store",
+    });
+    if (!response.ok) return { checked: true, allowed: false, email: "" };
+    const user = await response.json();
+    const email = String(user?.email || "").trim().toLowerCase();
+    return { checked: true, allowed: Boolean(email) && ownerEmailSet(env).has(email), email };
+  } catch {
+    return { checked: true, allowed: false, email: "" };
+  }
 }
 
 function restHeaders(env, extra = {}) {
@@ -804,12 +839,11 @@ export async function handleOwner(request, deps = {}) {
   if (request.method === "GET" && action === "health") return json({ ok: true, version: "1.40.0" });
 
   const expected = normalizeOwnerKey(envValue(env, "OWNER_KEY"));
-  if (!expected) return failure(503, "NOT_CONFIGURED", "The owner key is not set on the server.");
-
   const ip = clientIp(request);
   const hash = deps.hashIp ? await deps.hashIp(ip) : await ipHash(ip);
 
   if (request.method === "POST" && action === "login") {
+    if (!expected) return failure(503, "NOT_CONFIGURED", "The owner key is not set on the server.");
     let body = {};
     try {
       body = await request.json();
@@ -835,10 +869,18 @@ export async function handleOwner(request, deps = {}) {
   }
 
   const token = bearer(request);
-  const valid = token && (await verifyToken(token, expected, nowMs));
-  if (!valid) return failure(401, "SESSION", "Sign in with the owner key first.");
+  const keyOwner = Boolean(expected) && Boolean(token) && (await verifyToken(token, expected, nowMs));
+  let via = keyOwner ? "key" : "";
+  let checkedSession = false;
+  if (!keyOwner) {
+    const session = await sessionOwner(fetchImpl, env, request);
+    checkedSession = session.checked;
+    if (session.allowed) via = "account";
+    else if (checkedSession) return failure(403, "NOT_OWNER", "This account is not the owner.");
+    else return failure(401, "SIGNIN", "Sign in as owner first.");
+  }
 
-  if (request.method === "GET" && action === "session") return json({ ok: true });
+  if (request.method === "GET" && action === "session") return json({ ok: true, owner: true, via });
   if (request.method === "POST" && action === "logout") return json({ ok: true });
   if (request.method === "GET" && action === "dashboard") return dashboard(fetchImpl, env, nowIso);
   if (request.method === "GET" && action === "sites") {
