@@ -431,6 +431,27 @@ test("the mail module ships the three files in mail/ unchanged", async () => {
   assert.doesNotMatch(generated, /^import /m, "the edge file is one file");
 });
 
+test("every mail is pure black behind the gold card, with the attribute form Gmail keeps", async () => {
+  for (const file of ["mail/magic-link.html", "mail/password-recovery.html", "mail/invite.html"]) {
+    const html = await read(file);
+    assert.doesNotMatch(html, /#08080a/i, `${file} keeps no near-black`);
+    assert.match(html, /<body style="margin:0;padding:0;background:#000000;">/, `${file} paints the body black`);
+    assert.match(
+      html,
+      /<table role="presentation" width="100%"[^>]*bgcolor="#000000" style="background:#000000;">/,
+      `${file} carries the attribute and the style on the wrapping table`,
+    );
+    assert.match(
+      html,
+      /<td align="center" bgcolor="#000000" style="padding:28px 12px;background:#000000;">/,
+      `${file} carries the attribute and the style on the outer cell`,
+    );
+    assert.match(html, /<meta name="color-scheme" content="dark">/, `${file} keeps its colour scheme`);
+    assert.match(html, /background:#14110f;/, `${file} keeps the gold glass card`);
+    assert.match(html, /#e8c766/, `${file} keeps the gold button`);
+  }
+});
+
 test("the recovery mail fills the code, or drops that line without one", () => {
   const withCode = fillTemplate(MAIL_TEMPLATES.recovery, { link: LINK, email: "a@shop.de", token: "654321" });
   assert.ok(withCode.includes("654321"));
