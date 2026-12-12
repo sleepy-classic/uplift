@@ -124,7 +124,7 @@ test("one POST sends the mail/ design with Brevo and the action link from Auth",
     "the body is the mail/ file with the link and the address in place",
   );
   assert.match(mail.htmlContent, /Come back to Uplift/);
-  assert.match(mail.htmlContent, /#e8c766/, "the gold design is untouched");
+  assert.match(mail.htmlContent, /#c9a75e/, "the gold design is untouched");
   assert.ok(mail.htmlContent.includes(`href="${LINK}"`), "the button points at the action link");
   assert.doesNotMatch(mail.htmlContent, /\{\{ \./, "no template variable is left");
 
@@ -431,40 +431,43 @@ test("the mail module ships the three files in mail/ unchanged", async () => {
   assert.doesNotMatch(generated, /^import /m, "the edge file is one file");
 });
 
-test("the card is black and gold in every mail, with the attribute form Gmail keeps", async () => {
+test("the mail is a light cream sheet with a gold line, on purpose", async () => {
   for (const file of ["mail/magic-link.html", "mail/password-recovery.html", "mail/invite.html"]) {
     const html = await read(file);
-    assert.doesNotMatch(html, /#08080a/i, `${file} keeps no near-black`);
-    assert.doesNotMatch(html, /#14110f/i, `${file} keeps no dark cream panel`);
-    // The outer black, for apps that drop every style.
-    assert.match(html, /<body style="margin:0;padding:0;background:#000000;">/, `${file} paints the body black`);
+    assert.doesNotMatch(html, /#000000|#14110f|dark only/i, `${file} is light, not black`);
+    // One cream sheet: the page, the wrapping table and the outer cell.
+    assert.match(html, /<body style="margin:0;padding:0;background:#f6f1e4;">/, `${file} paints the body cream`);
     assert.match(
       html,
-      /<table role="presentation" width="100%"[^>]*bgcolor="#000000" style="background:#000000;">/,
+      /<table role="presentation" width="100%"[^>]*bgcolor="#f6f1e4" style="background:#f6f1e4;">/,
       `${file} carries the attribute and the style on the wrapping table`,
     );
     assert.match(
       html,
-      /<td align="center" bgcolor="#000000" style="padding:28px 12px;background:#000000;">/,
+      /<td align="center" bgcolor="#f6f1e4" style="padding:28px 12px;background:#f6f1e4;">/,
       `${file} carries the attribute and the style on the outer cell`,
     );
-    // The card carries its own black and its own gold line. Gmail drops the
-    // outer black, so the panel may not lean on it.
+    // The card carries its own cream and its own gold line.
     assert.match(
       html,
-      /<td bgcolor="#000000" style="background:#000000;border:1px solid #e8c766;border-radius:16px;/,
-      `${file} paints the card cell black with a gold border`,
+      /<td bgcolor="#f6f1e4" style="background:#f6f1e4;border:1px solid #c9a75e;border-radius:16px;/,
+      `${file} paints the card cell cream with a gold border`,
     );
-    // Phone mail apps must not invert it to light.
-    assert.match(html, /<meta name="color-scheme" content="dark only">/, `${file} asks for dark only`);
-    assert.match(html, /<meta name="supported-color-schemes" content="dark only">/, `${file} declares dark only`);
-    // Gmail drops these, and they are why the card looked pale.
+    // Phone mail apps must not invert it to dark.
+    assert.match(html, /<meta name="color-scheme" content="light only">/, `${file} asks for light only`);
+    assert.match(html, /<meta name="supported-color-schemes" content="light only">/, `${file} declares light only`);
+    // Flat solid colours only: mail apps drop the rest.
     assert.doesNotMatch(html, /rgba\(|linear-gradient|radial-gradient|backdrop-filter|opacity:/i, `${file} uses flat solid colours`);
-    // The gold accent and the light grey copy stay.
-    assert.match(html, /#e8c766/, `${file} keeps the gold button`);
-    assert.match(html, /color:#f0d79a/, `${file} keeps the gold wordmark`);
-    assert.match(html, /color:#d6cdbb/, `${file} keeps the light grey body text`);
-    assert.match(html, /color:#14100a;text-decoration:none;border-radius:999px;">/, `${file} keeps the dark button label`);
+    // Deep ink heading, gold eyebrow, body ink, small print, gold links.
+    assert.match(html, /color:#14100a;letter-spacing:0.04em;">Uplift/, `${file} keeps the wordmark in deep ink`);
+    assert.match(html, /font-weight:bold;color:#8a6c25;letter-spacing:0.14em;/, `${file} keeps the gold eyebrow`);
+    assert.match(html, /font-size:26px;line-height:1.25;font-weight:bold;color:#14100a;">/, `${file} keeps the heading in deep ink`);
+    assert.match(html, /font-size:15px;line-height:1.6;color:#3a3428;">/, `${file} keeps the body ink`);
+    assert.match(html, /font-size:12px;line-height:1.6;color:#6f6759;">Or paste this link/, `${file} keeps the small print ink`);
+    assert.match(html, /style="color:#8a6c25;text-decoration:underline;">/, `${file} keeps gold underlined links`);
+    // Solid gold pill with the deep ink label.
+    assert.match(html, /<td style="background:#c9a75e;border-radius:999px;">/, `${file} keeps the gold pill`);
+    assert.match(html, /font-weight:bold;color:#14100a;text-decoration:none;border-radius:999px;">/, `${file} keeps the dark button label`);
   }
 });
 
