@@ -6,7 +6,7 @@ import {
   REST_ENDPOINT,
   SITE_URL,
   SUPABASE_PUBLISHABLE_KEY,
-} from "./config.js?v=1.41.8";
+} from "./config.js?v=1.41.9";
 
 const SESSION_KEY = "uplift:auth:1.11";
 const SETTINGS_KEY = "uplift:auth-settings:1.11";

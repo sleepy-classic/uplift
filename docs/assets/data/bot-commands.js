@@ -1,4 +1,4 @@
-// Uplift 1.41.8 — the Discord bot command list.
+// Uplift 1.41.9 — the Discord bot command list.
 // Generated from sleepy-classic/uplift-bot src/commands/definitions.js (v1.28.0).
 // The descriptions are the bot's own English and German strings; /help joins the
 // Support group so all 87 commands are shown.
@@ -158,8 +158,8 @@ export const BOT_GROUPS = [
       },
       {
         "name": "price",
-        "en": "Free to look, 29 EUR to keep.",
-        "de": "Kostenlos ansehen, 29 EUR behalten."
+        "en": "Free to look, 19 EUR to keep.",
+        "de": "Kostenlos ansehen, 19 EUR behalten."
       },
       {
         "name": "links",

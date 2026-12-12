@@ -1,11 +1,11 @@
 // Uplift — the full AI chat. The key stays on the server; this page only talks
 // to the open upl-assistant endpoint and keeps the conversation in this browser.
-import { AI_STRENGTHS, ASSISTANT_ENDPOINT, VERSION } from "./config.js?v=1.41.8";
-import { initLanguage, t } from "./i18n.js?v=1.41.8";
-import { initAura, initTheme } from "./ui.js?v=1.41.8";
-import "./support.js?v=1.41.8";
-import { initPageView } from "./stats.js?v=1.41.8";
-import { initReveals, initWords } from "./live.js?v=1.41.8";
+import { AI_STRENGTHS, ASSISTANT_ENDPOINT, VERSION } from "./config.js?v=1.41.9";
+import { initLanguage, t } from "./i18n.js?v=1.41.9";
+import { initAura, initTheme } from "./ui.js?v=1.41.9";
+import "./support.js?v=1.41.9";
+import { initPageView } from "./stats.js?v=1.41.9";
+import { initReveals, initWords } from "./live.js?v=1.41.9";
 
 const STORAGE_KEY = "uplift:ai";
 const STRENGTH_KEY = "uplift:ai-strength";

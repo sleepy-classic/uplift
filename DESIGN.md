@@ -155,7 +155,7 @@ corners of the frame.
 ## Copy
 
 Simple English, short sentences, active voice. No jargon ("SSRF" stays in code).
-Numbers are exact: "29 EUR". One idea per line. Errors say what happened and
+Numbers are exact: "19 EUR". One idea per line. Errors say what happened and
 what to do next, never blame the visitor.
 
 ## Owner console

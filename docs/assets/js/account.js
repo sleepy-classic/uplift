@@ -1,7 +1,7 @@
 // Uplift — account. Optional accounts only save work; the audit stays open.
 // Every read and write runs through the verified Supabase session. The screen
 // never supplies a user id.
-import { VERSION } from "./config.js?v=1.41.8";
+import { VERSION } from "./config.js?v=1.41.9";
 import {
   accountRequest,
   accountRpc,
@@ -21,19 +21,19 @@ import {
   signInPassword,
   signOut,
   signUp,
-} from "./auth.js?v=1.41.8";
-import { initPageView, recordEvent } from "./stats.js?v=1.41.8";
-import { initInstall } from "./install.js?v=1.41.8";
-import { initSettings } from "./settings.js?v=1.41.8";
-import { initLanguage, setLang } from "./i18n.js?v=1.41.8";
+} from "./auth.js?v=1.41.9";
+import { initPageView, recordEvent } from "./stats.js?v=1.41.9";
+import { initInstall } from "./install.js?v=1.41.9";
+import { initSettings } from "./settings.js?v=1.41.9";
+import { initLanguage, setLang } from "./i18n.js?v=1.41.9";
 import { canUse, normalizePlan, planFor, usageLine } from "./plans.js?v=1.0.0";
-import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "./config.js?v=1.41.8";
+import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "./config.js?v=1.41.9";
 import {
   formatDate,
   initAura,
   initGlassLit,
   initTheme,
-} from "./ui.js?v=1.41.8";
+} from "./ui.js?v=1.41.9";
 
 const els = {
   signedOut: document.querySelector("[data-signed-out]"),
@@ -1007,11 +1007,11 @@ function renderFreeSite(free) {
   const de = document.documentElement.lang === "de";
   if (free.available) {
     els.freeLine.textContent = de ? "Freie Seite: 1 von 1 frei, noch nicht genutzt." : "Free site: 1 of 1 free, not used yet.";
-    els.freeNote.textContent = de ? "Ihre erste veröffentlichte Seite ist frei. Weitere Seiten kosten 29 €." : "Your first published site is free. Later sites cost 29 €.";
+    els.freeNote.textContent = de ? "Ihre erste veröffentlichte Seite ist frei. Weitere Seiten kosten 19 €." : "Your first published site is free. Later sites cost 19 €.";
   } else {
     const where = free.site?.address || "";
     els.freeLine.textContent = de ? `Freie Seite: genutzt für ${where}` : `Free site: used on ${where}`;
-    els.freeNote.textContent = de ? "Weitere veröffentlichte Seiten kosten 29 €." : "Another published site costs 29 €.";
+    els.freeNote.textContent = de ? "Weitere veröffentlichte Seiten kosten 19 €." : "Another published site costs 19 €.";
   }
 }
 
