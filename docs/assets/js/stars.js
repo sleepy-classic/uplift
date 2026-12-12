@@ -1,15 +1,16 @@
-// Uplift — the star field. Gold and cool light points in three depth levels,
-// drifting and twinkling behind the glass. 60 fps at most, a still field for
-// less motion, and no frames while the tab is hidden.
+// Uplift — the star field. Gold and cool points in three depths, drawn above
+// the hero picture so the light adds to it. About 8 to 20 px a second, a slow
+// pulse on every third point, a still field for less motion, and no frames
+// while the tab is hidden. 60 fps at most.
 
 const WIDE = 220;
 const NARROW = 110;
 const FRAME_MS = 16;
 
-const WARM = "244,222,176";
-const COOL = "158,196,224";
-const WARM_INK = "146,101,42";
-const COOL_INK = "74,106,144";
+const WARM = "246,222,168";
+const COOL = "162,204,238";
+const WARM_INK = "110,68,16";
+const COOL_INK = "34,66,104";
 
 /** One soft dot as a sprite: drawImage is much cheaper than a blur per point. */
 function sprite(rgb) {
@@ -19,8 +20,8 @@ function sprite(rgb) {
   if (!ctx) return dot;
   const glow = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
   glow.addColorStop(0, `rgba(${rgb},1)`);
-  glow.addColorStop(0.22, `rgba(${rgb},.72)`);
-  glow.addColorStop(0.55, `rgba(${rgb},.2)`);
+  glow.addColorStop(0.16, `rgba(${rgb},.85)`);
+  glow.addColorStop(0.45, `rgba(${rgb},.28)`);
   glow.addColorStop(1, `rgba(${rgb},0)`);
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, 64, 64);
@@ -37,25 +38,40 @@ function makePoints(count) {
       x: Math.random(),
       y: Math.random(),
       depth,
-      r: near ? 1.6 + Math.random() * 1.4 : mid ? 0.9 + Math.random() * 0.8 : 0.42 + Math.random() * 0.5,
-      a: near ? 0.55 + Math.random() * 0.35 : mid ? 0.28 + Math.random() * 0.26 : 0.12 + Math.random() * 0.16,
-      vy: near ? 7 + Math.random() * 6 : mid ? 3.6 + Math.random() * 4 : 1.4 + Math.random() * 2.2,
-      sway: (near ? 7 : mid ? 5 : 3) + Math.random() * 5,
+      // Near points are 1.6 to 2.6 px wide with a 6 to 14 px glow.
+      core: near ? 1.6 + Math.random() : mid ? 1 + Math.random() * 0.5 : 0.5 + Math.random() * 0.4,
+      glow: near ? 6 + Math.random() * 8 : mid ? 3.5 + Math.random() * 2.5 : 2.2 + Math.random() * 1.4,
+      a: near ? 0.82 + Math.random() * 0.18 : mid ? 0.55 + Math.random() * 0.25 : 0.32 + Math.random() * 0.23,
+      // Drift: 8 to 20 px a second, faster when it is nearer.
+      vy: near ? 14 + Math.random() * 6 : mid ? 10 + Math.random() * 4 : 8 + Math.random() * 2,
+      sway: near ? 6 + Math.random() * 5 : mid ? 4 + Math.random() * 4 : 2 + Math.random() * 3,
       phase: Math.random() * Math.PI * 2,
       tw: 0.8 + Math.random() * 1.6,
-      cool: i % 7 === 0,
+      // Roughly 30 percent breathe in size and brightness, slowly.
+      pulse: Math.random() < 0.3,
+      pulseRate: 0.9 + Math.random() * 0.9,
+      // Four gold to one pale blue.
+      cool: i % 5 === 0,
     });
   }
   return points;
 }
 
 export function initStars(host) {
-  if (!host || host.querySelector(".aura__stars")) return;
+  if (!host || document.querySelector(".aura__stars")) return;
   const root = document.documentElement;
   const canvas = document.createElement("canvas");
   canvas.className = "aura__stars";
   canvas.setAttribute("aria-hidden", "true");
-  host.append(canvas);
+  // Above the hero picture and under the text: the header and the page text
+  // paint after it, the picture sits at z-index -1. A fixed layer, so the
+  // screen blend adds to the photo and to the cream sections alike.
+  // The page wrapper holds the header, the hero and the footer. The canvas
+  // goes before it, so cards and text that build their own layer stay above.
+  const anchor = document.querySelector("body > .page") ||
+    document.querySelector("body > .site-header") ||
+    document.body.firstElementChild;
+  document.body.insertBefore(canvas, anchor || null);
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
 
@@ -72,10 +88,13 @@ export function initStars(host) {
   let darkSprites = null;
   let frame = 0;
   let last = 0;
+  let lagScroll = 0;
 
   const paint = (now) => {
     const time = (now - start) / 1000;
     const scroll = parseFloat(root.style.getPropertyValue("--sy")) || 0;
+    // Near points trail the scroll for a moment, so the field feels deep.
+    lagScroll += (scroll - lagScroll) * 0.08;
     const dark = !isLight();
     if (!sprites || darkSprites !== dark) {
       darkSprites = dark;
@@ -84,14 +103,22 @@ export function initStars(host) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
     for (const point of points) {
-      const span = height + 60;
-      let y = (point.y * height - point.vy * time - scroll * (point.depth === 2 ? 0.26 : point.depth === 1 ? 0.14 : 0.06)) % span;
-      if (y < -30) y += span;
+      const span = height + 80;
+      const parallax = point.depth === 2 ? 0.9 : point.depth === 1 ? 0.5 : 0.25;
+      const scrolled = point.depth === 2 ? lagScroll : scroll;
+      let y = ((point.y * height - point.vy * time - scrolled * parallax) % span + span) % span - 40;
       const x = point.x * width + Math.sin(time * 0.24 + point.phase) * point.sway;
-      const alpha = point.a * (0.62 + 0.38 * Math.sin(time * point.tw + point.phase));
-      const size = point.r * 8;
+      const breathe = point.pulse ? 0.78 + 0.32 * Math.sin(time * point.pulseRate + point.phase) : 1;
+      const alpha = point.a * (0.82 + 0.18 * Math.sin(time * point.tw + point.phase)) * breathe;
+      const glow = point.glow * (point.pulse ? 0.85 + 0.3 * breathe : 1);
+      const size = glow * 2;
       ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
       ctx.drawImage(sprites[point.cool ? 1 : 0], x - size / 2, y - size / 2, size, size);
+      // A small, bright core so the point reads at arm's length.
+      ctx.beginPath();
+      ctx.arc(x, y, Math.max(0.5, point.core * (point.pulse ? 0.9 + 0.2 * breathe : 1)), 0, Math.PI * 2);
+      ctx.fillStyle = `rgb(${point.cool ? COOL : WARM})`;
+      ctx.fill();
     }
     ctx.globalAlpha = 1;
   };

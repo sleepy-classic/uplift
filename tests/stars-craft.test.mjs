@@ -17,11 +17,28 @@ test("the star field has 220 points in three depths and a phone count", async ()
   for (const word of ["near", "mid"]) {
     assert.ok(stars.includes(`const ${word}`), `stars.js needs a ${word} depth name`);
   }
-  assert.match(stars, /point\.r \* 8/);
-  assert.match(stars, /Math\.sin\(time \* point\.tw \+ point\.phase\)/);
-  assert.match(stars, /point\.depth === 2 \? 0\.26 : point\.depth === 1 \? 0\.14 : 0\.06/);
+  assert.match(stars, /point\.depth === 2 \? 0\.9 : point\.depth === 1 \? 0\.5 : 0\.25/);
   assert.match(stars, /drawImage/);
   assert.match(stars, /WARM_INK/);
+});
+
+test("the points are bold, pulsing, gold and blue, and fast enough to see", async () => {
+  const stars = await read("docs/assets/js/stars.js");
+  // Near points: 1.6 to 2.6 px core, 6 to 14 px glow. Then mid and far.
+  assert.match(stars, /core: near \? 1\.6 \+ Math\.random\(\) : mid \? 1 \+ Math\.random\(\) \* 0\.5 : 0\.5 \+ Math\.random\(\) \* 0\.4/);
+  assert.match(stars, /glow: near \? 6 \+ Math\.random\(\) \* 8 : mid \? 3\.5 \+ Math\.random\(\) \* 2\.5 : 2\.2 \+ Math\.random\(\) \* 1\.4/);
+  assert.match(stars, /const size = glow \* 2;/);
+  assert.match(stars, /ctx\.arc\(x, y, Math\.max\(0\.5, point\.core/);
+  // About 30 percent pulse slowly in size and brightness.
+  assert.match(stars, /pulse: Math\.random\(\) < 0\.3/);
+  assert.match(stars, /breathe = point\.pulse \? 0\.78 \+ 0\.32 \* Math\.sin/);
+  // Four gold to one pale blue.
+  assert.match(stars, /cool: i % 5 === 0/);
+  assert.match(stars, /Math\.sin\(time \* point\.tw \+ point\.phase\)/);
+  // Drift 8 to 20 px a second, and near points trail the scroll.
+  assert.match(stars, /vy: near \? 14 \+ Math\.random\(\) \* 6 : mid \? 10 \+ Math\.random\(\) \* 4 : 8 \+ Math\.random\(\) \* 2/);
+  assert.match(stars, /lagScroll \+= \(scroll - lagScroll\) \* 0\.08/);
+  assert.match(stars, /const scrolled = point\.depth === 2 \? lagScroll : scroll/);
 });
 
 test("the star field is capped, smooth and quiet when it must be", async () => {
@@ -36,13 +53,25 @@ test("the star field is capped, smooth and quiet when it must be", async () => {
   assert.match(stars, /prefers-color-scheme: light/);
 });
 
-test("every page builds the star field inside the aura", async () => {
+test("the stars sit above the photo and under the text, in both themes", async () => {
   const ui = await read("docs/assets/js/ui.js");
+  const stars = await read("docs/assets/js/stars.js");
   const css = await read("docs/assets/css/uplift.css");
-  assert.match(ui, /import \{ initStars \} from "\.\/stars\.js\?v=1\.41\.2"/);
+  assert.match(ui, /import \{ initStars \} from "\.\/stars\.js\?v=1\.\d+\.\d+"/);
   assert.match(ui, /initStars\(aura\)/);
   assert.match(ui, /aura\.append\(make\("span", "aura__sweep"\)\)/);
-  assert.match(css, /\.aura__stars\{position:absolute;inset:0;z-index:1/);
+  // The canvas leaves the contained aura layer, so the screen blend reaches
+  // the hero picture. It is fixed above the photo and under the text.
+  assert.match(css, /\.aura__stars\{position:fixed;inset:0;z-index:1;[^}]*mix-blend-mode:screen\}/);
+  assert.match(css, /\.hero__media \{[^}]*z-index: 0;/);
+  assert.match(css, /\.hero--photo \{[^}]*isolation: auto;/);
+  assert.match(css, /\.hero \.wrap \{ position: relative; z-index: 2; \}/);
+  assert.match(stars, /document\.body\.insertBefore\(canvas, anchor \|\| null\)/);
+  // Cream needs a deeper gold and a soft ink veil, never cream on cream.
+  assert.match(css, /:root\[data-theme="light"\] \.aura__stars\{mix-blend-mode:multiply\}/);
+  assert.match(css, /:root\[data-theme="light"\] \.aura \.aura__veil\{opacity:1\}/);
+  assert.match(css, /\.aura \.aura__veil\{[^}]*background:rgba\(26,20,12,\.1\)\}/);
+  assert.match(ui, /aura\.prepend\(veil\)/);
   assert.match(css, /\.aura__sweep\{[^}]*animation:aura-sweep 42s/);
   assert.match(css, /@keyframes aura-sweep\{from\{transform:translate3d\(-26%,0,0\)\}to\{transform:translate3d\(26%,0,0\)\}\}/);
   assert.match(css, /html\.is-paused \.aura__sweep\{animation-play-state:paused\}/);

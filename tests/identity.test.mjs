@@ -1,4 +1,4 @@
-// Uplift 1.41.2 — the customer's own look and the motion guards.
+// Uplift 1.41.7 — the customer's own look and the motion guards.
 // The palette, fonts and logo come from the real page. Motion has hard limits.
 import test from "node:test";
 import assert from "node:assert/strict";

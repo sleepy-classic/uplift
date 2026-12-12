@@ -1,7 +1,7 @@
 // Uplift — account. Optional accounts only save work; the audit stays open.
 // Every read and write runs through the verified Supabase session. The screen
 // never supplies a user id.
-import { VERSION } from "./config.js?v=1.41.2";
+import { VERSION } from "./config.js?v=1.41.7";
 import {
   accountRequest,
   accountRpc,
@@ -21,19 +21,19 @@ import {
   signInPassword,
   signOut,
   signUp,
-} from "./auth.js?v=1.41.2";
-import { initPageView, recordEvent } from "./stats.js?v=1.41.2";
-import { initInstall } from "./install.js?v=1.41.2";
-import { initSettings } from "./settings.js?v=1.41.2";
-import { initLanguage, setLang } from "./i18n.js?v=1.41.2";
+} from "./auth.js?v=1.41.7";
+import { initPageView, recordEvent } from "./stats.js?v=1.41.7";
+import { initInstall } from "./install.js?v=1.41.7";
+import { initSettings } from "./settings.js?v=1.41.7";
+import { initLanguage, setLang } from "./i18n.js?v=1.41.7";
 import { canUse, normalizePlan, planFor, usageLine } from "./plans.js?v=1.0.0";
-import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "./config.js?v=1.41.2";
+import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "./config.js?v=1.41.7";
 import {
   formatDate,
   initAura,
   initGlassLit,
   initTheme,
-} from "./ui.js?v=1.41.2";
+} from "./ui.js?v=1.41.7";
 
 const els = {
   signedOut: document.querySelector("[data-signed-out]"),

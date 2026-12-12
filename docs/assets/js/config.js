@@ -2,7 +2,7 @@
 // functions read their secrets on the server. The publishable key is designed
 // for the browser and only opens the public Auth and REST endpoints.
 
-export const VERSION = "1.41.2";
+export const VERSION = "1.41.7";
 export const SITE_URL = "https://uplift-nro00c.freebuff.site";
 export const AI_STRENGTHS = {
   low: { label: "Low", maxChars: 300 },

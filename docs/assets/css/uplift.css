@@ -263,7 +263,7 @@ border-color: var(--accent);
 box-shadow: 0 0 0 3px rgba(230, 214, 184, 0.16);
 }
 
-.site-header { padding-block: var(--s-5); padding-top: max(var(--s-5), env(safe-area-inset-top)); }
+.site-header { position: relative; z-index: 2; padding-block: var(--s-5); padding-top: max(var(--s-5), env(safe-area-inset-top)); }
 .site-header__inner {
 display: flex;
 align-items: center;
@@ -1194,13 +1194,14 @@ background-size: 160px 160px;
   display: flex;
   align-items: center;
   padding-block: clamp(16px, 4vh, 40px);
-  isolation: isolate;
+  isolation: auto;
   color: var(--text);
 }
 .hero--photo .wrap { width: 100%; }
 .hero__media {
   position: absolute;
   inset: 0;
+  /* The star layer sits above this, so its light adds to the picture. */
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
@@ -1307,7 +1308,7 @@ transform: translate3d(0, calc(var(--sy, 0) * 0.12 * 1px), 0) scale(var(--glow, 
 opacity: 0.95;
 will-change: transform;
 }
-.hero .wrap { position: relative; z-index: 1; }
+.hero .wrap { position: relative; z-index: 2; }
 
 .section--tall { padding-block: clamp(64px, 11vw, 120px); }
 .section { scroll-margin-top: 56px; }
@@ -2149,7 +2150,12 @@ html.is-paused .is-counting::after { animation-play-state: paused !important; }
 }
 
 /* The star field: gold and cool light in three depths, over the glow orbs. */
-.aura__stars{position:absolute;inset:0;z-index:1;width:100%;height:100%;pointer-events:none}
+.aura__stars{position:fixed;inset:0;z-index:1;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
+/* A deeper gold on cream, over a very soft ink veil, so the field still shows. */
+.aura .aura__veil{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0;background:rgba(26,20,12,.1)}
+:root[data-theme="light"] .aura__stars{mix-blend-mode:multiply}
+:root[data-theme="light"] .aura .aura__veil{opacity:1}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .aura__stars{mix-blend-mode:multiply}:root:not([data-theme="dark"]) .aura__veil{opacity:1}}
 .aura__sweep{position:absolute;inset:-30% -10%;z-index:0;pointer-events:none;background:linear-gradient(104deg,transparent 40%,rgba(var(--g,238,216,172),.16) 49%,rgba(var(--g,238,216,172),.05) 56%,transparent 65%);mix-blend-mode:screen;animation:aura-sweep 42s linear infinite;will-change:transform}
 @keyframes aura-sweep{from{transform:translate3d(-26%,0,0)}to{transform:translate3d(26%,0,0)}}
 html.is-paused .aura__sweep{animation-play-state:paused}
