@@ -1,7 +1,8 @@
 // Uplift — the mail function. The link comes from Auth, the design comes from
-// mail/, Resend sends it, and the address is limited to 3 mails in 10 minutes.
-// The key comes from the environment first, then from the locked table. The
-// site tries this function first and keeps the Supabase call as a fallback.
+// mail/, Brevo sends it (Resend only when there is no Brevo key), and the
+// address is limited to 3 mails in 10 minutes. Keys come from the environment
+// first, then from the locked table. The site tries this function first and
+// keeps the Supabase call as a fallback.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -19,6 +20,9 @@ const ENV = {
   SUPABASE_SERVICE_ROLE_KEY: "service-test",
 };
 const HASH = "a".repeat(64);
+const BREVO_URL = "https://api.brevo.com/v3/smtp/email";
+const RESEND_URL = "https://api.resend.com/emails";
+const SENDER = { name: "Uplift", email: "signtouplift@gmail.com" };
 
 function env(values) {
   return { get: (name) => values[name] ?? "" };
@@ -39,17 +43,20 @@ function jsonResponse(payload, status = 200) {
   });
 }
 
-/** A fetch that records every call and answers the four services. */
+/** A fetch that records every call and answers the five services. */
 function fakeServices(overrides = {}) {
   const calls = [];
   const fetchImpl = async (url, init = {}) => {
     const target = String(url);
     calls.push({ url: target, init });
     if (target.includes("/rest/v1/upl_secrets?")) {
-      return overrides.secret ? overrides.secret() : jsonResponse([]);
+      return overrides.secret ? overrides.secret(target) : jsonResponse([]);
     }
     if (target.endsWith("/rest/v1/rpc/upl_mail_reserve")) {
-      return overrides.reserve ? overrides.reserve() : jsonResponse({ ok: true, used: 1, id: 1 });
+      return overrides.reserve ? overrides.reserve() : jsonResponse({ ok: true, used: 1, id: 7 });
+    }
+    if (target.includes("/rest/v1/upl_mail_log?")) {
+      return overrides.stamp ? overrides.stamp() : new Response(null, { status: 204 });
     }
     if (target.endsWith("/auth/v1/admin/users")) {
       return overrides.users ? overrides.users() : jsonResponse({ id: "user-1" });
@@ -58,7 +65,10 @@ function fakeServices(overrides = {}) {
       if (overrides.generate) return overrides.generate(calls);
       return jsonResponse({ action_link: LINK, email_otp: "123456", verification_type: "magiclink" });
     }
-    if (target === "https://api.resend.com/emails") {
+    if (target === BREVO_URL) {
+      return overrides.brevo ? overrides.brevo(calls) : jsonResponse({ messageId: "<mail-1@brevo>" }, 201);
+    }
+    if (target === RESEND_URL) {
       return overrides.resend ? overrides.resend(calls) : jsonResponse({ id: "mail-1" });
     }
     throw new Error(`unexpected call ${target}`);
@@ -70,7 +80,7 @@ function countCalls(calls, match) {
   return calls.filter((call) => call.url.includes(match)).length;
 }
 
-test("one POST sends the mail/ design with the action link from Auth", async () => {
+test("one POST sends the mail/ design with Brevo and the action link from Auth", async () => {
   resetMailKeyCache();
   const { calls, fetchImpl } = fakeServices();
   const logged = [];
@@ -79,10 +89,10 @@ test("one POST sends the mail/ design with the action link from Auth", async () 
   try {
     const response = await handleMail(
       post({ email: "Owner@Shop.de", kind: "magiclink", lang: "de" }),
-      { env: env({ ...ENV, RESEND_API_KEY: "re_test_key" }), fetch: fetchImpl, hashEmail: async () => HASH },
+      { env: env({ ...ENV, BREVO_API_KEY: "xkeysib-test" }), fetch: fetchImpl, hashEmail: async () => HASH },
     );
     assert.equal(response.status, 200);
-    assert.deepEqual(await response.json(), { ok: true, kind: "magiclink" });
+    assert.deepEqual(await response.json(), { ok: true, kind: "magiclink", provider: "brevo" });
   } finally {
     console.error = log;
   }
@@ -99,45 +109,66 @@ test("one POST sends the mail/ design with the action link from Auth", async () 
   assert.equal(asked.email, "owner@shop.de", "the address is lowercased");
   assert.equal(generate.init.headers.authorization, "Bearer service-test", "the service role key is used");
 
-  const mailCall = calls.find((call) => call.url === "https://api.resend.com/emails");
-  assert.equal(mailCall.init.headers.authorization, "Bearer re_test_key");
+  const mailCall = calls.find((call) => call.url === BREVO_URL);
+  assert.ok(mailCall, "Brevo is the provider when its key exists");
+  assert.equal(mailCall.init.headers["api-key"], "xkeysib-test", "the key travels in the api-key header");
+  assert.doesNotMatch(JSON.stringify(mailCall.init.headers), /Bearer/, "no bearer key is sent to Brevo");
   const mail = JSON.parse(mailCall.init.body);
-  assert.equal(mail.from, "Uplift <onboarding@resend.dev>");
-  assert.deepEqual(mail.to, ["owner@shop.de"]);
+  assert.deepEqual(mail.sender, SENDER);
+  assert.deepEqual(mail.to, [{ email: "owner@shop.de" }]);
+  assert.deepEqual(mail.replyTo, { email: "signtouplift@gmail.com" });
   assert.equal(mail.subject, "Dein Uplift-Anmeldelink");
   assert.equal(
-    mail.html,
+    mail.htmlContent,
     fillTemplate(MAIL_TEMPLATES.magiclink, { link: LINK, email: "owner@shop.de", token: "123456" }),
     "the body is the mail/ file with the link and the address in place",
   );
-  assert.match(mail.html, /Come back to Uplift/);
-  assert.match(mail.html, /#e8c766/, "the gold design is untouched");
-  assert.ok(mail.html.includes(`href="${LINK}"`), "the button points at the action link");
-  assert.doesNotMatch(mail.html, /\{\{ \./, "no template variable is left");
+  assert.match(mail.htmlContent, /Come back to Uplift/);
+  assert.match(mail.htmlContent, /#e8c766/, "the gold design is untouched");
+  assert.ok(mail.htmlContent.includes(`href="${LINK}"`), "the button points at the action link");
+  assert.doesNotMatch(mail.htmlContent, /\{\{ \./, "no template variable is left");
 
+  assert.equal(countCalls(calls, RESEND_URL), 0, "Resend is not used while Brevo has a key");
   assert.equal(countCalls(calls, "/rest/v1/upl_secrets?"), 0, "the environment wins, so the table is not read");
   assert.deepEqual(logged, [], "nothing is logged, so the link and the key stay out of the logs");
 });
 
-test("the environment secret wins and the locked table is never read", async () => {
+test("the provider is stamped on the log row after the send", async () => {
+  resetMailKeyCache();
+  const { calls, fetchImpl } = fakeServices();
+  const response = await handleMail(
+    post({ email: "a@shop.de" }),
+    { env: env({ ...ENV, BREVO_API_KEY: "xkeysib-test" }), fetch: fetchImpl, hashEmail: async () => HASH },
+  );
+  assert.equal(response.status, 200);
+  const stamp = calls.find((call) => call.url.includes("/rest/v1/upl_mail_log?"));
+  assert.ok(stamp, "the reserved row is marked with the provider");
+  assert.match(stamp.url, /id=eq\.7/);
+  assert.equal(stamp.init.method, "PATCH");
+  assert.equal(stamp.init.headers.authorization, "Bearer service-test");
+  assert.deepEqual(JSON.parse(stamp.init.body), { provider: "brevo" });
+});
+
+test("the Brevo environment secret wins and the locked table is never read", async () => {
   resetMailKeyCache();
   const { calls, fetchImpl } = fakeServices({
-    secret: () => jsonResponse([{ value: "re_from_table" }]),
+    secret: () => jsonResponse([{ name: "BREVO_API_KEY", value: "xkeysib_from_table" }]),
   });
   const response = await handleMail(
     post({ email: "a@shop.de" }),
-    { env: env({ ...ENV, RESEND_API_KEY: "re_from_env" }), fetch: fetchImpl, hashEmail: async () => HASH },
+    { env: env({ ...ENV, BREVO_API_KEY: "xkeysib_from_env", RESEND_API_KEY: "re_from_env" }), fetch: fetchImpl, hashEmail: async () => HASH },
   );
   assert.equal(response.status, 200);
   assert.equal(countCalls(calls, "/rest/v1/upl_secrets?"), 0);
-  const mailCall = calls.find((call) => call.url === "https://api.resend.com/emails");
-  assert.equal(mailCall.init.headers.authorization, "Bearer re_from_env");
+  const mailCall = calls.find((call) => call.url === BREVO_URL);
+  assert.equal(mailCall.init.headers["api-key"], "xkeysib_from_env");
+  assert.equal(countCalls(calls, RESEND_URL), 0);
 });
 
-test("with no environment secret the table key is used, and read only once", async () => {
+test("with no environment secret the Brevo table key is used, and read only once", async () => {
   resetMailKeyCache();
   const { calls, fetchImpl } = fakeServices({
-    secret: () => jsonResponse([{ name: "RESEND_API_KEY", value: "re_from_table" }]),
+    secret: () => jsonResponse([{ name: "BREVO_API_KEY", value: "xkeysib_from_table" }]),
   });
   const deps = { env: env(ENV), fetch: fetchImpl, hashEmail: async () => HASH };
 
@@ -148,13 +179,43 @@ test("with no environment secret the table key is used, and read only once", asy
   assert.equal(second.status, 200);
 
   const lookups = calls.filter((call) => call.url.includes("/rest/v1/upl_secrets?"));
-  assert.equal(lookups.length, 1, "the key is cached for the next request");
-  assert.match(lookups[0].url, /name=eq\.RESEND_API_KEY/);
+  assert.equal(lookups.length, 1, "the Brevo key is cached, and Resend is never looked for");
+  assert.match(lookups[0].url, /name=eq\.BREVO_API_KEY/);
   assert.equal(lookups[0].init.headers.authorization, "Bearer service-test", "the table is read with the service role");
 
-  const sends = calls.filter((call) => call.url === "https://api.resend.com/emails");
+  const sends = calls.filter((call) => call.url === BREVO_URL);
   assert.equal(sends.length, 2);
-  for (const send of sends) assert.equal(send.init.headers.authorization, "Bearer re_from_table");
+  for (const send of sends) assert.equal(send.init.headers["api-key"], "xkeysib_from_table");
+});
+
+test("with no Brevo key the old Resend path answers, with the old sender", async () => {
+  resetMailKeyCache();
+  const { calls, fetchImpl } = fakeServices({
+    secret: (url) => (url.includes("BREVO_API_KEY")
+      ? jsonResponse([])
+      : jsonResponse([{ name: "RESEND_API_KEY", value: "re_fallback" }])),
+  });
+  const response = await handleMail(
+    post({ email: "a@shop.de" }),
+    { env: env(ENV), fetch: fetchImpl, hashEmail: async () => HASH },
+  );
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { ok: true, kind: "magiclink", provider: "resend" });
+
+  const lookups = calls.filter((call) => call.url.includes("/rest/v1/upl_secrets?"));
+  assert.deepEqual(lookups.map((call) => (call.url.includes("BREVO_API_KEY") ? "brevo" : "resend")), ["brevo", "resend"]);
+
+  const mailCall = calls.find((call) => call.url === RESEND_URL);
+  assert.ok(mailCall, "Resend answers when Brevo has no key");
+  assert.equal(mailCall.init.headers.authorization, "Bearer re_fallback");
+  const mail = JSON.parse(mailCall.init.body);
+  assert.equal(mail.from, "Uplift <onboarding@resend.dev>", "the old sender is unchanged");
+  assert.deepEqual(mail.to, ["a@shop.de"]);
+  assert.ok(mail.html.includes(`href="${LINK}"`));
+
+  const stamp = calls.find((call) => call.url.includes("/rest/v1/upl_mail_log?"));
+  assert.deepEqual(JSON.parse(stamp.init.body), { provider: "resend" });
+  assert.equal(countCalls(calls, BREVO_URL), 0);
 });
 
 test("no key in the environment and none in the table answers only the clear error", async () => {
@@ -166,9 +227,47 @@ test("no key in the environment and none in the table answers only the clear err
   );
   assert.equal(response.status, 503);
   assert.equal(await response.text(), '{"error":"no_resend_key"}');
-  assert.equal(countCalls(calls, "/rest/v1/upl_secrets?"), 1, "the table is asked once");
-  assert.equal(countCalls(calls, "/generate_link"), 0, "no link is built without the key");
-  assert.equal(countCalls(calls, "api.resend.com"), 0, "no mail is sent without the key");
+  assert.equal(countCalls(calls, "/rest/v1/upl_secrets?"), 2, "both key names are asked once");
+  assert.equal(countCalls(calls, "/generate_link"), 0, "no link is built without a key");
+  assert.equal(countCalls(calls, BREVO_URL), 0, "no mail is sent without a key");
+  assert.equal(countCalls(calls, RESEND_URL), 0, "no mail is sent without a key");
+});
+
+test("no key and no link ever come back in a response or an error message", async () => {
+  const secrets = { BREVO_API_KEY: "xkeysib-sentinel-never-print", RESEND_API_KEY: "re_sentinel-never-print" };
+  const cases = [
+    { name: "success", deps: {}, body: { email: "a@shop.de" } },
+    { name: "bad address", deps: {}, body: { email: "nope" } },
+    { name: "bad kind", deps: {}, body: { email: "a@shop.de", kind: "other" } },
+    { name: "rate", deps: { reserve: () => jsonResponse({ ok: false, reason: "rate", retryAfter: 30 }) }, body: { email: "a@shop.de" } },
+    { name: "refused", deps: { brevo: () => jsonResponse({ code: "unauthorized", message: "Key not found" }, 401) }, body: { email: "a@shop.de" } },
+    { name: "no key", deps: { emptySecret: true }, body: { email: "a@shop.de" }, noKey: true },
+  ];
+
+  for (const item of cases) {
+    resetMailKeyCache();
+    const { fetchImpl } = fakeServices({
+      ...item.deps,
+      secret: item.noKey ? () => jsonResponse([]) : undefined,
+    });
+    const values = item.noKey ? ENV : { ...ENV, ...secrets };
+    const logged = [];
+    const log = console.error;
+    console.error = (...args) => logged.push(args.map(String).join(" "));
+    let response;
+    try {
+      response = await handleMail(post(item.body), { env: env(values), fetch: fetchImpl, hashEmail: async () => HASH });
+    } finally {
+      console.error = log;
+    }
+    const text = await response.text();
+    for (const value of Object.values(secrets)) {
+      assert.equal(text.includes(value), false, `${item.name}: the key never reaches the response`);
+    }
+    assert.equal(logged.join("\n").includes(secrets.BREVO_API_KEY), false, `${item.name}: the key never reaches the log`);
+    assert.equal(logged.join("\n").includes(secrets.RESEND_API_KEY), false, `${item.name}: the key never reaches the log`);
+    assert.equal(text.includes(LINK.slice(0, 60)), false, `${item.name}: the link never reaches the response`);
+  }
 });
 
 test("English is the default subject and the default kind is magiclink", async () => {
@@ -186,10 +285,10 @@ test("English is the default subject and the default kind is magiclink", async (
   const { calls, fetchImpl } = fakeServices();
   const response = await handleMail(
     post({ email: "a@shop.de" }),
-    { env: env({ ...ENV, RESEND_API_KEY: "re_test" }), fetch: fetchImpl, hashEmail: async () => HASH },
+    { env: env({ ...ENV, BREVO_API_KEY: "xkeysib-test" }), fetch: fetchImpl, hashEmail: async () => HASH },
   );
   assert.equal(response.status, 200);
-  const mail = JSON.parse(calls.find((call) => call.url === "https://api.resend.com/emails").init.body);
+  const mail = JSON.parse(calls.find((call) => call.url === BREVO_URL).init.body);
   assert.equal(mail.subject, "Your Uplift sign-in link");
 });
 
@@ -212,7 +311,7 @@ test("a missing account is made first, then the same link call runs again", asyn
 
   const response = await handleMail(
     post({ email: "new@shop.de", kind: "magiclink" }),
-    { env: env({ ...ENV, RESEND_API_KEY: "re_test" }), fetch: fetchImpl, hashEmail: async () => HASH },
+    { env: env({ ...ENV, BREVO_API_KEY: "xkeysib-test" }), fetch: fetchImpl, hashEmail: async () => HASH },
   );
   assert.equal(response.status, 200);
   assert.deepEqual(order, ["generate-1", "create-user", "generate-2"]);
@@ -225,24 +324,23 @@ test("the fourth mail to one address in ten minutes is refused", async () => {
   });
   const response = await handleMail(
     post({ email: "a@shop.de", kind: "recovery" }),
-    { env: env({ ...ENV, RESEND_API_KEY: "re_test" }), fetch: fetchImpl, hashEmail: async () => HASH },
+    { env: env({ ...ENV, BREVO_API_KEY: "xkeysib-test" }), fetch: fetchImpl, hashEmail: async () => HASH },
   );
   assert.equal(response.status, 429);
   const body = await response.json();
   assert.equal(body.error, "rate_limited");
   assert.equal(body.retryAfter, 420);
   assert.equal(calls.some((call) => call.url.endsWith("/generate_link")), false);
-  assert.equal(calls.some((call) => call.url === "https://api.resend.com/emails"), false);
+  assert.equal(calls.some((call) => call.url === BREVO_URL), false);
 });
 
-test("a Resend refusal is a 502 and its words reach the log, not the key", async () => {
+test("a Brevo refusal is a 502 and its words reach the log, not the key", async () => {
   resetMailKeyCache();
   const { fetchImpl } = fakeServices({
-    resend: () => jsonResponse({
-      statusCode: 403,
-      name: "validation_error",
-      message: "You can only send testing emails to your own email address.",
-    }, 403),
+    brevo: () => jsonResponse({
+      code: "unauthorized",
+      message: "The sender email you're using is not valid.",
+    }, 401),
   });
   const logged = [];
   const log = console.error;
@@ -251,7 +349,7 @@ test("a Resend refusal is a 502 and its words reach the log, not the key", async
   try {
     response = await handleMail(
       post({ email: "a@shop.de" }),
-      { env: env({ ...ENV, RESEND_API_KEY: "re_secret_test" }), fetch: fetchImpl, hashEmail: async () => HASH },
+      { env: env({ ...ENV, BREVO_API_KEY: "xkeysib_secret_test" }), fetch: fetchImpl, hashEmail: async () => HASH },
     );
   } finally {
     console.error = log;
@@ -259,10 +357,34 @@ test("a Resend refusal is a 502 and its words reach the log, not the key", async
   assert.equal(response.status, 502);
   assert.deepEqual(await response.json(), { error: "send_failed" });
   const line = logged.join("\n");
-  assert.match(line, /resend refused 403/);
-  assert.match(line, /testing emails/);
-  assert.doesNotMatch(line, /re_secret_test/, "the key never reaches the log");
+  assert.match(line, /brevo refused 401/);
+  assert.match(line, /sender email/);
+  assert.doesNotMatch(line, /xkeysib_secret_test/, "the key never reaches the log");
   assert.equal(line.includes(LINK.slice(0, 60)), false, "the link never reaches the log");
+});
+
+test("a Resend refusal in the fallback path is logged with its own name", async () => {
+  resetMailKeyCache();
+  const { fetchImpl } = fakeServices({
+    secret: (url) => (url.includes("BREVO_API_KEY")
+      ? jsonResponse([])
+      : jsonResponse([{ name: "RESEND_API_KEY", value: "re_fallback" }])),
+    resend: () => jsonResponse({ name: "validation_error", message: "You can only send testing emails." }, 403),
+  });
+  const logged = [];
+  const log = console.error;
+  console.error = (...args) => logged.push(args.map(String).join(" "));
+  let response;
+  try {
+    response = await handleMail(
+      post({ email: "a@shop.de" }),
+      { env: env(ENV), fetch: fetchImpl, hashEmail: async () => HASH },
+    );
+  } finally {
+    console.error = log;
+  }
+  assert.equal(response.status, 502);
+  assert.match(logged.join("\n"), /resend refused 403/);
 });
 
 test("the limit lives in 0022: a hashed log, 3 in 600 seconds, service role only", async () => {
@@ -276,6 +398,14 @@ test("the limit lives in 0022: a hashed log, 3 in 600 seconds, service role only
   assert.match(sql, /p_max int default 3/);
   assert.match(sql, /if used >= p_max then/);
   assert.match(sql, /grant execute on function public\.upl_mail_reserve\(text, text, int, int\) to service_role/);
+});
+
+test("0023 adds the provider column to the same log, and stamps only Brevo or Resend", async () => {
+  const sql = await read("supabase/migrations/0023_upl_mail_provider.sql");
+  assert.match(sql, /alter table public\.upl_mail_log/);
+  assert.match(sql, /add column if not exists provider text not null default 'resend'/);
+  assert.match(sql, /check \(provider in \('brevo', 'resend'\)\)/);
+  assert.match(sql, /grant select, update on public\.upl_mail_log to service_role/);
 });
 
 test("the mail module ships the three files in mail/ unchanged", async () => {
@@ -296,6 +426,8 @@ test("the mail module ships the three files in mail/ unchanged", async () => {
   assert.match(generated, /You are invited to Uplift/);
   assert.match(generated, /Deno\.serve/);
   assert.match(generated, /upl_secrets/, "the bundled function reads the locked table");
+  assert.match(generated, /BREVO_API_KEY/, "the bundled function reads the Brevo key first");
+  assert.match(generated, /api\.brevo\.com\/v3\/smtp\/email/, "the bundled function sends with Brevo");
   assert.doesNotMatch(generated, /^import /m, "the edge file is one file");
 });
 

@@ -15,8 +15,9 @@ const MAIL_TEMPLATES = {
 
 // ---- shared/mail.js ----
 // Uplift — our own auth mail. One POST builds the link with the service role
-// key, fills the design in mail/ and sends it with Resend. The key is read on
-// the server, never in the browser, and neither the key nor the link is logged.
+// key, fills the design in mail/ and sends it with Brevo. Resend is only a
+// fallback for when there is no Brevo key. The key is read on the server, never
+// in the browser, and neither the key nor the link is logged.
 
 const CORS = {
   "access-control-allow-origin": "*",
@@ -26,7 +27,10 @@ const CORS = {
 };
 
 const MAIL_SITE_URL = "https://uplift-nro00c.freebuff.site";
+const BREVO_ENDPOINT = "https://api.brevo.com/v3/smtp/email";
 const RESEND_ENDPOINT = "https://api.resend.com/emails";
+const MAIL_SENDER_NAME = "Uplift";
+const MAIL_SENDER_EMAIL = "signtouplift@gmail.com";
 const MAIL_FROM = "Uplift <onboarding@resend.dev>";
 const RATE_MAX = 3;
 const RATE_WINDOW_SECONDS = 600;
@@ -123,7 +127,7 @@ async function readResponse(response) {
   return { ok: response.ok, status: response.status, payload, text };
 }
 
-async function reserve({ base, service, hash, kind, fetchImpl }) {
+async function reserve({ base, service, hash, kind, provider, fetchImpl }) {
   let response;
   try {
     response = await fetchImpl(`${base}/rest/v1/rpc/upl_mail_reserve`, {
@@ -134,6 +138,7 @@ async function reserve({ base, service, hash, kind, fetchImpl }) {
         p_kind: kind,
         p_window_seconds: RATE_WINDOW_SECONDS,
         p_max: RATE_MAX,
+        p_provider: provider,
       }),
     });
   } catch {
@@ -142,7 +147,7 @@ async function reserve({ base, service, hash, kind, fetchImpl }) {
   const payload = await response.json().catch(() => null);
   const row = Array.isArray(payload) ? payload[0] : payload;
   if (!response.ok) return { ok: false, reason: "unavailable" };
-  if (row?.ok === true) return { ok: true };
+  if (row?.ok === true) return { ok: true, id: row?.id };
   return {
     ok: false,
     reason: row?.reason === "rate" ? "rate" : "unavailable",
@@ -189,13 +194,7 @@ async function buildLink({ base, service, email, kind, fetchImpl }) {
   return { link, token };
 }
 
-async function sendMail({ key, email, subject, html, fetchImpl }) {
-  const response = await fetchImpl(RESEND_ENDPOINT, {
-    method: "POST",
-    headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
-    body: JSON.stringify({ from: MAIL_FROM, to: [email], subject, html }),
-  });
-  if (response.ok) return { ok: true, status: response.status };
+async function refusal(response) {
   const text = await response.text().catch(() => "");
   let payload = null;
   try {
@@ -206,26 +205,71 @@ async function sendMail({ key, email, subject, html, fetchImpl }) {
   return {
     ok: false,
     status: response.status,
-    detail: String(payload?.message || payload?.name || "").slice(0, 300),
+    detail: String(payload?.message || payload?.code || payload?.name || payload?.error || "").slice(0, 300),
   };
 }
 
-const KEY_NAME = "RESEND_API_KEY";
-
-// One table read per warm isolate. The environment always wins, so a changed
-// secret takes effect at once. A key that is not there is looked for again on
-// the next request, so a row added later starts to work by itself.
-let storedKey = "";
-let storedKeyRead = false;
-
-function resetMailKeyCache() {
-  storedKey = "";
-  storedKeyRead = false;
+/** Brevo v3: sender and reply-to are the same verified address, key in a header. */
+async function sendBrevo({ key, email, subject, html, fetchImpl }) {
+  const response = await fetchImpl(BREVO_ENDPOINT, {
+    method: "POST",
+    headers: { "api-key": key, "content-type": "application/json", accept: "application/json" },
+    body: JSON.stringify({
+      sender: { name: MAIL_SENDER_NAME, email: MAIL_SENDER_EMAIL },
+      to: [{ email }],
+      replyTo: { email: MAIL_SENDER_EMAIL },
+      subject,
+      htmlContent: html,
+    }),
+  });
+  if (response.ok) return { ok: true, status: response.status, provider: "brevo" };
+  return { ...(await refusal(response)), provider: "brevo" };
 }
 
-async function readStoredKey({ base, service, fetchImpl }) {
+/** The old provider, kept only for when there is no Brevo key yet. */
+async function sendResend({ key, email, subject, html, fetchImpl }) {
+  const response = await fetchImpl(RESEND_ENDPOINT, {
+    method: "POST",
+    headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
+    body: JSON.stringify({ from: MAIL_FROM, to: [email], subject, html }),
+  });
+  if (response.ok) return { ok: true, status: response.status, provider: "resend" };
+  return { ...(await refusal(response)), provider: "resend" };
+}
+
+async function sendMail({ provider, key, email, subject, html, fetchImpl }) {
+  if (provider === "brevo") return sendBrevo({ key, email, subject, html, fetchImpl });
+  return sendResend({ key, email, subject, html, fetchImpl });
+}
+
+// One table read per key name per warm isolate. The environment always wins,
+// so a changed secret takes effect at once. A key that is not there is looked
+// for again on the next request, so a row added later starts to work by itself.
+/** Stamp the provider on the row the reserve call already wrote. Best effort. */
+async function markProvider({ base, service, id, provider, fetchImpl }) {
+  if (!id || !base || !service) return;
+  try {
+    await fetchImpl(`${base}/rest/v1/upl_mail_log?id=eq.${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      headers: { ...serviceHeaders(service), prefer: "return=minimal" },
+      body: JSON.stringify({ provider }),
+    });
+  } catch {
+    // The mail is already out. A log miss must not look like a send failure.
+  }
+}
+
+const storedKeys = new Map();
+const storedKeysRead = new Set();
+
+function resetMailKeyCache() {
+  storedKeys.clear();
+  storedKeysRead.clear();
+}
+
+async function readStoredKey({ base, service, fetchImpl, name }) {
   if (!base || !service) return "";
-  const query = new URLSearchParams({ name: `eq.${KEY_NAME}`, select: "value", limit: "1" });
+  const query = new URLSearchParams({ name: `eq.${name}`, select: "value", limit: "1" });
   let response;
   try {
     response = await fetchImpl(`${base}/rest/v1/upl_secrets?${query.toString()}`, {
@@ -241,16 +285,28 @@ async function readStoredKey({ base, service, fetchImpl }) {
 }
 
 /** The environment secret first, then the locked table. Nothing else. */
-async function mailKey({ env, base, service, fetchImpl }) {
-  const fromEnv = readEnv(env, KEY_NAME);
+async function mailKey(name, { env, base, service, fetchImpl }) {
+  const fromEnv = readEnv(env, name);
   if (fromEnv) return fromEnv;
-  if (storedKeyRead) return storedKey;
-  const value = await readStoredKey({ base, service, fetchImpl });
+  if (storedKeysRead.has(name)) return storedKeys.get(name) || "";
+  const value = await readStoredKey({ base, service, fetchImpl, name });
   if (value) {
-    storedKey = value;
-    storedKeyRead = true;
+    storedKeys.set(name, value);
+    storedKeysRead.add(name);
   }
   return value;
+}
+
+/**
+ * Brevo first. Resend answers only when there is no Brevo key at all, so a
+ * missing row never stops the mail. Null means neither key is there.
+ */
+async function pickProvider({ env, base, service, fetchImpl }) {
+  const brevoKey = await mailKey("BREVO_API_KEY", { env, base, service, fetchImpl });
+  if (brevoKey) return { provider: "brevo", key: brevoKey };
+  const resendKey = await mailKey("RESEND_API_KEY", { env, base, service, fetchImpl });
+  if (resendKey) return { provider: "resend", key: resendKey };
+  return null;
 }
 
 /** One handler for tests and the edge runtime. */
@@ -277,14 +333,14 @@ async function handleMail(request, deps = {}) {
   const service = readEnv(deps.env, "SUPABASE_SERVICE_ROLE_KEY");
 
   // No key, no work: one clear answer and nothing else.
-  const resendKey = await mailKey({ env: deps.env, base, service, fetchImpl });
-  if (!resendKey) return json({ error: "no_resend_key" }, 503);
+  const send = await pickProvider({ env: deps.env, base, service, fetchImpl });
+  if (!send) return json({ error: "no_resend_key" }, 503);
   if (!base || !service) return json({ error: "not_configured" }, 503);
 
   const hashEmail = typeof deps.hashEmail === "function" ? deps.hashEmail : defaultHashEmail;
   const hash = await hashEmail(email);
 
-  const limit = await reserve({ base, service, hash, kind, fetchImpl });
+  const limit = await reserve({ base, service, hash, kind, provider: send.provider, fetchImpl });
   if (!limit.ok) {
     if (limit.reason === "rate") {
       return json({ error: "rate_limited", retryAfter: limit.retryAfter }, 429);
@@ -307,23 +363,25 @@ async function handleMail(request, deps = {}) {
 
   let sent;
   try {
-    sent = await sendMail({ key: resendKey, email, subject: subjectFor(kind, lang), html, fetchImpl });
+    sent = await sendMail({ ...send, email, subject: subjectFor(kind, lang), html, fetchImpl });
   } catch {
     return json({ error: "send_failed" }, 502);
   }
+  await markProvider({ base, service, id: limit.id, provider: send.provider, fetchImpl });
   if (!sent.ok) {
-    // Resend's own words: a status and a short message, never the key or the link.
-    console.error("upl-mail: resend refused", sent.status, sent.detail || "");
+    // The provider's own words: a status and a short message, never the key or the link.
+    console.error(`upl-mail: ${send.provider} refused`, sent.status, sent.detail || "");
     return json({ error: "send_failed" }, 502);
   }
 
-  return json({ ok: true, kind }, 200);
+  return json({ ok: true, kind, provider: send.provider }, 200);
 }
 
 // ---- handler ----
 // Uplift — upl-mail handler. Sends the sign-in, recovery and invite mail from
-// our own code. RESEND_API_KEY, SUPABASE_URL and the service role key are read
-// on the server. Neither the key nor the link is ever logged.
+// our own code. BREVO_API_KEY (Resend is the fallback), SUPABASE_URL and the
+// service role key are read on the server. Neither the key nor the link is
+// ever logged.
 
 Deno.serve(async (request: Request) => {
   try {
