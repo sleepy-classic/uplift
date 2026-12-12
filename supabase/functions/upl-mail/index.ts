@@ -195,7 +195,62 @@ async function sendMail({ key, email, subject, html, fetchImpl }) {
     headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
     body: JSON.stringify({ from: MAIL_FROM, to: [email], subject, html }),
   });
-  return { ok: response.ok, status: response.status };
+  if (response.ok) return { ok: true, status: response.status };
+  const text = await response.text().catch(() => "");
+  let payload = null;
+  try {
+    payload = JSON.parse(text);
+  } catch {
+    payload = null;
+  }
+  return {
+    ok: false,
+    status: response.status,
+    detail: String(payload?.message || payload?.name || "").slice(0, 300),
+  };
+}
+
+const KEY_NAME = "RESEND_API_KEY";
+
+// One table read per warm isolate. The environment always wins, so a changed
+// secret takes effect at once. A key that is not there is looked for again on
+// the next request, so a row added later starts to work by itself.
+let storedKey = "";
+let storedKeyRead = false;
+
+function resetMailKeyCache() {
+  storedKey = "";
+  storedKeyRead = false;
+}
+
+async function readStoredKey({ base, service, fetchImpl }) {
+  if (!base || !service) return "";
+  const query = new URLSearchParams({ name: `eq.${KEY_NAME}`, select: "value", limit: "1" });
+  let response;
+  try {
+    response = await fetchImpl(`${base}/rest/v1/upl_secrets?${query.toString()}`, {
+      headers: { ...serviceHeaders(service), accept: "application/json" },
+    });
+  } catch {
+    return "";
+  }
+  if (!response.ok) return "";
+  const rows = await response.json().catch(() => []);
+  const row = Array.isArray(rows) ? rows[0] : null;
+  return String(row?.value || "").trim();
+}
+
+/** The environment secret first, then the locked table. Nothing else. */
+async function mailKey({ env, base, service, fetchImpl }) {
+  const fromEnv = readEnv(env, KEY_NAME);
+  if (fromEnv) return fromEnv;
+  if (storedKeyRead) return storedKey;
+  const value = await readStoredKey({ base, service, fetchImpl });
+  if (value) {
+    storedKey = value;
+    storedKeyRead = true;
+  }
+  return value;
 }
 
 /** One handler for tests and the edge runtime. */
@@ -218,12 +273,12 @@ async function handleMail(request, deps = {}) {
   if (!kind) return json({ error: "bad_kind" }, 400);
   const lang = normalizeLang(body?.lang);
 
-  // No key, no work: one clear answer and nothing else.
-  const resendKey = readEnv(deps.env, "RESEND_API_KEY");
-  if (!resendKey) return json({ error: "no_resend_key" }, 503);
-
   const base = readEnv(deps.env, "SUPABASE_URL");
   const service = readEnv(deps.env, "SUPABASE_SERVICE_ROLE_KEY");
+
+  // No key, no work: one clear answer and nothing else.
+  const resendKey = await mailKey({ env: deps.env, base, service, fetchImpl });
+  if (!resendKey) return json({ error: "no_resend_key" }, 503);
   if (!base || !service) return json({ error: "not_configured" }, 503);
 
   const hashEmail = typeof deps.hashEmail === "function" ? deps.hashEmail : defaultHashEmail;
@@ -256,7 +311,11 @@ async function handleMail(request, deps = {}) {
   } catch {
     return json({ error: "send_failed" }, 502);
   }
-  if (!sent.ok) return json({ error: "send_failed" }, 502);
+  if (!sent.ok) {
+    // Resend's own words: a status and a short message, never the key or the link.
+    console.error("upl-mail: resend refused", sent.status, sent.detail || "");
+    return json({ error: "send_failed" }, 502);
+  }
 
   return json({ ok: true, kind }, 200);
 }

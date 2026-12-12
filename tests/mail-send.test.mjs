@@ -1,12 +1,13 @@
 // Uplift — the mail function. The link comes from Auth, the design comes from
 // mail/, Resend sends it, and the address is limited to 3 mails in 10 minutes.
-// The site tries this function first and keeps the Supabase call as a fallback.
+// The key comes from the environment first, then from the locked table. The
+// site tries this function first and keeps the Supabase call as a fallback.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
-import { fillTemplate, handleMail, normalizeKind, subjectFor } from "../shared/mail.js";
+import { fillTemplate, handleMail, normalizeKind, resetMailKeyCache, subjectFor } from "../shared/mail.js";
 import { MAIL_TEMPLATES } from "../shared/mail-templates.js";
 
 const root = process.cwd();
@@ -38,12 +39,15 @@ function jsonResponse(payload, status = 200) {
   });
 }
 
-/** A fetch that records every call and answers the three services. */
+/** A fetch that records every call and answers the four services. */
 function fakeServices(overrides = {}) {
   const calls = [];
   const fetchImpl = async (url, init = {}) => {
     const target = String(url);
     calls.push({ url: target, init });
+    if (target.includes("/rest/v1/upl_secrets?")) {
+      return overrides.secret ? overrides.secret() : jsonResponse([]);
+    }
     if (target.endsWith("/rest/v1/rpc/upl_mail_reserve")) {
       return overrides.reserve ? overrides.reserve() : jsonResponse({ ok: true, used: 1, id: 1 });
     }
@@ -62,7 +66,12 @@ function fakeServices(overrides = {}) {
   return { calls, fetchImpl };
 }
 
+function countCalls(calls, match) {
+  return calls.filter((call) => call.url.includes(match)).length;
+}
+
 test("one POST sends the mail/ design with the action link from Auth", async () => {
+  resetMailKeyCache();
   const { calls, fetchImpl } = fakeServices();
   const logged = [];
   const log = console.error;
@@ -106,10 +115,64 @@ test("one POST sends the mail/ design with the action link from Auth", async () 
   assert.ok(mail.html.includes(`href="${LINK}"`), "the button points at the action link");
   assert.doesNotMatch(mail.html, /\{\{ \./, "no template variable is left");
 
+  assert.equal(countCalls(calls, "/rest/v1/upl_secrets?"), 0, "the environment wins, so the table is not read");
   assert.deepEqual(logged, [], "nothing is logged, so the link and the key stay out of the logs");
 });
 
+test("the environment secret wins and the locked table is never read", async () => {
+  resetMailKeyCache();
+  const { calls, fetchImpl } = fakeServices({
+    secret: () => jsonResponse([{ value: "re_from_table" }]),
+  });
+  const response = await handleMail(
+    post({ email: "a@shop.de" }),
+    { env: env({ ...ENV, RESEND_API_KEY: "re_from_env" }), fetch: fetchImpl, hashEmail: async () => HASH },
+  );
+  assert.equal(response.status, 200);
+  assert.equal(countCalls(calls, "/rest/v1/upl_secrets?"), 0);
+  const mailCall = calls.find((call) => call.url === "https://api.resend.com/emails");
+  assert.equal(mailCall.init.headers.authorization, "Bearer re_from_env");
+});
+
+test("with no environment secret the table key is used, and read only once", async () => {
+  resetMailKeyCache();
+  const { calls, fetchImpl } = fakeServices({
+    secret: () => jsonResponse([{ name: "RESEND_API_KEY", value: "re_from_table" }]),
+  });
+  const deps = { env: env(ENV), fetch: fetchImpl, hashEmail: async () => HASH };
+
+  const first = await handleMail(post({ email: "a@shop.de" }), deps);
+  assert.equal(first.status, 200);
+
+  const second = await handleMail(post({ email: "a@shop.de" }), deps);
+  assert.equal(second.status, 200);
+
+  const lookups = calls.filter((call) => call.url.includes("/rest/v1/upl_secrets?"));
+  assert.equal(lookups.length, 1, "the key is cached for the next request");
+  assert.match(lookups[0].url, /name=eq\.RESEND_API_KEY/);
+  assert.equal(lookups[0].init.headers.authorization, "Bearer service-test", "the table is read with the service role");
+
+  const sends = calls.filter((call) => call.url === "https://api.resend.com/emails");
+  assert.equal(sends.length, 2);
+  for (const send of sends) assert.equal(send.init.headers.authorization, "Bearer re_from_table");
+});
+
+test("no key in the environment and none in the table answers only the clear error", async () => {
+  resetMailKeyCache();
+  const { calls, fetchImpl } = fakeServices({ secret: () => jsonResponse([]) });
+  const response = await handleMail(
+    post({ email: "a@shop.de" }),
+    { env: env(ENV), fetch: fetchImpl, hashEmail: async () => HASH },
+  );
+  assert.equal(response.status, 503);
+  assert.equal(await response.text(), '{"error":"no_resend_key"}');
+  assert.equal(countCalls(calls, "/rest/v1/upl_secrets?"), 1, "the table is asked once");
+  assert.equal(countCalls(calls, "/generate_link"), 0, "no link is built without the key");
+  assert.equal(countCalls(calls, "api.resend.com"), 0, "no mail is sent without the key");
+});
+
 test("English is the default subject and the default kind is magiclink", async () => {
+  resetMailKeyCache();
   assert.equal(normalizeKind(""), "magiclink");
   assert.equal(normalizeKind(undefined), "magiclink");
   assert.equal(normalizeKind("Invite"), "invite");
@@ -131,6 +194,7 @@ test("English is the default subject and the default kind is magiclink", async (
 });
 
 test("a missing account is made first, then the same link call runs again", async () => {
+  resetMailKeyCache();
   let generateCount = 0;
   const order = [];
   const { fetchImpl } = fakeServices({
@@ -154,25 +218,8 @@ test("a missing account is made first, then the same link call runs again", asyn
   assert.deepEqual(order, ["generate-1", "create-user", "generate-2"]);
 });
 
-test("no RESEND_API_KEY answers only the clear error and does no other work", async () => {
-  const seen = [];
-  const response = await handleMail(
-    post({ email: "a@shop.de" }),
-    {
-      env: env(ENV),
-      hashEmail: async () => HASH,
-      fetch: async (url) => {
-        seen.push(String(url));
-        throw new Error("must not call");
-      },
-    },
-  );
-  assert.equal(response.status, 503);
-  assert.equal(await response.text(), '{"error":"no_resend_key"}');
-  assert.deepEqual(seen, [], "no link is built and no mail is sent without the key");
-});
-
 test("the fourth mail to one address in ten minutes is refused", async () => {
+  resetMailKeyCache();
   const { calls, fetchImpl } = fakeServices({
     reserve: () => jsonResponse({ ok: false, reason: "rate", used: 3, retryAfter: 420 }),
   });
@@ -186,6 +233,36 @@ test("the fourth mail to one address in ten minutes is refused", async () => {
   assert.equal(body.retryAfter, 420);
   assert.equal(calls.some((call) => call.url.endsWith("/generate_link")), false);
   assert.equal(calls.some((call) => call.url === "https://api.resend.com/emails"), false);
+});
+
+test("a Resend refusal is a 502 and its words reach the log, not the key", async () => {
+  resetMailKeyCache();
+  const { fetchImpl } = fakeServices({
+    resend: () => jsonResponse({
+      statusCode: 403,
+      name: "validation_error",
+      message: "You can only send testing emails to your own email address.",
+    }, 403),
+  });
+  const logged = [];
+  const log = console.error;
+  console.error = (...args) => logged.push(args.map(String).join(" "));
+  let response;
+  try {
+    response = await handleMail(
+      post({ email: "a@shop.de" }),
+      { env: env({ ...ENV, RESEND_API_KEY: "re_secret_test" }), fetch: fetchImpl, hashEmail: async () => HASH },
+    );
+  } finally {
+    console.error = log;
+  }
+  assert.equal(response.status, 502);
+  assert.deepEqual(await response.json(), { error: "send_failed" });
+  const line = logged.join("\n");
+  assert.match(line, /resend refused 403/);
+  assert.match(line, /testing emails/);
+  assert.doesNotMatch(line, /re_secret_test/, "the key never reaches the log");
+  assert.equal(line.includes(LINK.slice(0, 60)), false, "the link never reaches the log");
 });
 
 test("the limit lives in 0022: a hashed log, 3 in 600 seconds, service role only", async () => {
@@ -218,6 +295,7 @@ test("the mail module ships the three files in mail/ unchanged", async () => {
   assert.match(generated, /Set a new password/);
   assert.match(generated, /You are invited to Uplift/);
   assert.match(generated, /Deno\.serve/);
+  assert.match(generated, /upl_secrets/, "the bundled function reads the locked table");
   assert.doesNotMatch(generated, /^import /m, "the edge file is one file");
 });
 
