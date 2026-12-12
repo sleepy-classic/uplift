@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bäckerei Sommer Leipzig — Brot aus dem Ofen</title>
 <meta name="description" content="Bäckerei Sommer am Markt in Leipzig: Brot, Brötchen und Kuchen aus dem eigenen Ofen. Tagesliste, Öffnungszeiten und Vorbestellung für den Abholtag.">
-<link rel="stylesheet" href="../demos.css?v=1.5.0">
+<link rel="stylesheet" href="../demos.css?v=1.40.0">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f8f0e3'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%2396421f'/%3E%3C/svg%3E">
 <style>
   :root {
@@ -257,7 +257,7 @@
   }
 }
 </script>
-<script src="../demos.js?v=1.5.0" defer></script>
+<script type="module" src="../demos.js?v=1.40.0"></script>
 </head>
 <body class="has-demo-bar">
 <a class="sr-only" href="#main" data-copy="skip">Zum Inhalt springen</a>
@@ -265,7 +265,7 @@
   <div class="top">
     <a class="brand" href="#main">
       <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 20c0-6 4-11 10-11s10 5 10 11c0 3-2 5-5 5H11c-3 0-5-2-5-5Z"></path><path d="M10 16c2-1 4 1 6 0s4-1 6 0"></path></svg>
-      Bäckerei Sommer
+      <span data-owner-name>Bäckerei Sommer</span>
     </a>
     <nav aria-label="Bäckerei">
       <a href="#today" data-copy="nav.today">Heute</a>
@@ -280,7 +280,7 @@
       </div>
       <a class="call" href="tel:+493415550123" aria-label="0341 555 01 23">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6.5 4h3l1.5 4-2 1.5a12 12 0 0 0 5.5 5.5L16 13l4 1.5v3a2 2 0 0 1-2 2A15 15 0 0 1 4.5 6a2 2 0 0 1 2-2Z"></path></svg>
-        <span data-copy="call">0341 555 01 23</span>
+        <span data-copy="call" data-owner-phone>0341 555 01 23</span>
       </a>
     </div>
   </div>
@@ -304,6 +304,7 @@
         <div><dt data-copy="hours.sat">Samstag</dt><dd>7:00–12:00</dd></div>
         <div><dt data-copy="hours.sun">Sonntag</dt><dd data-copy="hours.closed">geschlossen</dd></div>
       </dl>
+      <p data-owner-hours hidden></p>
       <p data-copy="hours.note">Frisch gebacken ab 6:30. Wenn leer, dann leer.</p>
     </aside>
   </section>
@@ -314,7 +315,7 @@
       <h2 data-copy="bread.title">Heute im Ofen.</h2>
       <p data-copy="bread.lede">Eine kleine Auswahl. Alles aus Sauerteig, ohne Zusätze.</p>
     </div>
-    <div class="breads">
+    <div class="breads" data-owner-items>
       <article class="bread">
         <div class="bread__art" aria-hidden="true"><svg viewBox="0 0 40 32" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M5 22c0-8 6-14 15-14s15 6 15 14c0 3-2 4-5 4H10c-3 0-5-1-5-4Z"></path><path d="M12 13l3 5M19 11l3 6M26 13l3 5"></path></svg></div>
         <div><h3 data-copy="bread.1">Landbrot</h3><p data-copy="bread.1p">Roggen und Weizen, 24 Stunden geführt. 1 kg.</p></div>

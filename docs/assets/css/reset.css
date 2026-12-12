@@ -1,0 +1,82 @@
+/* Uplift — the reset page. One glass card, one job: set a password. */
+
+.reset-main {
+  padding: clamp(48px, 9vw, 96px) 0 var(--s-9);
+}
+
+.reset-shell {
+  width: min(100%, 560px);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.reset-head {
+  margin-bottom: var(--s-6);
+}
+
+.reset-head .h1 {
+  margin-top: var(--s-3);
+}
+
+.reset-lede {
+  margin-top: var(--s-3);
+  color: var(--text-2);
+  max-width: 46ch;
+}
+
+.reset-card {
+  display: grid;
+  gap: var(--s-3);
+  padding: clamp(20px, 5vw, 32px);
+  border-radius: var(--r-xl);
+}
+
+.reset-card form {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.reset-card .btn {
+  width: 100%;
+  margin-top: var(--s-2);
+}
+
+.reset-error {
+  margin: 0;
+  color: var(--high);
+  font-size: var(--t-small);
+  line-height: 1.45;
+}
+
+.reset-status {
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--t-small);
+  line-height: 1.45;
+  min-height: 1.45em;
+}
+
+.reset-note {
+  margin: 0;
+  color: var(--text-3);
+  font-size: var(--t-small);
+  line-height: 1.45;
+}
+
+.reset-success {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.reset-success h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 6vw, 2.1rem);
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.reset-back {
+  margin-top: var(--s-5);
+  font-size: var(--t-small);
+}

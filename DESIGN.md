@@ -1,6 +1,10 @@
 # Uplift — Design System
 
-Version 1.0.0. Dark first. Light theme is a quiet twin, not a second brand.
+Version 1.12.0. Dark first. Light theme is a quiet twin, not a second brand.
+The account, wall and owner console keep the same glass, one gold accent and one
+clear action per state. Account is Operate: scanability first. Wall is Experience:
+let the kept pages lead. Owner is a private workshop: one room per job, huge
+numbers first, controls second.
 
 ## The idea
 
@@ -153,6 +157,26 @@ corners of the frame.
 Simple English, short sentences, active voice. No jargon ("SSRF" stays in code).
 Numbers are exact: "29 EUR". One idea per line. Errors say what happened and
 what to do next, never blame the visitor.
+
+## Owner console
+
+The console is a private extension of the same system, not a second brand.
+
+- **One room per job.** Overview, Wall, Waitlist, Inbox and Settings are tabs;
+  only one panel is visible. Numbers are large enough to read at arm's length,
+  with tabular figures and a serif display face.
+- **Gold only for meaning.** The hero visit number, chart lines, the after score
+  and the active tab use `--accent`. Everything else is text and hairlines.
+- **Glass as a layer.** Metric cards, charts and the gate use the existing glass
+  surface. On a phone the metric grid is two columns and every control is at
+  least 44 px tall.
+- **Privacy is a visual rule.** No email appears outside the waitlist, no IP and
+  no key appear anywhere. The gate says this in one short line.
+- **JavaScript off.** A `<noscript>` block carries the numbers as a definition
+  list; the Worker fills the values from the signed session before the page is
+  sent. The charts and controls need JavaScript and say so.
+- **Live, quietly.** One small green dot and a 60 second refresh. No ticker, no
+  looping motion. Reduced motion stops the pulse.
 
 ## Accessibility floor
 

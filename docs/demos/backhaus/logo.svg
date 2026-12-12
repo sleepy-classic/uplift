@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 164 44" width="164" height="44" role="img" aria-label="Backhaus Linde">
+  <g fill="none" stroke="#e2571e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 36c0-11 6-19 15-23 1 10-3 19-15 23z"/>
+    <path d="M29 13c-2 9-7 16-15 23"/>
+    <path d="M18 25c3-1 6-4 8-8"/>
+  </g>
+  <text x="42" y="21" font-family="Georgia, serif" font-size="15" font-weight="600" fill="#14261d">BACKHAUS</text>
+  <text x="42" y="37" font-family="Georgia, serif" font-size="13" letter-spacing="4.2" fill="#e2571e">LINDE</text>
+</svg>

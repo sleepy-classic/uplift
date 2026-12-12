@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en" data-design="quiet">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-i18n="build.metaTitle">Build a new site — Uplift</title>
+<meta name="description" content="Type one line. Uplift builds a whole small website: six real pages, one stylesheet and one script. Preview it, change it and download it." data-i18n-attr="content:build.metaDescription">
+<meta name="theme-color" content="#08090b">
+<meta name="color-scheme" content="dark light">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%2308090b'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23e6d6b8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/uplift.css?v=1.40.0">
+<link rel="stylesheet" href="assets/css/build.css?v=1.40.0">
+<link rel="stylesheet" href="assets/css/publish.css?v=1.40.0">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/assets/img/icons/icon-192.png">
+<script>
+  try {
+    var saved = localStorage.getItem("uplift:theme");
+    if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+    var lang = new URLSearchParams(location.search).get("lang") || localStorage.getItem("uplift:lang");
+    if (lang === "de" || lang === "en") document.documentElement.lang = lang;
+  } catch (e) {}
+  document.documentElement.classList.add("js");
+</script>
+<script type="module" src="assets/js/build.js?v=1.40.0"></script>
+<script type="module" src="assets/js/signin.js?v=1.40.0"></script>
+</head>
+<body class="build-page">
+<a class="skip-link" href="#main" data-i18n="a11y.skip">Skip to content</a>
+<div class="aura" aria-hidden="true"><span class="aura__one"></span><span class="aura__two"></span><span class="aura__three"></span></div>
+<div class="scene" aria-hidden="true"><span class="scene__wash"></span></div>
+<canvas class="live-canvas" data-live-canvas aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+<div class="progress" data-progress hidden aria-hidden="true"><span></span></div>
+
+<div class="page">
+  <header class="site-header">
+    <div class="wrap site-header__inner">
+      <a class="wordmark" href="/" aria-label="Uplift, home" data-i18n-attr="aria-label:a11y.home"><span class="wordmark__mark" aria-hidden="true"></span>Uplift</a>
+      <div class="header-actions">
+        <div class="auth-slot" data-auth-slot></div>
+        <a class="header-ai header-ai--build is-current" href="/build" aria-current="page" data-i18n="nav.build">Build a new site</a>
+        <a class="header-ai" href="/wall" data-i18n="nav.wall">Wall</a>
+        <a class="header-ai" href="/account#published" data-my-sites hidden>My sites</a>
+        <a class="header-ai" href="/" data-i18n="nav.check">Check my site</a>
+        <div class="lang-switch" role="group" aria-label="Language" data-i18n-attr="aria-label:lang.label">
+          <button type="button" data-lang-switch="en" aria-pressed="true" aria-label="English" data-i18n-attr="aria-label:lang.en">EN</button>
+          <button type="button" data-lang-switch="de" aria-pressed="false" aria-label="German" data-i18n-attr="aria-label:lang.de">DE</button>
+          <button type="button" data-lang-switch="es" aria-pressed="false" aria-label="Spanish" data-i18n-attr="aria-label:lang.es">ES</button>
+          <button type="button" data-lang-switch="fr" aria-pressed="false" aria-label="French" data-i18n-attr="aria-label:lang.fr">FR</button>
+          <button type="button" data-lang-switch="tr" aria-pressed="false" aria-label="Turkish" data-i18n-attr="aria-label:lang.tr">TR</button>
+        </div>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Use the light theme" aria-pressed="false">
+          <svg class="icon-btn__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+          <svg class="icon-btn__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z"></path></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="build-hero">
+      <div class="wrap">
+        <div class="build-hero__main">
+        <div class="build-intro">
+          <p class="eyebrow" data-i18n="build.eyebrow">The builder</p>
+          <h1 data-i18n-html="build.titleHtml">One sentence.<br><em>A whole site.</em></h1>
+          <p class="lede" data-i18n="build.lede">Say what the business is. Uplift builds six real pages, a stylesheet and a small script. Look at it, change it, keep it.</p>
+          <p class="build-signin"><button class="btn btn--quiet" type="button" data-signin data-i18n="home.signin">Sign in</button> <span class="small muted" data-i18n="home.signinNote">New accounts get one free published site.</span></p>
+        </div>
+
+        <form class="builder glass" data-builder novalidate>
+          <div class="builder__top">
+            <div class="builder__field">
+              <div class="builder__label-row">
+                <label class="field-label" for="build-brief" data-i18n="build.brief">The brief</label>
+                <span class="builder__count"><span data-brief-count>0</span>/1200</span>
+              </div>
+              <textarea class="build-brief" id="build-brief" name="brief" maxlength="1200" rows="3" required aria-describedby="build-examples build-status" placeholder="a bakery in Leipzig, dark bread, open 6:30 to 18:00, pre-orders"></textarea>
+              <div class="build-examples" id="build-examples">
+                <span class="small muted" data-i18n="build.try">Try one:</span>
+                <button type="button" class="example-chip" data-example="bakery" data-i18n="build.exampleBakery">Bakery · Leipzig</button>
+                <button type="button" class="example-chip" data-example="electrician" data-i18n="build.exampleElectrician">Electrician · Dresden</button>
+                <button type="button" class="example-chip" data-example="illustrator" data-i18n="build.exampleIllustrator">Illustrator · Berlin</button>
+              </div>
+            </div>
+          </div>
+
+          <fieldset class="builder__styles">
+            <legend class="field-label" data-i18n="build.style">Style</legend>
+            <div class="style-grid" role="radiogroup" aria-label="Style" data-style-picker>
+              <button class="style-chip" type="button" role="radio" aria-checked="true" data-style="brand"><span class="style-chip__swatch style-chip__swatch--brand" aria-hidden="true"></span><span data-i18n="style.brand">Brand</span></button>
+              <button class="style-chip" type="button" role="radio" aria-checked="false" tabindex="-1" data-style="aurora"><span class="style-chip__swatch style-chip__swatch--aurora" aria-hidden="true"></span><span data-i18n="style.aurora">Aurora</span></button>
+              <button class="style-chip" type="button" role="radio" aria-checked="false" tabindex="-1" data-style="neon"><span class="style-chip__swatch style-chip__swatch--neon" aria-hidden="true"></span><span data-i18n="style.neon">Neon</span></button>
+              <button class="style-chip" type="button" role="radio" aria-checked="false" tabindex="-1" data-style="space"><span class="style-chip__swatch style-chip__swatch--space" aria-hidden="true"></span><span data-i18n="style.space">Space</span></button>
+              <button class="style-chip" type="button" role="radio" aria-checked="false" tabindex="-1" data-style="solar"><span class="style-chip__swatch style-chip__swatch--solar" aria-hidden="true"></span><span data-i18n="style.solar">Solar</span></button>
+              <button class="style-chip" type="button" role="radio" aria-checked="false" tabindex="-1" data-style="chrome"><span class="style-chip__swatch style-chip__swatch--chrome" aria-hidden="true"></span><span data-i18n="style.chrome">Chrome</span></button>
+              <button class="style-chip" type="button" role="radio" aria-checked="false" tabindex="-1" data-style="hologram"><span class="style-chip__swatch style-chip__swatch--hologram" aria-hidden="true"></span><span data-i18n="style.hologram">Hologram</span></button>
+              <button class="style-chip" type="button" role="radio" aria-checked="false" tabindex="-1" data-style="liquid-aurora"><span class="style-chip__swatch style-chip__swatch--liquid" aria-hidden="true"></span><span data-i18n="style.liquidAurora">Liquid Aurora</span></button>
+              <button class="style-chip" type="button" role="radio" aria-checked="false" tabindex="-1" data-style="prism"><span class="style-chip__swatch style-chip__swatch--prism" aria-hidden="true"></span><span data-i18n="style.prism">Prism</span></button>
+              <button class="style-chip" type="button" role="radio" aria-checked="false" tabindex="-1" data-style="neon-liquid"><span class="style-chip__swatch style-chip__swatch--neon-liquid" aria-hidden="true"></span><span data-i18n="style.neonLiquid">Neon Liquid</span></button>
+              <button class="style-chip" type="button" role="radio" aria-checked="false" tabindex="-1" data-style="obsidian-gold"><span class="style-chip__swatch style-chip__swatch--obsidian" aria-hidden="true"></span><span data-i18n="style.obsidianGold">Obsidian Gold</span></button>
+            </div>
+          </fieldset>
+
+          <div class="builder__options">
+            <div class="builder__option">
+              <label class="field-label" for="build-seed" data-i18n="build.colourSeed">Colour seed</label>
+              <div class="seed-row">
+                <input class="seed-input" id="build-seed" name="seed" type="color" value="#9a6828" aria-describedby="seed-value">
+                <output class="seed-value" id="seed-value" data-seed-value>#9a6828</output>
+                <button class="text-button" type="button" data-surprise data-i18n="build.surprise">Surprise me</button>
+              </div>
+            </div>
+            <div class="builder__option">
+              <span class="field-label"><span data-i18n="build.logo">Logo or picture</span> <span class="muted" data-i18n="build.optional">(optional)</span></span>
+              <div class="upload-row">
+                <label class="btn btn--quiet upload-button" for="build-upload">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"></path></svg>
+                  <span data-i18n="build.choosePicture">Choose a picture</span>
+                </label>
+                <input class="sr-only" id="build-upload" type="file" accept="image/jpeg,image/png,image/webp" data-upload>
+                <span class="upload-name small muted" data-upload-name data-i18n="build.uploadNote">JPG, PNG or WebP up to 5 MB</span>
+                <button class="text-button" type="button" data-upload-clear hidden data-i18n="build.remove">Remove</button>
+              </div>
+            </div>
+            <div class="builder__option">
+              <span class="field-label" id="build-language-label" data-i18n="build.siteLanguage">Site language</span>
+              <div class="build-lang" role="group" aria-labelledby="build-language-label">
+                <button type="button" data-build-lang="en" aria-pressed="true">EN</button>
+                <button type="button" data-build-lang="de" aria-pressed="false">DE</button>
+              </div>
+            </div>
+          </div>
+
+          <button class="btn build-submit" type="submit" data-build-submit>
+            <span data-build-submit-label data-i18n="build.buildIt">Build it</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+          </button>
+          <p class="build-status" data-build-status role="status" aria-live="polite"></p>
+        </form>
+        <p class="build-note small muted" data-build-note data-i18n="build.note">Without an account: one free build in this browser, kept for 24 hours. With an account, builds count against the free plan.</p>
+        <p class="build-example-link small"><a href="/example/index.html" data-i18n="build.exampleLink">See a finished bakery site built from one line</a></p>
+        </div>
+        <aside class="build-example" aria-label="Example site" data-i18n-attr="aria-label:build.exampleAria">
+          <div class="build-example__frame glass" data-tilt>
+            <iframe data-src="/example/index.html" title="Example bakery site built by Uplift" loading="lazy" referrerpolicy="no-referrer"></iframe>
+          </div>
+          <p class="build-example__cap small muted" data-i18n="build.exampleCap">A real bakery site built from one line. Scroll it here.</p>
+        </aside>
+      </div>
+    </section>
+
+    <figure class="photo-band" aria-hidden="true">
+      <div class="photo-band__frame">
+        <picture>
+          <source media="(max-width: 719px)" srcset="assets/img/heroes/hero-800.webp">
+          <img src="assets/img/heroes/hero-1600.webp" alt="" width="1600" height="864" loading="lazy" decoding="async">
+        </picture>
+      </div>
+    </figure>
+
+    <section class="build-result" data-result hidden aria-labelledby="build-result-title">
+      <div class="wrap">
+        <div class="result-top">
+          <div>
+            <p class="eyebrow" data-i18n="build.resultEyebrow">Your new site</p>
+            <h2 class="h2 build-result__title" id="build-result-title" data-i18n="build.resultTitle">Live preview</h2>
+          </div>
+          <div class="result-score" aria-label="Audit score" data-i18n-attr="aria-label:build.auditScore">
+            <span data-build-score>100</span><span class="result-score__out">/ 100</span>
+          </div>
+        </div>
+
+        <div class="result-toolbar glass">
+          <div class="page-tabs" role="tablist" aria-label="Pages" data-page-tabs></div>
+          <div class="preview-devices" role="group" aria-label="Preview size">
+            <button type="button" class="preview-device is-on" data-device="phone" aria-pressed="true" data-i18n="build.phone">Phone</button>
+            <button type="button" class="preview-device" data-device="desktop" aria-pressed="false" data-i18n="build.desktop">Desktop</button>
+          </div>
+        </div>
+
+        <div class="preview-stage" data-preview-stage data-device="phone">
+          <div class="preview-frame" data-preview-frame>
+            <iframe title="Your new site, live preview" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer" data-preview-iframe data-i18n-attr="title:build.previewTitle"></iframe>
+          </div>
+        </div>
+
+        <div class="result-look">
+          <p class="result-look__line" data-look-line data-i18n="build.lookLine">Different look, same facts.</p>
+          <button class="btn btn--quiet" type="button" data-relook data-i18n="build.tryLook">Try another look</button>
+          <p class="small muted" data-look-status role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="result-grid">
+          <section class="result-panel glass" aria-labelledby="placeholder-title">
+            <p class="eyebrow" data-i18n="build.beforePublish">Before you publish</p>
+            <h3 class="h3" id="placeholder-title" data-i18n="build.addDetails">Add these details</h3>
+            <ul class="placeholder-list" data-placeholders></ul>
+            <p class="small muted" data-i18n="build.placeholderNote">The pages say “placeholder” where a fact is missing. Nothing is invented.</p>
+          </section>
+
+          <section class="result-panel glass" aria-labelledby="version-title">
+            <p class="eyebrow" data-i18n="build.versions">Your versions</p>
+            <h3 class="h3" id="version-title" data-i18n="build.stepBack">Step back any time</h3>
+            <label class="field-label" for="build-version" data-i18n="build.showVersion">Show version</label>
+            <select class="field-input" id="build-version" data-version></select>
+            <p class="small muted" data-version-note data-i18n="build.versionsNote">The last five versions stay here.</p>
+          </section>
+        </div>
+
+        <section class="change-panel glass">
+          <p class="eyebrow" data-i18n="build.oneMore">One more thing</p>
+          <h3 class="h3" data-i18n="build.askChange">Ask for a change</h3>
+          <form class="change-form" data-change-form novalidate>
+            <label class="sr-only" for="build-change" data-i18n="build.changeLabel">What should change?</label>
+            <input class="field-input" id="build-change" name="change" maxlength="300" required placeholder="make the hero bolder" data-i18n-attr="placeholder:build.changePlaceholder">
+            <button class="btn btn--quiet" type="submit" data-change-submit data-i18n="build.changeIt">Change it</button>
+          </form>
+          <p class="small muted" data-change-status role="status" aria-live="polite"></p>
+        </section>
+
+        <div class="result-actions">
+          <button class="btn" type="button" data-publish data-i18n="build.publish">Put it online</button>
+          <button class="btn btn--quiet" type="button" data-download>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"></path></svg>
+            <span data-i18n="build.download">Download the files</span>
+          </button>
+          <button class="btn btn--quiet" type="button" data-keep data-i18n="build.keep">Keep it</button>
+          <p class="small muted" data-keep-status role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <noscript>
+      <div class="wrap"><p class="build-noscript glass" data-i18n="build.noscript">The builder needs JavaScript. The checker and the three demos still work without it.</p></div>
+    </noscript>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap site-footer__inner">
+      <div class="site-footer__brand"><strong>Uplift</strong><span data-i18n="foot.tagline">Better web pages for small shops.</span><span data-i18n="foot.place">Leipzig, Germany</span></div>
+      <nav aria-label="More"><a href="/" data-i18n="nav.check">Check my site</a><a href="/wall" data-i18n="nav.wall">Wall</a><a href="/account" data-i18n="nav.account">Account</a><a href="/impressum.html" data-i18n="foot.legal">Impressum</a><a href="/datenschutz.html" data-i18n="foot.privacy">Datenschutz</a></nav>
+      <div class="site-footer__legal"><span>© 2026 Uplift · <span data-i18n="foot.version">Version</span> <span data-version>1.40.0</span></span><a class="foot-status" href="/status" data-i18n="foot.statusLink">Status</a><span data-i18n="build.footerNote">Six real pages. No framework and no trackers.</span></div>
+    </div>
+  </footer>
+</div>
+
+<dialog class="keep-dialog" data-keep-dialog aria-labelledby="keep-title">
+  <form method="dialog" class="keep-form" data-keep-form novalidate>
+    <p class="eyebrow" data-i18n="build.keepEyebrow">Keep it</p>
+    <h2 class="h3" id="keep-title" data-i18n="build.keepTitle">Where should we send the link?</h2>
+    <p class="small muted" data-i18n="build.keepBody">This free site stays in this browser for 24 hours. Leave an email if you want a note, or sign in to keep it in your account.</p>
+    <label class="field-label" for="keep-email" data-i18n="build.email">Email</label>
+    <input class="field-input" id="keep-email" name="email" type="email" inputmode="email" autocomplete="email" required placeholder="you@your-shop.de">
+    <p class="keep-error" data-keep-error role="alert" hidden></p>
+    <div class="keep-actions">
+      <button class="btn" type="submit" value="keep" data-i18n="build.saveEmail">Save my email</button>
+      <a class="btn btn--quiet" href="/account" data-i18n="build.signIn">Sign in</a>
+      <button class="text-button" type="button" data-keep-close data-i18n="build.notNow">Not now</button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>

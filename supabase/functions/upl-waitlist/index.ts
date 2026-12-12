@@ -41,6 +41,9 @@ Deno.serve(async (request: Request) => {
 
   const sourceRaw = String(body.source ?? "landing").trim().toLowerCase();
   const source = (sourceRaw.replace(/[^a-z0-9_-]/g, "").slice(0, 40) || "landing");
+  const note = String(body.note ?? "").replace(/\s+/g, " ").trim().slice(0, 500) || null;
+  const rawHost = String(body.host ?? "").trim().toLowerCase().replace(/^www\./, "");
+  const host = /^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?$/.test(rawHost) ? rawHost : null;
 
   const url = Deno.env.get("SUPABASE_URL") ?? "";
   const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
@@ -60,7 +63,7 @@ Deno.serve(async (request: Request) => {
         // Duplicate emails are ignored: no error for the visitor, no second row.
         prefer: "return=minimal,resolution=ignore-duplicates",
       },
-      body: JSON.stringify({ email, source }),
+      body: JSON.stringify({ email, source, ...(note ? { note } : {}), ...(host ? { host } : {}) }),
     });
   } catch (error) {
     console.error("upl-waitlist: insert failed", error);
@@ -68,6 +71,21 @@ Deno.serve(async (request: Request) => {
   }
 
   if (response.ok || response.status === 409) {
+    // One event, one table, one recorder. The stats function hashes the address;
+    // it is never stored raw and never returned.
+    try {
+      const forwarded = request.headers.get("x-forwarded-for") || request.headers.get("cf-connecting-ip") || "";
+      await fetch(`${url}/functions/v1/upl-stats`, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          ...(forwarded ? { "x-forwarded-for": forwarded } : {}),
+        },
+        body: JSON.stringify({ kind: "waitlist" }),
+      });
+    } catch {
+      // The person is on the list even if the counter is down.
+    }
     return json({ ok: true, duplicate: response.status === 409 });
   }
 

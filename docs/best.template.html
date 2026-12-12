@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en" data-design="quiet">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title data-i18n="best.metaTitle">Best of the week — Uplift</title>
+    <meta name="description" content="Real upgrades from the last seven days. Ranked by score gain first, then by visits. Every number comes from the wall." data-i18n-attr="content:best.pageLede" />
+    <!--BEST_OG-->
+    <meta name="theme-color" content="#08090b" />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%2308090b'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23e6d6b8'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/assets/css/uplift.css?v=1.40.0" />
+    <link rel="stylesheet" href="/assets/css/best.css?v=1.40.0" />
+    <script>
+      try {
+        var saved = localStorage.getItem("uplift:theme");
+        if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+        var lang = new URLSearchParams(location.search).get("lang") || localStorage.getItem("uplift:lang");
+        if (lang === "de" || lang === "en") document.documentElement.lang = lang;
+      } catch (e) {}
+      document.documentElement.classList.add("js");
+    </script>
+    <script type="module" src="/assets/js/app.js?v=1.40.0"></script>
+    <script type="module" src="/assets/js/signin.js?v=1.40.0"></script>
+    <script type="module" src="/assets/js/best.js?v=1.40.0"></script>
+  </head>
+  <body class="best-page">
+    <a class="skip-link" href="#main" data-i18n="a11y.skip">Skip to content</a>
+    <div class="aura" aria-hidden="true">
+      <span class="aura__one"></span><span class="aura__two"></span><span class="aura__three"></span>
+    </div>
+    <div class="scene" aria-hidden="true"><span class="scene__wash"></span></div>
+    <div class="grain" aria-hidden="true"></div>
+
+    <div class="page">
+      <header class="site-header">
+        <div class="wrap site-header__inner">
+          <a class="wordmark" href="/" aria-label="Uplift, home" data-i18n-attr="aria-label:a11y.home"><span class="wordmark__mark" aria-hidden="true"></span>Uplift</a>
+          <div class="header-actions">
+            <div class="auth-slot" data-auth-slot></div>
+            <a class="header-ai" href="/wall" data-i18n="nav.wall">Wall</a>
+            <a class="header-ai header-ai--build" href="/build" data-i18n="nav.build">Build a new site</a>
+            <a class="header-ai" href="/account" data-i18n="nav.account">Account</a>
+            <div class="lang-switch" role="group" aria-label="Language">
+              <button type="button" data-lang-switch="en" aria-pressed="true" aria-label="EN — English">EN</button>
+              <button type="button" data-lang-switch="de" aria-pressed="false" aria-label="DE — Deutsch">DE</button>
+              <button type="button" data-lang-switch="es" aria-pressed="false" aria-label="Spanish" data-i18n-attr="aria-label:lang.es">ES</button>
+              <button type="button" data-lang-switch="fr" aria-pressed="false" aria-label="French" data-i18n-attr="aria-label:lang.fr">FR</button>
+              <button type="button" data-lang-switch="tr" aria-pressed="false" aria-label="Turkish" data-i18n-attr="aria-label:lang.tr">TR</button>
+            </div>
+            <button class="icon-btn" type="button" data-theme-toggle aria-label="Use the light theme" aria-pressed="false">
+              <svg class="icon-btn__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+              <svg class="icon-btn__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z"></path></svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main id="main" class="best-main">
+        <section class="best-hero" data-section="best">
+          <div class="wrap">
+            <div class="best-hero__panel glass reveal">
+              <p class="eyebrow" data-i18n="best.heroEyebrow">The week</p>
+              <h1 class="best-title" data-i18n-html="best.titleHtml">Best of<br /><span>the week.</span></h1>
+              <p class="best-lede" data-i18n="best.pageLede">
+                Real upgrades from the last seven days. Ranked by score gain
+                first, then by visits. Every number comes from the wall.
+              </p>
+              <p class="best-hero__meta"><span class="best-live" aria-hidden="true"></span><span data-i18n="best.metaLine" data-i18n-count="0">Built from the live tables · 0 this week</span></p>
+            </div>
+            <div class="best-stats-panel glass reveal">
+              <p class="best-stats-panel__title" data-i18n="best.statsTitle">This week</p>
+              <!--BEST_STATS-->
+            </div>
+          </div>
+        </section>
+
+        <section class="best-board" data-section="best-board">
+          <div class="wrap">
+            <div class="best-board__head reveal">
+              <div>
+                <p class="eyebrow" data-i18n="best.ranking">The ranking</p>
+                <h2 class="h2" data-i18n="best.rankingTitle">Gain first. Visits next.</h2>
+              </div>
+              <a class="btn btn--quiet" href="/wall" data-i18n="best.seeWall">See the wall</a>
+            </div>
+            <form class="site-search glass" action="/search" method="get" role="search">
+              <label class="sr-only" for="best-search" data-i18n="search.boxLabel">Search published sites</label>
+              <input id="best-search" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="baeck, brand, cafe…" data-i18n-attr="placeholder:search.placeholder">
+              <button class="btn btn--quiet" type="submit" data-i18n="search.submit">Search</button>
+            </form>
+            <div class="best-body" data-best-body>
+              <!--BEST_LIST-->
+            </div>
+            <!--BEST_MORE-->
+          </div>
+        </section>
+
+        <section class="best-end" data-section="best-end">
+          <div class="wrap">
+            <div class="best-end__panel glass reveal">
+              <div>
+                <p class="eyebrow" data-i18n="best.yourTurn">Your turn</p>
+                <h2 class="h2" data-i18n="best.endTitle">One page. One honest gain.</h2>
+                <p class="lede" data-i18n="best.endLede">No account and no card. A sign-in only saves the page for later.</p>
+              </div>
+              <a class="btn" href="/build" data-i18n="best.build">Build a site</a>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <div class="wrap site-footer__inner">
+          <div class="site-footer__brand">
+            <strong>Uplift</strong>
+            <span>Better web pages for small shops.</span>
+            <span>Leipzig, Germany</span>
+          </div>
+          <nav class="foot-nav" aria-label="More">
+            <div>
+              <p class="foot-nav__title">The three demos</p>
+              <a href="/demos/sommer/">Bäckerei Sommer</a>
+              <a href="/demos/meyer/">Elektro Meyer</a>
+              <a href="/demos/feld/">Nora Feld</a>
+            </div>
+            <div>
+              <p class="foot-nav__title">Uplift</p>
+              <a href="/wall">Wall</a>
+              <a href="/best">Best of the week</a>
+              <a href="/account">Account</a>
+              <a href="/ai/">AI chat</a>
+              <a href="/#price">Price</a>
+            </div>
+            <div>
+              <p class="foot-nav__title">Legal</p>
+              <a href="/impressum.html">Impressum</a>
+              <a href="/datenschutz.html">Datenschutz</a>
+            </div>
+          </nav>
+          <div class="site-footer__legal">
+            <span>© 2026 Uplift · Version <span data-version>1.40.0</span></span>
+            <a class="foot-status" href="/status" data-i18n="foot.statusLink">Status</a>
+            <span class="site-footer__what">What it checks: title, description, language, headings, alt text, form labels, contrast, tap targets, page weight.</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <template id="best-empty-template"><!--BEST_EMPTY--></template>
+    <script>
+      (function () {
+        if (new URLSearchParams(location.search).get("empty") !== "1") return;
+        var body = document.querySelector("[data-best-body]");
+        var tpl = document.getElementById("best-empty-template");
+        if (!body || !tpl) return;
+        body.innerHTML = "";
+        body.appendChild(tpl.content.cloneNode(true));
+        var count = document.querySelector("[data-best-count]");
+        if (count) count.textContent = "0";
+        document.querySelectorAll("[data-week-stats] dd").forEach(function (dd) { dd.textContent = "-"; });
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en" data-extra-langs>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title data-i18n="edit.metaTitle">Edit your page — Uplift</title>
+<meta name="description" content="The private edit page for a kept Uplift page. Change the headline, the short line and three colours.">
+<meta name="theme-color" content="#08090b">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%2308090b'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23e6d6b8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/assets/css/uplift.css?v=1.40.0">
+<link rel="stylesheet" href="/assets/css/keep.css?v=1.40.0">
+<link rel="manifest" href="/manifest.webmanifest">
+<script>
+  try {
+    var saved = localStorage.getItem("uplift:theme");
+    if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+    var lang = new URLSearchParams(location.search).get("lang") || localStorage.getItem("uplift:lang");
+    if (["en", "de", "es", "fr", "tr"].includes(lang)) document.documentElement.lang = lang;
+  } catch (e) {}
+  document.documentElement.classList.add("js");
+</script>
+<script type="module" src="/assets/js/edit.js?v=1.40.0"></script>
+</head>
+<body>
+<a class="skip-link" href="#main" data-i18n="a11y.skip">Skip to content</a>
+<div class="aura" aria-hidden="true"><span class="aura__one"></span><span class="aura__two"></span><span class="aura__three"></span></div>
+<div class="scene" aria-hidden="true"><span class="scene__wash"></span></div>
+<div class="grain" aria-hidden="true"></div>
+
+<div class="page" data-edit-ui>
+  <header class="site-header">
+    <div class="wrap site-header__inner">
+      <a class="wordmark" href="/" aria-label="Uplift, home" data-i18n-attr="aria-label:a11y.home"><span class="wordmark__mark" aria-hidden="true"></span>Uplift</a>
+      <div class="header-actions">
+        <div class="lang-switch" role="group" aria-label="Language" data-i18n-attr="aria-label:lang.label">
+          <button type="button" data-lang-switch="en" aria-pressed="true" aria-label="English" data-i18n-attr="aria-label:lang.en">EN</button>
+          <button type="button" data-lang-switch="de" aria-pressed="false" aria-label="German" data-i18n-attr="aria-label:lang.de">DE</button>
+          <button type="button" data-lang-switch="es" aria-pressed="false" aria-label="Spanish" data-i18n-attr="aria-label:lang.es">ES</button>
+          <button type="button" data-lang-switch="fr" aria-pressed="false" aria-label="French" data-i18n-attr="aria-label:lang.fr">FR</button>
+          <button type="button" data-lang-switch="tr" aria-pressed="false" aria-label="Turkish" data-i18n-attr="aria-label:lang.tr">TR</button>
+        </div>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Use the light theme" aria-pressed="false">
+          <svg class="icon-btn__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+          <svg class="icon-btn__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z"></path></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="keep-main">
+    <div class="wrap keep-wrap">
+      <div class="keep-card glass" data-edit-card>
+        <p class="eyebrow" data-i18n="edit.eyebrow">Private edit</p>
+        <h1 class="keep-title" data-i18n="edit.title">Edit your page.</h1>
+        <p class="keep-key-line" data-i18n="edit.keyNote">The key is the only way in. It lives on this device.</p>
+
+        <p class="keep-loading" data-edit-loading data-i18n="edit.loading">Opening your page…</p>
+
+        <div class="edit-live" data-edit-loaded hidden>
+          <p class="field-label" data-i18n="edit.live">Your live page</p>
+          <div class="edit-live__row">
+            <a class="edit-live__link" data-edit-live href="#" target="_blank" rel="noopener"></a>
+            <button class="btn btn--quiet edit-copy" type="button" data-edit-copy data-i18n="edit.copy">Copy link</button>
+          </div>
+        </div>
+
+        <form class="edit-form" data-edit-form hidden novalidate>
+          <label class="field-label" for="edit-headline" data-i18n="edit.headline">Headline</label>
+          <input class="edit-input" id="edit-headline" name="headline" type="text" maxlength="64" required aria-describedby="edit-headline-hint">
+          <p class="edit-hint" id="edit-headline-hint" data-i18n="edit.headlineHint">Up to 64 characters.</p>
+
+          <label class="field-label" for="edit-line" data-i18n="edit.line">Short line</label>
+          <input class="edit-input" id="edit-line" name="line" type="text" maxlength="140" aria-describedby="edit-line-hint">
+          <p class="edit-hint" id="edit-line-hint" data-i18n="edit.lineHint">Up to 140 characters.</p>
+
+          <fieldset class="edit-colors">
+            <legend class="field-label" data-i18n="edit.colors">Three main colours</legend>
+            <div class="edit-colors__grid">
+              <label class="edit-color"><span data-i18n="edit.bg">Background</span><input type="color" name="bg" value="#fbf7ef"></label>
+              <label class="edit-color"><span data-i18n="edit.ink">Text</span><input type="color" name="ink" value="#18130e"></label>
+              <label class="edit-color"><span data-i18n="edit.accent">Accent</span><input type="color" name="accent" value="#9a6828"></label>
+            </div>
+          </fieldset>
+
+          <button class="btn edit-save" type="submit" data-edit-save data-i18n="edit.save">Save</button>
+          <p class="edit-msg" data-edit-msg role="status" aria-live="polite"></p>
+          <p class="keep-free" data-edit-free data-i18n="edit.free">Your page is free. It stays free.</p>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <footer class="keep-foot">
+    <div class="wrap keep-foot__inner">
+      <a href="/" data-i18n="for.back">Back to Uplift</a>
+      <span><span data-i18n="foot.version">Version</span> <span data-version>1.40.0</span></span>
+    </div>
+  </footer>
+</div>
+
+<main class="edit-unknown" data-edit-unknown hidden>
+  <p data-i18n="edit.unknown">This key does not open a page.</p>
+</main>
+</body>
+</html>

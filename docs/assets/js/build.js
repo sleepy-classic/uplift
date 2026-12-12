@@ -1,0 +1,679 @@
+// Uplift — the builder screen. The browser only sees files and a score. The
+// service role, the site key and the signed-out key stay on the server.
+import { VERSION } from "./config.js?v=1.40.0";
+import { getSession } from "./auth.js?v=1.40.0";
+import { initAura, initGlassLit, initTheme, registerServiceWorker } from "./ui.js?v=1.40.0";
+import { getLang, initLanguage, t } from "./i18n.js?v=1.40.0";
+import { openPublish } from "./publish.js?v=1.40.0";
+import { initPageLife } from "./live.js?v=1.40.0";
+
+const API = "/build/api";
+const PAGES = [
+  ["index.html", "Start"],
+  ["services.html", "Services"],
+  ["about.html", "About"],
+  ["contact.html", "Contact"],
+  ["imprint.html", "Legal"],
+  ["privacy.html", "Privacy"],
+];
+const EXAMPLES = {
+  bakery: {
+    en: "a bakery in Leipzig, dark bread, open 6:30 to 18:00, pre-orders",
+    de: "eine Bäckerei in Leipzig, dunkles Brot, geöffnet 6:30 bis 18:00, Vorbestellungen",
+    es: "una panadería en Leipzig, pan oscuro, abierta de 6:30 a 18:00, encargos",
+    fr: "une boulangerie à Leipzig, pain noir, ouverte de 6h30 à 18h00, commandes",
+    tr: "Leipzig'te bir fırın, koyu ekmek, 6:30-18:00 açık, ön sipariş",
+  },
+  electrician: {
+    en: "an electrician in Dresden, emergency call-outs, fair fixed prices",
+    de: "ein Elektrobetrieb in Dresden, Notdienst, faire Festpreise",
+    es: "un electricista en Dresde, urgencias, precios fijos justos",
+    fr: "un électricien à Dresde, dépannage, prix fixes justes",
+    tr: "Dresden'de bir elektrikçi, acil servis, adil sabit fiyatlar",
+  },
+  illustrator: {
+    en: "an illustrator in Berlin, portraits and book covers, commissions",
+    de: "eine Illustratorin in Berlin, Porträts und Buchcover, Auftragsarbeit",
+    es: "una ilustradora en Berlín, retratos y portadas, encargos",
+    fr: "une illustratrice à Berlin, portraits et couvertures, commandes",
+    tr: "Berlin'de bir illüstratör, portreler ve kitap kapakları, siparişler",
+  },
+};
+
+const els = {
+  form: document.querySelector("[data-builder]"),
+  brief: document.querySelector("#build-brief"),
+  count: document.querySelector("[data-brief-count]"),
+  styles: [...document.querySelectorAll("[data-style]")],
+  seed: document.querySelector("#build-seed"),
+  seedValue: document.querySelector("[data-seed-value]"),
+  surprise: document.querySelector("[data-surprise]"),
+  upload: document.querySelector("[data-upload]"),
+  uploadName: document.querySelector("[data-upload-name]"),
+  uploadClear: document.querySelector("[data-upload-clear]"),
+  langs: [...document.querySelectorAll("[data-build-lang]")],
+  submit: document.querySelector("[data-build-submit]"),
+  submitLabel: document.querySelector("[data-build-submit-label]"),
+  status: document.querySelector("[data-build-status]"),
+  note: document.querySelector("[data-build-note]"),
+  result: document.querySelector("[data-result]"),
+  score: document.querySelector("[data-build-score]"),
+  pageTabs: document.querySelector("[data-page-tabs]"),
+  devices: [...document.querySelectorAll("button[data-device]")],
+  stage: document.querySelector("[data-preview-stage]"),
+  iframe: document.querySelector("[data-preview-iframe]"),
+  placeholders: document.querySelector("[data-placeholders]"),
+  version: document.querySelector("[data-version]"),
+  versionNote: document.querySelector("[data-version-note]"),
+  changeForm: document.querySelector("[data-change-form]"),
+  change: document.querySelector("#build-change"),
+  changeSubmit: document.querySelector("[data-change-submit]"),
+  changeStatus: document.querySelector("[data-change-status]"),
+  download: document.querySelector("[data-download]"),
+  publish: document.querySelector("[data-publish]"),
+  relook: document.querySelector("[data-relook]"),
+  lookStatus: document.querySelector("[data-look-status]"),
+  mySites: document.querySelector("[data-my-sites]"),
+  keep: document.querySelector("[data-keep]"),
+  keepStatus: document.querySelector("[data-keep-status]"),
+  keepDialog: document.querySelector("[data-keep-dialog]"),
+  keepForm: document.querySelector("[data-keep-form]"),
+  keepEmail: document.querySelector("#keep-email"),
+  keepError: document.querySelector("[data-keep-error]"),
+  keepClose: document.querySelector("[data-keep-close]"),
+};
+
+const state = {
+  style: "brand",
+  lang: getLang(),
+  seedTouched: false,
+  image: null,
+  build: null,
+  versions: [],
+  page: "index.html",
+  device: "phone",
+  busy: false,
+  session: null,
+};
+
+document.querySelectorAll("span[data-version]").forEach((node) => {
+  node.textContent = VERSION;
+});
+initLanguage();
+state.lang = getLang();
+setLanguage(state.lang);
+initTheme();
+initAura();
+initPageLife({ words: document.querySelector(".build-intro h1") });
+const exampleFrame = document.querySelector(".build-example__frame iframe[data-src]");
+if (exampleFrame) {
+  const showExample = () => { exampleFrame.src = exampleFrame.dataset.src; };
+  if ("requestIdleCallback" in window) requestIdleCallback(showExample, { timeout: 1200 });
+  else setTimeout(showExample, 300);
+}
+initGlassLit();
+registerServiceWorker();
+bind();
+
+function bind() {
+  els.form?.addEventListener("submit", onBuild);
+  els.relook?.addEventListener("click", onRelook);
+  els.brief?.addEventListener("input", () => {
+    if (els.count) els.count.textContent = String(els.brief.value.length);
+  });
+  els.styles.forEach((button, index) => {
+    button.addEventListener("click", () => selectStyle(button.getAttribute("data-style")));
+    button.addEventListener("keydown", (event) => {
+      if (!["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp"].includes(event.key)) return;
+      event.preventDefault();
+      const forward = event.key === "ArrowRight" || event.key === "ArrowDown";
+      const next = els.styles[(index + (forward ? 1 : -1) + els.styles.length) % els.styles.length];
+      next.focus();
+      selectStyle(next.getAttribute("data-style"));
+    });
+  });
+  els.seed?.addEventListener("input", () => setSeed(els.seed.value, true));
+  els.surprise?.addEventListener("click", surpriseSeed);
+  els.upload?.addEventListener("change", onUpload);
+  els.uploadClear?.addEventListener("click", clearUpload);
+  els.langs.forEach((button) => button.addEventListener("click", () => setLanguage(button.getAttribute("data-build-lang"))));
+  document.addEventListener("uplift:lang", () => setLanguage(getLang()));
+  document.querySelectorAll("[data-example]").forEach((button) => {
+    button.addEventListener("click", () => fillExample(button.getAttribute("data-example")));
+  });
+  els.devices.forEach((button) => button.addEventListener("click", () => setDevice(button.getAttribute("data-device"))));
+  els.version?.addEventListener("change", () => loadVersion(Number(els.version.value)));
+  els.changeForm?.addEventListener("submit", onChange);
+  els.download?.addEventListener("click", downloadZip);
+  els.publish?.addEventListener("click", onPublish);
+  els.keep?.addEventListener("click", onKeep);
+  els.keepForm?.addEventListener("submit", onKeepSubmit);
+  els.keepClose?.addEventListener("click", () => els.keepDialog?.close());
+  void restore();
+  void refreshMySites();
+}
+
+function onPublish() {
+  if (!state.build) return;
+  openPublish({
+    buildId: state.build.id,
+    version: state.build.version,
+    title: state.build.title,
+    brief: state.build.brief,
+    suggested: state.build.title,
+  });
+}
+
+async function refreshMySites() {
+  if (!els.mySites) return;
+  let any = false;
+  try {
+    const local = localStorage.getItem("uplift:publish:last");
+    any = Boolean(local);
+  } catch {
+    any = false;
+  }
+  const session = await getSession();
+  if (session?.access_token) {
+    try {
+      const response = await fetch("/publish/api?action=list", {
+        headers: { accept: "application/json", authorization: `Bearer ${session.access_token}` },
+        credentials: "same-origin",
+      });
+      const payload = await response.json();
+      if (Array.isArray(payload?.sites) && payload.sites.length) any = true;
+    } catch {
+      // The builder still works without the little account link.
+    }
+  }
+  els.mySites.hidden = !any;
+}
+
+function setStatus(message = "", stateName = "") {
+  if (!els.status) return;
+  els.status.textContent = message;
+  if (stateName) els.status.dataset.state = stateName;
+  else delete els.status.dataset.state;
+}
+
+function setSeed(value, touched = false) {
+  const seed = /^#[0-9a-f]{6}$/i.test(String(value || "")) ? String(value).toLowerCase() : "#9a6828";
+  if (els.seed) els.seed.value = seed;
+  if (els.seedValue) els.seedValue.textContent = seed;
+  state.seedTouched = touched || state.seedTouched;
+}
+
+function surpriseSeed() {
+  const hue = Math.floor(Math.random() * 360);
+  const light = 34 + Math.floor(Math.random() * 24);
+  const colour = hslToHex(hue, 58, light);
+  setSeed(colour, true);
+}
+
+function hslToHex(h, s, l) {
+  const a = (s / 100) * Math.min(l / 100, 1 - l / 100);
+  const f = (n) => {
+    const k = (n + h / 30) % 12;
+    return Math.round(255 * (l / 100 - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))));
+  };
+  return `#${[f(0), f(8), f(4)].map((part) => part.toString(16).padStart(2, "0")).join("")}`;
+}
+
+function selectStyle(style) {
+  if (!style) return;
+  state.style = style;
+  els.styles.forEach((button) => {
+    const on = button.getAttribute("data-style") === style;
+    button.setAttribute("aria-checked", on ? "true" : "false");
+    button.tabIndex = on ? 0 : -1;
+  });
+}
+
+function setLanguage(lang) {
+  state.lang = ["en", "de", "es", "fr", "tr"].includes(lang) ? lang : "en";
+  document.documentElement.lang = state.lang;
+  els.langs.forEach((button) => button.setAttribute("aria-pressed", button.getAttribute("data-build-lang") === state.lang ? "true" : "false"));
+  const example = document.querySelector("[data-example]");
+  if (example && els.brief?.placeholder) {
+    els.brief.placeholder = t("build.briefPlaceholder");
+  }
+}
+
+function fillExample(name) {
+  const text = EXAMPLES[name]?.[state.lang] || EXAMPLES[name]?.en;
+  if (!text || !els.brief) return;
+  els.brief.value = text;
+  els.brief.dispatchEvent(new Event("input", { bubbles: true }));
+  els.brief.focus();
+  setStatus("");
+}
+
+async function onUpload() {
+  const file = els.upload?.files?.[0];
+  if (!file) return;
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    setStatus(t("build.statusPictureType"), "error");
+    els.upload.value = "";
+    return;
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    setStatus(t("build.statusPictureBig"), "error");
+    els.upload.value = "";
+    return;
+  }
+  try {
+    const data = await readFile(file);
+    const palette = await paletteFromDataUrl(data);
+    state.image = { name: file.name, type: file.type, data, palette };
+    if (els.uploadName) els.uploadName.textContent = `${file.name} · ${Math.round(file.size / 1024)} KB`;
+    if (els.uploadClear) els.uploadClear.hidden = false;
+    if (!state.seedTouched && palette[0]) setSeed(palette[0], false);
+    setStatus(t("build.statusPictureReady"), "ok");
+  } catch {
+    setStatus(t("build.statusPictureRead"), "error");
+  }
+}
+
+function readFile(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () => reject(new Error("file"));
+    reader.readAsDataURL(file);
+  });
+}
+
+function paletteFromDataUrl(dataUrl) {
+  return new Promise((resolve) => {
+    const image = new Image();
+    image.onload = () => {
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = 24;
+        canvas.height = 24;
+        const context = canvas.getContext("2d", { willReadFrequently: true });
+        if (!context) return resolve([]);
+        context.drawImage(image, 0, 0, 24, 24);
+        const pixels = context.getImageData(0, 0, 24, 24).data;
+        const counts = new Map();
+        for (let i = 0; i < pixels.length; i += 4) {
+          const alpha = pixels[i + 3];
+          if (alpha < 180) continue;
+          const rgb = [pixels[i], pixels[i + 1], pixels[i + 2]];
+          const max = Math.max(...rgb);
+          const min = Math.min(...rgb);
+          if (max < 26 || min > 238) continue;
+          if (max - min < 12) continue;
+          const key = rgb.map((part) => Math.round(part / 24) * 24).map((part) => Math.min(255, part).toString(16).padStart(2, "0")).join("");
+          counts.set(`#${key}`, (counts.get(`#${key}`) || 0) + 1);
+        }
+        resolve([...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([colour]) => colour));
+      } catch {
+        resolve([]);
+      }
+    };
+    image.onerror = () => resolve([]);
+    image.src = dataUrl;
+  });
+}
+
+function clearUpload() {
+  state.image = null;
+  if (els.upload) els.upload.value = "";
+  if (els.uploadName) els.uploadName.textContent = t("build.uploadNote");
+  if (els.uploadClear) els.uploadClear.hidden = true;
+}
+
+async function api(action, options = {}) {
+  const session = await getSession();
+  state.session = session;
+  const headers = { accept: "application/json" };
+  if (options.body) headers["content-type"] = "application/json";
+  if (session?.access_token) headers.authorization = `Bearer ${session.access_token}`;
+  let response;
+  try {
+    response = await fetch(`${API}?action=${encodeURIComponent(action)}${options.query || ""}`, {
+      method: options.method || "GET",
+      headers,
+      body: options.body ? JSON.stringify(options.body) : undefined,
+      credentials: "same-origin",
+    });
+  } catch {
+    throw new Error("No network. The builder needs a connection to build a new site.");
+  }
+  let payload = null;
+  try {
+    payload = await response.json();
+  } catch {
+    payload = null;
+  }
+  if (!response.ok || payload?.ok === false) {
+    const message = payload?.error?.message || (response.status === 429 ? "Too many builds from here. Try again later." : "That did not work. Try again.");
+    const error = new Error(message);
+    error.code = payload?.error?.code || "";
+    error.status = response.status;
+    throw error;
+  }
+  return payload;
+}
+
+async function restore() {
+  try {
+    const payload = await api("get");
+    if (payload?.build) applyPayload(payload);
+  } catch {
+    // No network? The last build on this phone still has a readable page.
+    try {
+      const saved = JSON.parse(localStorage.getItem("uplift:last-build") || "null");
+      if (saved?.preview) {
+        applyPayload({
+          build: {
+            id: saved.id,
+            version: saved.version || 1,
+            title: saved.title || "Your last build",
+            score: saved.score || 100,
+            brief: saved.brief || "",
+            placeholders: saved.placeholders || [],
+            previews: { "index.html": saved.preview },
+            files: {},
+          },
+          versions: [{ version: saved.version || 1, score: saved.score || 100 }],
+          anon: true,
+        }, true);
+        setStatus(t("build.statusOffline"), "error");
+      }
+    } catch {
+      // A first visit with no connection has nothing to show yet.
+    }
+  }
+}
+
+async function onBuild(event) {
+  event.preventDefault();
+  if (state.busy) return;
+  const brief = String(els.brief?.value || "").replace(/\s+/g, " ").trim();
+  if (brief.length < 8) {
+    setStatus(t("build.statusBrief"), "error");
+    els.brief?.focus();
+    return;
+  }
+  state.busy = true;
+  if (els.submit) els.submit.disabled = true;
+  if (els.submitLabel) els.submitLabel.textContent = t("build.statusBuilding");
+  setStatus(t("build.statusBuilding"));
+  try {
+    const payload = await api("build", {
+      method: "POST",
+      body: {
+        brief,
+        style: state.style,
+        seed: state.seedTouched ? els.seed?.value || "" : "",
+        language: state.lang,
+        ...(state.image ? { image: { name: state.image.name, type: state.image.type, data: state.image.data, palette: state.image.palette } } : {}),
+      },
+    });
+    applyPayload(payload);
+    setStatus(t("build.statusReady"), "ok");
+    els.result?.scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (error) {
+    setStatus(error?.message || t("build.statusFailed"), "error");
+  } finally {
+    state.busy = false;
+    if (els.submit) els.submit.disabled = false;
+    if (els.submitLabel) els.submitLabel.textContent = t("build.buildIt");
+  }
+}
+
+async function onRelook() {
+  if (state.busy || !state.build) return;
+  state.busy = true;
+  if (els.relook) els.relook.disabled = true;
+  if (els.lookStatus) els.lookStatus.textContent = t("build.statusLook");
+  try {
+    const payload = await api("relook", {
+      method: "POST",
+      body: {
+        buildId: state.build.id,
+        version: Number(state.build.version),
+        salt: Math.random().toString(36).slice(2, 10),
+      },
+    });
+    applyPayload(payload);
+    if (els.lookStatus) els.lookStatus.textContent = t("build.statusLookDone");
+  } catch (error) {
+    if (els.lookStatus) els.lookStatus.textContent = error?.message || "The new look did not work. Try again.";
+  } finally {
+    state.busy = false;
+    if (els.relook) els.relook.disabled = false;
+  }
+}
+
+function applyPayload(payload, cached = false) {
+  if (!payload?.build) return;
+  state.build = payload.build;
+  state.versions = Array.isArray(payload.versions) ? payload.versions : [{ version: payload.build.version, score: payload.build.score }];
+  state.page = "index.html";
+  els.result.hidden = false;
+  rememberBuild(payload.build);
+  renderBuild();
+  if (payload.limit) {
+    if (els.note) {
+      els.note.textContent = payload.anon
+        ? "This free build stays in this browser for 24 hours. Ask for a change whenever you like."
+        : `Your free plan holds ${payload.limit} built site${Number(payload.limit) === 1 ? "" : "s"}. This build is saved in your account.`;
+    }
+  }
+}
+
+function rememberBuild(build) {
+  if (!build || cachedBuildOnly(build)) return;
+  try {
+    localStorage.setItem("uplift:last-build", JSON.stringify({
+      id: build.id,
+      version: build.version || 1,
+      title: build.title || "Built site",
+      score: build.score || 100,
+      brief: build.brief || "",
+      placeholders: Array.isArray(build.placeholders) ? build.placeholders.slice(0, 8) : [],
+      preview: build.previews?.["index.html"] || "",
+    }));
+  } catch {
+    // Storage can be full or blocked. The live build still works.
+  }
+}
+
+function cachedBuildOnly(build) {
+  return !build.files || !Object.keys(build.files).length;
+}
+
+function renderBuild() {
+  const build = state.build;
+  if (!build) return;
+  if (els.score) els.score.textContent = String(build.score ?? 100);
+  renderPlaceholders(build.placeholders);
+  renderPageTabs();
+  renderVersion();
+  renderPreview();
+}
+
+function renderPlaceholders(items) {
+  if (!els.placeholders) return;
+  els.placeholders.replaceChildren();
+  const list = Array.isArray(items) ? items : [];
+  if (!list.length) {
+    const li = document.createElement("li");
+    li.dataset.empty = "true";
+    li.textContent = t("build.factsFilled");
+    els.placeholders.append(li);
+    return;
+  }
+  for (const item of list) {
+    const li = document.createElement("li");
+    li.textContent = item.label || item;
+    els.placeholders.append(li);
+  }
+}
+
+function renderPageTabs() {
+  if (!els.pageTabs) return;
+  els.pageTabs.replaceChildren();
+  for (const [file, label] of PAGES) {
+    if (!state.build?.previews?.[file]) continue;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.setAttribute("role", "tab");
+    button.setAttribute("aria-selected", state.page === file ? "true" : "false");
+    button.textContent = label;
+    button.addEventListener("click", () => {
+      state.page = file;
+      renderPageTabs();
+      renderPreview();
+    });
+    els.pageTabs.append(button);
+  }
+}
+
+function renderPreview() {
+  const html = state.build?.previews?.[state.page];
+  if (els.iframe) els.iframe.srcdoc = html || "<!doctype html><title>Preview</title><p>This page is empty.</p>";
+  if (els.stage) els.stage.dataset.device = state.device;
+  els.devices.forEach((button) => {
+    const on = button.getAttribute("data-device") === state.device;
+    button.classList.toggle("is-on", on);
+    button.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+}
+
+function setDevice(device) {
+  state.device = device === "desktop" ? "desktop" : "phone";
+  renderPreview();
+}
+
+function renderVersion() {
+  if (!els.version) return;
+  els.version.replaceChildren();
+  const versions = state.versions.length ? state.versions : [{ version: state.build?.version || 1, score: state.build?.score || 100 }];
+  for (const item of versions) {
+    const option = document.createElement("option");
+    option.value = String(item.version);
+    option.textContent = `Version ${item.version} · ${item.score}/100`;
+    els.version.append(option);
+  }
+  els.version.value = String(state.build?.version || versions[0].version);
+  if (els.versionNote) {
+    const latest = versions[0]?.version || 1;
+    els.versionNote.textContent = `Version ${state.build?.version || latest} of ${versions.length}. The last five versions stay here.`;
+  }
+}
+
+async function loadVersion(version) {
+  if (!version || version === Number(state.build?.version)) return;
+  try {
+    const payload = await api("get", { query: `&version=${version}${state.build?.id ? `&buildId=${encodeURIComponent(state.build.id)}` : ""}` });
+    if (payload?.build) {
+      state.build = payload.build;
+      state.versions = payload.versions || state.versions;
+      renderBuild();
+      setStatus(t("build.statusVersion").replace("{version}", String(version)), "ok");
+    }
+  } catch (error) {
+    setStatus(error?.message || t("build.statusVersionFail"), "error");
+  }
+}
+
+async function onChange(event) {
+  event.preventDefault();
+  if (state.busy || !state.build) return;
+  const change = String(els.change?.value || "").replace(/\s+/g, " ").trim();
+  if (change.length < 3) {
+    if (els.changeStatus) els.changeStatus.textContent = t("build.statusChangeEmpty");
+    els.change?.focus();
+    return;
+  }
+  state.busy = true;
+  if (els.changeSubmit) els.changeSubmit.disabled = true;
+  if (els.changeStatus) els.changeStatus.textContent = t("build.statusChanging");
+  try {
+    const payload = await api("change", {
+      method: "POST",
+      body: { change, version: Number(state.build.version), ...(state.build.id ? { buildId: state.build.id } : {}) },
+    });
+    applyPayload(payload);
+    if (els.change) els.change.value = "";
+    if (els.changeStatus) els.changeStatus.textContent = `Version ${payload.build.version} is ready. Only the pages that needed it changed.`;
+  } catch (error) {
+    if (els.changeStatus) els.changeStatus.textContent = error?.message || "The change did not work. Try again.";
+  } finally {
+    state.busy = false;
+    if (els.changeSubmit) els.changeSubmit.disabled = false;
+  }
+}
+
+async function downloadZip() {
+  if (!state.build) return;
+  if (els.download) els.download.disabled = true;
+  try {
+    const session = await getSession();
+    const headers = {};
+    if (session?.access_token) headers.authorization = `Bearer ${session.access_token}`;
+    const query = `?action=zip&version=${Number(state.build.version)}${state.build.id ? `&buildId=${encodeURIComponent(state.build.id)}` : ""}`;
+    const response = await fetch(`${API}${query}`, { headers, credentials: "same-origin" });
+    if (!response.ok) {
+      const payload = await response.json().catch(() => null);
+      throw new Error(payload?.error?.message || "The files could not be downloaded.");
+    }
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "uplift-site.zip";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+    if (els.keepStatus) els.keepStatus.textContent = t("build.statusZip");
+  } catch (error) {
+    if (els.keepStatus) els.keepStatus.textContent = error?.message || "The files could not be downloaded.";
+  } finally {
+    if (els.download) els.download.disabled = false;
+  }
+}
+
+async function onKeep() {
+  if (!state.build) return;
+  const session = await getSession();
+  if (session?.access_token) {
+    if (els.keepStatus) els.keepStatus.textContent = t("build.statusSaved");
+    return;
+  }
+  els.keepDialog?.showModal();
+  els.keepEmail?.focus();
+}
+
+async function onKeepSubmit(event) {
+  event.preventDefault();
+  if (!els.keepEmail) return;
+  const email = String(els.keepEmail.value || "").trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)) {
+    if (els.keepError) {
+      els.keepError.textContent = t("build.statusEmail");
+      els.keepError.hidden = false;
+    }
+    return;
+  }
+  if (els.keepError) els.keepError.hidden = true;
+  const button = els.keepForm?.querySelector('button[type="submit"]');
+  if (button) button.disabled = true;
+  try {
+    await api("keep", { method: "POST", body: { email } });
+    els.keepDialog?.close();
+    if (els.keepStatus) els.keepStatus.textContent = t("build.statusKept");
+  } catch (error) {
+    if (els.keepError) {
+      els.keepError.textContent = error?.message || "That email was not saved. Try again.";
+      els.keepError.hidden = false;
+    }
+  } finally {
+    if (button) button.disabled = false;
+  }
+}

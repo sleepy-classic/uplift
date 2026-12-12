@@ -1,0 +1,165 @@
+/* Uplift — /status. Six glass rows, one word and one time each. */
+
+.status-main { padding-block: clamp(28px, 6vw, 64px) var(--s-9); }
+.status-wrap { max-width: 760px; }
+.status-title {
+  margin: 8px 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 8vw, 4rem);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  max-width: 16ch;
+}
+.status-lede {
+  margin: 14px 0 0;
+  max-width: 46ch;
+  color: var(--text-2);
+  font-size: clamp(1rem, 2.4vw, 1.15rem);
+  line-height: 1.55;
+}
+.status-promise {
+  margin: 10px 0 0;
+  max-width: 52ch;
+  color: var(--text-3);
+  font-size: var(--t-small);
+  line-height: 1.5;
+}
+.status-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 22px 0 10px;
+}
+.status-top .btn { min-height: 44px; }
+.status-loading {
+  margin: 0;
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.status-loading[hidden] { display: none; }
+.status-list { display: grid; gap: 10px; }
+.status-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 16px 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-lg);
+  background: linear-gradient(180deg, var(--glass-hi), var(--glass));
+  transition-delay: calc(var(--i, 0) * 45ms);
+}
+.status-row__name {
+  margin: 0;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 4vw, 1.45rem);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+.status-row__body {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+  min-width: 0;
+}
+.status-row__state {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  white-space: nowrap;
+}
+.status-row__dot {
+  width: 9px;
+  height: 9px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--text-3);
+}
+.status-row__word {
+  font-size: var(--t-small);
+  font-weight: 650;
+  line-height: 1.2;
+}
+.status-row__time {
+  margin: 0;
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1.35;
+  text-align: right;
+}
+.status-row__note {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--text-3);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+.status-row[data-state="working"] .status-row__dot { background: var(--ok); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 16%, transparent); }
+.status-row[data-state="working"] .status-row__word { color: var(--ok); }
+.status-row[data-state="slow"] .status-row__dot { background: var(--medium); box-shadow: 0 0 0 4px color-mix(in srgb, var(--medium) 16%, transparent); }
+.status-row[data-state="slow"] .status-row__word { color: var(--medium); }
+.status-row[data-state="down"] .status-row__dot { background: var(--high); box-shadow: 0 0 0 4px color-mix(in srgb, var(--high) 16%, transparent); }
+.status-row[data-state="down"] .status-row__word { color: var(--high); }
+.status-row[data-state="unknown"] .status-row__dot { background: var(--text-3); }
+.status-row[data-state="unknown"] .status-row__word { color: var(--text-3); }
+.status-unknown {
+  margin: 12px 0 0;
+  color: var(--text-3);
+  font-size: var(--t-small);
+  line-height: 1.5;
+}
+.status-unknown[hidden] { display: none; }
+.status-page-note {
+  margin: 18px 0 0;
+  padding: 12px 14px;
+  border-left: 2px solid var(--accent);
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+  color: var(--text-2);
+  font-size: var(--t-small);
+  line-height: 1.55;
+}
+.status-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  color: var(--text-3);
+  font-size: 0.75rem;
+}
+.status-foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text-3);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.status-foot a:hover { color: var(--text); }
+
+@media (max-width: 520px) {
+  .status-wrap { padding-inline: 12px; }
+  .status-top { align-items: stretch; flex-direction: column; }
+  .status-top .btn { width: 100%; }
+  .status-row { grid-template-columns: 1fr; gap: 6px; padding: 16px; }
+  .status-row__body { justify-items: start; }
+  .status-row__time { text-align: left; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-row { transition-delay: 0ms; }
+}

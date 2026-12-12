@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en" data-design="quiet">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-i18n="search.metaTitle">Search published sites — Uplift</title>
+<meta name="description" content="Find a published site by host, business name or style. The list is a prebuilt index." data-i18n-attr="content:search.metaDescription">
+<meta name="theme-color" content="#08090b">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%2308090b'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23e6d6b8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/uplift.css?v=1.40.0">
+<link rel="stylesheet" href="assets/css/wall.css?v=1.40.0">
+<link rel="stylesheet" href="assets/css/search.css?v=1.40.0">
+<script>
+  try {
+    var saved = localStorage.getItem("uplift:theme");
+    if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+    var lang = new URLSearchParams(location.search).get("lang") || localStorage.getItem("uplift:lang");
+    if (lang === "de" || lang === "en") document.documentElement.lang = lang;
+  } catch (e) {}
+  document.documentElement.classList.add("js");
+</script>
+<script type="module" src="assets/js/search.js?v=1.40.0"></script>
+<script type="module" src="assets/js/signin.js?v=1.40.0"></script>
+</head>
+<body class="wall-page search-page">
+<a class="skip-link" href="#main" data-i18n="a11y.skip">Skip to content</a>
+<div class="aura" aria-hidden="true"><span class="aura__one"></span><span class="aura__two"></span><span class="aura__three"></span></div>
+<div class="scene" aria-hidden="true"><span class="scene__wash"></span></div>
+<div class="grain" aria-hidden="true"></div>
+
+<div class="page">
+  <header class="site-header">
+    <div class="wrap site-header__inner">
+      <a class="wordmark" href="/" aria-label="Uplift, home" data-i18n-attr="aria-label:a11y.home"><span class="wordmark__mark" aria-hidden="true"></span>Uplift</a>
+      <div class="header-actions">
+        <div class="auth-slot" data-auth-slot></div>
+        <a class="header-ai is-current" href="/search" aria-current="page" data-i18n="search.nav">Search</a>
+        <a class="header-ai" href="/wall" data-i18n="wall.nav">Wall</a>
+        <a class="header-ai header-ai--build" href="/build" data-i18n="nav.build">Build a new site</a>
+        <a class="header-ai" href="/account" data-i18n="wall.account">Account</a>
+        <div class="lang-switch" role="group" aria-label="Language" data-i18n-attr="aria-label:lang.label">
+          <button type="button" data-lang-switch="en" aria-pressed="true" aria-label="EN — English" data-i18n-attr="aria-label:lang.en">EN</button>
+          <button type="button" data-lang-switch="de" aria-pressed="false" aria-label="DE — Deutsch" data-i18n-attr="aria-label:lang.de">DE</button>
+          <button type="button" data-lang-switch="es" aria-pressed="false" aria-label="Spanish" data-i18n-attr="aria-label:lang.es">ES</button>
+          <button type="button" data-lang-switch="fr" aria-pressed="false" aria-label="French" data-i18n-attr="aria-label:lang.fr">FR</button>
+          <button type="button" data-lang-switch="tr" aria-pressed="false" aria-label="Turkish" data-i18n-attr="aria-label:lang.tr">TR</button>
+        </div>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Use the light theme" aria-pressed="false">
+          <svg class="icon-btn__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+          <svg class="icon-btn__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z"></path></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="search-main">
+    <section class="search-hero" aria-labelledby="search-title">
+      <div class="wrap">
+        <p class="eyebrow" data-i18n="search.eyebrow">Published sites</p>
+        <h1 class="h2" id="search-title" data-i18n="search.title">Find a published site.</h1>
+        <p class="lede" data-i18n="search.lede">Search by host, business name or style. The list is a prebuilt index, so it opens without a database call.</p>
+
+        <form class="search-form glass" data-search-form role="search">
+          <label class="sr-only" for="search-q" data-i18n="search.label">Search published sites</label>
+          <div class="search-form__row">
+            <input class="search-form__input" id="search-q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="baeck, brand, cafe…" data-i18n-attr="placeholder:search.placeholder" data-search-input>
+            <button class="btn search-form__btn" type="submit" data-i18n="search.submit">Search</button>
+          </div>
+        </form>
+
+        <div class="search-filters" data-search-filters>
+          <div class="search-filter">
+            <p class="search-filter__label" id="search-style-label" data-i18n="search.style">Style</p>
+            <div class="search-pills" role="group" aria-labelledby="search-style-label" data-style-pills></div>
+          </div>
+          <div class="search-filter">
+            <p class="search-filter__label" id="search-score-label" data-i18n="search.score">Score</p>
+            <div class="search-pills" role="group" aria-labelledby="search-score-label" data-band-pills></div>
+          </div>
+          <div class="search-filter">
+            <p class="search-filter__label" id="search-kind-label" data-i18n="search.kind">Page</p>
+            <div class="search-pills" role="group" aria-labelledby="search-kind-label" data-kind-pills></div>
+          </div>
+          <button class="search-clear" type="button" data-search-clear data-i18n="search.clear">Clear filters</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="search-results" aria-labelledby="search-results-title">
+      <div class="wrap">
+        <div class="search-results__head">
+          <div>
+            <p class="eyebrow" data-i18n="search.resultsEyebrow">The index</p>
+            <h2 class="h3" id="search-results-title" data-i18n="search.resultsTitle">Published pages</h2>
+          </div>
+          <p class="search-count" data-search-count role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="search-state glass" data-search-loading role="status">
+          <span class="wall-loader" aria-hidden="true"></span>
+          <p data-i18n="search.loading">Reading the index.</p>
+        </div>
+
+        <div class="search-state glass" data-search-error hidden role="alert">
+          <h2 class="h3" data-i18n="search.errorTitle">The index did not load.</h2>
+          <p class="small muted" data-i18n="search.error">Try again in a moment. The published pages are still on the wall.</p>
+          <button class="btn btn--quiet" type="button" data-search-retry data-i18n="search.retry">Try again</button>
+        </div>
+
+        <div class="search-empty glass" data-search-empty hidden>
+          <span class="wall-state__mark" aria-hidden="true"></span>
+          <h2 class="h3" data-i18n="search.empty">Nothing matches that yet.</h2>
+          <a class="btn btn--quiet" href="/" data-i18n="search.checkCta">Check a site</a>
+        </div>
+
+        <div class="search-list" data-search-list hidden></div>
+        <div class="search-more" data-search-more-wrap hidden>
+          <button class="btn btn--quiet" type="button" data-search-more data-i18n="search.more">Show more</button>
+        </div>
+
+        <noscript>
+          <div class="search-state glass">
+            <h2 class="h3" data-i18n="search.noScriptTitle">Search needs JavaScript.</h2>
+            <p class="small muted" data-i18n="search.noScript">The index is one small file. You can still browse the wall, or check a public page.</p>
+            <p><a class="btn btn--quiet" href="/wall" data-i18n="wall.nav">Wall</a></p>
+          </div>
+        </noscript>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap site-footer__inner">
+      <div class="site-footer__brand">
+        <strong>Uplift</strong>
+        <span data-i18n="foot.tagline">Better web pages for small shops.</span>
+        <span data-i18n="foot.place">Leipzig, Germany</span>
+      </div>
+      <nav class="foot-nav" aria-label="More">
+        <div>
+          <p class="foot-nav__title" data-i18n="foot.explore">Uplift</p>
+          <a href="/wall" data-i18n="wall.nav">Wall</a>
+          <a href="/best" data-i18n="search.best">Best of the week</a>
+          <a href="/account" data-i18n="wall.account">Account</a>
+          <a href="/ai/" data-i18n="foot.ai">AI chat</a>
+        </div>
+        <div>
+          <p class="foot-nav__title" data-i18n="foot.legalTitle">Legal</p>
+          <a href="/impressum.html" data-i18n="foot.legal">Impressum</a>
+          <a href="/datenschutz.html" data-i18n="foot.privacy">Datenschutz</a>
+        </div>
+      </nav>
+      <div class="site-footer__legal">
+        <span>© 2026 Uplift · <span data-i18n="foot.version">Version</span> <span data-version>1.40.0</span></span>
+        <a class="foot-status" href="/status" data-i18n="foot.statusLink">Status</a>
+        <span class="site-footer__what" data-i18n="foot.what">What it checks: title, description, language, headings, alt text, form labels, contrast, tap targets, page weight.</span>
+      </div>
+    </div>
+  </footer>
+</div>
+</body>
+</html>

@@ -39,20 +39,26 @@ test("the builder returns a complete, valid page", () => {
   const html = report.html;
 
   assert.match(html, /^<!doctype html>/i);
-  assert.match(html, /<html lang="de" data-style="brand">/);
+  assert.match(html, /<html lang="de" data-style="brand" class="js">/);
   assert.match(html, /<meta charset="utf-8">/);
   assert.match(html, /<meta name="viewport" content="width=device-width, initial-scale=1/);
 
   const title = html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] || "";
   assert.ok(title.length >= 15 && title.length <= 65, `title length ${title.length}: ${title}`);
-  assert.ok(!/<script/i.test(html), "no scripts in the new page");
+  assert.equal(count(html, /<script\b/gi), 1, "one small inline script for motion");
+  assert.ok(!/<script\b[^>]*\bsrc\s*=/i.test(html), "no external scripts");
   assert.ok(!/<link\b[^>]*stylesheet/i.test(html), "no external stylesheet");
   assert.ok(!/@import|url\(\s*["']?https?:/i.test(html), "no external CSS");
+  assert.match(html, /<nav[^>]*data-nav/, "the page has section navigation");
+  assert.match(html, /data-style-switch/, "the page has a style switch");
+  assert.match(html, /prefers-reduced-motion/, "reduced motion is respected");
+  assert.match(html, /@media print/, "the page has a print stylesheet");
 
   const description = html.match(/<meta name="description" content="([^"]*)"/i)?.[1] || "";
   assert.ok(description.length >= 50 && description.length <= 160, `description length ${description.length}`);
   assert.equal(count(html, /<h1\b/gi), 1, "exactly one h1");
-  assert.match(html, /<h1>Herzlich Willkommen<\/h1>/);
+  const h1 = (html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || [])[1] || "";
+  assert.equal(h1.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim(), "Herzlich Willkommen");
 
   const imgs = html.match(/<img\b[^>]*>/gi) || [];
   assert.ok(imgs.length > 0, "the image is kept");
@@ -141,7 +147,7 @@ test("a page without a language gets one, never none", () => {
   const report = buildUpgradeReport({
     html: `<html><head><title>No language here at all</title></head><body><h1>Hello</h1><p>Some words for the page body, long enough to keep.</p></body></html>`,
   });
-  assert.match(report.html, /<html lang="[a-z]{2}" data-style="brand">/);
+  assert.match(report.html, /<html lang="[a-z]{2}" data-style="brand" class="js">/);
   assert.equal(report.after.metrics.lang.length >= 2, true);
   assert.ok(report.changes.some((change) => /language/i.test(change.what)));
 });
@@ -166,7 +172,8 @@ test("a model plan becomes the page copy, structure still comes from us", () => 
       sections: [{ heading: "Unser Laden", paragraphs: ["Lindenstraße 14, Leipzig."] }],
     },
   });
-  assert.match(report.html, /<h1>Frisches Brot jeden Morgen<\/h1>/);
+  const modelH1 = (report.html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || [])[1] || "";
+  assert.equal(modelH1.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim(), "Frisches Brot jeden Morgen");
   assert.match(report.html, /Unser Laden/);
   assert.equal(count(report.html, /<h1\b/gi), 1);
   assert.ok(report.changes.some((change) => /language model/i.test(change.what)));
@@ -214,4 +221,41 @@ test("a content-rich page reaches 100 and keeps every paragraph", () => {
   assert.equal(report.scoreAfter, 100, report.after.findings.map((f) => f.id).join(","));
   assert.match(report.html, /Paragraph 8/);
   assert.equal((report.html.match(/<h1\b/g) || []).length, 1);
+});
+
+test("the generated site has a real nav, four to six sections and all eleven palettes", () => {
+  const report = buildUpgradeReport({ html: MESSY_PAGE, url: "https://baeckerei-sommer.de/" });
+  const ids = [...report.html.matchAll(/<section class="sec" id="([^"]+)"/g)].map((match) => match[1]);
+  assert.ok(ids.length >= 4 && ids.length <= 6, `sections: ${ids.join(", ")}`);
+  const nav = (report.html.match(/<nav class="nav"[\s\S]*?<\/nav>/) || [""])[0];
+  for (const id of ids) assert.match(nav, new RegExp(`href="#${id}"`));
+  assert.match(report.html, /data-style-switch/);
+  for (const style of ["aurora", "neon", "space", "solar", "chrome", "hologram", "liquidaurora", "prism", "neonliquid", "obsidian"]) {
+    assert.match(report.html, new RegExp(`html\\[data-style=${style}\\]`));
+  }
+  assert.ok(new TextEncoder().encode(report.html).length < 45 * 1024, "the page stays under 45 KB");
+});
+
+test("all eleven styles change the palette, glass and button shape", () => {
+  const report = buildUpgradeReport({ html: MESSY_PAGE, url: "https://baeckerei-sommer.de/" });
+  const brand = report.html.match(/:root\{([^}]*)\}/)?.[1] || "";
+  const blocks = [...report.html.matchAll(/html\[data-style=([a-z]+)\]\{([^}]*)\}/g)].map((m) => m[2]);
+  assert.equal(blocks.length, 10);
+  const values = (source, key) => (source.match(new RegExp(`${key}:([^;}]+)`)) || [])[1]?.trim();
+  const accents = new Set([values(brand, "--accent"), ...blocks.map((block) => values(block, "--accent"))]);
+  const buttons = new Set([values(brand, "--btn-r"), ...blocks.map((block) => values(block, "--btn-r"))]);
+  const weights = new Set([values(brand, "--display-weight"), ...blocks.map((block) => values(block, "--display-weight"))]);
+  assert.ok(accents.size >= 6, "each style carries its own accent");
+  assert.ok(buttons.size >= 4, "the button shape changes with the style");
+  assert.ok(weights.size >= 4, "the display weight changes with the style");
+  assert.match(report.html, /data-style-switch/);
+});
+
+test("the generated site makes no external requests and respects reduced motion", () => {
+  const report = buildUpgradeReport({ html: MESSY_PAGE, url: "https://baeckerei-sommer.de/" });
+  assert.ok(!/<link\b[^>]*stylesheet/i.test(report.html));
+  assert.ok(!/<script\b[^>]*\bsrc\s*=/i.test(report.html));
+  assert.ok(!/@import|url\(\s*["']?https?:/i.test(report.html));
+  assert.match(report.html, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
+  assert.match(report.html, /@media print/);
 });

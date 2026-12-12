@@ -6,6 +6,9 @@
 // Runs in Deno (edge function) and Node (tests). No dependencies.
 
 import { analyzeHtml, decodeEntities, parseAttributes, stripTags } from "./audit.js";
+import { renderPage } from "./page.js";
+import { normalizeAnswers } from "./answers.js";
+import { detectFeatures, verifyFeatures } from "./features.js";
 
 const MAX_TEXT_CHARS = 12_000;
 const MAX_PARAGRAPHS = 18;
@@ -112,6 +115,29 @@ function humanize(value) {
   return cleanText(String(value || "").replace(/\.[a-z0-9]{2,4}$/i, "").replace(/[-_]+/g, " "));
 }
 
+function srcsetCandidates(value, base) {
+  const out = [];
+  for (const part of String(value || "").split(",")) {
+    const bits = part.trim().split(/\s+/).filter(Boolean);
+    if (!bits.length) continue;
+    const src = absoluteUrl(bits[0], base);
+    if (!src) continue;
+    const descriptor = /^\d+(?:\.\d+)?[wx]$/i.test(bits[1] || "") ? bits[1] : "";
+    out.push({ src, descriptor });
+  }
+  return out;
+}
+
+function imageDimensions(attrs, srcset) {
+  let width = Math.round(Number(String(attrs.width || "").replace(/[^\d.]/g, "")) || 0);
+  let height = Math.round(Number(String(attrs.height || "").replace(/[^\d.]/g, "")) || 0);
+  for (const part of srcset) {
+    const match = String(part.descriptor || "").match(/^(\d+)w$/i);
+    if (match) width = Math.max(width, Number(match[1]));
+  }
+  return { width, height };
+}
+
 /**
  * Read the useful content out of one page.
  * @returns {{lang: string, title: string, description: string, siteName: string, host: string,
@@ -171,17 +197,40 @@ export function extractPage(html, url = "", finalUrl = "") {
     seenSrc.add(src);
     const name = humanize(src.split("/").pop() || "");
     const provided = "alt" in attrs;
-    images.push({ src, alt: provided ? cleanText(attrs.alt) : "", name, hasAlt: provided });
+    const srcset = srcsetCandidates(attrs.srcset, base);
+    const dims = imageDimensions(attrs, srcset);
+    images.push({
+      src,
+      alt: provided ? cleanText(attrs.alt) : "",
+      name,
+      hasAlt: provided,
+      srcset,
+      sizes: cleanText(attrs.sizes) || "",
+      width: dims.width,
+      height: dims.height,
+      className: cleanText(attrs.class) || "",
+      id: cleanText(attrs.id) || "",
+    });
     if (images.length >= MAX_IMAGES) break;
   }
 
-  if (!images.length) {
-    const ogImage = readMeta(head, "og:image");
-    const src = ogImage ? absoluteUrl(ogImage, base) : "";
-    if (src) {
-      images.push({ src, alt: "", name: humanize(src.split("/").pop() || ""), hasAlt: false });
-    }
-  }
+  const ogImageRaw = readMeta(head, "og:image");
+  const ogSrc = ogImageRaw ? absoluteUrl(ogImageRaw, base) : "";
+  const ogWidth = Math.round(Number(readMeta(head, "og:image:width")) || 0);
+  const ogHeight = Math.round(Number(readMeta(head, "og:image:height")) || 0);
+  const ogImage = ogSrc ? {
+    src: ogSrc,
+    alt: cleanText(readMeta(head, "og:image:alt")),
+    name: humanize(ogSrc.split("/").pop() || ""),
+    hasAlt: Boolean(readMeta(head, "og:image:alt")),
+    srcset: [],
+    sizes: "",
+    width: ogWidth,
+    height: ogHeight,
+    className: "",
+    id: "",
+    og: true,
+  } : null;
 
   const labelsById = new Map();
   for (const match of cleaned.matchAll(/<label\b[^>]*>([\s\S]*?)<\/label>/gi)) {
@@ -310,6 +359,20 @@ export function extractPage(html, url = "", finalUrl = "") {
     }
   }
 
+  const media = [];
+  for (const match of source.matchAll(/<(audio|video)\b[^>]*>([\s\S]*?)<\/\1>/gi)) {
+    const open = match[0].match(/^<[^>]+>/)?.[0] || "";
+    const attrs = parseAttributes(open);
+    const innerSrc = match[2].match(/<source\b[^>]*src\s*=\s*["']([^"']+)["']/i)?.[1] || "";
+    const src = absoluteUrl(attrs.src || innerSrc, base);
+    if (src) media.push({ kind: match[1].toLowerCase(), src, poster: absoluteUrl(attrs.poster, base) });
+  }
+  const embeds = [];
+  for (const match of source.matchAll(/<iframe\b[^>]*src\s*=\s*["']([^"']+)["']/gi)) {
+    const src = absoluteUrl(match[1], base);
+    if (src && /youtube|youtu\.be|vimeo|spotify|soundcloud/i.test(src)) embeds.push({ src });
+  }
+
   return {
     lang,
     title,
@@ -321,11 +384,25 @@ export function extractPage(html, url = "", finalUrl = "") {
     sections: sections.filter((section) => section.paragraphs.length > 0 || section.heading),
     links,
     images,
+    ogImage,
     fields,
     form,
     scriptTags,
+    media,
+    embeds,
+    savedAnswers: readSavedAnswers(source),
     url: base,
   };
+}
+
+function readSavedAnswers(html) {
+  const tag = String(html ?? "").match(/<meta\b[^>]*name\s*=\s*["']uplift:answers["'][^>]*>/i)?.[0];
+  if (!tag) return null;
+  try {
+    return JSON.parse(decodeEntities(parseAttributes(tag).content || ""));
+  } catch {
+    return null;
+  }
 }
 
 function fitTitle(candidate, page) {
@@ -509,7 +586,12 @@ export function extractBrand(html, page) {
     if (!/logo|brand|mark|wappen/i.test(`${attrs.class || ""} ${attrs.id || ""} ${attrs.alt || ""} ${attrs.src}`)) continue;
     const src = absoluteUrl(attrs.src, page.url);
     if (src) {
-      logo = { src, alt: cleanText(attrs.alt) || `${page.siteName || page.host} logo` };
+      logo = {
+        src,
+        alt: cleanText(attrs.alt) || `${page.siteName || page.host} logo`,
+        width: Math.round(Number(attrs.width) || 0),
+        height: Math.round(Number(attrs.height) || 0),
+      };
       break;
     }
   }
@@ -528,6 +610,37 @@ export function extractBrand(html, page) {
     scene,
     logo,
     serif,
+  };
+}
+
+function cssHex(color) {
+  return color ? `#${[color.r, color.g, color.b].map((n) => Math.round(n).toString(16).padStart(2, "0")).join("")}` : "#3f6bd8";
+}
+
+/** A new palette when the owner asks for one. Still one accent, still readable. */
+export function newBrand(page) {
+  const hue = hashHue(`${page.host || ""} ${page.title || ""} new palette`);
+  const bg = hexOf(hslToHex(hue, 0.26, 0.08));
+  const surface = hexOf(hslToHex(hue, 0.22, 0.12));
+  const ink = hexOf(hslToHex(hue, 0.08, 0.96));
+  const muted = hexOf(hslToHex(hue, 0.1, 0.72));
+  const accent = hexOf(hslToHex((hue + 38) % 360, 0.72, 0.58));
+  const accentHex = cssHex(accent);
+  const accentText = readable(accentHex, bg, true);
+  const accentInk = contrastOf(accent, { r: 255, g: 255, b: 255, a: 1 }) >= contrastOf(accent, { r: 10, g: 10, b: 12, a: 1 }) ? "#ffffff" : "#101114";
+  return {
+    dark: true,
+    accent: accentHex,
+    accentInk,
+    accentText,
+    bg: cssHex(bg),
+    surface: cssHex(surface),
+    ink: cssHex(ink),
+    muted: cssHex(muted),
+    line: "rgba(255,255,255,.16)",
+    scene: `radial-gradient(60% 48% at 82% 0%, ${accentText}2e 0%, transparent 70%)`,
+    logo: null,
+    serif: false,
   };
 }
 
@@ -800,7 +913,7 @@ export function renderUpgrade(plan, page, options = {}) {
 <meta name="description" content="${escapeHtml(description)}">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
-<meta name="generator" content="Uplift ${escapeHtml(options.version || "1.5.0")}">
+<meta name="generator" content="Uplift ${escapeHtml(options.version || "1.40.0")}">
 <style>${root}${STYLE_CSS}${PAGE_CSS}</style>
 </head>
 <body>
@@ -883,8 +996,8 @@ export function buildChanges(page, before, after, options = {}) {
   if (page.scriptTags > 0) {
     changes.push({
       id: "scripts",
-      what: "No scripts and no trackers",
-      why: "The new page is one HTML file with inline CSS. It starts fast and runs no code.",
+      what: "No third-party scripts and no trackers",
+      why: "The new page is one HTML file with inline CSS and a little inline motion. It sends nothing to another service.",
     });
   }
 
@@ -917,29 +1030,60 @@ export function buildChanges(page, before, after, options = {}) {
     why: "Text is easy to read in daylight, and every link and button is easy to hit with a thumb.",
   });
 
+  if (options.answers?.colours === "new") {
+    changes.push({ id: "palette", what: "A new palette you chose", why: "The page uses one new accent and keeps the text readable on every screen." });
+  }
+  if (options.answers?.visuals === "new") {
+    changes.push({ id: "visuals", what: "New visuals instead of the old photos", why: "The page uses CSS art and your words, so no old picture is stretched or cropped." });
+  }
+  if (options.features?.total) {
+    changes.push({
+      id: "features",
+      what: `${options.features.kept} of ${options.features.total} old functions kept`,
+      why: "Every working part from the old page is checked on the new page, not silently dropped.",
+    });
+  }
+  changes.push({ id: "full", what: "A full page, not a quarter", why: "The first screen fills the phone, and every section has real content or a clear starting point." });
+
   return changes.slice(0, 8);
 }
 
 /**
  * Full report: old score, new page, new score, and the changes.
  */
-export function buildUpgradeReport({ html, url = "", finalUrl = "", plan = null, engine = "rules", version = "1.5.0" }) {
+export function buildUpgradeReport({ html, url = "", finalUrl = "", plan = null, engine = "rules", version = "1.40.0", answers = null }) {
   const page = extractPage(html, url, finalUrl);
+  const merged = normalizeAnswers({ ...(page.savedAnswers || {}), ...(answers || {}) }, page);
   const rulesPlan = buildRulesPlan(page);
   const usedPlan = plan ? planFromModel(plan, page) : rulesPlan;
-  const brand = extractBrand(html, page);
-  const built = renderUpgrade(usedPlan, page, { engine, version, brand, html });
+  const ownerBrand = extractBrand(html, page);
+  const brand = merged.colours === "new"
+    ? { ...newBrand(page), logo: merged.visuals === "new" ? null : ownerBrand.logo }
+    : ownerBrand;
+  const beforeFeatures = detectFeatures(html, finalUrl || url);
+  const built = renderPage(usedPlan, page, { engine, version, brand, answers: merged, features: beforeFeatures });
+  const afterFeatures = detectFeatures(built.html, finalUrl || url);
+  const featureCheck = verifyFeatures(beforeFeatures, built.html);
   const before = analyzeHtml(html, { url, finalUrl });
   const after = analyzeHtml(built.html, { url, finalUrl });
+  const imagesTotal = page.images.length;
+  const imagesKept = Math.min(imagesTotal, (built.html.match(/<img\b/gi) || []).length);
+  const keptText = `${featureCheck.kept} of ${featureCheck.total} old functions kept`;
   return {
     html: built.html,
-    changes: buildChanges(page, before, after, { engine }),
+    changes: buildChanges(page, before, after, { engine, answers: merged, features: featureCheck }),
     scoreBefore: before.score,
     scoreAfter: after.score,
     brand: built.brand,
     page,
     before,
     after,
+    answers: merged,
+    features: { before: beforeFeatures, after: afterFeatures, ...featureCheck },
+    kept: { kept: featureCheck.kept, total: featureCheck.total, keptText, imagesTotal },
+    keptText,
+    imagesKept,
+    imagesTotal,
   };
 }
 

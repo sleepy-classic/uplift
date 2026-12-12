@@ -1,0 +1,267 @@
+/* Publish dialog. Gold, glass, one plain question. */
+
+.publish-dialog {
+  width: min(720px, calc(100vw - 28px));
+  max-width: none;
+  max-height: min(92svh, 900px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  overflow: visible;
+}
+
+.publish-dialog::backdrop {
+  background: rgba(4, 5, 7, 0.72);
+  backdrop-filter: blur(10px);
+}
+
+.publish-card {
+  position: relative;
+  max-height: min(92svh, 900px);
+  overflow: auto;
+  border: 1px solid var(--line-strong);
+  border-radius: 28px;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.04) 54%, rgba(230, 214, 184, 0.06)),
+    var(--bg-soft);
+  box-shadow: 0 30px 100px rgba(0, 0, 0, 0.55);
+  padding: clamp(22px, 5vw, 42px);
+  overscroll-behavior: contain;
+}
+
+.publish-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--glass);
+  color: var(--text);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.publish-close:hover { border-color: var(--line-strong); background: var(--glass-hi); }
+
+.publish-title {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 7vw, 3.7rem);
+  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  max-width: 12ch;
+}
+
+.publish-lede {
+  margin: 0 0 24px;
+  max-width: 46ch;
+  color: var(--text-2);
+}
+
+.publish-slug {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  min-height: 64px;
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  background: var(--glass);
+  padding: 0 6px 0 16px;
+  transition: border-color var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
+}
+
+.publish-slug:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.publish-slug > span {
+  color: var(--text-3);
+  font: 500 1rem/1 var(--font-mono);
+  flex: none;
+}
+
+.publish-slug input {
+  width: 100%;
+  min-width: 0;
+  height: 62px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: 600 clamp(1.1rem, 4vw, 1.45rem)/1 var(--font-sans);
+  padding: 8px 10px;
+  outline: none;
+}
+
+.publish-check {
+  min-height: 1.5em;
+  margin: 10px 0 14px;
+  color: var(--text-3);
+  font-size: var(--t-small);
+}
+
+.publish-check[data-state="ok"] { color: var(--ok); }
+.publish-check[data-state="error"] { color: var(--high); }
+.publish-check[data-state="checking"] { color: var(--text-2); }
+
+.publish-anon {
+  margin: 0 0 20px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--text-2);
+  font-size: var(--t-small);
+  line-height: 1.5;
+}
+
+.publish-anon a,
+.publish-anon-offer a { color: var(--accent); }
+
+.publish-submit { width: 100%; min-height: 54px; }
+
+.publish-error {
+  margin: 14px 0 0;
+  color: var(--high);
+  font-size: var(--t-small);
+}
+
+.publish-success { padding-top: 8px; }
+
+.publish-version { margin: 0 0 10px; }
+
+.publish-address {
+  display: block;
+  margin: 0 0 22px;
+  color: var(--accent);
+  font: 600 clamp(0.95rem, 3vw, 1.15rem)/1.35 var(--font-mono);
+  overflow-wrap: anywhere;
+  text-underline-offset: 4px;
+}
+
+.publish-share-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 14px;
+  align-items: start;
+  margin-bottom: 22px;
+}
+
+.publish-share-grid figure { margin: 0; }
+
+.publish-qr img {
+  width: 100%;
+  max-width: 220px;
+  height: auto;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.publish-card-image img {
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+
+.publish-share-grid figcaption {
+  margin-top: 8px;
+  font-size: var(--t-micro);
+}
+
+.publish-share-grid a { color: var(--text-2); text-underline-offset: 3px; }
+
+.publish-lines {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.publish-line {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--glass);
+}
+
+.publish-line__label {
+  color: var(--text-3);
+  font: 600 var(--t-micro)/1.4 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.publish-line__text {
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--t-small);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.publish-copy {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--text);
+  font-size: var(--t-micro);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.publish-copy:hover { background: var(--glass-hi); }
+
+.publish-anon-offer {
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--text-2);
+  font-size: var(--t-small);
+}
+
+.publish-success-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.publish-success-actions .btn { flex: 1 1 160px; }
+
+@media (max-width: 620px) {
+  .publish-dialog {
+    width: 100%;
+    max-height: none;
+    height: 100svh;
+    margin: 0;
+  }
+  .publish-card {
+    min-height: 100svh;
+    max-height: none;
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+    padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
+  }
+  .publish-share-grid { grid-template-columns: 1fr; }
+  .publish-qr img { max-width: 180px; }
+  .publish-line { grid-template-columns: 1fr auto; }
+  .publish-line__label { grid-column: 1 / -1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .publish-card, .publish-slug, .publish-copy { transition: none; }
+}
+
+.publish-free { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line)); background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--text); font-size: var(--t-small); line-height: 1.45; }

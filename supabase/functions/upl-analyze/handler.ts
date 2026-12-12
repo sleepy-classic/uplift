@@ -99,6 +99,7 @@ async function handle(request: Request) {
     host: displayHost(page.finalUrl),
     checkedAt: new Date().toISOString(),
     cached: false,
+    features: detectFeatures(page.html, page.finalUrl),
     ...report,
   };
 

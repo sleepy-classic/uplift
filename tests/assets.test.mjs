@@ -4,6 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
+import { gzipSync } from "node:zlib";
 
 const root = process.cwd();
 const docs = path.join(root, "docs");
@@ -86,7 +87,7 @@ test("the browser bundle carries no key and no secret", async () => {
 test("the bundled functions declare each name once", async () => {
   // A duplicate top-level name is a SyntaxError in a module: the function boots
   // and then fails on every request. This caught a real outage.
-  for (const name of ["upl-analyze", "upl-upgrade"]) {
+  for (const name of ["upl-analyze", "upl-upgrade", "upl-assistant", "upl-owner", "upl-share", "upl-build"]) {
     const source = await readFile(path.join(root, `supabase/functions/${name}/index.ts`), "utf8");
     const seen = new Map();
     for (const match of source.matchAll(/^(?:async\s+)?(?:function|const|let|var|class)\s+([A-Za-z_$][\w$]*)/gm)) {
@@ -131,21 +132,125 @@ test("every interface key exists in English and German", async () => {
 
 test("the shipped page assets stay inside the weight budget", async () => {
   // Raw bytes, measured before deploy; gzip lands far below this.
-  const budget = 260 * 1024;
+  // 1.40 adds five languages and the speed chip.
+  const budget = 520 * 1024;
   const assets = [
     "assets/css/uplift.css",
     "assets/css/result.css",
+    "assets/css/assistant.css",
+    "assets/css/ai.css",
+    "assets/css/numbers.css",
+    "assets/css/invite.css",
+    "assets/css/mine.css",
+    "assets/css/status.css",
+    "assets/css/for.css",
     "assets/js/config.js",
     "assets/js/ui.js",
     "assets/js/slider.js",
     "assets/js/i18n.js",
+    "assets/js/i18n-home.js",
     "assets/js/design.js",
     "assets/js/app.js",
     "assets/js/result.js",
+    "assets/js/settings.js",
+    "assets/js/support.js",
+    "assets/js/ai.js",
+    "assets/js/live.js",
+    "assets/js/numbers.js",
+    "assets/js/invite.js",
+    "assets/js/mine.js",
+    "assets/js/mine-store.js",
+    "assets/js/status.js",
+    "assets/js/status-check.js",
+    "assets/js/categories.js",
+    "assets/js/for.js",
+    "assets/css/keep.css",
+    "assets/js/keep.js",
+    "assets/js/edit.js",
+    "assets/js/share.js",
+    "assets/js/share-text.js",
     "demos/demos.css",
     "demos/demos.js",
+    "demos/copy.js",
   ];
   let total = 0;
   for (const asset of assets) total += (await readFile(path.join(docs, asset))).byteLength;
   assert.ok(total < budget, `raw assets are ${Math.round(total / 1024)} KB, budget ${budget / 1024} KB`);
+});
+
+test("the shipped CSS and JavaScript stay under 128 KB gzipped", async () => {
+  const assets = [
+    "assets/css/uplift.css",
+    "assets/css/result.css",
+    "assets/css/assistant.css",
+    "assets/css/ai.css",
+    "assets/css/numbers.css",
+    "assets/css/invite.css",
+    "assets/css/mine.css",
+    "assets/css/status.css",
+    "assets/css/for.css",
+    "assets/js/config.js",
+    "assets/js/ui.js",
+    "assets/js/slider.js",
+    "assets/js/i18n.js",
+    "assets/js/i18n-home.js",
+    "assets/js/design.js",
+    "assets/js/app.js",
+    "assets/js/result.js",
+    "assets/js/settings.js",
+    "assets/js/support.js",
+    "assets/js/ai.js",
+    "assets/js/live.js",
+    "assets/js/numbers.js",
+    "assets/js/invite.js",
+    "assets/js/mine.js",
+    "assets/js/mine-store.js",
+    "assets/js/status.js",
+    "assets/js/status-check.js",
+    "assets/js/categories.js",
+    "assets/js/for.js",
+    "assets/css/keep.css",
+    "assets/js/keep.js",
+    "assets/js/edit.js",
+    "assets/js/share.js",
+    "assets/js/share-text.js",
+    "demos/demos.css",
+    "demos/demos.js",
+    "demos/copy.js",
+  ];
+  const parts = [];
+  for (const asset of assets) parts.push(await readFile(path.join(docs, asset)));
+  const bytes = gzipSync(Buffer.concat(parts), { level: 9 }).byteLength;
+  assert.ok(bytes < 128 * 1024, `gzipped CSS and JavaScript are ${bytes} bytes, budget 131072`);
+});
+
+test("the private console keeps its own small weight budget", async () => {
+  const assets = ["assets/css/owner.css", "assets/js/owner.js"];
+  const parts = [];
+  let total = 0;
+  for (const asset of assets) {
+    const file = await readFile(path.join(docs, asset));
+    total += file.byteLength;
+    parts.push(file);
+  }
+  assert.ok(total < 64 * 1024, `console assets are ${Math.round(total / 1024)} KB, budget 64 KB`);
+  const bytes = gzipSync(Buffer.concat(parts), { level: 9 }).byteLength;
+  assert.ok(bytes < 16 * 1024, `console gzip is ${bytes} bytes, budget 16384`);
+});
+
+test("the result page has a real phone and desktop preview with inert links", async () => {
+  const html = await readFile(path.join(docs, "result.html"), "utf8");
+  const js = await readFile(path.join(docs, "assets/js/result.js"), "utf8");
+  assert.match(html, /data-preview-iframe/);
+  assert.match(html, /sandbox="allow-same-origin allow-scripts"/);
+  assert.equal((html.match(/data-preview-style=/g) || []).length, 11);
+  assert.match(html, /data-preview-device="phone"/);
+  assert.match(html, /data-preview-device="desktop"/);
+  assert.match(html, /data-preview-open/);
+  assert.match(html, /data-preview-score/);
+  assert.match(js, /function bindPreview/);
+  assert.match(js, /contentDocument/);
+  assert.match(js, /preventDefault/);
+  assert.match(js, /showPreviewHint/);
+  assert.match(js, /data-preview-device/);
 });

@@ -1,0 +1,1077 @@
+// Uplift — the real AI upgrade. Two steps, one page:
+//
+//   1. READ: extract the customer's own facts from the page as it is today —
+//      headings in order, body text, menus, hours, prices, phone, address,
+//      mail, every image with its URL and size, and the logo. The original
+//      HTML, CSS and inline styles stay in memory for the before view.
+//   2. WRITE: a language model writes real HTML and CSS for the same page.
+//      It may change structure, hierarchy, marketing wording, type, colour,
+//      spacing, layout and motion. It may not change a fact, translate the
+//      page or invent a business.
+//
+// A keep-check proves every fact is still on the new page. Missing facts get
+// at most two repair calls. After that the safe template page is used and the
+// result says plainly how many blocks could not be kept.
+//
+// This file is pure JS: no fetch, no Deno, no keys. The caller passes a model
+// function, so the whole path is testable in Node.
+
+import { analyzeHtml, decodeEntities, parseAttributes, stripTags } from "./audit.js";
+import { buildUpgradeReport, escapeHtml, extractBrand, extractPage, newBrand } from "./upgrade.js";
+import { applyIdentity, extractIdentity, identityReport } from "./identity.js";
+import { addLife } from "./life.js";
+import { addWidgets, pickWidgets } from "./widgets.js";
+import { normalizeAnswers } from "./answers.js";
+import { detectFeatures, verifyFeatures } from "./features.js";
+import { DESIGN_SYSTEM_PROMPT } from "./design-system.js";
+import {
+  SECTION_TIMEOUT_MS,
+  applySections,
+  buildSectionsPrompt,
+  sectionChanges,
+  sectionsNote,
+  validateSections,
+} from "./sections.js";
+
+export const MAX_FACT_TEXT_CHARS = 120_000;
+export const MAX_FACT_IMAGES = 12;
+export const MAX_AI_PAGE_BYTES = 380_000;
+export const MAX_MODEL_REPAIRS = 2;
+export const AI_VERSION = "1.40.0";
+
+export const STYLE_SEEDS = {
+  brand: { name: "Brand", note: "The customer's own colours, cleaned up." },
+  aurora: { name: "Aurora glass", note: "Deep teal, soft mint light, glass panels." },
+  neon: { name: "Neon grid", note: "Near black, magenta and cyan, a thin grid." },
+  space: { name: "Deep space", note: "Navy night, dusty blue light." },
+  solar: { name: "Solar flare", note: "Dark amber, warm orange light." },
+  chrome: { name: "Chrome", note: "Graphite and silver, high contrast." },
+  hologram: { name: "Hologram", note: "Light violet, soft iridescent light." },
+  liquidaurora: { name: "Liquid Aurora", note: "Black-teal, flowing mint light." },
+  prism: { name: "Prism", note: "Dark plum, one rainbow edge." },
+  neonliquid: { name: "Neon Liquid", note: "Black, acid lime and pink glow." },
+  obsidian: { name: "Obsidian Gold", note: "Near black, warm gold, quiet luxury." },
+};
+
+const DAY_WORDS = {
+  mo: ["mo", "montag", "monday", "mon"],
+  di: ["di", "dienstag", "tuesday", "tue", "tues"],
+  mi: ["mi", "mittwoch", "wednesday", "wed"],
+  do: ["do", "donnerstag", "thursday", "thu", "thur", "thurs"],
+  fr: ["fr", "freitag", "friday", "fri"],
+  sa: ["sa", "samstag", "saturday", "sat"],
+  so: ["so", "sonntag", "sunday", "sun"],
+};
+
+function aiClean(value) {
+  return decodeEntities(String(value ?? ""))
+    .replace(/[\u00a0\u202f\s]+/g, " ")
+    .trim();
+}
+
+function compact(value) {
+  return String(value ?? "")
+    .toLowerCase()
+    .replace(/\beur\b/g, "€")
+    .replace(/\bchf\b/g, "chf")
+    .replace(/[\u2010-\u2015\u2212]/g, "-")
+    .replace(/[^\p{L}\p{N}€$£]/gu, "");
+}
+
+function digitsOf(value) {
+  return String(value ?? "").replace(/\D+/g, "");
+}
+
+function numberWord(value) {
+  const words = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+  const n = Math.max(0, Math.min(12, Math.round(Number(value) || 0)));
+  return words[n];
+}
+
+function aiHost(value) {
+  try {
+    const url = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(value) ? value : `https://${value}`);
+    return url.hostname.replace(/^www\./, "");
+  } catch {
+    return String(value || "").replace(/^https?:\/\//i, "").split("/")[0] || "";
+  }
+}
+
+function aiUrl(href, base) {
+  const raw = String(href || "").trim();
+  if (!raw) return "";
+  const lower = raw.toLowerCase();
+  if (lower.startsWith("javascript:") || lower.startsWith("data:") || lower.startsWith("#")) return "";
+  try {
+    const url = new URL(raw, base || undefined);
+    if (["http:", "https:", "mailto:", "tel:"].includes(url.protocol)) return url.toString();
+  } catch {
+    /* a relative link with no base cannot be kept */
+  }
+  return "";
+}
+
+function metaOf(html, key) {
+  for (const match of String(html).matchAll(/<meta\b[^>]*>/gi)) {
+    const attrs = parseAttributes(match[0]);
+    if ((attrs.name || attrs.property || "").toLowerCase() === key) return aiClean(attrs.content);
+  }
+  return "";
+}
+
+function plainText(html) {
+  return String(html ?? "")
+    .replace(/<(script|style|noscript|template|svg|iframe|object|embed|canvas)\b[\s\S]*?<\/\1>/gi, " ")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/(p|div|section|article|li|h[1-6]|blockquote|td|th|tr|dt|dd|figcaption|header|footer|nav)>/gi, "\n")
+    .replace(/<[^>]+>/g, " ")
+    .split("\n")
+    .map((line) => aiClean(line))
+    .filter(Boolean)
+    .join("\n");
+}
+
+function textLines(html) {
+  const body = String(html ?? "").match(/<body[^>]*>([\s\S]*)<\/body>/i)?.[1] || String(html ?? "");
+  return plainText(body)
+    .split(/\n+/)
+    .map((line) => aiClean(line))
+    .filter((line) => line.length >= 2);
+}
+
+function timesIn(value) {
+  const out = [];
+  for (const match of String(value ?? "").matchAll(/\b(\d{1,2})[:.](\d{2})\b/g)) {
+    out.push(`${Number(match[1])}:${match[2]}`);
+  }
+  for (const match of String(value ?? "").matchAll(/\b(\d{1,2})\s*[-–—]\s*(\d{1,2})\s*(?:uhr|h)\b/gi)) {
+    out.push(`${Number(match[1])}:00`, `${Number(match[2])}:00`);
+  }
+  return out;
+}
+
+function isHoursLine(line) {
+  if (line.length > 140) return false;
+  const days = /\b(mo|di|mi|do|fr|sa|so|mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun|monday|tuesday|wednesday|thursday|friday|saturday|sunday|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)\b/i.test(line);
+  const times = timesIn(line).length > 0;
+  if (days && times) return true;
+  return times && /täglich|taeglich|daily|geöffnet|geoeffnet|opening hours|öffnungszeiten|hours/i.test(line);
+}
+
+function isPriceLine(line) {
+  if (line.length > 140) return false;
+  return /(?:€|eur\b|chf\b|\$|£)\s*\d|\d[\d.,]*\s*(?:€|eur\b|chf\b|\$|£)/i.test(line);
+}
+
+function isAddressLine(line) {
+  if (line.length > 160) return false;
+  if (/\b[\p{Lu}][\p{L}.\-']+(?:straße|strasse|str\.|weg|gasse|platz|allee|ring|ufer|hof)\s*\d+[a-z]?\b/iu.test(line)) return true;
+  if (/\b\d{4,5}\s+[\p{Lu}][\p{L}.\-']+(?:\s+[\p{Lu}][\p{L}.\-']+)?/u.test(line) && !isPriceLine(line)) return true;
+  return false;
+}
+
+function imageIsLogo(attrs, insideHeader) {
+  const hay = `${attrs.class || ""} ${attrs.id || ""} ${attrs.alt || ""} ${attrs.src || ""} ${attrs.title || ""}`;
+  if (/logo|logotype|wordmark|brand-?mark|marke|wappen/i.test(hay)) return true;
+  return insideHeader && /logo|brand|mark/i.test(hay);
+}
+
+/**
+ * Step one: read the page as it is today.
+ * @returns {object} every fact, capped at 120 KB of text and 12 images.
+ */
+export function extractFacts(html, url = "", finalUrl = "") {
+  const source = String(html ?? "");
+  const base = finalUrl || url || "";
+  const page = extractPage(source, url, base);
+  const lines = textLines(source);
+  const fullText = lines.join("\n");
+  const tooMuchText = fullText.length > MAX_FACT_TEXT_CHARS;
+  const text = tooMuchText ? fullText.slice(0, MAX_FACT_TEXT_CHARS) : fullText;
+  const keptLines = text.split("\n");
+
+  const headings = [];
+  const headingSeen = new Set();
+  for (const match of source.matchAll(/<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>/gi)) {
+    const textValue = aiClean(stripTags(match[2]).replace(/<[^>]+>/g, " "));
+    const key = textValue.toLowerCase();
+    if (textValue.length < 2 || headingSeen.has(key)) continue;
+    headingSeen.add(key);
+    headings.push({ level: Number(match[1]), text: textValue });
+  }
+
+  const hours = [];
+  const prices = [];
+  const addresses = [];
+  const paragraphs = [];
+  const seenLine = new Set();
+  for (const line of keptLines) {
+    const key = line.toLowerCase();
+    if (seenLine.has(key)) continue;
+    seenLine.add(key);
+    if (isHoursLine(line)) {
+      if (hours.length < 24) hours.push(line);
+    } else if (isPriceLine(line)) {
+      if (prices.length < 40) prices.push(line);
+    } else if (isAddressLine(line)) {
+      if (addresses.length < 6) addresses.push(line);
+    } else if (line.length >= 25 && !/^(skip|menu|home|start|login|logout|cookie)/i.test(line)) {
+      if (paragraphs.length < 60) paragraphs.push(line.slice(0, 900));
+    }
+  }
+
+  const phones = [];
+  const phoneSeen = new Set();
+  for (const match of source.matchAll(/href\s*=\s*["']tel:([^"']+)["']/gi)) {
+    const value = aiClean(match[1]);
+    const key = digitsOf(value);
+    if (key.length < 6 || phoneSeen.has(key)) continue;
+    phoneSeen.add(key);
+    phones.push(value);
+  }
+  for (const line of keptLines) {
+    for (const match of line.matchAll(/(?:\+|00)?\d[\d\s()./-]{5,}\d/g)) {
+      const value = aiClean(match[0]);
+      const key = digitsOf(value);
+      if (key.length < 7 || key.length > 18 || phoneSeen.has(key)) continue;
+      if (/^\d{4,5}\s/.test(line) && isAddressLine(line)) continue;
+      phoneSeen.add(key);
+      phones.push(value);
+    }
+  }
+
+  const emails = [];
+  const emailSeen = new Set();
+  for (const match of source.matchAll(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi)) {
+    const value = match[0].toLowerCase();
+    if (emailSeen.has(value)) continue;
+    emailSeen.add(value);
+    emails.push(value);
+  }
+
+  const menu = [];
+  const menuSeen = new Set();
+  for (const scope of source.match(/<nav\b[\s\S]*?<\/nav>/gi) || []) {
+    for (const match of scope.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/gi)) {
+      const label = aiClean(stripTags(match[1]).replace(/<[^>]+>/g, " "));
+      if (label.length < 2 || label.length > 60 || menuSeen.has(label.toLowerCase())) continue;
+      menuSeen.add(label.toLowerCase());
+      menu.push(label);
+      if (menu.length >= 16) break;
+    }
+    if (menu.length >= 16) break;
+  }
+
+  const images = [];
+  const imageSeen = new Set();
+  let imagesFound = 0;
+  const headerHtml = source.match(/<header\b[\s\S]*?<\/header>/i)?.[0] || "";
+  for (const match of source.matchAll(/<img\b[^>]*>/gi)) {
+    const attrs = parseAttributes(match[0]);
+    if (!attrs.src || String(attrs.src).toLowerCase().startsWith("data:")) continue;
+    if (String(attrs.width) === "1" || String(attrs.height) === "1") continue;
+    const src = aiUrl(attrs.src, base);
+    if (!src || imageSeen.has(src)) continue;
+    imageSeen.add(src);
+    imagesFound += 1;
+    if (images.length >= MAX_FACT_IMAGES) continue;
+    const width = Math.round(Number(String(attrs.width || "").replace(/[^\d.]/g, "")) || 0);
+    const height = Math.round(Number(String(attrs.height || "").replace(/[^\d.]/g, "")) || 0);
+    images.push({
+      src,
+      alt: "alt" in attrs ? aiClean(attrs.alt) : "",
+      width,
+      height,
+      className: aiClean(attrs.class),
+      logo: imageIsLogo(attrs, headerHtml.includes(match[0])),
+    });
+  }
+
+  let logo = images.find((image) => image.logo && image.width && image.height) || images.find((image) => image.logo) || null;
+  if (!logo && headerHtml) {
+    const first = images[0];
+    if (first && headerHtml.includes(first.src.split("/").pop() || "")) logo = { ...first, logo: true };
+  }
+  if (logo) {
+    const index = images.findIndex((image) => image.src === logo.src);
+    if (index !== -1) images[index] = { ...images[index], logo: true };
+  }
+
+  const noteParts = [];
+  if (tooMuchText) {
+    noteParts.push(`This page has more than ${Math.round(MAX_FACT_TEXT_CHARS / 1000)} KB of text, so Uplift read the first part.`);
+  }
+  if (imagesFound > MAX_FACT_IMAGES) {
+    noteParts.push(`This page has ${imagesFound} pictures, so Uplift kept the first ${MAX_FACT_IMAGES}.`);
+  }
+
+  const features = detectFeatures(source, base);
+  const facts = {
+    lang: page.lang,
+    host: page.host || aiHost(base),
+    title: page.title,
+    description: page.description,
+    siteName: page.siteName,
+    headings,
+    paragraphs,
+    menu,
+    hours,
+    prices,
+    addresses,
+    phones: phones.slice(0, 4),
+    emails: emails.slice(0, 4),
+    images,
+    imagesFound,
+    logo,
+    links: page.links,
+    fields: page.fields,
+    form: page.form,
+    media: page.media || [],
+    embeds: page.embeds || [],
+    features,
+    savedAnswers: page.savedAnswers || null,
+    textChars: fullText.length,
+    tooBig: tooMuchText || imagesFound > MAX_FACT_IMAGES,
+    note: noteParts.join(" "),
+  };
+
+  const checks = [];
+  headings.forEach((heading) => checks.push({ kind: "heading", value: heading.text, label: `heading "${heading.text}"` }));
+  prices.forEach((price) => checks.push({ kind: "price", value: price, label: `price "${price}"` }));
+  hours.forEach((hour) => checks.push({ kind: "hours", value: hour, label: `hours "${hour}"` }));
+  phones.slice(0, 4).forEach((phone) => checks.push({ kind: "phone", value: phone, label: `phone "${phone}"` }));
+  emails.slice(0, 4).forEach((email) => checks.push({ kind: "email", value: email, label: `mail "${email}"` }));
+  addresses.slice(0, 6).forEach((address) => checks.push({ kind: "address", value: address, label: `address "${address}"` }));
+  facts.checks = checks;
+  return facts;
+}
+
+function matchHeading(item, pageCompact) {
+  const key = compact(item.value);
+  if (!key) return true;
+  return pageCompact.includes(key);
+}
+
+function matchPrice(item, pageCompact, pageDigits) {
+  const value = item.value;
+  const digits = digitsOf(value).replace(/^0+/, "");
+  if (digits && !pageDigits.includes(digits)) return false;
+  const currency = /€|\$|£/.test(value) ? (value.match(/€|\$|£/g) || []).join("") : "";
+  if (currency) {
+    if (currency === "€" && !pageCompact.includes("€")) return false;
+    if (currency === "$" && !pageCompact.includes("$")) return false;
+    if (currency === "£" && !pageCompact.includes("£")) return false;
+  }
+  if (/chf|eur\b/i.test(value) && !/chf|€/.test(pageCompact)) return false;
+  return true;
+}
+
+function matchHours(item, pageTextLower, pageTimes) {
+  const times = timesIn(item.value);
+  if (!times.length) return compact(pageTextLower).includes(compact(item.value));
+  for (const time of times) {
+    if (!pageTimes.has(time)) return false;
+  }
+  const lower = item.value.toLowerCase();
+  for (const [key, words] of Object.entries(DAY_WORDS)) {
+    const used = words.some((word) => new RegExp(`\\b${word}\\b`, "i").test(lower));
+    if (!used) continue;
+    const present = words.some((word) => new RegExp(`\\b${word}\\b`, "i").test(pageTextLower));
+    if (!present) return false;
+  }
+  return true;
+}
+
+/** Step two, proof: every fact from step one must still be on the new page. */
+export function keepCheck(facts, html) {
+  const source = String(html ?? "");
+  const pageText = plainText(source);
+  const pageTextLower = pageText.toLowerCase();
+  const pageCompact = compact(pageText);
+  const pageDigits = digitsOf(pageText);
+  const pageTimes = new Set(timesIn(pageText));
+  const missing = [];
+  let kept = 0;
+  for (const item of facts.checks || []) {
+    let ok = false;
+    if (item.kind === "heading") ok = matchHeading(item, pageCompact);
+    else if (item.kind === "price") ok = matchPrice(item, pageCompact, pageDigits);
+    else if (item.kind === "hours") ok = matchHours(item, pageTextLower, pageTimes);
+    else if (item.kind === "phone") {
+      const digits = digitsOf(item.value);
+      const tail = digits.slice(-7);
+      ok = digits.length > 0 && (pageDigits.includes(digits) || (tail.length >= 7 && pageDigits.includes(tail)));
+    } else if (item.kind === "email") ok = source.toLowerCase().includes(String(item.value).toLowerCase());
+    else if (item.kind === "address") ok = pageCompact.includes(compact(item.value));
+    if (ok) kept += 1;
+    else missing.push(item);
+  }
+  let imagesKept = 0;
+  const imageMissing = [];
+  for (const image of facts.images || []) {
+    if (source.includes(image.src)) imagesKept += 1;
+    else imageMissing.push({ kind: "image", value: image.src, label: `picture "${image.src}"` });
+  }
+  const total = (facts.checks || []).length;
+  return {
+    total,
+    kept,
+    missing,
+    imagesTotal: (facts.images || []).length,
+    imagesKept,
+    imagesMissing: imageMissing,
+    keptText: `${kept} of ${total} kept`,
+  };
+}
+
+function aiTitle(value, facts) {
+  let title = aiClean(value);
+  if (!title) title = aiClean(facts.title || facts.headings[0]?.text || facts.siteName || facts.host);
+  if (!title) title = "Website";
+  if (title.length < 15 && facts.siteName && !title.toLowerCase().includes(facts.siteName.toLowerCase())) title = `${title} — ${facts.siteName}`;
+  if (title.length < 15 && facts.host) title = `${title} — ${facts.host}`;
+  if (title.length < 15) title = `${title} — website`;
+  if (title.length > 60) {
+    const cut = title.slice(0, 60);
+    const space = cut.lastIndexOf(" ");
+    title = (space > 30 ? cut.slice(0, space) : cut).replace(/[\s,;:.\-–—]+$/, "");
+  }
+  return title;
+}
+
+function aiDescription(value, facts) {
+  let text = aiClean(value);
+  if (!text) text = aiClean(facts.description || facts.paragraphs[0] || facts.headings[0]?.text || "");
+  if (text.length < 50) text = aiClean(`${text} ${facts.siteName || facts.host}.`);
+  if (text.length < 50) text = aiClean(`${text} Information, opening hours and contact for ${facts.siteName || facts.host}.`);
+  if (text.length > 160) {
+    const cut = text.slice(0, 157);
+    const space = cut.lastIndexOf(" ");
+    text = `${(space > 90 ? cut.slice(0, space) : cut).replace(/[\s,;:.\-–—]+$/, "")}…`;
+  }
+  return text;
+}
+
+function factImageFor(src, facts) {
+  const image = (facts.images || []).find((item) => item.src === src);
+  if (image) return image;
+  if (facts.logo && facts.logo.src === src) return facts.logo;
+  return null;
+}
+
+function stripDangerous(html) {
+  return String(html ?? "")
+    .replace(/<script\b[\s\S]*?<\/script>/gi, "")
+    .replace(/<noscript\b[\s\S]*?<\/noscript>/gi, "")
+    .replace(/<iframe\b[\s\S]*?<\/iframe>/gi, "")
+    .replace(/<(object|embed|applet|frame|frameset)\b[\s\S]*?<\/\1>/gi, "")
+    .replace(/<(script|iframe|object|embed|applet|base)\b[^>]*>/gi, "")
+    .replace(/<link\b[^>]*>/gi, "")
+    .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+    .replace(/((?:href|src|action)\s*=\s*)(["'])\s*javascript:[^"']*\2/gi, '$1"#"')
+    .replace(/<meta\b[^>]*http-equiv\s*=\s*["']?refresh[^>]*>/gi, "");
+}
+
+function stripExternalCss(css, facts) {
+  const allowed = new Set((facts.images || []).map((image) => image.src));
+  if (facts.logo) allowed.add(facts.logo.src);
+  return String(css ?? "")
+    .replace(/@import[^;]+;/gi, "")
+    .replace(/url\(\s*(["']?)(https?:\/\/[^)"']+)\1\s*\)/gi, (match, _quote, src) => (allowed.has(src) ? match : "none"))
+    .replace(/(^|[;{\s])(?:min-)?width\s*:\s*(\d{3,})px/gi, (match, lead, size) => (Number(size) > 360 ? `${lead}max-width:100%` : match));
+}
+
+const SAFETY_CSS = "img,svg,video{max-width:100%;height:auto}html,body{overflow-x:clip}body{overflow-wrap:break-word}table{width:100%;max-width:100%;border-collapse:collapse}td,th{overflow-wrap:anywhere}input,select,textarea,button{max-width:100%}";
+
+function rebuildImageTag(tag, facts) {
+  const attrs = parseAttributes(tag);
+  const src = String(attrs.src || "").trim();
+  const image = factImageFor(src, facts);
+  if (!image) return "";
+  const isLogo = Boolean(image.logo);
+  const alt = aiClean(attrs.alt || image.alt || (isLogo ? `${facts.siteName || facts.host} logo` : ""));
+  const style = String(attrs.style || "")
+    .split(";")
+    .map((part) => part.trim())
+    .filter((part) => part && !/^(object-fit|width|height|max-width|max-height|aspect-ratio)\s*:/i.test(part))
+    .join(";");
+  const parts = [`<img src="${escapeHtml(image.src)}"`];
+  if (attrs.class) parts.push(` class="${escapeHtml(attrs.class)}"`);
+  if (attrs.id) parts.push(` id="${escapeHtml(attrs.id)}"`);
+  parts.push(` alt="${escapeHtml(alt)}"`);
+  if (image.width) parts.push(` width="${image.width}"`);
+  if (image.height) parts.push(` height="${image.height}"`);
+  if (isLogo) parts.push(" data-logo");
+  if (style) parts.push(` style="${escapeHtml(style)}"`);
+  parts.push(' decoding="async">');
+  return parts.join("");
+}
+
+function fixHeadings(html) {
+  let first = true;
+  let previous = 0;
+  return html.replace(/<h([1-6])\b([^>]*)>([\s\S]*?)<\/h\1>/gi, (match, levelRaw, attrs, inner) => {
+    let level = Number(levelRaw);
+    if (first) {
+      level = 1;
+      first = false;
+    } else if (level > previous + 1) {
+      level = Math.min(6, previous + 1);
+    }
+    if (level < 1) level = 1;
+    previous = level;
+    return `<h${level}${attrs}>${inner}</h${level}>`;
+  });
+}
+
+function fixLabels(html) {
+  let counter = 0;
+  const labels = html.match(/<label\b[^>]*>[\s\S]*?<\/label>/gi) || [];
+  return html.replace(/<(input|select|textarea)\b([^>]*)>/gi, (match, tag, attrsRaw) => {
+    const attrs = parseAttributes(match);
+    const type = (attrs.type || "text").toLowerCase();
+    if (["hidden", "submit", "button", "reset", "image"].includes(type)) return match;
+    if (attrs["aria-label"] || attrs["aria-labelledby"] || attrs.title) return match;
+    if (labels.some((label) => label.includes(match))) return match;
+    if (attrs.id && new RegExp(`<label[^>]*\\bfor\\s*=\\s*["']${attrs.id}["']`, "i").test(html)) return match;
+    counter += 1;
+    const label = aiClean(attrs.placeholder || attrs.name || (attrs.id ? attrs.id.replace(/[-_]+/g, " ") : "") || (tag === "textarea" ? "Message" : "Field"));
+    return `<${tag}${attrsRaw} aria-label="${escapeHtml(label || `Field ${counter}`)}">`;
+  });
+}
+
+/**
+ * Make a model page safe and complete without changing its design.
+ * This is the part that must never fail, whatever the model sends.
+ */
+export function sanitizeAiPage(raw, facts, options = {}) {
+  const brand = options.brand || null;
+  let html = String(raw ?? "")
+    .replace(/```(?:html)?/gi, "")
+    .replace(/```/g, "")
+    .trim();
+  const start = html.search(/<!doctype|<html/i);
+  if (start > 0) html = html.slice(start);
+  const end = html.toLowerCase().lastIndexOf("</html>");
+  if (end !== -1) html = html.slice(0, end + 7);
+  if (!html) return "";
+
+  html = stripDangerous(html);
+
+  // CSS: keep the model's own design, remove outside loads and unsafe widths.
+  const styles = [];
+  html = html.replace(/<style\b[^>]*>([\s\S]*?)<\/style>/gi, (match, css) => {
+    styles.push(stripExternalCss(css, facts));
+    return "";
+  });
+  html = html.replace(/\sstyle\s*=\s*"([^"]*)"/gi, (match, css) => ` style="${escapeHtml(stripExternalCss(css, facts))}"`);
+
+  // Images: only the customer's own pictures, full frame, right size.
+  html = html.replace(/<img\b[^>]*>/gi, (tag) => rebuildImageTag(tag, facts));
+
+  // One document, one language, one head.
+  const lang = /^[a-z]{2}(-[a-z]{2,8})?$/i.test(String(facts.lang || "")) ? facts.lang : "en";
+  if (!/<html\b/i.test(html)) html = `<!doctype html><html lang="${escapeHtml(lang)}"><head></head><body>${html}</body></html>`;
+  html = html.replace(/<html\b([^>]*)>/i, (match, attrs) => {
+    const cleaned = String(attrs || "").replace(/\blang\s*=\s*("[^"]*"|'[^']*')/i, "");
+    return `<html${cleaned} lang="${escapeHtml(lang)}">`;
+  });
+  if (!/<head\b/i.test(html)) html = html.replace(/<html([^>]*)>/i, `<html$1><head></head>`);
+  if (!/<body\b/i.test(html)) html = html.replace(/<\/html>/i, "<body></body></html>");
+
+  // Title and description, written from the customer's own words.
+  const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+  const title = aiTitle(titleMatch ? aiClean(titleMatch[1]) : "", facts);
+  if (titleMatch) html = html.replace(titleMatch[0], `<title>${escapeHtml(title)}</title>`);
+  else html = html.replace(/<head([^>]*)>/i, `<head$1><title>${escapeHtml(title)}</title>`);
+
+  const descriptionMatch = html.match(/<meta\b[^>]*name\s*=\s*["']description["'][^>]*>/i);
+  const description = aiDescription(descriptionMatch ? parseAttributes(descriptionMatch[0]).content : "", facts);
+  if (descriptionMatch) html = html.replace(descriptionMatch[0], `<meta name="description" content="${escapeHtml(description)}">`);
+  else html = html.replace(/<head([^>]*)>/i, `<head$1><meta name="description" content="${escapeHtml(description)}">`);
+
+  if (!/<meta\b[^>]*charset/i.test(html)) html = html.replace(/<head([^>]*)>/i, `<head$1><meta charset="utf-8">`);
+  if (!/<meta\b[^>]*name\s*=\s*["']viewport["']/i.test(html)) {
+    html = html.replace(/<head([^>]*)>/i, `<head$1><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`);
+  }
+  html = html.replace(/<head([^>]*)>/i, `<head$1><meta name="generator" content="Uplift ${escapeHtml(AI_VERSION)}">`);
+  html = html.replace(/<head([^>]*)>/i, `<head$1><meta name="color-scheme" content="dark light">`);
+
+  // Structure: one h1, headings in order, labels, and at least one link.
+  html = fixHeadings(html);
+  html = fixLabels(html);
+  if (!/<a\b[^>]*\bhref\s*=/i.test(html) && facts.links && facts.links.length) {
+    const links = facts.links.slice(0, 5).map((link) => `<li><a href="${escapeHtml(link.href)}">${escapeHtml(link.text)}</a></li>`).join("");
+    html = html.replace(/<\/body>/i, `<nav aria-label="Links"><ul>${links}</ul></nav></body>`);
+  }
+
+  // Forms may only go where the original form went.
+  html = html.replace(/<form\b[^>]*>/gi, (tag) => {
+    const attrs = parseAttributes(tag);
+    const action = facts.form?.action || "";
+    const method = facts.form?.method === "post" ? "post" : "get";
+    if (!action) return `<form${attrs.class ? ` class="${escapeHtml(attrs.class)}"` : ""} method="${method}">`;
+    return `<form action="${escapeHtml(action)}" method="${method}"${attrs.class ? ` class="${escapeHtml(attrs.class)}"` : ""}>`;
+  });
+
+  // No invented sections: keep the customer's own words. The model only writes.
+  const safeCss = [`${SAFETY_CSS}`, ...styles].join("\n");
+  const cssBlock = `<style>${safeCss}</style>`;
+  if (/<\/head>/i.test(html)) html = html.replace(/<\/head>/i, `${cssBlock}</head>`);
+  else html = `${cssBlock}${html}`;
+
+  // Tidy the size without touching the words.
+  html = html.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n");
+  return html.trim();
+}
+
+/** True when the page could scroll sideways on a 390 px phone. */
+export function hasOverflowRisk(html) {
+  const source = String(html ?? "");
+  const styles = [...source.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((match) => match[1]);
+  const inline = [...source.matchAll(/\sstyle\s*=\s*"([^"]*)"/gi)].map((match) => match[1]);
+  const outsideMedia = styles.map((css) => {
+    let depth = 0;
+    let out = "";
+    for (let index = 0; index < css.length; index += 1) {
+      if (css.startsWith("@media", index)) {
+        const open = css.indexOf("{", index);
+        if (open === -1) break;
+        depth += 1;
+        index = open;
+        out += " ";
+        continue;
+      }
+      if (css[index] === "{" && depth > 0) depth += 1;
+      else if (css[index] === "}" && depth > 0) depth -= 1;
+      else if (depth === 0) out += css[index];
+    }
+    return out;
+  });
+  for (const css of [...outsideMedia, ...inline]) {
+    for (const match of css.matchAll(/(?:^|[;{\s])width\s*:\s*(\d{3,})px/gi)) {
+      if (Number(match[1]) > 360) return true;
+    }
+    for (const match of css.matchAll(/(?:^|[;{\s])min-width\s*:\s*(\d{3,})px/gi)) {
+      if (Number(match[1]) > 300) return true;
+    }
+  }
+  if (/<table\b/i.test(source) && !/<style[^>]*>[^<]*table\s*\{[^}]*max-width\s*:\s*100%/i.test(source)) return true;
+  return false;
+}
+
+function factsForPrompt(facts) {
+  return {
+    language: facts.lang,
+    title: facts.title,
+    headings: facts.headings,
+    paragraphs: facts.paragraphs,
+    menu: facts.menu,
+    hours: facts.hours,
+    prices: facts.prices,
+    phones: facts.phones,
+    emails: facts.emails,
+    addresses: facts.addresses,
+    images: facts.images.map(({ src, alt, width, height }) => ({ src, alt, width, height })),
+    logo: facts.logo ? { src: facts.logo.src, alt: facts.logo.alt, width: facts.logo.width, height: facts.logo.height } : null,
+    links: facts.links.map(({ href, text }) => ({ href, text })),
+    form: facts.form,
+    fields: facts.fields.map((field) => ({ label: field.label, type: field.type })),
+    features: (facts.features || []).map((feature) => feature.kind),
+    media: facts.media || [],
+    embeds: facts.embeds || [],
+  };
+}
+
+/** The write prompt: facts in, one complete page out. */
+export function buildWritePrompt(facts, options = {}) {
+  const style = STYLE_SEEDS[options.style] || STYLE_SEEDS.brand;
+  const brand = options.brand || {};
+  const identity = options.identity || null;
+  const answers = normalizeAnswers(options.answers, facts);
+  const featureList = (facts.features || []).map((feature) => feature.kind).join(", ") || "none";
+  const palette = identity
+    ? `background ${identity.bg}, text ${identity.ink}, accent ${identity.accent}, accent text ${identity.accentInk}, links ${identity.link}.`
+    : `page background ${brand.bg || "customer colour"}, surface ${brand.surface || "customer colour"}, ink ${brand.ink || "near black"}, accent ${brand.accent || "customer accent"}, accent text ${brand.accentText || brand.accent || "accent"}.`;
+  const type = identity
+    ? `Body font ${identity.fonts.body.stack}. Heading font ${identity.fonts.heading.stack}.`
+    : "";
+  return [
+    "You are a senior web designer who writes production HTML and CSS for small business pages.",
+    "Rewrite the page described by FACTS as one complete, self-contained HTML document.",
+    "",
+    "HARD RULES — a violation makes the whole page unusable:",
+    "1. Keep every fact exactly. Every heading text, every price, every opening-hours line, every phone number, every email address, every postal address and every image URL in FACTS must appear on the new page. Do not change a number, a name, a time or a link.",
+    "2. Write in the page's own language. Never translate. You may rewrite marketing sentences, but keep the same meaning and do not add claims, offers, testimonials, awards or people who are not in FACTS.",
+    "3. Use only the image URLs in FACTS. Show each picture in full frame: no cover-cropping, no stretching, no changing the aspect ratio. Give every img its width and height from FACTS when they are known. The logo keeps its own size.",
+    "4. No <script>, no <iframe>, no external CSS, no web fonts, no trackers. One inline <style> block. The page must work with JavaScript off.",
+    "5. One <h1> with the strongest true headline. Then <h2> and <h3> in order, without skipping a level. Use real HTML5 landmarks: header, nav, main, section, footer.",
+    "6. Mobile first: the page must fit 390 px with no sideways scroll. Big type on the main action, generous spacing, readable contrast.",
+    "7. Keep all real links from FACTS (menu, phone, mail, contact). Use tel: and mailto: links for phone and mail.",
+    "8. Build a full page, never a quarter page: a hero that fills the first phone screen, at least six real sections, a questions section, a contact form and a footer. No empty column and no large blank area.",
+    `9. Keep every working part in FEATURES (${featureList}): menu, tabs, gallery, play control, list, settings, form, filters, search and external links. If a part cannot be rebuilt, say so in a comment; never drop it silently.`,
+    "10. If FACTS are thin, write the missing parts from the business type and mark them as a starting point. Never invent a price, a time, an address, a person, a review or an award.",
+    "11. Output raw HTML only. No markdown, no code fences, no explanation.",
+    "",
+    "DESIGN BRIEF — this must look like a designed business page, not a document:",
+    "- Write a full design system in one inline <style>: :root colour, space and radius tokens; a fluid type scale with clamp(); a responsive grid; cards; a clear primary button; a footer.",
+    "- Header: the brand name and a short nav built from FACTS, with a visible primary action (call, book, order or contact) from FACTS.",
+    "- Hero: the real <h1> at clamp(2.6rem, 9vw, 5.4rem), one short true intro line, and the primary action. It must fill the first screen on a 390 px phone.",
+    "- Sections: 3 to 6, each with a real heading from FACTS. Put prices, hours or a product list in cards, a grid or a real table when the facts group that way. Keep body text at 1rem to 1.125rem, line-height about 1.6.",
+    "- Space: use a scale (8, 16, 24, 40, 72) and a content width of about 1100 px with 20 to 40 px side padding. Nothing may exceed 100% width.",
+    "- Motion: at most one subtle CSS-only entrance or hover. Add a prefers-reduced-motion rule that turns it off. No JavaScript.",
+    "- Write at least 2.5 KB of CSS. Use the customer's own colours and logo. Do not copy the Uplift site.",
+    "",
+    DESIGN_SYSTEM_PROMPT,
+    "",
+    "THE OWNER'S ANSWERS — these win over the style seed:",
+    `- Colours: ${answers.colours === "new" ? "use a new palette with one accent, not the old colours" : "keep the owner's own colours"}.`,
+    `- Visuals: ${answers.visuals === "new" ? "do not use the old photos or logo; use CSS art and type instead" : "keep the owner's logo and photos"}.`,
+    `- Tone: ${answers.tone}.`,
+    `- Language: ${answers.lang}. Keep every fact exactly, even when the surrounding text is in this language.`,
+    answers.brief ? `- The owner describes the page like this: "${answers.brief}"` : "- The owner gave no extra description.",
+    "",
+    "THE CUSTOMER'S OWN BRAND — this wins over the style seed:",
+    `- Colours: ${palette}`,
+    type ? `- Type: ${type} Use these family names and the fallback stack. Do not load any font from the internet.` : "",
+    "- The logo is the customer's own file at its own size. Never redraw, crop or recolour it.",
+    "- The style seed decides layout, spacing and the type scale only. It never replaces their colours or fonts.",
+    "",
+    `STYLE SEED: ${style.name}. ${palette}`,
+    "Use this seed for layout, spacing and the type scale. Keep the customer's own colours, fonts and logo.",
+    "",
+    "FACTS (truth; change no value):",
+    JSON.stringify(factsForPrompt(facts)),
+  ].join("\n");
+}
+
+/** The repair prompt: only the missing blocks, in the page's own design. */
+export function buildRepairPrompt(facts, missing, after, pageHtml, options = {}) {
+  const list = missing.map((item) => " - " + item.label).join("\n");
+  const findings = (after?.findings || []).map((finding) => ` - ${finding.title}`).join("\n");
+  const excerpt = String(pageHtml || "").slice(0, 30_000);
+  return [
+    "You wrote an HTML page. It is missing facts from the original page. This is not allowed.",
+    "Return ONLY a JSON object, no markdown, of this exact shape:",
+    '{"html":"<section>...</section>"}',
+    "The html value is one or more blocks that add the missing facts. Use the same language, the same CSS classes and the same visual style as the page below. Add only what is missing. Do not repeat facts that are already there. Do not add new facts.",
+    "Missing facts:",
+    list || " - none",
+    findings ? "Also fix these checks:\n" + findings : "",
+    "",
+    `STYLE SEED: ${(STYLE_SEEDS[options.style] || STYLE_SEEDS.brand).name}.`,
+    "",
+    "The page you wrote:",
+    excerpt,
+  ].join("\n");
+}
+
+function extractJson(text) {
+  const body = String(text || "").replace(/```(?:json)?/gi, "").trim();
+  const start = body.indexOf("{");
+  const end = body.lastIndexOf("}");
+  if (start === -1 || end <= start) return null;
+  try {
+    return JSON.parse(body.slice(start, end + 1));
+  } catch {
+    return null;
+  }
+}
+
+function sanitizeFragment(raw, facts) {
+  let fragment = stripDangerous(String(raw ?? "").replace(/```(?:html)?/gi, "").replace(/```/g, ""));
+  const bodyMatch = fragment.match(/<body[^>]*>([\s\S]*)<\/body>/i);
+  if (bodyMatch) fragment = bodyMatch[1];
+  fragment = fragment.replace(/<head\b[\s\S]*?<\/head>/gi, "");
+  fragment = fragment.replace(/<html\b[^>]*>|<\/html>|<!doctype[^>]*>/gi, "");
+  fragment = fragment.replace(/<img\b[^>]*>/gi, (tag) => rebuildImageTag(tag, facts));
+  return fragment.trim();
+}
+
+/** Put the repair block into the page, before </main> or </body>. */
+export function applyRepair(pageHtml, raw, facts) {
+  const parsed = extractJson(raw);
+  const fragment = sanitizeFragment(parsed?.html || parsed?.fragment || "", facts);
+  if (!fragment) return "";
+  const page = String(pageHtml || "");
+  if (/<\/main>/i.test(page)) return page.replace(/<\/main>/i, `${fragment}</main>`);
+  if (/<\/body>/i.test(page)) return page.replace(/<\/body>/i, `${fragment}</body>`);
+  return `${page}${fragment}`;
+}
+
+function countSections(html) {
+  return (String(html).match(/<section\b/gi) || []).length || (String(html).match(/<h2\b/gi) || []).length;
+}
+
+/** The visible, plain list of what really changed. */
+export function buildAiChanges(facts, newHtml, before, after) {
+  const changes = [];
+  const source = String(newHtml);
+  const beforeSections = Math.max(1, (facts.headings || []).filter((heading) => heading.level <= 2).length);
+  const afterSections = countSections(source);
+  const css = [...source.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((match) => match[1]).join(" ");
+  const bigHeadline = /h1\s*\{[^}]*font-size\s*:\s*(?:clamp\([^)]*(?:[3-9](?:\.\d+)?rem|[4-9]\dpx)|[3-9](?:\.\d+)?rem|[5-9]\dpx)/i.test(css);
+  if (bigHeadline) {
+    changes.push({ id: "headline", what: "A bigger headline", why: "The first thing people see now says what you offer, in one look." });
+  }
+  if (afterSections !== beforeSections) {
+    changes.push({
+      id: "sections",
+      what: `${numberWord(afterSections)} sections instead of ${numberWord(beforeSections)}`,
+      why: "Fewer, clearer blocks are easier to scan on a phone.",
+    });
+  }
+  const hoursInTable = facts.hours.length > 0 && /<(table|dl)\b/i.test(source) && timesIn(source).length > 0;
+  if (hoursInTable) {
+    changes.push({ id: "hours", what: "Your opening hours in a table", why: "People see the day and the time in one line, without reading a paragraph." });
+  }
+  if (facts.prices.length > 0 && /<(ul|ol|table)\b/i.test(source)) {
+    changes.push({ id: "prices", what: "Your prices as a clear list", why: "Each price stands alone, so nobody has to hunt for it." });
+  }
+  if ((facts.phones.length || facts.emails.length) && /href\s*=\s*["'](?:tel|mailto):/i.test(source)) {
+    changes.push({ id: "contact", what: "Phone and email as tap buttons", why: "On a phone, one tap starts the call or the mail." });
+  }
+  if (facts.images.length) {
+    changes.push({ id: "images", what: `All ${facts.images.length} ${facts.images.length === 1 ? "picture" : "pictures"} kept in full frame`, why: "No face is cropped and no photo is stretched. The logo keeps its own size." });
+  }
+  changes.push({ id: "mobile", what: "One page that fits a phone", why: "No sideways scroll at 390 px, and the page works with JavaScript off." });
+  changes.push({ id: "keptfacts", what: `Your words, ${facts.checks.length} facts and ${facts.images.length} pictures kept`, why: "Uplift changes the design. It never changes your prices, hours, names or contact details." });
+  return changes.slice(0, 7);
+}
+
+function speedEstimate(bytes) {
+  // Slow 3G, Lighthouse profile: 400 kbps down, 400 ms round trip.
+  return 400 + Math.round((Number(bytes) || 0) / 50);
+}
+
+function qualityOf(html, after) {
+  const bytes = new TextEncoder().encode(String(html)).length;
+  const loadMs = speedEstimate(bytes);
+  return {
+    score: Number(after?.score) || 0,
+    javascriptOff: !after?.metrics?.javaScriptRequired,
+    fitsPhone: !hasOverflowRisk(html),
+    bytes,
+    loadMs,
+    fast: loadMs <= 1200,
+  };
+}
+
+function needsWork(check, after, html) {
+  const bytes = new TextEncoder().encode(String(html)).length;
+  return (
+    (check.missing || []).length > 0 ||
+    (check.imagesMissing || []).length > 0 ||
+    Number(after?.score) < 100 ||
+    hasOverflowRisk(html) ||
+    bytes > MAX_AI_PAGE_BYTES
+  );
+}
+
+function emptyCheck(facts) {
+  return {
+    total: (facts.checks || []).length,
+    kept: 0,
+    missing: (facts.checks || []).slice(),
+    imagesTotal: (facts.images || []).length,
+    imagesKept: 0,
+    imagesMissing: (facts.images || []).map((image) => ({ kind: "image", value: image.src, label: image.src })),
+    keptText: `0 of ${(facts.checks || []).length} kept`,
+  };
+}
+
+/**
+ * The whole upgrade: read, write, prove, repair, fall back.
+ * @param {{html: string, url?: string, finalUrl?: string, style?: string,
+ *   callModel?: (prompt: string, meta: {kind: string, attempt: number}) => Promise<string>,
+ *   version?: string}} input
+ */
+export async function upgradeWithAi({ html, url = "", finalUrl = "", style = "brand", callModel, version = AI_VERSION, answers = null, engineDetail = "" }) {
+  const source = String(html ?? "");
+  const base = finalUrl || url || "";
+  const facts = extractFacts(source, url, base);
+  const page = extractPage(source, url, base);
+  const merged = normalizeAnswers({ ...(facts.savedAnswers || {}), ...(answers || {}) }, page);
+  const ownerBrand = extractBrand(source, page);
+  const brand = merged.colours === "new"
+    ? { ...newBrand(page), logo: merged.visuals === "new" ? null : ownerBrand.logo }
+    : ownerBrand;
+  const identity = extractIdentity(source, facts, base, brand);
+  const beforeFeatures = facts.features || detectFeatures(source, base);
+  const featureReport = (htmlValue) => {
+    const after = detectFeatures(htmlValue, base);
+    return { before: beforeFeatures, after, ...verifyFeatures(beforeFeatures, htmlValue) };
+  };
+  let aiSections = [];
+  let sectionDrop = [];
+  let modelError = "";
+  let sectionsFailed = typeof callModel !== "function";
+  if (typeof callModel === "function") {
+    let timer = 0;
+    try {
+      const answer = await Promise.race([
+        callModel(buildSectionsPrompt(facts, { style, answers: merged }), { kind: "sections", attempt: 1 }),
+        new Promise((_, reject) => {
+          timer = setTimeout(() => reject(new Error("sections timeout")), SECTION_TIMEOUT_MS);
+        }),
+      ]);
+      const checked = validateSections(answer, { facts, lang: facts.lang });
+      aiSections = checked.sections;
+      sectionDrop = checked.dropped;
+    } catch (error) {
+      sectionsFailed = true;
+      modelError = String(error?.message || error).slice(0, 300);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  let widgetKinds = [];
+  const finish = (value) => {
+    if (!value) return value;
+    const withBrand = applyIdentity(value, identity);
+    if (!widgetKinds.length) widgetKinds = pickWidgets(facts, withBrand).kinds;
+    return addLife(addWidgets(withBrand, facts), identity);
+  };
+  const before = analyzeHtml(source, { url: url || base, finalUrl: base });
+  const started = Date.now();
+  let calls = 0;
+  let repairs = 0;
+  let pageHtml = "";
+  let check = emptyCheck(facts);
+  let after = { score: 0, findings: [], metrics: {} };
+
+  if (typeof callModel === "function") {
+    try {
+      calls += 1;
+      const written = await callModel(buildWritePrompt(facts, { style, brand, identity, answers: merged }), { kind: "write", attempt: 1 });
+      pageHtml = finish(sanitizeAiPage(written, facts, { brand }));
+      if (pageHtml) {
+        check = keepCheck(facts, pageHtml);
+        after = analyzeHtml(pageHtml, { url: url || base, finalUrl: base });
+      } else {
+        modelError = "model returned no usable HTML";
+      }
+    } catch (error) {
+      pageHtml = "";
+      modelError = String(error?.message || error).slice(0, 300);
+    }
+
+    while (pageHtml && repairs < MAX_MODEL_REPAIRS && needsWork(check, after, pageHtml)) {
+      repairs += 1;
+      try {
+        calls += 1;
+        const promptPage = pageHtml.replace(/<script\b[^>]*data-uplift-life[^>]*>[\s\S]*?<\/script>/gi, "");
+        const answer = await callModel(buildRepairPrompt(facts, check.missing, after, promptPage, { style }), {
+          kind: "repair",
+          attempt: repairs,
+        });
+        const repaired = finish(applyRepair(pageHtml, answer, facts));
+        if (!repaired || repaired === pageHtml) break;
+        const nextCheck = keepCheck(facts, repaired);
+        const nextAfter = analyzeHtml(repaired, { url: url || base, finalUrl: base });
+        // A repair may never lose a fact or a check point.
+        if (nextCheck.kept < check.kept || nextAfter.score < after.score) break;
+        pageHtml = repaired;
+        check = nextCheck;
+        after = nextAfter;
+      } catch (error) {
+        modelError = String(error?.message || error).slice(0, 300);
+        break;
+      }
+    }
+  }
+
+  if (pageHtml && aiSections.length) {
+    pageHtml = applySections(pageHtml, aiSections, facts);
+    check = keepCheck(facts, pageHtml);
+    after = analyzeHtml(pageHtml, { url: url || base, finalUrl: base });
+  }
+  const ok = Boolean(pageHtml) && !needsWork(check, after, pageHtml);
+  const noteSections = sectionsNote(aiSections, sectionsFailed);
+  if (ok) {
+    return {
+      mode: "ai",
+      engine: "model",
+      engineDetail: engineDetail || "Gemini",
+      html: pageHtml,
+      changes: [...sectionChanges(aiSections), ...buildAiChanges(facts, pageHtml, before, after)],
+      kept: check,
+      imagesKept: check.imagesKept,
+      scoreBefore: before.score,
+      scoreAfter: after.score,
+      before,
+      after,
+      brand,
+      identity: identityReport(identity),
+      widgets: widgetKinds,
+      facts,
+      answers: merged,
+      features: featureReport(pageHtml),
+      sections: aiSections,
+      sectionsDropped: sectionDrop,
+      note: [noteSections, facts.note || ""].filter(Boolean).join(" "),
+      caps: {
+        textChars: facts.textChars,
+        textLimit: MAX_FACT_TEXT_CHARS,
+        images: facts.images.length,
+        imageLimit: MAX_FACT_IMAGES,
+        imagesFound: facts.imagesFound,
+        tooBig: facts.tooBig,
+      },
+      quality: qualityOf(pageHtml, after),
+      repairs,
+      calls,
+      modelError,
+      ms: Date.now() - started,
+    };
+  }
+
+  // Fallback: the safe template page Uplift already ships. The original stays.
+  const report = buildUpgradeReport({ html: source, url, finalUrl: base, engine: "rules", version, answers: merged });
+  if (aiSections.length) {
+    report.html = applySections(report.html, aiSections, facts);
+    report.after = analyzeHtml(report.html, { url: url || base, finalUrl: base });
+    report.scoreAfter = report.after.score;
+  }
+  const fallbackCheck = keepCheck(facts, report.html);
+  const lost = (check.missing || []).length;
+  return {
+    mode: "rules",
+    engine: "rules",
+    engineDetail: "rules",
+    html: report.html,
+    changes: [...sectionChanges(aiSections), ...report.changes],
+    kept: fallbackCheck,
+    imagesKept: fallbackCheck.imagesKept,
+    scoreBefore: report.scoreBefore,
+    scoreAfter: report.scoreAfter,
+    before: report.before,
+    after: report.after,
+    brand: report.brand,
+    identity: identityReport(identity),
+    widgets: widgetKinds,
+    facts,
+    answers: merged,
+    features: featureReport(report.html),
+    sections: aiSections,
+    sectionsDropped: sectionDrop,
+    note: [
+      noteSections,
+      lost ? `${numberWord(lost)} ${lost === 1 ? "block" : "blocks"} could not be kept, so this version keeps your page as it is there.` : "",
+      facts.note || "",
+    ].filter(Boolean).join(" "),
+    caps: {
+      textChars: facts.textChars,
+      textLimit: MAX_FACT_TEXT_CHARS,
+      images: facts.images.length,
+      imageLimit: MAX_FACT_IMAGES,
+      imagesFound: facts.imagesFound,
+      tooBig: facts.tooBig,
+    },
+    quality: qualityOf(report.html, report.after),
+    repairs,
+    calls,
+    modelError,
+    ms: Date.now() - started,
+  };
+}

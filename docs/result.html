@@ -8,9 +8,20 @@
 <meta name="theme-color" content="#08090b">
 <meta name="color-scheme" content="dark light">
 <meta name="robots" content="noindex">
+<meta property="og:image" content="https://uplift-nro00c.freebuff.site/card?host=uplift-nro00c.freebuff.site&amp;v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/png">
+<meta property="og:title" content="Uplift score card" data-og-title>
+<meta property="og:description" content="A real score out of 100, checked with Uplift." data-og-description>
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%2308090b'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23e6d6b8'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/css/uplift.css?v=1.5.0">
-<link rel="stylesheet" href="assets/css/result.css?v=1.5.0">
+<link rel="stylesheet" href="assets/css/uplift.css?v=1.40.1">
+<link rel="stylesheet" href="assets/css/result.css?v=1.40.0">
+<link rel="stylesheet" href="assets/css/publish.css?v=1.40.0">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/assets/img/icons/icon-192.png">
+<link rel="stylesheet" href="assets/css/assistant.css?v=1.40.0">
 <script>
   try {
     var saved = localStorage.getItem("uplift:theme");
@@ -20,20 +31,29 @@
   } catch (e) {}
   document.documentElement.classList.add("js");
 </script>
-<script type="module" src="assets/js/result.js?v=1.5.0"></script>
+<script type="module" src="assets/js/result.js?v=1.40.1"></script>
+<script type="module" src="assets/js/signin.js?v=1.40.0"></script>
 </head>
 <body>
 <a class="skip-link" href="#main" data-i18n="a11y.skip">Skip to content</a>
 <div class="aura" aria-hidden="true"><span class="aura__one"></span><span class="aura__two"></span><span class="aura__three"></span></div>
+<canvas class="live-canvas" data-live-canvas aria-hidden="true"></canvas>
 <div class="progress" data-progress hidden aria-hidden="true"><span></span></div>
 <div class="page">
   <header class="site-header">
     <div class="wrap site-header__inner">
       <a class="wordmark" href="./" aria-label="Uplift, home" data-i18n-attr="aria-label:a11y.home"><span class="wordmark__mark" aria-hidden="true"></span>Uplift</a>
       <div class="header-actions">
+        <div class="auth-slot" data-auth-slot></div>
+        <a class="header-ai header-ai--build" href="build/" data-i18n="nav.build">Build a new site</a>
+        <a class="header-ai" href="wall/" data-i18n="nav.wall">Wall</a>
+        <a class="header-ai" href="ai/" data-i18n="nav.ai">AI chat</a>
         <div class="lang-switch" role="group" aria-label="Language" data-i18n-attr="aria-label:lang.label">
           <button type="button" data-lang-switch="en" aria-pressed="true" aria-label="English" data-i18n-attr="aria-label:lang.en">EN</button>
           <button type="button" data-lang-switch="de" aria-pressed="false" aria-label="German" data-i18n-attr="aria-label:lang.de">DE</button>
+          <button type="button" data-lang-switch="es" aria-pressed="false" aria-label="Spanish" data-i18n-attr="aria-label:lang.es">ES</button>
+          <button type="button" data-lang-switch="fr" aria-pressed="false" aria-label="French" data-i18n-attr="aria-label:lang.fr">FR</button>
+          <button type="button" data-lang-switch="tr" aria-pressed="false" aria-label="Turkish" data-i18n-attr="aria-label:lang.tr">TR</button>
         </div>
         <button class="icon-btn" type="button" data-theme-toggle aria-label="Use the light theme" aria-pressed="false">
           <svg class="icon-btn__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
@@ -71,11 +91,40 @@
           </div>
           <h1 class="score-summary" data-summary></h1>
           <p class="score-meta" data-meta></p>
+          <p class="save-line" data-save-line hidden><span data-save-text></span> <a href="/mine" data-save-link data-i18n="result.savedLink">See your checks</a></p>
           <p class="small muted"><span data-i18n="result.checked">Checked</span> <span data-checked></span>. <span data-i18n="result.rulesOnly">Rules only, no model.</span></p>
+          <p class="result-signin"><button class="btn btn--quiet" type="button" data-signin>Sign in</button> <span class="small muted">New accounts get one free published site.</span></p>
         </div>
 
+        <section class="share-row glass" data-share-row hidden aria-labelledby="share-title">
+          <div class="share-row__head">
+            <h2 class="share-row__title" id="share-title" data-i18n="result.shareTitle">Send it to someone</h2>
+            <p class="share-row__note small muted" data-i18n="result.shareNote">No account. The link opens the public result.</p>
+          </div>
+          <div class="share-row__actions">
+            <button class="share-btn" type="button" data-share="whatsapp">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4.1A8 8 0 1 1 20 11.5Z"></path><path d="M9 8.5c.4 2.6 2 4.2 4.6 4.6"></path></svg>
+              <span data-share-label data-i18n="result.shareWhatsapp">WhatsApp</span>
+            </button>
+            <button class="share-btn" type="button" data-share="email">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m4 7 8 6 8-6"></path></svg>
+              <span data-share-label data-i18n="result.shareEmail">Email</span>
+            </button>
+            <button class="share-btn" type="button" data-share="link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"></path><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"></path></svg>
+              <span data-share-label data-i18n="result.shareCopyLink">Copy link</span>
+            </button>
+            <button class="share-btn" type="button" data-share="post">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="5" y="4" width="14" height="16" rx="2"></rect><path d="M8 8h8M8 12h8M8 16h5"></path></svg>
+              <span data-share-label data-i18n="result.shareCopyPost">Copy a post</span>
+            </button>
+          </div>
+          <p class="share-row__post" data-share-post></p>
+          <p class="sr-only" data-share-status role="status" aria-live="polite"></p>
+        </section>
+
         <h2 class="h2" id="findings-title" data-i18n="result.findings">What to fix</h2>
-        <div class="findings" data-findings aria-labelledby="findings-title"></div>
+        <div class="findings" data-findings role="region" aria-labelledby="findings-title"></div>
         <div class="clean-state glass" data-clean hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m4 12 5 5L20 6"></path></svg>
           <h3 class="h3" data-i18n="result.cleanTitle">This page passes every check.</h3>
@@ -87,21 +136,121 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"></path></svg>
           </a>
           <p class="result-note" data-i18n="result.ctaNote">Same words, new design. Look at it and keep the code, free.</p>
+          <a class="btn btn--quiet score-card-btn" data-score-card hidden download>Get the score card</a>
         </div>
+
+        <section class="badge-box glass" data-badge-box hidden aria-labelledby="badge-title">
+          <div class="badge-box__head">
+            <p class="eyebrow" data-i18n="result.badgeEyebrow">Share the score</p>
+            <h2 class="h3" id="badge-title" data-i18n="result.badgeTitle">Put this on your site</h2>
+            <p class="small muted" data-i18n="result.badgeNote">The picture reads your last score. Copy the line and paste it into your page.</p>
+          </div>
+          <div class="badge-box__preview">
+            <img data-badge-img width="220" height="64" alt="">
+          </div>
+          <div class="badge-box__code">
+            <code data-badge-code></code>
+            <button class="btn btn--quiet badge-box__copy" type="button" data-badge-copy data-i18n="result.badgeCopy">Copy</button>
+          </div>
+          <p class="small muted" data-i18n="result.badgeUpdate">The badge updates when the site is checked again.</p>
+          <p class="sr-only" data-badge-status role="status" aria-live="polite"></p>
+        </section>
 
         <section class="upgrade-section section--tight" id="upgrade" aria-labelledby="upgrade-title">
           <div class="upgrade-head">
             <p class="eyebrow" data-i18n="upgrade.eyebrow">The upgrade</p>
-            <h2 class="h2" id="upgrade-title" data-i18n="upgrade.title">The same page, better built</h2>
-            <p class="small muted" data-i18n="upgrade.lede">Uplift keeps your words, links, images and form labels, and fixes what the audit found. It builds one HTML file with its own styles.</p>
+            <h2 class="h2" id="upgrade-title" data-words data-i18n="upgrade.title">Your page, rewritten by AI</h2>
+            <p class="small muted" data-i18n="upgrade.lede">AI reads your page, keeps every fact and picture, and writes the HTML and CSS again. You see the before and after, and the proof of what was kept.</p>
           </div>
 
+          <div class="plan-line glass" data-plan-line hidden>
+            <p data-plan-text>Free: 0 of 1 upgrade used this month. Premium gives you 5.</p>
+            <a href="/pricing" data-plan-link>See the upgrade</a>
+          </div>
+
+          <section class="research-report glass" data-research hidden aria-labelledby="research-title">
+            <div class="research-report__head">
+              <p class="eyebrow">Max research</p>
+              <h3 class="h3" id="research-title">Before this build</h3>
+              <p class="small muted" data-research-lede>Your industry checklist and three places to look at.</p>
+            </div>
+            <ul class="research-list" data-research-list></ul>
+            <div class="research-links" data-research-links></div>
+          </section>
+
           <div class="upgrade-start" data-upgrade-start>
-            <button class="btn btn--wide" type="button" data-upgrade-go data-magnetic>
-              <span data-i18n="upgrade.go">Show me the better version</span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-            </button>
-            <p class="result-note" data-i18n="upgrade.note">Runs only when you press it. About five seconds, rules only.</p>
+            <div class="offers">
+              <form class="offer glass upgrade-form-card" data-upgrade-form>
+                <p class="eyebrow" data-i18n="upgrade.formEyebrow">Five quick questions</p>
+                <h3 class="h3" data-i18n="upgrade.formTitle">Tell us what you want</h3>
+                <p class="small" data-i18n="upgrade.formLede">The reader found these answers on your page. Change what you like, or skip and use the default.</p>
+
+                <fieldset class="upgrade-form__group">
+                  <legend data-i18n="upgrade.colours">Colours</legend>
+                  <label><input type="radio" name="colours" value="keep" checked> <span data-i18n="upgrade.keepColours">Keep my colours</span></label>
+                  <label><input type="radio" name="colours" value="new"> <span data-i18n="upgrade.newColours">Use a new palette</span></label>
+                </fieldset>
+
+                <fieldset class="upgrade-form__group">
+                  <legend data-i18n="upgrade.visuals">Logo and photos</legend>
+                  <label><input type="radio" name="visuals" value="keep" checked> <span data-i18n="upgrade.keepVisuals">Keep my logo and photos</span></label>
+                  <label><input type="radio" name="visuals" value="new"> <span data-i18n="upgrade.newVisuals">Make new visuals</span></label>
+                </fieldset>
+
+                <fieldset class="upgrade-form__group upgrade-form__features">
+                  <legend data-i18n="upgrade.features">What must the site do?</legend>
+                  <label><input type="checkbox" name="features" value="contact"> <span data-i18n="features.contact">Contact</span></label>
+                  <label><input type="checkbox" name="features" value="prices"> <span data-i18n="features.prices">Prices</span></label>
+                  <label><input type="checkbox" name="features" value="shop"> <span data-i18n="features.shop">Shop</span></label>
+                  <label><input type="checkbox" name="features" value="bookings"> <span data-i18n="features.bookings">Bookings</span></label>
+                  <label><input type="checkbox" name="features" value="hours"> <span data-i18n="features.hours">Opening hours</span></label>
+                  <label><input type="checkbox" name="features" value="gallery"> <span data-i18n="features.gallery">Gallery</span></label>
+                  <label><input type="checkbox" name="features" value="player"> <span data-i18n="features.player">Video or music player</span></label>
+                  <label><input type="checkbox" name="features" value="blog"> <span data-i18n="features.blog">Blog</span></label>
+                  <label><input type="checkbox" name="features" value="settings"> <span data-i18n="features.settings">Settings</span></label>
+                </fieldset>
+
+                <div class="upgrade-form__row">
+                  <label class="field"><span data-i18n="upgrade.tone">Tone</span>
+                    <select name="tone">
+                      <option value="calm" data-i18n="upgrade.toneCalm">Calm</option>
+                      <option value="bold" data-i18n="upgrade.toneBold">Bold</option>
+                      <option value="playful" data-i18n="upgrade.tonePlayful">Playful</option>
+                      <option value="premium" data-i18n="upgrade.tonePremium">Premium</option>
+                    </select>
+                  </label>
+                  <label class="field"><span data-i18n="upgrade.language">Language</span>
+                    <select name="lang">
+                      <option value="en">English</option>
+                      <option value="de">Deutsch</option>
+                      <option value="es">Español</option>
+                      <option value="fr">Français</option>
+                      <option value="tr">Türkçe</option>
+                    </select>
+                  </label>
+                </div>
+
+                <label class="field"><span data-i18n="upgrade.brief">Describe what you want</span>
+                  <textarea name="brief" maxlength="600" rows="3" data-i18n-attr="placeholder:upgrade.briefPlaceholder" placeholder="A warm bakery page with prices, opening hours and a big contact button."></textarea>
+                </label>
+                <p class="small muted" data-i18n="upgrade.briefExample">Example: “A warm bakery page with prices, opening hours and a big contact button.”</p>
+
+                <div class="upgrade-form__actions">
+                  <button class="btn btn--wide btn--huge" type="submit" data-upgrade-go data-magnetic>
+                    <span data-i18n="upgrade.build">Build with these answers</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+                  </button>
+                  <button class="btn btn--quiet" type="button" data-upgrade-skip data-i18n="upgrade.skip">Skip — use the default</button>
+                </div>
+                <p class="result-note" data-i18n="upgrade.note">Runs only when you press it. About 20 seconds. One AI write, up to two repairs.</p>
+              </form>
+              <article class="offer glass">
+                <p class="eyebrow" data-i18n="offers.buildName">Build me a new one</p>
+                <h3 class="h3" data-i18n="offers.buildTitle">A whole new site</h3>
+                <p class="small" data-i18n="offers.buildLine">Several pages, new words, built from your answers in the builder.</p>
+                <a class="btn btn--quiet" href="build/" data-i18n="offers.buildCta">Build a new one</a>
+              </article>
+            </div>
           </div>
 
           <div class="upgrade-progress glass" data-upgrade-progress hidden role="status" aria-live="polite">
@@ -111,7 +260,10 @@
 
           <div class="upgrade-error glass" data-upgrade-error hidden role="alert">
             <p data-upgrade-error-msg data-i18n="upgrade.error">We could not build the page just now.</p>
-            <button class="btn btn--quiet" type="button" data-upgrade-retry data-i18n="upgrade.retry">Try again</button>
+            <div class="upgrade-error__actions">
+              <button class="btn btn--quiet" type="button" data-upgrade-retry data-i18n="upgrade.retry">Try again</button>
+              <button class="btn btn--quiet" type="button" data-upgrade-last hidden data-i18n="upgrade.lastSaved">Download my last saved version</button>
+            </div>
           </div>
 
           <div class="upgrade-result" data-upgrade-result hidden>
@@ -124,13 +276,91 @@
               <p class="small muted" data-i18n="upgrade.sameRules">The same rules, run on the old page and on the new one.</p>
             </div>
 
+            <div class="quality glass" data-quality aria-live="polite">
+              <p class="quality__kept"><b data-quality-kept>—</b> <span data-i18n="quality.kept">facts kept</span> <span class="quality__images">· <b data-quality-images>0</b> <span data-i18n="quality.images">pictures kept</span></span></p>
+              <ul class="quality__list">
+                <li data-quality-item="score"><span class="quality__dot" aria-hidden="true"></span><span data-i18n="quality.score">Scores 100 on the audit</span><b data-quality-score>—</b></li>
+                <li data-quality-item="phone"><span class="quality__dot" aria-hidden="true"></span><span data-i18n="quality.phone">Fits a 390 px phone, no sideways scroll</span><b data-quality-phone>—</b></li>
+                <li data-quality-item="js"><span class="quality__dot" aria-hidden="true"></span><span data-i18n="quality.js">Works with JavaScript off</span><b data-quality-js>—</b></li>
+                <li data-quality-item="speed"><span class="quality__dot" aria-hidden="true"></span><span data-i18n="quality.speed">Shows in under 1.2 s on slow 3G</span><b data-quality-speed>—</b></li>
+              </ul>
+              <p class="quality__note" data-upgrade-note hidden></p>
+            </div>
+            <p class="speed-chip glass" data-speed-chip hidden></p>
+
+            <div class="features glass" data-features hidden>
+              <p class="eyebrow" data-i18n="upgrade.featuresKept">Kept from your old page</p>
+              <ul class="features__list" data-features-list></ul>
+              <p class="small muted" data-features-note></p>
+            </div>
+
+            <div class="fill glass" data-fill hidden>
+              <p class="eyebrow" data-i18n="upgrade.fill">Page fill</p>
+              <p class="small"><b data-fill-screens>—</b> <span data-i18n="upgrade.fillScreens">phone screens</span> · <b data-fill-empty>—</b> <span data-i18n="upgrade.fillEmpty">largest empty area</span></p>
+              <p class="small muted" data-fill-note></p>
+            </div>
+
+            <div class="identity glass" data-identity hidden>
+              <p class="eyebrow" data-i18n="identity.eyebrow">Your own look</p>
+              <p class="small muted" data-i18n="identity.line">Colours, logo and fonts read from your page. They are the base of the new page.</p>
+              <div class="identity__swatches" data-identity-swatches></div>
+              <p class="identity__row small"><span data-i18n="identity.fonts">Fonts</span>: <b data-identity-fonts>—</b></p>
+              <p class="identity__row small"><span data-i18n="identity.logo">Logo</span>: <span class="identity__logo" data-identity-logo>—</span></p>
+              <p class="identity__row small"><span data-identity-contrast></span></p>
+              <p class="identity__row small" data-identity-blocks-row hidden><span data-i18n="identity.blocks">Blocks</span>: <b data-identity-blocks>—</b></p>
+            </div>
+
+            <section class="preview" data-preview aria-labelledby="preview-title">
+              <div class="preview__head">
+                <div>
+                  <p class="eyebrow" data-i18n="preview.eyebrow">Live preview</p>
+                  <h3 class="h3" id="preview-title" data-i18n="preview.title">The new page, for real</h3>
+                </div>
+                <p class="preview__score" data-preview-score></p>
+              </div>
+              <div class="preview__toolbar">
+                <div class="preview__styles" role="group" data-preview-styles aria-label="Page styles" data-i18n-attr="aria-label:styles.group">
+                  <button class="preview-swatch" type="button" data-preview-style="brand" aria-pressed="true" title="Your brand" aria-label="Your brand"><span class="preview-swatch__dot" data-style-swatch-brand></span></button>
+                  <button class="preview-swatch" type="button" data-preview-style="aurora" aria-pressed="false" title="Aurora glass" aria-label="Aurora glass"><span class="preview-swatch__dot" data-style-swatch="aurora" style="background:linear-gradient(135deg,#061a20 0 33%,#7ff0d0 33% 67%,#f2fbfa 67%)"></span></button>
+                  <button class="preview-swatch" type="button" data-preview-style="neon" aria-pressed="false" title="Neon grid" aria-label="Neon grid"><span class="preview-swatch__dot" data-style-swatch="neon" style="background:linear-gradient(135deg,#05060a 0 33%,#ff3df2 33% 67%,#3debff 67%)"></span></button>
+                  <button class="preview-swatch" type="button" data-preview-style="space" aria-pressed="false" title="Deep space" aria-label="Deep space"><span class="preview-swatch__dot" data-style-swatch="space" style="background:linear-gradient(135deg,#070b18 0 33%,#9db4ff 33% 67%,#eef1ff 67%)"></span></button>
+                  <button class="preview-swatch" type="button" data-preview-style="solar" aria-pressed="false" title="Solar flare" aria-label="Solar flare"><span class="preview-swatch__dot" data-style-swatch="solar" style="background:linear-gradient(135deg,#170b06 0 33%,#ffb347 33% 67%,#fff3e6 67%)"></span></button>
+                  <button class="preview-swatch" type="button" data-preview-style="chrome" aria-pressed="false" title="Monochrome chrome" aria-label="Monochrome chrome"><span class="preview-swatch__dot" data-style-swatch="chrome" style="background:linear-gradient(135deg,#0b0c0e 0 33%,#d7dbe2 33% 67%,#f4f5f7 67%)"></span></button>
+                  <button class="preview-swatch" type="button" data-preview-style="hologram" aria-pressed="false" title="Hologram" aria-label="Hologram"><span class="preview-swatch__dot" data-style-swatch="hologram" style="background:linear-gradient(120deg,#7c4dff 0 33%,#00dcff 33% 66%,#ff78dc 66%)"></span></button>
+                  <button class="preview-swatch" type="button" data-preview-style="liquidaurora" aria-pressed="false" title="Liquid Aurora" aria-label="Liquid Aurora"><span class="preview-swatch__dot" data-style-swatch="liquidaurora" style="background:linear-gradient(135deg,#04141a 0 32%,#77f7d4 32% 66%,#a9ffec 66%)"></span></button>
+                  <button class="preview-swatch" type="button" data-preview-style="prism" aria-pressed="false" title="Prism" aria-label="Prism"><span class="preview-swatch__dot" data-style-swatch="prism" style="background:conic-gradient(from 210deg,#ff6b9d,#ffd166,#67f7ff,#ab82ff,#ff6b9d)"></span></button>
+                  <button class="preview-swatch" type="button" data-preview-style="neonliquid" aria-pressed="false" title="Neon Liquid" aria-label="Neon Liquid"><span class="preview-swatch__dot" data-style-swatch="neonliquid" style="background:linear-gradient(135deg,#05060a 0 34%,#b6ff3c 34% 68%,#ff4fd8 68%)"></span></button>
+                  <button class="preview-swatch" type="button" data-preview-style="obsidian" aria-pressed="false" title="Obsidian Gold" aria-label="Obsidian Gold"><span class="preview-swatch__dot" data-style-swatch="obsidian" style="background:linear-gradient(135deg,#080706 0 38%,#e8c37a 38% 64%,#f5e6c8 64%)"></span></button>
+                </div>
+                <div class="preview__tools">
+                  <div class="preview__devices" role="group" aria-label="Preview size">
+                    <button class="preview-tool is-on" type="button" data-preview-device="phone" aria-pressed="true">Phone</button>
+                    <button class="preview-tool" type="button" data-preview-device="desktop" aria-pressed="false">Desktop</button>
+                  </div>
+                  <button class="preview-tool" type="button" data-preview-regenerate data-i18n="preview.regenerate">Regenerate</button>
+                  <button class="preview-tool" type="button" data-preview-download data-i18n="preview.download">Download</button>
+                  <button class="preview-tool" type="button" data-preview-copy data-i18n="preview.copy">Copy code</button>
+                  <button class="preview-tool preview-tool--icon" type="button" data-preview-full aria-label="Full screen" data-i18n-attr="aria-label:preview.full">⛶</button>
+                </div>
+              </div>
+              <div class="preview__stage" data-preview-stage data-device="phone">
+                <div class="preview__frame" data-preview-frame>
+                  <iframe title="Your new page, live preview" sandbox="allow-same-origin allow-scripts" referrerpolicy="no-referrer" data-preview-iframe></iframe>
+                </div>
+              </div>
+              <div class="preview__foot">
+                <button class="btn btn--quiet" type="button" data-preview-open data-i18n="preview.open">Open the full site</button>
+                <p class="small muted" data-preview-hint role="status" aria-live="polite" data-i18n="preview.hint">In this preview, links stay here. Open the full site to use them.</p>
+              </div>
+            </section>
+
             <div class="compare" data-compare>
-              <div class="compare__frame glass" data-compare-frame role="slider" tabindex="0" aria-label="Before and after: your page" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50 percent of the new page is visible">
+              <div class="compare__frame glass" data-compare-frame role="slider" tabindex="0" aria-label="Before and after: your page" aria-valuemin="0" aria-valuemax="100" aria-valuenow="4" aria-valuetext="96 percent of the new page is visible">
                 <div class="compare__pane compare__pane--before">
-                  <iframe data-upgrade-before-frame title="Your page now" sandbox="" referrerpolicy="no-referrer" tabindex="-1" aria-hidden="true" scrolling="no"></iframe>
+                  <iframe data-compare-before data-upgrade-before-frame title="Your page now" sandbox="" referrerpolicy="no-referrer" tabindex="-1" aria-hidden="true" scrolling="no"></iframe>
                 </div>
                 <div class="compare__pane compare__pane--after">
-                  <iframe data-upgrade-frame title="Your page after Uplift" sandbox="allow-same-origin" referrerpolicy="no-referrer" tabindex="-1" aria-hidden="true" scrolling="no"></iframe>
+                  <iframe data-compare-after data-upgrade-frame title="Your page after Uplift" sandbox="allow-same-origin" referrerpolicy="no-referrer" tabindex="-1" aria-hidden="true" loading="lazy" scrolling="no"></iframe>
                 </div>
                 <div class="compare__divider" aria-hidden="true">
                   <span class="compare__handle" data-compare-handle>
@@ -144,62 +374,32 @@
               <p class="compare__hint"><span class="compare__drag" data-i18n="example.drag">Drag to compare</span><span data-i18n="upgrade.hint">Left is your page now. Right is the new one.</span></p>
             </div>
 
-            <section class="styles" data-styles aria-labelledby="styles-title">
-              <div class="styles__head">
-                <p class="eyebrow" data-i18n="styles.eyebrow">Your style</p>
-                <h3 class="h3" id="styles-title" data-i18n="styles.title">Pick a look for your new page</h3>
-                <p class="small muted" data-i18n="styles.lede">Tap one. The preview changes at once, and the file you download keeps it.</p>
-              </div>
-              <div class="styles__grid" role="group" aria-label="Page styles" data-style-group data-i18n-attr="aria-label:styles.group">
-                <button class="style-option" type="button" data-style="brand" aria-pressed="true">
-                  <span class="style-option__swatch" data-style-swatch aria-hidden="true"></span>
-                  <span class="style-option__name" data-i18n="styles.brand">Your brand</span>
-                  <span class="style-option__note" data-i18n="styles.brandNote">Your own colours, kept.</span>
-                </button>
-                <button class="style-option" type="button" data-style="aurora" aria-pressed="false">
-                  <span class="style-option__swatch" aria-hidden="true"></span>
-                  <span class="style-option__name" data-i18n="styles.aurora">Aurora glass</span>
-                  <span class="style-option__note" data-i18n="styles.auroraNote">Cool glass, mint light.</span>
-                </button>
-                <button class="style-option" type="button" data-style="neon" aria-pressed="false">
-                  <span class="style-option__swatch" aria-hidden="true"></span>
-                  <span class="style-option__name" data-i18n="styles.neon">Neon grid</span>
-                  <span class="style-option__note" data-i18n="styles.neonNote">Black grid, pink edges.</span>
-                </button>
-                <button class="style-option" type="button" data-style="space" aria-pressed="false">
-                  <span class="style-option__swatch" aria-hidden="true"></span>
-                  <span class="style-option__name" data-i18n="styles.space">Deep space</span>
-                  <span class="style-option__note" data-i18n="styles.spaceNote">Deep blue, quiet light.</span>
-                </button>
-                <button class="style-option" type="button" data-style="solar" aria-pressed="false">
-                  <span class="style-option__swatch" aria-hidden="true"></span>
-                  <span class="style-option__name" data-i18n="styles.solar">Solar flare</span>
-                  <span class="style-option__note" data-i18n="styles.solarNote">Warm orange, late sun.</span>
-                </button>
-                <button class="style-option" type="button" data-style="chrome" aria-pressed="false">
-                  <span class="style-option__swatch" aria-hidden="true"></span>
-                  <span class="style-option__name" data-i18n="styles.chrome">Monochrome chrome</span>
-                  <span class="style-option__note" data-i18n="styles.chromeNote">Silver lines, sharp type.</span>
-                </button>
-                <button class="style-option" type="button" data-style="hologram" aria-pressed="false">
-                  <span class="style-option__swatch" aria-hidden="true"></span>
-                  <span class="style-option__name" data-i18n="styles.hologram">Hologram</span>
-                  <span class="style-option__note" data-i18n="styles.hologramNote">Pale rainbow sheen.</span>
-                </button>
-              </div>
-            </section>
-
             <p class="upgrade-engine small muted" data-upgrade-engine></p>
 
             <h3 class="h3" data-i18n="upgrade.changed">What changed</h3>
             <ul class="changes" data-upgrade-changes></ul>
 
             <div class="upgrade-actions">
-              <button class="btn btn--wide" type="button" data-upgrade-download data-i18n="upgrade.download">Download the code</button>
+              <button class="btn" type="button" data-keep-upgrade data-i18n="upgrade.freeKeep">Keep this page free</button>
+              <button class="btn" type="button" data-publish-upgrade>Put it online</button>
+              <button class="btn btn--quiet" type="button" data-upgrade-download data-i18n="upgrade.download">Download the code</button>
               <button class="btn btn--quiet" type="button" data-upgrade-copy data-i18n="upgrade.copy">Copy the code</button>
               <p class="small muted" data-upgrade-copied role="status" aria-live="polite"></p>
             </div>
-            <p class="result-note" data-i18n="upgrade.fileNote">One file, no scripts, no trackers. Open it in any browser, or give it to your web person.</p>
+            <p class="small muted" data-code-note></p>
+            <p class="result-note" data-i18n="upgrade.fileNote">One file, no trackers or outside requests. Open it in any browser, or give it to your web person.</p>
+
+            <div class="keep-original glass">
+              <div>
+                <h3 class="h3" data-i18n="keep.title">Your old page is safe</h3>
+                <p class="small muted" data-i18n="keep.line">Uplift keeps a copy of your page from today. One click brings it back. Nothing is deleted.</p>
+              </div>
+              <div class="keep-original__actions">
+                <button class="btn btn--quiet" type="button" data-download-original data-i18n="keep.download">Download my old page</button>
+                <button class="btn btn--quiet" type="button" data-restore-original data-i18n="keep.restore">Put my old page back</button>
+              </div>
+              <p class="small muted" data-restore-note role="status" aria-live="polite"></p>
+            </div>
           </div>
         </section>
 
@@ -254,18 +454,22 @@
         <span data-i18n="foot.tagline">Better web pages for small shops.</span>
         <span data-i18n="foot.place">Leipzig, Germany</span>
       </div>
-      <nav aria-label="Legal">
+      <nav aria-label="More">
+        <a href="wall/" data-i18n="foot.wall">Wall</a>
+        <a href="account/" data-i18n="foot.account">Account</a>
+        <a href="ai/" data-i18n="foot.ai">AI chat</a>
         <a href="impressum.html" data-i18n="foot.legal">Impressum</a>
         <a href="datenschutz.html" data-i18n="foot.privacy">Datenschutz</a>
       </nav>
       <div class="site-footer__legal">
-        <span>© 2026 Uplift · <span data-i18n="foot.version">Version</span> <span data-version>1.5.0</span></span>
+        <span>© 2026 Uplift · <span data-i18n="foot.version">Version</span> <span data-version>1.40.0</span></span>
+        <a class="foot-status" href="/status" data-i18n="foot.statusLink">Status</a>
         <span class="site-footer__what" data-i18n="foot.what">What it checks: title, description, language, headings, alt text, form labels, contrast, tap targets, page weight.</span>
       </div>
     </div>
   </footer>
 </div>
 <p class="sr-only" data-announce role="status" aria-live="polite"></p>
-<noscript><p class="wrap small muted">The audit needs JavaScript. Turn it on and reload this page.</p></noscript>
+<noscript><div class="wrap"><p class="small muted">The audit needs JavaScript. Turn it on and reload this page. You can still read the Uplift AI fallback or ask on the <a href="ai/">AI chat page</a>.</p><p class="support-noscript">The support assistant needs JavaScript. Turn it on to ask a question, or use the <a href="ai/">AI chat</a>.</p></div></noscript>
 </body>
 </html>

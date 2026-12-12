@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en" data-design="quiet">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title data-i18n="wall.metaTitle">The wall — Uplift</title>
+    <meta
+      name="description"
+      content="Real small-shop pages, rebuilt by Uplift. See the score they started with and the page they kept."
+      data-i18n-attr="content:wall.metaDescription"
+    />
+    <meta name="theme-color" content="#08090b" />
+    <meta name="color-scheme" content="dark light" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%2308090b'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23e6d6b8'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="assets/css/uplift.css?v=1.40.0" />
+    <link rel="stylesheet" href="assets/css/wall.css?v=1.40.0" />
+    <link rel="stylesheet" href="assets/css/best.css?v=1.40.0" />
+    <script>
+      try {
+        var saved = localStorage.getItem("uplift:theme");
+        if (saved === "light" || saved === "dark")
+          document.documentElement.dataset.theme = saved;
+        var lang =
+          new URLSearchParams(location.search).get("lang") ||
+          localStorage.getItem("uplift:lang");
+        if (lang === "de" || lang === "en")
+          document.documentElement.lang = lang;
+      } catch (e) {}
+      document.documentElement.classList.add("js");
+    </script>
+    <script type="module" src="assets/js/wall.js?v=1.40.0"></script>
+<script type="module" src="assets/js/signin.js?v=1.40.0"></script>
+  </head>
+  <body class="wall-page">
+    <a class="skip-link" href="#main" data-i18n="a11y.skip">Skip to content</a>
+    <div class="aura" aria-hidden="true">
+      <span class="aura__one"></span><span class="aura__two"></span
+      ><span class="aura__three"></span>
+    </div>
+    <div class="scene" aria-hidden="true">
+      <span class="scene__wash"></span>
+    </div>
+    <div class="grain" aria-hidden="true"></div>
+
+    <div class="page">
+      <header class="site-header">
+        <div class="wrap site-header__inner">
+          <a
+            class="wordmark"
+            href="/"
+            aria-label="Uplift, home"
+            data-i18n-attr="aria-label:a11y.home"
+            ><span class="wordmark__mark" aria-hidden="true"></span>Uplift</a
+          >
+          <div class="header-actions">
+            <div class="auth-slot" data-auth-slot></div>
+            <a
+              class="header-ai is-current"
+              href="/wall"
+              aria-current="page"
+              data-i18n="wall.nav"
+              >Wall</a
+            >
+            <a class="header-ai header-ai--build" href="/build" data-i18n="nav.build">Build a new site</a>
+            <a class="header-ai" href="/account" data-i18n="wall.account">Account</a>
+            <div
+              class="lang-switch"
+              role="group"
+              aria-label="Language"
+              data-i18n-attr="aria-label:lang.label"
+            >
+              <button
+                type="button"
+                data-lang-switch="en"
+                aria-pressed="true"
+                aria-label="English"
+                data-i18n-attr="aria-label:lang.en"
+              >
+                EN
+              </button>
+              <button
+                type="button"
+                data-lang-switch="de"
+                aria-pressed="false"
+                aria-label="German"
+                data-i18n-attr="aria-label:lang.de"
+              >
+                DE
+              </button>
+              <button
+                type="button"
+                data-lang-switch="es"
+                aria-pressed="false"
+                aria-label="Spanish"
+                data-i18n-attr="aria-label:lang.es"
+              >
+                ES
+              </button>
+              <button
+                type="button"
+                data-lang-switch="fr"
+                aria-pressed="false"
+                aria-label="French"
+                data-i18n-attr="aria-label:lang.fr"
+              >
+                FR
+              </button>
+              <button
+                type="button"
+                data-lang-switch="tr"
+                aria-pressed="false"
+                aria-label="Turkish"
+                data-i18n-attr="aria-label:lang.tr"
+              >
+                TR
+              </button>
+            </div>
+            <button
+              class="icon-btn"
+              type="button"
+              data-theme-toggle
+              aria-label="Use the light theme"
+              aria-pressed="false"
+            >
+              <svg
+                class="icon-btn__sun"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="4"></circle>
+                <path
+                  d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
+                ></path>
+              </svg>
+              <svg
+                class="icon-btn__moon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                aria-hidden="true"
+              >
+                <path
+                  d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z"
+                ></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main id="main" class="wall-main">
+        <section class="wall-intro" data-section="wall">
+          <div class="wrap">
+            <div class="wall-hero glass reveal">
+              <div class="wall-hero__copy">
+                <p class="eyebrow" data-i18n="wall.eyebrow">The wall</p>
+                <h1 class="wall-title" data-i18n-html="wall.titleHtml" data-wall-headline>
+                  Real shops.<br /><span>Better pages.</span>
+                </h1>
+                <p class="wall-lede" data-i18n="wall.lede">
+                  Every card is a real page, rebuilt with its own words. Look at
+                  the score it started with, then open the page that was kept.
+                </p>
+                <a class="btn wall-hero__cta" href="/" data-i18n="wall.check"
+                  >Check your site</a
+                >
+                <p class="wall-signin"><button class="btn btn--quiet" type="button" data-signin>Sign in</button> <span class="small muted">New accounts get one free published site.</span></p>
+              </div>
+
+              <dl
+                class="wall-numbers"
+                aria-label="Live totals"
+                data-i18n-attr="aria-label:wall.totalsLabel"
+              >
+                <div class="wall-number">
+                  <dt data-i18n="wall.sitesLabel">Sites checked</dt>
+                  <dd><span data-total-sites>—</span></dd>
+                </div>
+                <div class="wall-number wall-number--scores">
+                  <dt data-i18n="wall.avgLabel">Average score</dt>
+                  <dd class="wall-number__pair">
+                    <span data-avg-before>—</span>
+                    <svg
+                      class="wall-arrow"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      aria-hidden="true"
+                    >
+                      <path d="M4 12h15M14 6l6 6-6 6"></path>
+                    </svg>
+                    <span class="wall-number__after" data-avg-after>—</span>
+                  </dd>
+                </div>
+                <div class="wall-number">
+                  <dt data-i18n="wall.upgradesLabel">Upgrades taken</dt>
+                  <dd><span data-total-upgrades>—</span></dd>
+                </div>
+              </dl>
+
+              <div class="wall-week" data-wall-week>
+                <p class="wall-week__title">This week</p>
+                <!--BEST_WEEK_STATS-->
+<dl class="week-stats" data-week-stats>
+  <div class="week-stat"><dt>Upgrades this week</dt><dd>8</dd></div>
+  <div class="week-stat"><dt>Average gain</dt><dd>+15.1</dd></div>
+  <div class="week-stat"><dt>Best gain</dt><dd>+33</dd></div>
+  <div class="week-stat"><dt>Top style</dt><dd>Brand</dd></div>
+</dl>
+<!--BEST_WEEK_STATS_END-->
+              </div>
+
+              <p class="wall-hero__live">
+                <span class="wall-live" aria-hidden="true"></span>
+                <span data-i18n="wall.live"
+                  >Live totals, refreshed every minute</span
+                >
+                <span class="wall-dot" aria-hidden="true">·</span>
+                <span data-updated
+                  ><span data-i18n="wall.updated">Updated</span> —</span
+                >
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section
+          class="wall-list"
+          data-section="wall-list"
+          aria-labelledby="wall-list-title"
+        >
+          <div class="wrap">
+            <div class="wall-list__head">
+              <div>
+                <p class="eyebrow" data-i18n="wall.listEyebrow">Kept pages</p>
+                <h2 class="h2" id="wall-list-title" data-i18n="wall.listTitle">
+                  Newest first. Open one.
+                </h2>
+              </div>
+              <p
+                class="wall-shown"
+                data-wall-shown
+                role="status"
+                aria-live="polite"
+              ></p>
+            </div>
+
+            <form class="site-search glass" action="/search" method="get" role="search">
+              <label class="sr-only" for="wall-search" data-i18n="search.boxLabel">Search published sites</label>
+              <input id="wall-search" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="baeck, brand, cafe…" data-i18n-attr="placeholder:search.placeholder">
+              <button class="btn btn--quiet" type="submit" data-i18n="search.submit">Search</button>
+            </form>
+
+            <div class="wall-controls" data-wall-controls hidden>
+              <div class="wall-controls__row">
+                <p
+                  class="wall-controls__label"
+                  id="wall-filter-label"
+                  data-i18n="wall.filterLabel"
+                >
+                  Filter
+                </p>
+                <div
+                  class="wall-pills"
+                  role="group"
+                  aria-labelledby="wall-filter-label"
+                  data-wall-filters
+                ></div>
+              </div>
+              <div class="wall-controls__row">
+                <p
+                  class="wall-controls__label"
+                  id="wall-style-label"
+                  data-i18n="wall.styleLabel"
+                >
+                  Style
+                </p>
+                <div
+                  class="wall-pills"
+                  role="group"
+                  aria-labelledby="wall-style-label"
+                  data-style-filters
+                ></div>
+              </div>
+              <div class="wall-sort">
+                <p
+                  class="wall-controls__label"
+                  id="wall-sort-label"
+                  data-i18n="wall.sort"
+                >
+                  Sort
+                </p>
+                <div
+                  class="wall-sort__group"
+                  role="group"
+                  aria-labelledby="wall-sort-label"
+                >
+                  <button
+                    type="button"
+                    class="wall-sort__btn is-on"
+                    data-sort="new"
+                    aria-pressed="true"
+                    data-i18n="wall.newest"
+                  >
+                    Newest
+                  </button>
+                  <button
+                    type="button"
+                    class="wall-sort__btn"
+                    data-sort="best"
+                    aria-pressed="false"
+                    data-i18n="wall.best"
+                  >
+                    Best score
+                  </button>
+                  <button
+                    type="button"
+                    class="wall-sort__btn"
+                    data-sort="likes"
+                    aria-pressed="false"
+                    data-i18n="wall.likes"
+                  >
+                    Most likes
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="wall-state glass" data-wall-loading role="status">
+              <span class="wall-loader" aria-hidden="true"></span>
+              <p data-i18n="wall.loading">
+                Loading the wall. One small request.
+              </p>
+              <div class="wall-skeletons" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </div>
+            </div>
+
+            <div class="wall-state glass" data-wall-error role="alert" hidden>
+              <h2 class="h3" data-i18n="wall.errorTitle">
+                The wall did not load.
+              </h2>
+              <p class="small muted" data-i18n="wall.error">
+                The numbers are not reachable just now. Your browser can try
+                again.
+              </p>
+              <button
+                class="btn btn--quiet"
+                type="button"
+                data-wall-retry
+                data-i18n="wall.retry"
+              >
+                Try again
+              </button>
+            </div>
+
+            <div class="wall-state glass" data-wall-empty hidden>
+              <span class="wall-state__mark" aria-hidden="true"></span>
+              <h2 class="h3" data-wall-empty-title data-i18n="wall.emptyTitle">
+                No pages on the wall yet.
+              </h2>
+              <p class="small muted" data-i18n="wall.empty">
+                Check a public page and keep the upgrade. The first real card
+                starts the wall.
+              </p>
+              <a class="btn btn--quiet" href="/" data-i18n="wall.check"
+                >Check your site</a
+              >
+            </div>
+
+            <div class="wall-grid" data-wall-grid hidden></div>
+
+            <div class="wall-state glass" data-wall-filtered hidden>
+              <h2 class="h3" data-wall-filtered-title data-i18n="wall.filteredTitle">
+                No pages in this group yet.
+              </h2>
+              <p class="small muted" data-i18n="wall.filtered">
+                Try another group or style, or show every page again.
+              </p>
+              <button
+                class="btn btn--quiet"
+                type="button"
+                data-wall-clear
+                data-i18n="wall.clear"
+              >
+                Show every page
+              </button>
+            </div>
+
+                  <noscript>
+              <div class="wall-state glass wall-noscript">
+                <h2 class="h3" data-i18n="wall.noScriptTitle">
+                  The wall needs JavaScript.
+                </h2>
+                <p class="small muted" data-i18n="wall.noScript">
+                  The list is loaded live so the numbers stay honest. You can
+                  still check a public page without an account, or look at the
+                  three rebuilt demos.
+                </p>
+                <p>
+                  <a class="btn btn--quiet" href="/" data-i18n="wall.check"
+                    >Check your site</a
+                  >
+                </p>
+                <p class="small">
+                  <a href="/demos/sommer/" data-i18n="demo.sommer"
+                    >Bäckerei Sommer</a
+                  >
+                  ·
+                  <a href="/demos/meyer/" data-i18n="demo.meyer"
+                    >Elektro Meyer</a
+                  >
+                  · <a href="/demos/feld/" data-i18n="demo.feld">Nora Feld</a>
+                </p>
+              </div>
+            </noscript>
+          </div>
+        </section>
+
+        <section class="wall-end" data-section="wall-end">
+          <div class="wrap">
+            <div class="wall-end__panel glass reveal">
+              <div>
+                <p class="eyebrow" data-i18n="wall.endEyebrow">Your turn</p>
+                <h2 class="h2" data-i18n="wall.endTitle">
+                  One public page. One honest score.
+                </h2>
+                <p class="lede" data-i18n="wall.endBody">
+                  No account and no card. A sign-in only saves the page for
+                  later.
+                </p>
+              </div>
+              <a class="btn" href="/" data-i18n="wall.check">Check your site</a>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <div class="wrap site-footer__inner">
+          <div class="site-footer__brand">
+            <strong>Uplift</strong>
+            <span data-i18n="foot.tagline"
+              >Better web pages for small shops.</span
+            >
+            <span data-i18n="foot.place">Leipzig, Germany</span>
+          </div>
+          <nav class="foot-nav" aria-label="More">
+            <div>
+              <p class="foot-nav__title" data-i18n="foot.demos">
+                The three demos
+              </p>
+              <a href="/demos/sommer/" data-i18n="demo.sommer"
+                >Bäckerei Sommer</a
+              >
+              <a href="/demos/meyer/" data-i18n="demo.meyer">Elektro Meyer</a>
+              <a href="/demos/feld/" data-i18n="demo.feld">Nora Feld</a>
+            </div>
+            <div>
+              <p class="foot-nav__title" data-i18n="foot.explore">Uplift</p>
+              <a href="/wall" data-i18n="wall.nav">Wall</a>
+              <a href="/account" data-i18n="wall.account">Account</a>
+              <a href="/ai/" data-i18n="foot.ai">AI chat</a>
+              <a href="/#price" data-i18n="cat.price">Price</a>
+              <a href="/#questions" data-i18n="cat.questions">Questions</a>
+            </div>
+            <div>
+              <p class="foot-nav__title" data-i18n="foot.legalTitle">Legal</p>
+              <a href="/impressum.html" data-i18n="foot.legal">Impressum</a>
+              <a href="/datenschutz.html" data-i18n="foot.privacy"
+                >Datenschutz</a
+              >
+            </div>
+          </nav>
+          <div class="site-footer__legal">
+            <span
+              >© 2026 Uplift · <span data-i18n="foot.version">Version</span>
+              <span data-version>1.40.0</span></span
+            >
+            <a class="foot-status" href="/status" data-i18n="foot.statusLink">Status</a>
+            <span class="site-footer__what" data-i18n="foot.what"
+              >What it checks: title, description, language, headings, alt text,
+              form labels, contrast, tap targets, page weight.</span
+            >
+          </div>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>

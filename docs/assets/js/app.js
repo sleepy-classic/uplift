@@ -1,5 +1,9 @@
 // Uplift — landing page: scene, categories, examples, small features, intake.
-import { COMMUNITY_URL, VERSION } from "./config.js?v=1.5.0";
+import { COMMUNITY_URL, VERSION } from "./config.js?v=1.40.0";
+import { categoryFromSearch, rememberCategory, storedCategory, withCategory } from "./categories.js?v=1.40.0";
+import { getSession } from "./auth.js?v=1.40.0";
+import { initInstall } from "./install.js?v=1.40.0";
+import "./support.js?v=1.40.0";
 import {
   initTheme,
   initReveal,
@@ -13,13 +17,20 @@ import {
   initTicker,
   progressStart,
   registerServiceWorker,
-} from "./ui.js?v=1.5.0";
-import { initAllCompare } from "./slider.js?v=1.5.0";
-import { initLanguage, t } from "./i18n.js?v=1.5.0";
-import { demoUrl, initDesigns } from "./design.js?v=1.5.0";
+} from "./ui.js?v=1.40.0";
+import { initAllCompare } from "./slider.js?v=1.40.0";
+import { initLanguage, t } from "./i18n.js?v=1.40.0";
+import { demoUrl, initDesigns } from "./design.js?v=1.40.0";
+import { initPageView } from "./stats.js?v=1.40.0";
+import { initSettings } from "./settings.js?v=1.40.0";
+import { initTour } from "./tour.js?v=1.40.0";
+import { initWords } from "./live.js?v=1.40.0";
 
 initLanguage();
+initWords(document.querySelector(".hero h1"));
+void initSettings();
 initTheme();
+initPageView();
 initReveal();
 initWaitlist();
 initAllCompare();
@@ -31,7 +42,35 @@ initGlassLit();
 initTilt();
 initCatbar();
 initTicker();
+initInstall();
+initTour();
 registerServiceWorker();
+void showMySites();
+
+async function showMySites() {
+  const links = [...document.querySelectorAll("[data-my-sites]")];
+  if (!links.length) return;
+  let any = false;
+  try {
+    any = Boolean(localStorage.getItem("uplift:publish:last"));
+  } catch {
+    any = false;
+  }
+  const session = await getSession();
+  if (session?.access_token) {
+    try {
+      const response = await fetch("/publish/api?action=list", {
+        headers: { authorization: `Bearer ${session.access_token}`, accept: "application/json" },
+        credentials: "same-origin",
+      });
+      const payload = await response.json();
+      if (Array.isArray(payload?.sites) && payload.sites.length) any = true;
+    } catch {
+      // The home page does not depend on the little link.
+    }
+  }
+  for (const link of links) link.hidden = !any;
+}
 
 /* ---------- Hero: checks counter, once ---------- */
 function initCounter() {
@@ -73,18 +112,13 @@ function initFilter() {
 }
 initFilter();
 
-/* ---------- Examples: one slider, three honest pairs, split view ---------- */
+/* ---------- Examples: one slider, three honest pairs ---------- */
 function initExamples() {
   const tabs = Array.from(document.querySelectorAll("[data-example]"));
-  const examples = document.querySelector(".examples");
   const before = document.querySelector("[data-demo-before]");
   const after = document.querySelector("[data-demo-after]");
   const caption = document.querySelector("[data-example-caption]");
   const open = document.querySelector("[data-open-demo]");
-  const toggle = document.querySelector("[data-compare-toggle]");
-  const split = document.querySelector("[data-split]");
-  const splitBefore = document.querySelector("[data-split-before]");
-  const splitAfter = document.querySelector("[data-split-after]");
   if (!tabs.length || !before || !after) return;
 
   let active = tabs.find((tab) => tab.getAttribute("aria-selected") === "true") || tabs[0];
@@ -93,17 +127,6 @@ function initExamples() {
     if (!caption || !active) return;
     const key = active.getAttribute("data-caption");
     if (key) caption.textContent = t(key);
-  };
-
-  const syncSplit = () => {
-    if (!active || !splitBefore || !splitAfter) return;
-    const beforeSrc = active.getAttribute("data-before");
-    const afterSrc = active.getAttribute("data-after");
-    if (beforeSrc) splitBefore.src = beforeSrc;
-    if (afterSrc) {
-      splitAfter.setAttribute("data-src", afterSrc);
-      splitAfter.src = demoUrl(afterSrc);
-    }
   };
 
   const setOpen = () => {
@@ -123,7 +146,6 @@ function initExamples() {
     const base = tab.getAttribute("data-after");
     after.setAttribute("data-src", base);
     after.src = demoUrl(base);
-    syncSplit();
     setCaption();
     setOpen();
     if (focus) tab.focus();
@@ -142,16 +164,6 @@ function initExamples() {
       select(next, true);
     });
   });
-
-  if (toggle && split) {
-    toggle.addEventListener("click", () => {
-      const on = toggle.getAttribute("aria-pressed") !== "true";
-      toggle.setAttribute("aria-pressed", on ? "true" : "false");
-      split.hidden = !on;
-      examples?.classList.toggle("is-split", on);
-      if (on) syncSplit();
-    });
-  }
 
   setCaption();
   setOpen();
@@ -209,8 +221,13 @@ for (const link of document.querySelectorAll("[data-community]")) {
 }
 
 /* ---------- Intake ---------- */
+const fromLink = categoryFromSearch(window.location.search);
+const category = fromLink || storedCategory();
+if (fromLink) rememberCategory(fromLink);
+
 const form = document.querySelector("[data-intake]");
 if (form) {
+  form.dataset.for = category;
   const input = form.querySelector('input[name="url"]');
   const message = form.querySelector("[data-intake-msg]");
   const button = form.querySelector("button[type='submit']");
@@ -227,7 +244,8 @@ if (form) {
       button.disabled = true;
       progressStart();
     }
-    window.location.href = `result.html#u=${encodeURIComponent(value)}`;
+    const hash = withCategory(`u=${encodeURIComponent(value)}`, category);
+    window.location.href = `result.html#${hash}`;
   });
 }
 

@@ -1,6 +1,6 @@
 // Uplift — shared UI: theme, reveal, waitlist, small format helpers.
-import { WAITLIST_ENDPOINT } from "./config.js?v=1.5.0";
-import { dateLocale, numberLocale, t } from "./i18n.js?v=1.5.0";
+import { WAITLIST_ENDPOINT } from "./config.js?v=1.40.0";
+import { dateLocale, numberLocale, t } from "./i18n.js?v=1.40.0";
 
 const THEME_KEY = "uplift:theme";
 
@@ -440,6 +440,16 @@ function setMessage(element, text, state) {
   else delete element.dataset.state;
 }
 
+function waitlistHost() {
+  const raw = new URLSearchParams(location.hash.replace(/^#/, "")).get("u") || new URLSearchParams(location.search).get("u") || "";
+  if (!raw) return "";
+  try {
+    return new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(raw) ? raw : `https://${raw}`).hostname.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+}
+
 export function initWaitlist() {
   const forms = Array.from(document.querySelectorAll("[data-waitlist]"));
   for (const root of forms) {
@@ -469,7 +479,11 @@ export function initWaitlist() {
         const response = await fetch(WAITLIST_ENDPOINT, {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ email, source: root.dataset.source || "landing" }),
+          body: JSON.stringify({
+            email,
+            source: root.dataset.source || "landing",
+            ...(waitlistHost() ? { host: waitlistHost() } : {}),
+          }),
         });
         let payload = null;
         try {
@@ -505,7 +519,7 @@ export function initWaitlist() {
 export function registerServiceWorker() {
   if (!("serviceWorker" in navigator)) return;
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {
+    navigator.serviceWorker.register("sw.js?v=1.40.0", { updateViaCache: "none" }).catch(() => {
       /* Old browsers and offline first visits can skip the worker. */
     });
   });

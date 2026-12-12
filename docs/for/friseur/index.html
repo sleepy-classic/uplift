@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en" data-extra-langs data-for="friseur">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Uplift for hairdressers — Uplift</title>
+<meta name="description" content="Uplift for salons, barbers and beauty. A real check, three common mistakes and real pages of this kind.">
+<meta name="theme-color" content="#08090b">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%2308090b'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23e6d6b8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/assets/css/uplift.css?v=1.40.0">
+<link rel="stylesheet" href="/assets/css/for.css?v=1.40.0">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/assets/img/icons/apple-touch-icon.png">
+<script>
+  try {
+    var saved = localStorage.getItem("uplift:theme");
+    if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+    var lang = new URLSearchParams(location.search).get("lang") || localStorage.getItem("uplift:lang");
+    if (["en", "de", "es", "fr", "tr"].includes(lang)) document.documentElement.lang = lang;
+  } catch (e) {}
+  document.documentElement.classList.add("js");
+</script>
+<script type="module" src="/assets/js/for.js?v=1.40.0"></script>
+</head>
+<body>
+<a class="skip-link" href="#main" data-i18n="a11y.skip">Skip to content</a>
+<div class="aura" aria-hidden="true"><span class="aura__one"></span><span class="aura__two"></span><span class="aura__three"></span></div>
+<div class="scene" aria-hidden="true"><span class="scene__wash"></span></div>
+<div class="grain" aria-hidden="true"></div>
+
+<div class="page">
+  <header class="site-header">
+    <div class="wrap site-header__inner">
+      <a class="wordmark" href="/" aria-label="Uplift, home" data-i18n-attr="aria-label:a11y.home"><span class="wordmark__mark" aria-hidden="true"></span>Uplift</a>
+      <div class="header-actions">
+        <a class="header-ai header-ai--build" href="/build" data-i18n="nav.build">Build a new site</a>
+        <a class="header-ai" href="/wall" data-i18n="nav.wall">Wall</a>
+        <a class="header-ai" href="/status" data-i18n="foot.statusLink">Status</a>
+        <div class="lang-row">
+          <div class="lang-switch" role="group" aria-label="Language" data-i18n-attr="aria-label:lang.label">
+            <button type="button" data-lang-switch="en" aria-pressed="true" aria-label="English" data-i18n-attr="aria-label:lang.en">EN</button>
+            <button type="button" data-lang-switch="de" aria-pressed="false" aria-label="German" data-i18n-attr="aria-label:lang.de">DE</button>
+            <button type="button" data-lang-switch="es" aria-pressed="false" aria-label="Spanish" data-i18n-attr="aria-label:lang.es">ES</button>
+            <button type="button" data-lang-switch="fr" aria-pressed="false" aria-label="French" data-i18n-attr="aria-label:lang.fr">FR</button>
+            <button type="button" data-lang-switch="tr" aria-pressed="false" aria-label="Turkish" data-i18n-attr="aria-label:lang.tr">TR</button>
+          </div>
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Use the light theme" aria-pressed="false">
+            <svg class="icon-btn__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+            <svg class="icon-btn__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z"></path></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="for-main">
+    <section class="for-hero" aria-labelledby="for-title">
+      <div class="for-hero__media" aria-hidden="true">
+        <picture>
+          <source media="(max-width: 719px)" srcset="/assets/img/heroes/friseur-800.webp">
+          <img src="/assets/img/heroes/friseur-1600.webp" alt="" width="1600" height="1189" loading="lazy" fetchpriority="low" decoding="async">
+        </picture>
+        <span class="for-hero__ink"></span>
+        <span class="for-hero__light"></span>
+      </div>
+      <div class="wrap">
+        <p class="eyebrow" data-i18n="for.eyebrow">Uplift for your kind of business</p>
+        <h1 class="for-title" id="for-title" data-i18n-html="for.friseur.title">Your <em>salon</em> page, working harder.</h1>
+        <p class="for-lede" data-i18n="for.friseur.lede">People look for prices, opening hours and a booking. Show all three without a phone call.</p>
+        <p><a class="btn for-cta" href="/?for=friseur#top" data-i18n="for.cta">Check your page</a></p>
+        <p class="for-note" data-i18n="for.note">Public pages only. No sign-up, no card.</p>
+      </div>
+    </section>
+
+    <section class="for-band" aria-labelledby="for-wrong-title">
+      <div class="wrap">
+        <div class="for-band__head">
+          <p class="eyebrow" data-i18n="for.wrongEyebrow">What usually goes wrong</p>
+          <h2 class="for-band__title" id="for-wrong-title" data-i18n="for.wrongTitle">Three things that usually go wrong</h2>
+          <p class="for-band__lede" data-i18n="for.wrongLede">Each line is one of the twelve checks Uplift runs on a page.</p>
+        </div>
+        <ol class="for-lines">
+          <li class="for-line"><span class="for-line__num" aria-hidden="true">01</span><p class="for-line__text" data-i18n="for.friseur.wrong1">Prices and opening hours are missing from the page.</p></li>
+          <li class="for-line"><span class="for-line__num" aria-hidden="true">02</span><p class="for-line__text" data-i18n="for.friseur.wrong2">A booking link is hidden in the footer or absent.</p></li>
+          <li class="for-line"><span class="for-line__num" aria-hidden="true">03</span><p class="for-line__text" data-i18n="for.friseur.wrong3">The main heading says the name, not the service and the place.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="for-band" aria-labelledby="for-examples-title">
+      <div class="wrap">
+        <div class="for-band__head">
+          <p class="eyebrow" data-i18n="for.examplesEyebrow">From the wall</p>
+          <h2 class="for-band__title" id="for-examples-title" data-i18n="for.examplesTitle">Real pages of this kind</h2>
+          <p class="for-band__lede" data-i18n="for.examplesLede">From the public wall. The score is the one the page earned.</p>
+        </div>
+        <p class="for-found" data-for-count></p>
+        <div class="for-examples" data-for-examples></div>
+        <p class="for-absent" data-for-empty data-i18n="for.empty">No page of this kind is on the wall yet. So there is no example to show.</p>
+        <p class="for-absent" data-for-error hidden data-i18n="for.error">The wall did not answer just now. No example to show.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="for-foot">
+    <div class="wrap for-foot__inner">
+      <a href="/" data-i18n="for.back">Back to Uplift</a>
+      <span><span data-i18n="foot.version">Version</span> <span data-version>1.40.0</span> · <a href="/status" data-i18n="foot.statusLink">Status</a></span>
+    </div>
+  </footer>
+</div>
+<noscript><p class="wrap for-absent" data-i18n="for.noscript">The examples need JavaScript. The three lines above work without it.</p></noscript>
+</body>
+</html>

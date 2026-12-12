@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en" data-design="quiet">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-i18n="ai.metaTitle">AI chat — Uplift</title>
+<meta name="description" content="Ask Uplift's AI about your website, the audit, the upgrade or the styles. AI can be wrong; check important facts." data-i18n-attr="content:ai.metaDescription">
+<meta name="theme-color" content="#08090b">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%2308090b'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23e6d6b8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/css/uplift.css?v=1.40.0">
+<link rel="stylesheet" href="../assets/css/ai.css?v=1.40.0">
+<link rel="stylesheet" href="../assets/css/assistant.css?v=1.40.0">
+<script>
+  try {
+    var saved = localStorage.getItem("uplift:theme");
+    if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+    var lang = new URLSearchParams(location.search).get("lang") || localStorage.getItem("uplift:lang");
+    if (lang === "de" || lang === "en") document.documentElement.lang = lang;
+  } catch (e) {}
+  document.documentElement.classList.add("js");
+</script>
+<script type="module" src="../assets/js/ai.js?v=1.40.0"></script>
+</head>
+<body class="ai-page">
+<a class="skip-link" href="#main" data-i18n="a11y.skip">Skip to content</a>
+<div class="aura" aria-hidden="true"><span class="aura__one"></span><span class="aura__two"></span><span class="aura__three"></span></div>
+<div class="grain" aria-hidden="true"></div>
+<div class="page">
+  <header class="site-header">
+    <div class="wrap site-header__inner">
+      <a class="wordmark" href="../" aria-label="Uplift, home" data-i18n-attr="aria-label:a11y.home"><span class="wordmark__mark" aria-hidden="true"></span>Uplift</a>
+      <nav class="ai-nav" aria-label="Uplift">
+        <a href="../wall" data-i18n="nav.wall">Wall</a>
+        <a href="./" aria-current="page" data-i18n="nav.ai">AI chat</a>
+        <a href="../#examples" data-i18n="ai.navDemos">Demos</a>
+        <a href="../#price" data-i18n="ai.navPrice">Price</a>
+        <div class="lang-switch" role="group" aria-label="Language" data-i18n-attr="aria-label:lang.label">
+          <button type="button" data-lang-switch="en" aria-pressed="true" aria-label="English" data-i18n-attr="aria-label:lang.en">EN</button>
+          <button type="button" data-lang-switch="de" aria-pressed="false" aria-label="German" data-i18n-attr="aria-label:lang.de">DE</button>
+          <button type="button" data-lang-switch="es" aria-pressed="false" aria-label="Spanish" data-i18n-attr="aria-label:lang.es">ES</button>
+          <button type="button" data-lang-switch="fr" aria-pressed="false" aria-label="French" data-i18n-attr="aria-label:lang.fr">FR</button>
+          <button type="button" data-lang-switch="tr" aria-pressed="false" aria-label="Turkish" data-i18n-attr="aria-label:lang.tr">TR</button>
+        </div>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Use the light theme" aria-pressed="false">
+          <svg class="icon-btn__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+          <svg class="icon-btn__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z"></path></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="ai-main" id="main">
+    <section class="ai-intro wrap" aria-labelledby="ai-title">
+      <p class="eyebrow">Uplift AI</p>
+      <h1 class="ai-title" id="ai-title" data-i18n-html="ai.titleHtml">Ask anything.<br><em>Make it better.</em></h1>
+      <p class="ai-lede" data-ai-lede data-i18n="ai.lede">Questions about your website, the audit, the price or the styles. Keep it simple; you do not need design words.</p>
+    </section>
+
+    <figure class="photo-band" aria-hidden="true">
+      <div class="photo-band__frame">
+        <picture>
+          <source media="(max-width: 719px)" srcset="../assets/img/heroes/hero-800.webp">
+          <img src="../assets/img/heroes/hero-1600.webp" alt="" width="1600" height="864" loading="lazy" decoding="async">
+        </picture>
+      </div>
+    </figure>
+
+    <div class="ai-app" data-ai-app>
+      <section class="ai-thread-wrap wrap" aria-label="Conversation">
+        <div class="ai-thread" data-ai-thread role="log" aria-live="polite" aria-relevant="additions">
+          <div class="ai-empty" data-ai-empty>
+            <p class="ai-empty__title" data-i18n="ai.emptyTitle">What do you want to know?</p>
+            <div class="ai-suggestions">
+              <button type="button" class="ai-chip" data-ai-suggest="What does Uplift check on my site?" data-i18n="ai.suggest1">What does Uplift check?</button>
+              <button type="button" class="ai-chip" data-ai-suggest="What do I get for 29 EUR?" data-i18n="ai.suggest2">What costs 29 EUR?</button>
+              <button type="button" class="ai-chip" data-ai-suggest="How does the upgrade keep my words?" data-i18n="ai.suggest3">How does the upgrade work?</button>
+              <button type="button" class="ai-chip" data-ai-suggest="Which styles can I choose for my page?" data-i18n="ai.suggest4">Which styles are there?</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="ai-composer-wrap wrap">
+        <div class="ai-strength glass" data-ai-strength-group role="group" aria-label="AI strength">
+          <span class="ai-strength__label" data-i18n="ai.strength">Strength</span>
+          <div class="ai-strength__steps">
+            <button type="button" data-ai-strength="low" aria-pressed="false" data-i18n="ai.strength.low">Low</button>
+            <button type="button" data-ai-strength="medium" aria-pressed="true" data-i18n="ai.strength.medium">Medium</button>
+            <button type="button" data-ai-strength="high" aria-pressed="false" data-i18n="ai.strength.high">High</button>
+            <button type="button" data-ai-strength="extra" aria-pressed="false" data-i18n="ai.strength.extra">Extra</button>
+            <button type="button" data-ai-strength="max" aria-pressed="false" data-i18n="ai.strength.max">Max</button>
+          </div>
+        </div>
+        <form class="ai-composer glass" data-ai-form novalidate>
+          <label class="sr-only" for="ai-question" data-i18n="ai.questionLabel">Your question</label>
+          <textarea class="ai-input" id="ai-question" name="question" rows="1" maxlength="700" placeholder="Ask about your website…" autocomplete="off" spellcheck="true" aria-describedby="ai-hint" data-ai-input data-i18n-attr="placeholder:ai.placeholder"></textarea>
+          <div class="ai-attachment" data-ai-attachment hidden>
+            <span class="ai-attachment__dot" aria-hidden="true"></span>
+            <span class="ai-attachment__name" data-ai-attachment-name></span>
+            <button type="button" class="ai-attachment__remove" data-ai-attachment-remove aria-label="Remove attachment" data-i18n-attr="aria-label:ai.remove">×</button>
+          </div>
+          <div class="ai-composer__bar">
+            <p class="ai-hint" id="ai-hint" data-i18n="ai.hint">Enter to send · Shift + Enter for a new line</p>
+            <div class="ai-composer__actions">
+              <button class="ai-attach" type="button" data-ai-attach aria-label="Attach a picture or page file" data-i18n-attr="aria-label:ai.attach">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M9 12.5 15.5 6a3.5 3.5 0 0 1 5 5L13 18.5a5.5 5.5 0 0 1-7.8-7.8l7-7"></path></svg>
+              </button>
+              <input class="sr-only" type="file" tabindex="-1" aria-label="Attach a picture or page file" accept="image/jpeg,image/png,image/webp,text/plain,text/html,application/xhtml+xml,.jpg,.jpeg,.png,.webp,.txt,.html,.htm" data-ai-file data-i18n-attr="aria-label:ai.attach">
+              <button class="ai-clear" type="button" data-ai-clear disabled data-i18n="ai.clear">Clear</button>
+              <button class="ai-stop" type="button" data-ai-stop hidden data-i18n="ai.stop">Stop</button>
+              <button class="ai-send" type="submit" data-ai-send>
+                <span data-i18n="ai.send">Send</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+              </button>
+            </div>
+          </div>
+        </form>
+        <p class="ai-disclaimer" data-i18n="ai.disclaimer">AI can be wrong. Check important facts.</p>
+        <p class="sr-only" data-ai-status role="status" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <noscript>
+      <section class="ai-noscript wrap">
+        <div class="ai-noscript__card glass">
+          <p class="eyebrow" data-i18n="ai.noscriptEyebrow">AI chat</p>
+          <h2 class="h2" data-i18n="ai.noscriptTitle">The chat needs JavaScript.</h2>
+          <p data-i18n="ai.noscriptBody">The audit, the demos and the waitlist still work without it.</p>
+          <p><a class="btn btn--quiet" href="../" data-i18n="ai.noscriptCheck">Check a site</a> <a class="btn btn--quiet" href="../#examples" data-i18n="ai.noscriptDemos">See the demos</a></p>
+        </div>
+      </section>
+    </noscript>
+  </main>
+
+  <footer class="site-footer ai-footer">
+    <div class="wrap site-footer__inner">
+      <div class="site-footer__brand">
+        <strong>Uplift</strong>
+        <span data-i18n="foot.tagline">Better web pages for small shops.</span>
+      </div>
+      <nav class="foot-nav" aria-label="More">
+        <div>
+          <p class="foot-nav__title" data-i18n="ai.footExplore">Explore</p>
+          <a href="../wall" data-i18n="nav.wall">Wall</a>
+          <a href="../account" data-i18n="nav.account">Account</a>
+          <a href="./" data-i18n="nav.ai">AI chat</a>
+          <a href="../" data-i18n="nav.check">Check a site</a>
+          <a href="../#examples" data-i18n="ai.navDemos">Demos</a>
+          <a href="../#price" data-i18n="ai.navPrice">Price</a>
+        </div>
+        <div>
+          <p class="foot-nav__title" data-i18n="foot.legalTitle">Legal</p>
+          <a href="../impressum.html" data-i18n="foot.legal">Impressum</a>
+          <a href="../datenschutz.html" data-i18n="foot.privacy">Datenschutz</a>
+        </div>
+      </nav>
+      <div class="site-footer__legal">
+        <span>© 2026 Uplift · <span data-i18n="foot.version">Version</span> <span data-version>1.40.0</span></span>
+        <a class="foot-status" href="/status" data-i18n="foot.statusLink">Status</a>
+        <span class="site-footer__what" data-i18n="ai.footWhat">AI answers are generated. The audit and the demos are the source of truth.</span>
+      </div>
+    </div>
+  </footer>
+</div>
+</body>
+</html>

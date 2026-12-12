@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>No network — Uplift</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#08090b">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/assets/img/icons/apple-touch-icon.png">
+<style>
+:root{color-scheme:dark;--ink:#08090b;--paper:#f2f0ea;--muted:#b6bcc2;--soft:#8d959d;--gold:#e6d6b8;--line:rgba(255,255,255,.14);--glass:rgba(255,255,255,.055);--ok:#9ecfae}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;background:radial-gradient(62% 52% at 50% 0%,rgba(230,214,184,.12),transparent 70%),var(--ink);color:var(--paper);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;line-height:1.55;padding:22px}
+a{color:inherit;text-underline-offset:4px}
+main{width:min(760px,100%);margin:0 auto;padding:clamp(24px,7vw,54px) 0}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:clamp(38px,8vw,80px);font:600 .78rem/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.mark{width:13px;height:13px;border-radius:50%;background:var(--gold);flex:none}
+h1{margin:0 0 18px;font:500 clamp(3rem,12vw,6.2rem)/.95 ui-serif,"New York",Georgia,serif;letter-spacing:-.05em}
+.lede{margin:0 0 34px;max-width:42ch;color:var(--muted);font-size:clamp(1.05rem,2.5vw,1.25rem)}
+.card{border:1px solid var(--line);border-radius:22px;background:var(--glass);padding:clamp(20px,4vw,30px);margin-bottom:16px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.card h2{margin:0 0 8px;font:500 clamp(1.35rem,4vw,1.8rem)/1.15 ui-serif,Georgia,serif;letter-spacing:-.025em;overflow-wrap:anywhere}
+.meta{margin:0 0 16px;color:var(--soft);font:500 .78rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+.score{display:inline-flex;align-items:baseline;gap:5px;color:var(--gold);font:500 2.2rem/1 ui-serif,Georgia,serif;margin-bottom:12px}
+.score span{font:600 .72rem/1 ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+ul{margin:0 0 20px;padding-left:1.2rem;color:var(--muted)}
+li{margin-bottom:8px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.button{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 18px;border-radius:999px;background:var(--gold);color:#1a1712;font-weight:700;text-decoration:none}
+.quiet{border:1px solid var(--line);background:transparent;color:var(--paper)}
+.empty{color:var(--muted)}
+footer{margin-top:32px;color:var(--soft);font-size:.8rem}
+@media (max-width:520px){body{padding:16px}main{padding-top:20px}.button{flex:1 1 100%}}
+</style>
+</head>
+<body>
+<main>
+  <p class="top"><span class="mark" aria-hidden="true"></span>Uplift · Offline</p>
+  <h1>No network.</h1>
+  <p class="lede">A new page needs a connection. The last check saved on this phone is still here, with no request to the server.</p>
+
+  <section class="card" id="last-check" hidden aria-labelledby="check-title">
+    <h2 id="check-title" data-check-host>Your last check</h2>
+    <p class="meta" data-check-meta></p>
+    <p class="score"><strong data-check-score>0</strong><span>out of 100</span></p>
+    <ul data-check-findings></ul>
+    <div class="actions">
+      <a class="button" data-check-open href="/result">Open the checker</a>
+      <a class="button quiet" href="/build">Build a new site</a>
+    </div>
+  </section>
+
+  <section class="card" id="last-build" hidden aria-labelledby="build-title">
+    <h2 id="build-title">Your last build</h2>
+    <p class="meta" data-build-meta></p>
+    <div class="actions">
+      <a class="button" href="/build">Open the builder</a>
+      <a class="button quiet" href="/">Check a site</a>
+    </div>
+  </section>
+
+  <p class="empty" id="nothing" hidden>Nothing was saved on this phone yet. Connect to the internet, check a page once, then it will be here.</p>
+  <footer>Uplift works from the home screen. The pages you saved stay readable when the signal drops.</footer>
+</main>
+<script>
+(function () {
+  var read = function (key) {
+    try { return JSON.parse(localStorage.getItem(key) || "null"); } catch (e) { return null; }
+  };
+  var safe = function (value, max) { return String(value || "").replace(/\s+/g, " ").trim().slice(0, max); };
+  var check = read("uplift:last-check");
+  var build = read("uplift:last-build");
+  var any = false;
+  if (check && (check.host || check.url)) {
+    any = true;
+    document.getElementById("last-check").hidden = false;
+    document.querySelector("[data-check-host]").textContent = safe(check.host || check.url, 120);
+    var when = check.checkedAt ? new Date(check.checkedAt) : null;
+    document.querySelector("[data-check-meta]").textContent = "Saved " + (when && !isNaN(when) ? when.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) : "earlier") + " · score " + (Number(check.score) || 0) + " out of 100";
+    document.querySelector("[data-check-score]").textContent = String(Number(check.score) || 0);
+    var list = document.querySelector("[data-check-findings]");
+    var findings = Array.isArray(check.findings) ? check.findings.slice(0, 4) : [];
+    if (!findings.length) {
+      var li = document.createElement("li");
+      li.textContent = "No open findings were saved.";
+      list.append(li);
+    } else {
+      findings.forEach(function (finding) {
+        var item = document.createElement("li");
+        item.textContent = safe(finding && (finding.title || finding.message || finding.text) || "One finding", 180);
+        list.append(item);
+      });
+    }
+    var open = document.querySelector("[data-check-open]");
+    if (check.url) open.href = "/result#u=" + encodeURIComponent(check.url);
+  }
+  if (build && (build.title || build.version)) {
+    any = true;
+    document.getElementById("last-build").hidden = false;
+    document.querySelector("[data-build-meta]").textContent = safe(build.title || "A saved build", 120) + " · version " + (Number(build.version) || 1) + " · saved for this phone";
+  }
+  if (!any) document.getElementById("nothing").hidden = false;
+})();
+</script>
+</body>
+</html>

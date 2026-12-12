@@ -11,13 +11,63 @@ const root = process.cwd();
 const TARGETS = [
   {
     name: "upl-analyze",
-    shared: ["shared/urlguard.js", "shared/audit.js", "shared/fetchpage.js"],
+    shared: ["shared/urlguard.js", "shared/audit.js", "shared/fetchpage.js", "shared/features.js"],
     handler: "supabase/functions/upl-analyze/handler.ts",
   },
   {
     name: "upl-upgrade",
-    shared: ["shared/urlguard.js", "shared/audit.js", "shared/fetchpage.js", "shared/upgrade.js"],
+    shared: ["shared/urlguard.js", "shared/audit.js", "shared/fetchpage.js", "shared/design-system.js", "shared/answers.js", "shared/features.js", "shared/model-providers.js", "shared/page.js", "shared/upgrade.js", "shared/sections.js", "shared/identity.js", "shared/life.js", "shared/widgets.js", "shared/ai.js"],
     handler: "supabase/functions/upl-upgrade/handler.ts",
+  },
+  {
+    name: "upl-assistant",
+    shared: ["shared/urlguard.js", "shared/audit.js", "shared/fetchpage.js", "shared/assistant.js"],
+    handler: "supabase/functions/upl-assistant/handler.ts",
+  },
+  {
+    name: "upl-owner",
+    shared: ["shared/owner.js"],
+    handler: "supabase/functions/upl-owner/handler.ts",
+  },
+  {
+    name: "upl-share",
+    shared: ["shared/share.js"],
+    handler: "supabase/functions/upl-share/handler.ts",
+  },
+  {
+    name: "upl-stats",
+    shared: ["shared/stats.js"],
+    handler: "supabase/functions/upl-stats/handler.ts",
+  },
+  {
+    name: "upl-card",
+    shared: ["shared/png.js", "shared/qr.js", "shared/card.js", "shared/card-server.js"],
+    handler: "supabase/functions/upl-card/handler.ts",
+  },
+  {
+    name: "upl-config",
+    shared: ["shared/settings.js"],
+    handler: "supabase/functions/upl-config/handler.ts",
+  },
+  {
+    name: "upl-wall",
+    shared: ["shared/wall.js"],
+    handler: "supabase/functions/upl-wall/handler.ts",
+  },
+  {
+    name: "upl-build",
+    shared: ["shared/audit.js", "shared/design.js", "shared/build.js"],
+    handler: "supabase/functions/upl-build/handler.ts",
+  },
+  {
+    name: "upl-link",
+    shared: ["shared/link.js"],
+    handler: "supabase/functions/upl-link/handler.ts",
+  },
+  {
+    name: "upl-publish",
+    shared: ["shared/audit.js", "shared/design.js", "shared/build.js", "shared/qr.js", "shared/png.js", "shared/link.js", "shared/publish.js"],
+    handler: "supabase/functions/upl-publish/handler.ts",
   },
 ];
 
@@ -42,9 +92,18 @@ for (const target of TARGETS) {
   }
 
   const handler = await readFile(path.join(root, target.handler), "utf8");
-  parts.push("// ---- handler ----", handler.trim(), "");
+  parts.push("// ---- handler ----", stripModuleSyntax(handler).trim(), "");
 
-  const output = parts.join("\n");
+  let output = parts.join("\n");
+  // The build function is deployed through a text upload path that can read
+  // source as Latin-1. Keep its source ASCII-only so German umlauts and
+  // typographic marks arrive as the intended characters at runtime.
+  if (target.name === "upl-build") {
+    output = output.replace(/[^\x00-\x7f]/g, (char) => {
+      const code = char.codePointAt(0);
+      return code > 0xffff ? `\\u{${code.toString(16)}}` : `\\u${code.toString(16).padStart(4, "0")}`;
+    });
+  }
   const outPath = path.join(root, `supabase/functions/${target.name}/index.ts`);
   await mkdir(path.dirname(outPath), { recursive: true });
   await writeFile(outPath, output, "utf8");

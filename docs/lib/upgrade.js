@@ -1,17 +1,16 @@
-// Uplift — the browser side of the upgrade. The model key, if there is one,
-// lives only in the Supabase function. This file sends a page address and gets
-// back a finished page. Nothing else.
-import { UPGRADE_ENDPOINT, VERSION } from "../assets/js/config.js?v=1.5.0";
+// Uplift — the browser side of the upgrade. The model key lives only in the
+// Supabase function. This file sends a page address and a style seed, and gets
+// back a real page written by the model, with its proof of kept facts.
+import { UPGRADE_ENDPOINT, VERSION } from "../assets/js/config.js?v=1.40.0";
 
 export class UpgradeError extends Error {}
 
 /**
  * Build a better version of a page.
- * @param {{url?: string, html?: string|null, signal?: AbortSignal}} input
- * @returns {Promise<{html: string, beforeHtml: string, changes: {what: string, why: string}[],
- *   scoreBefore: number, scoreAfter: number, engine: "model"|"rules", engineDetail: string, version: string}>}
+ * @param {{url?: string, html?: string|null, style?: string, answers?: object|null, signal?: AbortSignal}} input
+ * @returns {Promise<object>} the page, the changes, the scores and the kept facts.
  */
-export async function generateUpgrade({ url = "", html = "", signal } = {}) {
+export async function generateUpgrade({ url = "", html = "", style = "brand", answers = null, signal } = {}) {
   if (!url && !html) {
     throw new UpgradeError("We need the address of a page first.");
   }
@@ -21,7 +20,7 @@ export async function generateUpgrade({ url = "", html = "", signal } = {}) {
     response = await fetch(UPGRADE_ENDPOINT, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ url, html: html || undefined }),
+      body: JSON.stringify({ url, html: html || undefined, style, answers: answers || undefined }),
       signal,
       credentials: "omit",
     });
@@ -50,8 +49,24 @@ export async function generateUpgrade({ url = "", html = "", signal } = {}) {
     scoreBefore: Number(payload.scoreBefore) || 0,
     scoreAfter: Number(payload.scoreAfter) || 0,
     brand: payload.brand && typeof payload.brand === "object" ? payload.brand : null,
+    identity: payload.identity && typeof payload.identity === "object" ? payload.identity : null,
+    answers: payload.answers && typeof payload.answers === "object" ? payload.answers : null,
+    features: payload.features && typeof payload.features === "object" ? payload.features : null,
+    widgets: Array.isArray(payload.widgets) ? payload.widgets : [],
     engine: payload.engine === "model" ? "model" : "rules",
     engineDetail: payload.engineDetail || payload.engine || "rules",
+    mode: payload.mode === "ai" ? "ai" : "rules",
+    kept: payload.kept && typeof payload.kept === "object" ? payload.kept : null,
+    keptText: typeof payload.keptText === "string" ? payload.keptText : "",
+    imagesKept: Number(payload.imagesKept) || 0,
+    imagesTotal: Number(payload.imagesTotal) || 0,
+    note: typeof payload.note === "string" ? payload.note : "",
+    caps: payload.caps && typeof payload.caps === "object" ? payload.caps : null,
+    quality: payload.quality && typeof payload.quality === "object" ? payload.quality : null,
+    repairs: Number(payload.repairs) || 0,
+    modelCalls: Number(payload.modelCalls) || 0,
+    takesMs: Number(payload.takesMs) || 0,
+    style: payload.style || style,
     version: payload.version || VERSION,
   };
 }

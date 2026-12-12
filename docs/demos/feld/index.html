@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nora Feld — Fotografie in Leipzig</title>
 <meta name="description" content="Nora Feld fotografiert Menschen, Räume und Marken in Leipzig. Ruhige Porträts, Reportagen und Bilder für Websites. Pakete und Terminanfrage.">
-<link rel="stylesheet" href="../demos.css?v=1.5.0">
+<link rel="stylesheet" href="../demos.css?v=1.40.0">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f4f1ec'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%23171615' stroke-width='2'/%3E%3C/svg%3E">
 <style>
   :root {
@@ -253,13 +253,13 @@
   }
 }
 </script>
-<script src="../demos.js?v=1.5.0" defer></script>
+<script type="module" src="../demos.js?v=1.40.0"></script>
 </head>
 <body class="has-demo-bar">
 <a class="sr-only" href="#main" data-copy="skip">Zum Inhalt springen</a>
 <header class="wrap">
   <div class="top">
-    <a class="brand" href="#main"><i aria-hidden="true">NF</i>Nora Feld</a>
+    <a class="brand" href="#main"><i aria-hidden="true">NF</i><span data-owner-name>Nora Feld</span></a>
     <nav aria-label="Nora Feld">
       <a href="#work" data-copy="nav.work">Arbeit</a>
       <a href="#about" data-copy="nav.about">Über</a>
@@ -373,7 +373,7 @@
       <h2 data-copy="packages.title">Klare Pakete.</h2>
       <p data-copy="packages.lede">Alle Preise für ein Shooting in Leipzig. Fahrtkosten außerhalb der Stadt nach Absprache.</p>
     </div>
-    <div class="packages">
+    <div class="packages" data-owner-items>
       <article class="pack">
         <h3 data-copy="pack.1">Porträt</h3>
         <p class="pack__price"><span data-copy="pack.1price">180 €</span> <small>netto</small></p>
@@ -438,7 +438,11 @@
         <div>
           <h3 data-copy="book.sideTitle">Direkt</h3>
           <p><a href="mailto:hallo@norafeld.example" data-copy="book.mail">hallo@norafeld.example</a></p>
-          <p><a href="tel:+493415550377" data-copy="book.phone">0341 555 03 77</a></p>
+          <p><a href="tel:+493415550377" data-copy="book.phone" data-owner-phone>0341 555 03 77</a></p>
+        </div>
+        <div>
+          <h3>Erreichbar</h3>
+          <p data-owner-hours>Mo–Fr 9:00–18:00</p>
         </div>
         <div>
           <h3 data-copy="book.studioTitle">Studio</h3>

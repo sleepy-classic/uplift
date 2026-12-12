@@ -35,7 +35,7 @@ export function refreshDemo() {
 
 export function initDesigns() {
   const root = document.documentElement;
-  const buttons = Array.from(document.querySelectorAll("[data-design]"));
+  const buttons = Array.from(document.querySelectorAll("button[data-design]"));
   if (!buttons.length) return;
 
   const apply = (design, save) => {

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en" data-extra-langs>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-i18n="invite.metaTitle">Pass Uplift on — Uplift</title>
+<meta name="description" content="What Uplift is, three ways to pass it on, and a picture to share. Free during the beta." data-i18n-attr="content:invite.metaDescription">
+<meta name="theme-color" content="#08090b">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%2308090b'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23e6d6b8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/uplift.css?v=1.40.0">
+<link rel="stylesheet" href="assets/css/invite.css?v=1.40.0">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/assets/img/icons/apple-touch-icon.png">
+<script>
+  try {
+    var saved = localStorage.getItem("uplift:theme");
+    if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+    var lang = new URLSearchParams(location.search).get("lang") || localStorage.getItem("uplift:lang");
+    if (["en", "de", "es", "fr", "tr"].includes(lang)) document.documentElement.lang = lang;
+  } catch (e) {}
+  document.documentElement.classList.add("js");
+</script>
+<script type="module" src="assets/js/invite.js?v=1.40.0"></script>
+</head>
+<body>
+<a class="skip-link" href="#main" data-i18n="a11y.skip">Skip to content</a>
+<div class="aura" aria-hidden="true"><span class="aura__one"></span><span class="aura__two"></span><span class="aura__three"></span></div>
+<div class="page">
+  <header class="site-header">
+    <div class="wrap site-header__inner">
+      <a class="wordmark" href="./" aria-label="Uplift, home" data-i18n-attr="aria-label:a11y.home"><span class="wordmark__mark" aria-hidden="true"></span>Uplift</a>
+      <div class="header-actions">
+        <a class="header-ai header-ai--build" href="build/" data-i18n="nav.build">Build a new site</a>
+        <a class="header-ai" href="wall/" data-i18n="nav.wall">Wall</a>
+        <a class="header-ai" href="ai/" data-i18n="nav.ai">AI chat</a>
+        <div class="lang-switch" role="group" aria-label="Language" data-i18n-attr="aria-label:lang.label">
+          <button type="button" data-lang-switch="en" aria-pressed="true" aria-label="English" data-i18n-attr="aria-label:lang.en">EN</button>
+          <button type="button" data-lang-switch="de" aria-pressed="false" aria-label="German" data-i18n-attr="aria-label:lang.de">DE</button>
+          <button type="button" data-lang-switch="es" aria-pressed="false" aria-label="Spanish" data-i18n-attr="aria-label:lang.es">ES</button>
+          <button type="button" data-lang-switch="fr" aria-pressed="false" aria-label="French" data-i18n-attr="aria-label:lang.fr">FR</button>
+          <button type="button" data-lang-switch="tr" aria-pressed="false" aria-label="Turkish" data-i18n-attr="aria-label:lang.tr">TR</button>
+        </div>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Use the light theme" aria-pressed="false">
+          <svg class="icon-btn__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+          <svg class="icon-btn__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z"></path></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="invite-main">
+    <div class="wrap invite-wrap">
+      <p class="eyebrow" data-i18n="invite.eyebrow">Pass it on</p>
+      <h1 class="invite-title" data-i18n="invite.title">Send Uplift to someone.</h1>
+      <p class="invite-lede" data-i18n="invite.lede">One public page, one honest score. No account needed.</p>
+
+      <ul class="invite-lines">
+        <li data-i18n="invite.line1">Uplift checks a public page against 12 rules.</li>
+        <li data-i18n="invite.line2">It shows a score out of 100 and what to fix.</li>
+        <li data-i18n="invite.line3">It can rewrite the page with your words and a new design.</li>
+      </ul>
+
+      <section class="invite-pass glass" aria-labelledby="invite-pass-title">
+        <h2 class="h3" id="invite-pass-title" data-i18n="invite.passTitle">Three ways to pass it on</h2>
+        <p class="small muted" data-i18n="invite.passLede">Send the link, or copy it and paste it where you like.</p>
+        <div class="invite-actions">
+          <a class="btn btn--quiet invite-action" data-invite-whatsapp href="#" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4.1A8 8 0 1 1 20 11.5Z"></path><path d="M9 8.5c.4 2.6 2 4.2 4.6 4.6"></path></svg>
+            <span data-i18n="invite.whatsapp">WhatsApp</span>
+          </a>
+          <a class="btn btn--quiet invite-action" data-invite-email href="#">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m4 7 8 6 8-6"></path></svg>
+            <span data-i18n="invite.email">Email</span>
+          </a>
+          <button class="btn btn--quiet invite-action" type="button" data-invite-copy>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"></path><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"></path></svg>
+            <span data-invite-copy-label data-i18n="invite.copyLink">Copy link</span>
+          </button>
+        </div>
+        <p class="sr-only" data-invite-status role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="invite-picture glass" aria-labelledby="invite-picture-title">
+        <div class="invite-picture__head">
+          <h2 class="h3" id="invite-picture-title" data-i18n="invite.pictureTitle">A picture to share</h2>
+          <p class="small muted" data-i18n="invite.pictureNote">The score card reads the last score on record. With no score, it says checked by Uplift.</p>
+        </div>
+        <img class="invite-picture__img" data-invite-picture src="/share-card?shape=link&amp;v=1" width="1200" height="630" alt="Uplift score card" data-i18n-attr="alt:invite.pictureAlt">
+        <p class="invite-picture__links">
+          <a class="text-link" data-invite-square href="/share-card?shape=square&amp;v=1" download="uplift-square.png" data-i18n="invite.square">Square for posts</a>
+        </p>
+      </section>
+
+      <p class="invite-free" data-i18n="invite.free">Using Uplift is free during the beta.</p>
+      <p class="invite-back"><a class="text-link" href="./" data-i18n="invite.back">Back to Uplift</a></p>
+    </div>
+  </main>
+</div>
+</body>
+</html>

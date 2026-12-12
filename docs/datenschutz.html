@@ -7,7 +7,8 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#08090b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%2308090b'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23e6d6b8'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/css/uplift.css?v=1.5.0">
+<link rel="stylesheet" href="assets/css/uplift.css?v=1.40.0">
+<link rel="stylesheet" href="assets/css/assistant.css?v=1.40.0">
 <script>
   try {
     var saved = localStorage.getItem("uplift:theme");
@@ -17,7 +18,7 @@
   } catch (e) {}
   document.documentElement.classList.add("js");
 </script>
-<script type="module" src="assets/js/app.js?v=1.5.0"></script>
+<script type="module" src="assets/js/app.js?v=1.40.0"></script>
 <style>
   .legal { max-width: 62ch; display: grid; gap: var(--s-5); padding-block: var(--s-7) var(--s-10); }
   .legal h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(2rem, 9vw, 3rem); line-height: 1.02; letter-spacing: -0.025em; }
@@ -37,9 +38,13 @@
     <div class="wrap site-header__inner">
       <a class="wordmark" href="./" aria-label="Uplift, home" data-i18n-attr="aria-label:a11y.home"><span class="wordmark__mark" aria-hidden="true"></span>Uplift</a>
       <div class="header-actions">
+        <a class="header-ai" href="ai/" data-i18n="nav.ai">AI chat</a>
         <div class="lang-switch" role="group" aria-label="Language" data-i18n-attr="aria-label:lang.label">
           <button type="button" data-lang-switch="en" aria-pressed="true" aria-label="English" data-i18n-attr="aria-label:lang.en">EN</button>
           <button type="button" data-lang-switch="de" aria-pressed="false" aria-label="German" data-i18n-attr="aria-label:lang.de">DE</button>
+          <button type="button" data-lang-switch="es" aria-pressed="false" aria-label="Spanish" data-i18n-attr="aria-label:lang.es">ES</button>
+          <button type="button" data-lang-switch="fr" aria-pressed="false" aria-label="French" data-i18n-attr="aria-label:lang.fr">FR</button>
+          <button type="button" data-lang-switch="tr" aria-pressed="false" aria-label="Turkish" data-i18n-attr="aria-label:lang.tr">TR</button>
         </div>
         <button class="icon-btn" type="button" data-theme-toggle aria-label="Use the light theme" aria-pressed="false">
           <svg class="icon-btn__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
@@ -60,21 +65,33 @@
         <ul>
           <li>The address you paste. It is fetched once and kept in server memory for five minutes, then dropped.</li>
           <li>The HTML of that page, for the same five minutes, to build the audit. It is not saved.</li>
-          <li>Your email, if you join the waitlist. It is stored with the source page and the date.</li>
-          <li>Your theme choice (dark or light) in your own browser. It never leaves your device.</li>
+          <li>Your email, if you join the waitlist. It is stored with the source page, the site address when one was being checked, and the date.</li>
+          <li>If you create an account: your email, a password hash handled by Supabase Auth, your name, language and theme choice, saved sites and their score history, past upgrades and downloads, and your referral code. These rows are protected by row level security; only you can read them.</li>
+          <li>Your email notice choices, per kind. They are stored with your profile.</li>
+          <li>Page events: page views, checks, upgrades shown or shared, downloads and waitlist joins. Each event stores the kind, the site host, the date, and for checks and upgrades the before and after score, the style and whether the upgrade was taken. A one-way hash of your IP address is used only for the daily event cap; the raw address is never stored and never returned.</li>
+          <li>If you open the private owner console: a signed session cookie for twelve hours. The owner key is checked on the server and is not stored in the browser. Ten wrong keys lock a one-way hash of the address for ten minutes; the raw address is never stored.</li>
+          <li>Your theme choice (dark or light) in your own browser. If you sign in, the choice is also saved in your profile.</li>
+          <li>A one-way hash of your IP address for the AI limits: 20 questions an hour and 300 a day. A Max question counts as three. A file adds a 20-files-an-hour count for the same hash.</li>
+          <li>An AI file (a picture or a text/HTML page) is held in memory only for that one answer. The file, its name and its content are not saved. It is dropped after the answer.</li>
         </ul>
       </section>
       <section>
         <h2>What Uplift does not do</h2>
         <ul>
           <li>No advertising, no tracking pixels, no third-party analytics.</li>
-          <li>No account, no password, no card in this version.</li>
-          <li>No model reads your page in this version. The audit is a set of rules.</li>
+          <li>No card. An account is optional; the audit works without one.</li>
+          <li>No public email and no public IP. The numbers page returns totals only. The owner console shows an email only in the waitlist; it never shows an IP or a key.</li>
+          <li>The audit is a set of rules. The AI chat can read a page or a picture only when you attach it, and only for that answer. No file is kept.</li>
+          <li>An upgraded page can appear on the public wall. It contains the page content and scores, not your email. Do not keep a page on the wall if it contains private text.</li>
         </ul>
       </section>
       <section>
         <h2>Your rights</h2>
-        <p>Write to [hello@your-domain.de] to see or delete your waitlist email. We answer within 30 days.</p>
+        <p>Signed in, the account page can export your data as JSON and delete your account with one confirmation. Deleting removes your profile, saved sites, upgrades, downloads and referrals. For the waitlist, write to [hello@your-domain.de] to see or delete your email. We answer within 30 days.</p>
+      </section>
+      <section>
+        <h2>Owner settings</h2>
+        <p>The price line, free-plan site limit, daily check cap and wall headline are stored in one private settings row. The public pages read only those four values through a public function. Only the owner console writes the row.</p>
       </section>
       <section>
         <h2>Hosting</h2>
@@ -86,13 +103,17 @@
   <footer class="site-footer">
     <div class="wrap site-footer__inner">
       <div class="site-footer__brand"><strong>Uplift</strong><span data-i18n="foot.tagline">Better web pages for small shops.</span></div>
-      <nav aria-label="Legal"><a href="impressum.html" data-i18n="foot.legal">Impressum</a><a href="datenschutz.html" data-i18n="foot.privacy">Datenschutz</a></nav>
+      <nav aria-label="More">
+        <a href="ai/" data-i18n="foot.ai">AI chat</a>
+        <a href="impressum.html" data-i18n="foot.legal">Impressum</a><a href="datenschutz.html" data-i18n="foot.privacy">Datenschutz</a></nav>
       <div class="site-footer__legal">
-        <span>© 2026 Uplift · <span data-i18n="foot.version">Version</span> <span data-version>1.5.0</span></span>
+        <span>© 2026 Uplift · <span data-i18n="foot.version">Version</span> <span data-version>1.40.0</span></span>
+        <a class="foot-status" href="/status" data-i18n="foot.statusLink">Status</a>
         <span class="site-footer__what" data-i18n="foot.what">What it checks: title, description, language, headings, alt text, form labels, contrast, tap targets, page weight.</span>
       </div>
     </div>
   </footer>
 </div>
+<noscript><div class="wrap"><p class="support-noscript">The support assistant needs JavaScript. Turn it on to ask a question, or use the <a href="ai/">AI chat</a>.</p></div></noscript>
 </body>
 </html>

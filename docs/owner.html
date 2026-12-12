@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en" data-design="quiet">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Owner console — Uplift</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#08090b">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%2308090b'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23e6d6b8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/uplift.css?v=1.40.0">
+<link rel="stylesheet" href="assets/css/owner.css?v=1.40.0">
+<script>
+  try {
+    var saved = localStorage.getItem("uplift:theme");
+    if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+  } catch (e) {}
+  document.documentElement.classList.add("js");
+</script>
+<script type="module" src="assets/js/owner.js?v=1.40.0"></script>
+</head>
+<body class="owner-page">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="aura" aria-hidden="true"><span class="aura__one"></span><span class="aura__two"></span><span class="aura__three"></span></div>
+<div class="scene" aria-hidden="true"><span class="scene__wash"></span></div>
+<div class="grain" aria-hidden="true"></div>
+
+<div class="page">
+  <header class="site-header">
+    <div class="wrap site-header__inner">
+      <a class="wordmark" href="./" aria-label="Uplift, home"><span class="wordmark__mark" aria-hidden="true"></span>Uplift</a>
+      <div class="header-actions">
+        <a class="header-ai" href="/wall">Wall</a>
+        <span class="owner-chip">Owner</span>
+        <button class="btn btn--quiet owner-signout" type="button" data-signout hidden>Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="wrap owner-main">
+    <section class="owner-gate glass" data-gate aria-labelledby="gate-title">
+      <p class="eyebrow">Owner console</p>
+      <h1 class="owner-gate__title" id="gate-title">The quiet engine.</h1>
+      <p class="muted owner-gate__lede">The numbers, the wall, the waitlist and the words. Open it with the owner key. The key is checked on the server and never stored in this tab.</p>
+      <form class="owner-gate__form" data-key-form novalidate>
+        <label class="field-label" for="owner-key">Owner key</label>
+        <div class="owner-key-row">
+          <input class="field-input" id="owner-key" name="key" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text" required aria-describedby="owner-key-msg" data-key-input>
+          <button class="owner-key-toggle" type="button" aria-pressed="false" aria-controls="owner-key" data-key-toggle>Show</button>
+        </div>
+        <p class="owner-msg" id="owner-key-msg" data-key-msg role="status" aria-live="polite"></p>
+        <button class="btn btn--wide" type="submit" data-key-submit>Open the console</button>
+      </form>
+      <p class="small muted owner-gate__note">A wrong key waits one second. Ten wrong tries lock that address for ten minutes. The key is never written to the browser.</p>
+    </section>
+
+    <noscript>
+      <section class="owner-noscript glass" aria-labelledby="noscript-title">
+        <p class="eyebrow">Numbers without scripts</p>
+        <h2 class="h2" id="noscript-title">The shop at a glance.</h2>
+        <dl class="owner-noscript__grid">
+          <div><dt>Visits today</dt><dd>__OWNER_VISITORS_TODAY__</dd></div>
+          <div><dt>Visits this week</dt><dd>__OWNER_VISITORS_WEEK__</dd></div>
+          <div><dt>Visits all time</dt><dd>__OWNER_VISITORS_TOTAL__</dd></div>
+          <div><dt>Checks today</dt><dd>__OWNER_CHECKS_TODAY__</dd></div>
+          <div><dt>Checks all time</dt><dd>__OWNER_CHECKS_TOTAL__</dd></div>
+          <div><dt>Upgrades taken</dt><dd>__OWNER_UPGRADES_TOTAL__</dd></div>
+          <div><dt>Shares</dt><dd>__OWNER_SHARES__</dd></div>
+          <div><dt>Downloads</dt><dd>__OWNER_DOWNLOADS__</dd></div>
+          <div><dt>Waitlist</dt><dd>__OWNER_WAITLIST__</dd></div>
+          <div><dt>Average before</dt><dd>__OWNER_AVG_BEFORE__</dd></div>
+          <div><dt>Average after</dt><dd>__OWNER_AVG_AFTER__</dd></div>
+          <div><dt>Points gained</dt><dd>__OWNER_AVG_GAIN__</dd></div>
+        </dl>
+        <p class="small muted">Updated __OWNER_UPDATED__. Charts and controls need JavaScript. <a href="/">Back to Uplift</a></p>
+      </section>
+    </noscript>
+
+    <section class="owner-app" data-app hidden aria-labelledby="owner-title">
+      <div class="owner-masthead">
+        <div>
+          <p class="eyebrow">Owner console</p>
+          <h1 class="owner-title" id="owner-title">The shop,<br><em>with the lights on.</em></h1>
+        </div>
+        <div class="owner-masthead__side">
+          <p class="owner-live"><span class="owner-live__dot" aria-hidden="true"></span>Live <span class="owner-live__sep" aria-hidden="true">·</span> refreshes every 60 seconds</p>
+          <p class="owner-updated"><span data-updated>—</span></p>
+        </div>
+      </div>
+
+      <nav class="owner-tabs" role="tablist" aria-label="Console sections">
+        <button type="button" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true" tabindex="0" data-tab="overview">Overview</button>
+        <button type="button" role="tab" id="tab-wall" aria-controls="panel-wall" aria-selected="false" tabindex="-1" data-tab="wall">Wall</button>
+        <button type="button" role="tab" id="tab-published" aria-controls="panel-published" aria-selected="false" tabindex="-1" data-tab="published">Published</button>
+        <button type="button" role="tab" id="tab-links" aria-controls="panel-links" aria-selected="false" tabindex="-1" data-tab="links">Links</button>
+        <button type="button" role="tab" id="tab-inbox" aria-controls="panel-inbox" aria-selected="false" tabindex="-1" data-tab="inbox">Inbox</button>
+        <button type="button" role="tab" id="tab-settings" aria-controls="panel-settings" aria-selected="false" tabindex="-1" data-tab="settings">Settings</button>
+      </nav>
+
+      <section class="owner-panel" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" data-panel="overview">
+        <div class="owner-kpis" data-kpis>
+          <article class="owner-kpi glass">
+            <p class="owner-kpi__label">Sites published</p>
+            <strong class="owner-kpi__number" data-kpi="published">—</strong>
+            <p class="owner-kpi__change" data-change="published">-</p>
+          </article>
+          <article class="owner-kpi glass">
+            <p class="owner-kpi__label">Upgrades this week</p>
+            <strong class="owner-kpi__number" data-kpi="upgrades">—</strong>
+            <p class="owner-kpi__change" data-change="upgrades">-</p>
+          </article>
+          <article class="owner-kpi glass">
+            <p class="owner-kpi__label">Sign-ups this week</p>
+            <strong class="owner-kpi__number" data-kpi="signups">—</strong>
+            <p class="owner-kpi__change" data-change="signups">-</p>
+          </article>
+          <article class="owner-kpi glass">
+            <p class="owner-kpi__label">Free sites used</p>
+            <strong class="owner-kpi__number" data-kpi="free">—</strong>
+            <p class="owner-kpi__change" data-change="free">-</p>
+          </article>
+        </div>
+
+        <section class="owner-room-chart glass" aria-labelledby="room-chart-title">
+          <div class="owner-room-chart__head">
+            <div>
+              <h2 class="owner-room-chart__title" id="room-chart-title">Seven days</h2>
+              <p class="small muted">Upgrades and publishes, day by day.</p>
+            </div>
+            <ul class="owner-legend">
+              <li><span class="owner-legend__swatch owner-legend__swatch--up" aria-hidden="true"></span>Upgrades</li>
+              <li><span class="owner-legend__swatch owner-legend__swatch--pub" aria-hidden="true"></span>Publishes</li>
+            </ul>
+          </div>
+          <div class="owner-room-chart__scroll" tabindex="0" role="group" aria-label="Seven-day chart. Scroll sideways on a phone.">
+            <svg class="owner-room-chart__svg" data-room-chart viewBox="0 0 700 280" role="group" aria-label="Upgrades and publishes over the last seven days"></svg>
+          </div>
+          <p class="owner-room-chart__tip" data-chart-tip role="status" aria-live="polite" hidden></p>
+        </section>
+
+        <section class="owner-recent glass" aria-labelledby="room-recent-title">
+          <div class="owner-room-chart__head">
+            <div>
+              <h2 class="owner-room-chart__title" id="room-recent-title">Last published</h2>
+              <p class="small muted">The ten newest live pages. Same rows as the wall.</p>
+            </div>
+            <p class="owner-count"><span data-recent-count>0</span> live</p>
+          </div>
+          <div class="owner-recent__list" data-recent-list role="list"></div>
+          <p class="owner-empty small muted" data-recent-empty hidden>No published sites yet.</p>
+        </section>
+
+        <section class="owner-waitbox glass" aria-labelledby="room-wait-title">
+          <div class="owner-room-chart__head">
+            <div>
+              <h2 class="owner-room-chart__title" id="room-wait-title">The waitlist</h2>
+              <p class="small muted">The newest 20 people who asked.</p>
+            </div>
+            <p class="owner-count"><span data-waitlist-count>0</span> people</p>
+          </div>
+          <div class="owner-tools">
+            <button class="btn btn--quiet" type="button" data-waitlist-copy>Copy all</button>
+          </div>
+          <div class="owner-waitlist" data-waitlist-list role="list" aria-live="polite"></div>
+          <p class="owner-empty small muted" data-waitlist-empty hidden>No one is waiting yet.</p>
+          <p class="owner-msg" data-waitlist-msg role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="owner-actions glass" aria-labelledby="room-actions-title">
+          <div>
+            <h2 class="owner-room-chart__title" id="room-actions-title">Actions</h2>
+            <p class="small muted">Both run on the server. The key stays in the cookie.</p>
+          </div>
+          <p class="owner-actions__msg" data-action-msg role="status" aria-live="polite">Nothing run yet.</p>
+          <div class="owner-actions__row">
+            <button class="btn" type="button" data-best-build>Rebuild the best week</button>
+          </div>
+          <div class="owner-actions__row">
+            <label class="owner-field">
+              <span>Site address</span>
+              <input class="field-input" data-check-address type="text" inputmode="url" autocomplete="off" placeholder="shop.example">
+            </label>
+            <button class="btn btn--quiet" type="button" data-check-site>Check a site</button>
+          </div>
+        </section>
+        <p class="owner-msg" data-overview-msg role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="owner-panel" id="panel-wall" role="tabpanel" aria-labelledby="tab-wall" data-panel="wall" hidden>
+        <div class="owner-panel__head">
+          <div>
+            <p class="eyebrow">Wall control</p>
+            <h2 class="h2">Choose what the wall shows.</h2>
+            <p class="lede">Show, hide and feature a page. Featured pages come first. Edit the title or the industry tag.</p>
+          </div>
+          <p class="owner-count"><span data-site-count>0</span> pages</p>
+        </div>
+        <div class="owner-sites" data-sites-list role="list" aria-live="polite"></div>
+        <p class="owner-empty small muted" data-sites-empty hidden>No upgraded pages yet.</p>
+        <p class="owner-msg" data-sites-msg role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="owner-panel" id="panel-published" role="tabpanel" aria-labelledby="tab-published" data-panel="published" hidden>
+        <div class="owner-panel__head">
+          <div>
+            <h2 class="h2">Published sites</h2>
+            <p class="small muted">Every live address, its views and its owner. One confirm takes it offline.</p>
+          </div>
+          <p class="owner-published__count"><strong data-published-count>0</strong> live <span aria-hidden="true">·</span> <span data-published-taken>0</span> addresses taken</p>
+          <p class="owner-published__count"><strong data-free-count>0</strong> free sites granted <span aria-hidden="true">·</span> <span data-free-used>0</span> used</p>
+          <div class="owner-free" data-free-list role="list"></div>
+        </div>
+        <p class="owner-msg" data-published-msg role="status" aria-live="polite"></p>
+        <div class="owner-sites" data-published-list role="list"></div>
+        <div class="owner-empty glass" data-published-empty>
+          <h3 class="h3">No live addresses yet.</h3>
+          <p class="small muted">When someone presses “Put it online”, the address appears here with its views.</p>
+        </div>
+      </section>
+
+      <section class="owner-panel" id="panel-links" role="tabpanel" aria-labelledby="tab-links" data-panel="links" hidden>
+        <div class="owner-panel__head">
+          <div>
+            <h2 class="h2">Discord links</h2>
+            <p class="small muted">The last 20 linked accounts. One click removes a link; the person can connect again from their account.</p>
+          </div>
+          <p class="owner-published__count"><strong data-links-count>0</strong> linked</p>
+        </div>
+        <p class="owner-msg" data-links-msg role="status" aria-live="polite"></p>
+        <div class="owner-links" data-links-list role="list"></div>
+        <div class="owner-empty glass" data-links-empty>
+          <h3 class="h3">No Discord links yet.</h3>
+          <p class="small muted">When someone connects Discord from their account, the name and date appear here.</p>
+        </div>
+      </section>
+
+      <section class="owner-panel" id="panel-inbox" role="tabpanel" aria-labelledby="tab-inbox" data-panel="inbox" hidden>
+        <div class="owner-panel__head">
+          <div>
+            <p class="eyebrow">Inbox</p>
+            <h2 class="h2">What happened, newest first.</h2>
+            <p class="lede">The last 200 events. Open a shared page or take one off the wall without leaving the room.</p>
+          </div>
+        </div>
+        <div class="owner-tools owner-tools--filters">
+          <label class="owner-field">
+            <span>Kind</span>
+            <select class="field-input" data-inbox-kind>
+              <option value="">Every kind</option>
+              <option value="check">Checks</option>
+              <option value="upgrade_shown">Upgrades shown</option>
+              <option value="upgrade_shared">Shares</option>
+              <option value="download">Downloads</option>
+              <option value="page_view">Visits</option>
+              <option value="waitlist">Waitlist</option>
+            </select>
+          </label>
+          <label class="owner-field">
+            <span>Day</span>
+            <input class="field-input" type="date" data-inbox-day>
+          </label>
+          <button class="btn btn--quiet" type="button" data-inbox-clear>Clear</button>
+        </div>
+        <div class="owner-inbox" data-inbox-list role="list" aria-live="polite"></div>
+        <p class="owner-empty small muted" data-inbox-empty hidden>No events match that filter.</p>
+        <p class="owner-msg" data-inbox-msg role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="owner-panel" id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" data-panel="settings" hidden>
+        <div class="owner-panel__head">
+          <div>
+            <p class="eyebrow">Settings</p>
+            <h2 class="h2">Change the words, not the deploy.</h2>
+            <p class="lede">These values are live. A missing row keeps today's values.</p>
+          </div>
+        </div>
+        <form class="owner-settings glass" data-settings-form novalidate>
+          <label class="owner-field owner-field--wide">
+            <span>Price line on the home page</span>
+            <input class="field-input" data-setting="priceLine" maxlength="160">
+          </label>
+          <label class="owner-field">
+            <span>Free plan site limit</span>
+            <input class="field-input" data-setting="freeSiteLimit" type="number" min="1" max="100" step="1" inputmode="numeric">
+          </label>
+          <label class="owner-field">
+            <span>Daily checks per visitor</span>
+            <input class="field-input" data-setting="dailyCheckCap" type="number" min="1" max="10000" step="1" inputmode="numeric">
+          </label>
+          <label class="owner-field owner-field--wide">
+            <span>Wall headline</span>
+            <input class="field-input" data-setting="wallHeadline" maxlength="120">
+          </label>
+          <div class="owner-settings__foot">
+            <button class="btn" type="submit" data-settings-save>Save settings</button>
+            <p class="owner-msg" data-settings-msg role="status" aria-live="polite"></p>
+          </div>
+        </form>
+      </section>
+    </section>
+  </main>
+
+  <footer class="owner-footer wrap">
+    <p>Uplift owner console · <a href="/">Public site</a> · <a href="/wall">Wall</a></p>
+    <p>Nothing here shows an email outside the waitlist.</p>
+  </footer>
+</div>
+
+<dialog class="owner-dialog glass" data-site-dialog aria-labelledby="site-dialog-title">
+  <form method="dialog" data-site-form>
+    <p class="eyebrow">Edit page</p>
+    <h2 class="h3" id="site-dialog-title">Title and industry</h2>
+    <label class="owner-field">
+      <span>Title</span>
+      <input class="field-input" data-site-title maxlength="120">
+    </label>
+    <label class="owner-field">
+      <span>Industry tag</span>
+      <input class="field-input" data-site-industry maxlength="40" placeholder="food, studio, service…">
+    </label>
+    <div class="owner-dialog__foot">
+      <button class="btn btn--quiet" type="button" data-site-cancel>Cancel</button>
+      <button class="btn" type="button" data-site-save>Save</button>
+    </div>
+    <p class="owner-msg" data-site-msg role="status" aria-live="polite"></p>
+  </form>
+</dialog>
+</body>
+</html>

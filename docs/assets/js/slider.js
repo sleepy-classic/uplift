@@ -1,8 +1,36 @@
 // Uplift — before/after slider. Direct manipulation with Pointer Events.
 // The split follows the finger 1:1, works with a mouse, a finger and a keyboard.
-import { t } from "./i18n.js?v=1.5.0";
+// It drifts a little while scrolling past, then settles to the middle.
+import { t } from "./i18n.js?v=1.40.0";
+import {
+  KEY_STEP,
+  compareMode,
+  nextSplit,
+  scrollSplit,
+  splitFromPointer,
+} from "../../lib/compare.js?v=1.40.0";
 
 const PAGE_WIDTH = 1280;
+const SETTLE_MS = 160;
+const QUIET_MS = 1800;
+
+function reducedMotion() {
+  try {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  } catch {
+    return false;
+  }
+}
+
+function picture(frame, side) {
+  const el = frame.querySelector(`[data-compare-${side}]`);
+  if (!el) return null;
+  const src = el.getAttribute("src") || el.getAttribute("data-src");
+  if (src && src !== "about:blank") return el;
+  const doc = el.getAttribute("srcdoc");
+  if (doc && doc.trim().length > 20) return el;
+  return null;
+}
 
 /**
  * Fit both pages into the frame without changing how they render: each iframe
@@ -14,7 +42,12 @@ export function fitCompare(root) {
   if (!frame) return () => {};
   const apply = () => {
     const width = frame.clientWidth;
-    if (width > 0) frame.style.setProperty("--fit", (width / PAGE_WIDTH).toFixed(4));
+    if (width > 0) {
+      const fit = width / PAGE_WIDTH;
+      frame.style.setProperty("--fit", fit.toFixed(4));
+      // A real desktop viewport inside the crop, not a 1800 px tall screenshot.
+      frame.style.setProperty("--fit-h", `${Math.round(frame.clientHeight / fit)}px`);
+    }
   };
   apply();
   if ("ResizeObserver" in window) {
@@ -29,12 +62,63 @@ export function fitCompare(root) {
   return apply;
 }
 
+function syncScroll(before, after) {
+  if (!before || !after) return;
+  try {
+    const from = before.contentWindow;
+    const to = after.contentWindow;
+    if (!from || !to) return;
+    from.addEventListener(
+      "scroll",
+      () => {
+        try {
+          to.scrollTo(from.scrollX, from.scrollY);
+        } catch {
+          /* the second page may be cross-origin */
+        }
+      },
+      { passive: true },
+    );
+  } catch {
+    /* a cross-origin page cannot be read, and that is fine */
+  }
+}
+
 export function initCompare(root) {
   if (!root) return;
   const frame = root.matches?.("[data-compare-frame]") ? root : root.querySelector?.("[data-compare-frame]");
   if (!frame) return;
   fitCompare(frame);
+
+  const before = picture(frame, "before");
+  const after = picture(frame, "after");
+  let mode = compareMode({ before: Boolean(before), after: Boolean(after) });
+  // A test hook for the one-picture case: /?compare=single
+  try {
+    if (new URLSearchParams(location.search).get("compare") === "single" && before) mode = "single-before";
+  } catch {
+    /* no search params, no hook */
+  }
+  frame.dataset.mode = mode;
+  frame.classList.toggle("is-single", mode !== "split");
+  frame.classList.toggle("is-single-before", mode === "single-before");
+  frame.classList.toggle("is-single-after", mode === "single-after");
+  if (mode !== "split") {
+    frame.removeAttribute("role");
+    frame.removeAttribute("tabindex");
+    frame.removeAttribute("aria-valuenow");
+    frame.removeAttribute("aria-valuetext");
+    return;
+  }
+  frame.setAttribute("role", "slider");
+  frame.setAttribute("tabindex", "0");
+  frame.setAttribute("aria-valuemin", "0");
+  frame.setAttribute("aria-valuemax", "100");
+
   let dragging = false;
+  let lastInput = 0;
+  let settleTimer = 0;
+  let scrollFrame = 0;
 
   const setValue = (percent) => {
     const value = Math.max(0, Math.min(100, percent));
@@ -43,14 +127,15 @@ export function initCompare(root) {
     frame.setAttribute("aria-valuetext", t("compare.value").replace("%d", String(Math.round(value))));
   };
 
-  const fromPointer = (event) => {
-    const rect = frame.getBoundingClientRect();
-    if (!rect.width) return 50;
-    return ((event.clientX - rect.left) / rect.width) * 100;
+  const fromPointer = (event) => splitFromPointer(event.clientX, frame.getBoundingClientRect());
+
+  const touched = () => {
+    lastInput = Date.now();
   };
 
   frame.addEventListener("pointerdown", (event) => {
     if (event.button !== undefined && event.button !== 0) return;
+    touched();
     frame.classList.add("is-touched");
     dragging = true;
     frame.classList.add("is-dragging");
@@ -84,22 +169,41 @@ export function initCompare(root) {
 
   frame.addEventListener("keydown", (event) => {
     const current = Number(frame.getAttribute("aria-valuenow")) || 50;
-    const step = event.shiftKey ? 10 : 2;
-    if (event.key === "ArrowLeft" || event.key === "ArrowDown") {
-      setValue(current - step);
-    } else if (event.key === "ArrowRight" || event.key === "ArrowUp") {
-      setValue(current + step);
-    } else if (event.key === "Home") {
-      setValue(0);
-    } else if (event.key === "End") {
-      setValue(100);
-    } else {
-      return;
-    }
+    const next = nextSplit(current, event.key, { step: KEY_STEP, shift: event.shiftKey });
+    if (next === current) return;
+    touched();
+    setValue(next);
     event.preventDefault();
   });
 
-  setValue(Number(frame.getAttribute("aria-valuenow")) || 50);
+  // A little drift while the frame crosses the viewport. With reduced motion
+  // it never moves on its own; the handle still works.
+  const onScroll = () => {
+    if (dragging || reducedMotion() || Date.now() - lastInput < QUIET_MS) return;
+    if (scrollFrame) return;
+    scrollFrame = window.requestAnimationFrame(() => {
+      scrollFrame = 0;
+      const rect = frame.getBoundingClientRect();
+      const height = window.innerHeight || 1;
+      if (rect.bottom < 0 || rect.top > height) return;
+      const progress = (height - rect.top) / (height + rect.height);
+      setValue(scrollSplit(progress));
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(() => {
+        if (!dragging && Date.now() - lastInput > QUIET_MS) setValue(50);
+      }, SETTLE_MS);
+    });
+  };
+
+  if (!frame.__scrollBound) {
+    window.addEventListener("scroll", onScroll, { passive: true });
+    frame.__scrollBound = onScroll;
+  }
+
+  const attr = frame.getAttribute("aria-valuenow");
+  const initial = attr === null ? 50 : Number(attr);
+  setValue(Number.isFinite(initial) ? initial : 50);
+  syncScroll(before, after);
 }
 
 export function initAllCompare() {

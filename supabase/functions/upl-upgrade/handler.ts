@@ -1,20 +1,24 @@
 // Uplift — upl-upgrade handler. This part is appended to the shared rules by
 // scripts/bundle-functions.mjs. Do not import the shared files here.
 //
-// Input:  { "url": "your-shop.de" } or { "url": "...", "html": "<html>..." }
-// Output: one self-contained page, the changes, and the real scores.
+// Input:  { "url": "your-shop.de", "style": "brand" }
+//         or { "url": "...", "html": "<html>..." }
+// Output: one real page written by the model, the facts it kept, the real
+//         scores before and after, and a plain note when something was capped.
 //
-// Two builders, one function:
-//   - a language model when GEMINI_API_KEY or OPENAI_API_KEY is in the secrets,
-//     used only here on the server, with a 20 second limit and a fallback,
-//   - the deterministic rule builder otherwise (and after any model failure).
-// The model only writes the copy. The HTML, CSS and every audit fix come from
-// shared/upgrade.js, so a model answer can never break the page.
+// Piece 17: the model writes the HTML and CSS. shared/ai.js reads the facts,
+// proves each one is still on the page, repairs up to two missing blocks and
+// falls back to the safe template page when a fact cannot be kept. The model
+// never sees a key in the browser; the key lives only in this function.
 
 const CACHE_TTL_MS = 10 * 60 * 1000;
 const CACHE_MAX_ENTRIES = 24;
-const MODEL_TIMEOUT_MS = 20_000;
-const VERSION = "1.5.0";
+const TOTAL_BUDGET_MS = 140_000;
+const VERSION = "1.38.0";
+const STYLES = [
+  "brand", "aurora", "neon", "space", "solar", "chrome", "hologram",
+  "liquidaurora", "prism", "neonliquid", "obsidian",
+];
 
 const CORS = {
   "access-control-allow-origin": "*",
@@ -24,12 +28,6 @@ const CORS = {
 };
 
 type Cached = { expires: number; body: string };
-type ModelPlan = {
-  h1: string;
-  intro: string;
-  sections: { heading: string; paragraphs: string[] }[];
-  cta?: string;
-};
 
 const cache = new Map<string, Cached>();
 
@@ -69,74 +67,94 @@ function secret(name: string) {
 }
 
 function modelKeyTag() {
+  if (secret("NVIDIA_API_KEY")) return "nvidia";
   if (secret("GEMINI_API_KEY")) return "gemini";
+  if (secret("OPENROUTER_API_KEY")) return "openrouter";
   if (secret("OPENAI_API_KEY")) return "openai";
   return "rules";
 }
 
-/** The copy brief. Plain JSON in, plain JSON out, no HTML and no markdown. */
-function modelPrompt(page: ReturnType<typeof extractPage>) {
-  const source = {
-    language: page.lang,
-    title: page.title,
-    headline: page.h1,
-    intro: page.paragraphs[0] || page.description,
-    paragraphs: page.paragraphs.slice(0, 10),
-    sections: page.sections.slice(0, 5),
-    links: page.links.map((link) => link.text).slice(0, 8),
-    formLabels: page.fields.map((field) => field.label).slice(0, 6),
-  };
-  return [
-    "You rewrite the copy of one small web page so it is clearer and easier to read.",
-    `Write in the page's own language (ISO code: ${page.lang}). Keep the same meaning and the same facts.`,
-    "Never invent offers, prices, opening hours, names, addresses or claims that are not in the source.",
-    "Do not add calls to action that promise things the page does not offer.",
-    "Use short sentences. Keep it warm and plain. No marketing hype.",
-    "Return JSON only, with this shape:",
-    '{"h1":string,"intro":string,"sections":[{"heading":string,"paragraphs":[string]}],"cta":string}',
-    "Limits: h1 at most 90 characters and must not be empty; intro at most 240 characters;",
-    "2 to 5 sections; 1 to 3 paragraphs per section; each paragraph at most 400 characters.",
-    "No HTML tags, no markdown, no links, no emoji.",
-    "",
-    "Source page, as JSON:",
-    JSON.stringify(source),
-  ].join("\n");
+function geminiModels(): string[] {
+  const listed = [
+    secret("GEMINI_MODEL"),
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite",
+    "gemini-3.8-flash",
+    "gemini-3.6-flash",
+    "gemini-2.5-flash",
+  ];
+  return [...new Set(listed.filter(Boolean))];
 }
 
-function extractJson(text: string) {
-  const body = String(text || "").replace(/```(?:json)?/gi, "").trim();
-  const start = body.indexOf("{");
-  const end = body.lastIndexOf("}");
-  if (start === -1 || end <= start) return null;
+function modelRank(name: string): number {
+  const match = name.match(/(\d+(?:\.\d+)?)/);
+  const version = match ? Number(match[1]) : 0;
+  return version + (/lite|preview|exp/i.test(name) ? -0.1 : 0);
+}
+
+let discoveredModels: string[] = [];
+
+/** Ask Google which models this key may use, so a rename never breaks the page. */
+async function discoverGeminiModels(key: string, signal: AbortSignal): Promise<string[]> {
+  if (discoveredModels.length) return discoveredModels;
   try {
-    return JSON.parse(body.slice(start, end + 1));
+    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", {
+      headers: { "x-goog-api-key": key },
+      signal,
+    });
+    if (!response.ok) return [];
+    const data = await response.json();
+    discoveredModels = (data?.models || [])
+      .filter((model: { supportedGenerationMethods?: string[] }) => (model.supportedGenerationMethods || []).includes("generateContent"))
+      .map((model: { name?: string }) => String(model.name || "").replace(/^models\//, ""))
+      .filter((name: string) => /flash/i.test(name) && !/image|tts|audio|embedding|veo|lite/i.test(name))
+      .sort((a: string, b: string) => modelRank(b) - modelRank(a));
+    return discoveredModels;
   } catch {
-    return null;
+    return [];
   }
 }
 
 async function callGemini(key: string, prompt: string, signal: AbortSignal): Promise<string> {
-  const model = secret("GEMINI_MODEL") || "gemini-2.0-flash";
-  const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-    {
-      method: "POST",
-      signal,
-      headers: { "content-type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify({
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        generationConfig: {
-          temperature: 0.35,
-          maxOutputTokens: 2048,
-          responseMimeType: "application/json",
+  const errors: string[] = [];
+  const models = geminiModels();
+  const listed = await discoverGeminiModels(key, signal);
+  for (const model of [...models, ...listed.filter((name) => !models.includes(name)).slice(0, 3)]) {
+    const baseConfig: Record<string, unknown> = {
+      temperature: 0.55,
+      maxOutputTokens: 16384,
+      responseMimeType: "text/plain",
+    };
+    // Gemini 3 thinks before it writes. Low thinking keeps the page fast.
+    const variants = /^gemini-3/.test(model) ? [{ ...baseConfig, thinkingLevel: "low" }, baseConfig] : [baseConfig];
+    for (const generationConfig of variants) {
+      const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+        {
+          method: "POST",
+          signal,
+          headers: { "content-type": "application/json", "x-goog-api-key": key },
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: [{ text: prompt }] }],
+            generationConfig,
+          }),
         },
-      }),
-    },
-  );
-  if (!response.ok) throw new Error(`gemini ${response.status}`);
-  const data = await response.json();
-  const parts = data?.candidates?.[0]?.content?.parts;
-  return Array.isArray(parts) ? parts.map((part: { text?: string }) => part.text || "").join("") : "";
+      );
+      if (response.ok) {
+        const data = await response.json();
+        const parts = data?.candidates?.[0]?.content?.parts;
+        const text = Array.isArray(parts) ? parts.map((part: { text?: string }) => part.text || "").join("") : "";
+        if (text.trim()) return text;
+        errors.push(`${model} empty (${data?.candidates?.[0]?.finishReason || "no reason"})`);
+        break;
+      }
+      const detail = (await response.text()).slice(0, 120).replace(/\s+/g, " ");
+      errors.push(`${model} ${response.status} ${detail}`);
+      if (response.status === 401 || response.status === 403) throw new Error(errors.join(" | "));
+      if (response.status !== 400) break;
+    }
+  }
+  throw new Error(errors.slice(0, 4).join(" | ") || "gemini");
 }
 
 async function callOpenAi(key: string, prompt: string, signal: AbortSignal): Promise<string> {
@@ -145,65 +163,153 @@ async function callOpenAi(key: string, prompt: string, signal: AbortSignal): Pro
     method: "POST",
     signal,
     headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
-    body: JSON.stringify({
-      model,
-      temperature: 0.35,
-      max_tokens: 2048,
-      response_format: { type: "json_object" },
-      messages: [
-        { role: "system", content: "You rewrite page copy and answer with JSON only." },
-        { role: "user", content: prompt },
-      ],
-    }),
+    body: JSON.stringify(chatBody(model, prompt)),
   });
   if (!response.ok) throw new Error(`openai ${response.status}`);
   const data = await response.json();
   return data?.choices?.[0]?.message?.content || "";
 }
 
-/** Ask the model for copy. Any failure returns null, and the rules run. */
-async function modelPlan(page: ReturnType<typeof extractPage>): Promise<{ plan: ModelPlan; engine: string } | null> {
-  const gemini = secret("GEMINI_API_KEY");
-  const openai = secret("OPENAI_API_KEY");
-  if (!gemini && !openai) return null;
-
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), MODEL_TIMEOUT_MS);
-  const started = Date.now();
-  try {
-    const prompt = modelPrompt(page);
-    const text = gemini ? await callGemini(gemini, prompt, controller.signal) : await callOpenAi(openai, prompt, controller.signal);
-    const parsed = extractJson(text);
-    if (!parsed || !isValidPlan(parsed)) {
-      console.warn("upl-upgrade model answer was not a valid plan");
-      return null;
+/** NVIDIA first: OpenAI-compatible chat completions, main model then fallback. */
+async function callNvidia(key: string, prompt: string, signal: AbortSignal): Promise<string> {
+  const errors: string[] = [];
+  const models = [...new Set([secret("NVIDIA_MODEL") || NVIDIA_MODELS[0], NVIDIA_MODELS[1]].filter(Boolean))];
+  for (const model of models) {
+    const response = await fetch(`${NVIDIA_BASE}/chat/completions`, {
+      method: "POST",
+      signal,
+      headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
+      body: JSON.stringify(chatBody(model, prompt)),
+    });
+    if (response.ok) {
+      const data = await response.json();
+      const text = data?.choices?.[0]?.message?.content || "";
+      if (text.trim()) return text;
+      errors.push(`${model} empty`);
+      continue;
     }
-    const plan = parsed as ModelPlan;
-    console.log(`upl-upgrade model ok in ${Date.now() - started} ms`);
-    return { plan, engine: gemini ? "gemini" : "openai" };
-  } catch (error) {
-    console.warn("upl-upgrade model failed, using rules", (error as Error)?.message);
-    return null;
-  } finally {
-    clearTimeout(timer);
+    const detail = (await response.text()).slice(0, 120).replace(/\s+/g, " ");
+    errors.push(`${model} ${response.status} ${detail}`);
+    if (response.status === 401 || response.status === 403) throw new Error(errors.join(" | "));
   }
+  throw new Error(errors.slice(0, 4).join(" | ") || "nvidia");
 }
 
-/** A model plan must still produce a page that passes our own rules. */
-function isGoodPage(html: string, scoreBefore: number, scoreAfter: number) {
-  if (!html.includes("<h1") || !html.includes('name="viewport"') || !html.includes('name="description"')) return false;
-  return scoreAfter >= Math.min(scoreBefore, 60);
+async function callOpenRouter(key: string, prompt: string, signal: AbortSignal): Promise<string> {
+  const model = secret("OPENROUTER_MODEL") || "openrouter/auto";
+  const response = await fetch(`${OPENROUTER_BASE}/chat/completions`, {
+    method: "POST",
+    signal,
+    headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
+    body: JSON.stringify(chatBody(model, prompt)),
+  });
+  if (!response.ok) throw new Error(`openrouter ${response.status}`);
+  const data = await response.json();
+  return data?.choices?.[0]?.message?.content || "";
+}
+
+/** One model call, with its own 60 s limit and the whole-function budget. */
+function makeCaller(deadline: number) {
+  const plan = providerPlan({
+    nvidia: secret("NVIDIA_API_KEY"),
+    gemini: secret("GEMINI_API_KEY"),
+    openrouter: secret("OPENROUTER_API_KEY"),
+    openai: secret("OPENAI_API_KEY"),
+    openrouterModel: secret("OPENROUTER_MODEL"),
+    openaiModel: secret("OPENAI_MODEL"),
+  });
+  if (!plan.length) return null;
+  const caller = Object.assign(async (prompt: string): Promise<string> => {
+    const errors: string[] = [];
+    for (const provider of plan) {
+      const left = deadline - Date.now();
+      if (left < 5_000) throw new Error("budget");
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), Math.min(MODEL_TIMEOUT_MS, left));
+      try {
+        let text = "";
+        if (provider.id === "nvidia") text = await callNvidia(provider.key, prompt, controller.signal);
+        else if (provider.id === "gemini") text = await callGemini(provider.key, prompt, controller.signal);
+        else if (provider.id === "openrouter") text = await callOpenRouter(provider.key, prompt, controller.signal);
+        else text = await callOpenAi(provider.key, prompt, controller.signal);
+        if (text.trim()) {
+          caller.engine = provider.label;
+          return text;
+        }
+        errors.push(`${provider.id} empty`);
+      } catch (error) {
+        errors.push(`${provider.id}: ${(error as Error)?.message || error}`);
+        console.warn("upl-upgrade model provider failed", provider.id, (error as Error)?.message || error);
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+    throw new Error(errors.slice(0, 4).join(" | ") || "model");
+  }, { engine: "" });
+  return caller;
+}
+
+const STYLE_TOTAL_CHARS = 400_000;
+
+/**
+ * Read the page's own stylesheets so the palette and fonts are real.
+ * Same origin only, three files, four seconds each, and a failure is silent:
+ * a missing stylesheet must never stop an upgrade.
+ */
+async function inlinePageStyles(html: string, base: string): Promise<string> {
+  let css = "";
+  let count = 0;
+  let origin = "";
+  try {
+    origin = new URL(base).origin;
+  } catch {
+    return html;
+  }
+  for (const tag of html.match(/<link\b[^>]*>/gi) || []) {
+    const attrs = parseAttributes(tag);
+    if (!/stylesheet/i.test(attrs.rel || "") || !attrs.href) continue;
+    let url: URL;
+    try {
+      url = new URL(attrs.href, base);
+    } catch {
+      continue;
+    }
+    if (url.origin !== origin || !/^https?:$/.test(url.protocol)) continue;
+    count += 1;
+    if (count > 3) break;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4000);
+    try {
+      const response = await fetch(url.toString(), {
+        signal: controller.signal,
+        redirect: "follow",
+        headers: { "user-agent": "Mozilla/5.0 (compatible; Uplift/1.17)" },
+      });
+      if (response.ok) css += `\n${(await response.text()).slice(0, 300_000)}`;
+    } catch {
+      /* a stylesheet that will not load changes nothing */
+    } finally {
+      clearTimeout(timer);
+    }
+    if (css.length > STYLE_TOTAL_CHARS) break;
+  }
+  if (!css.trim()) return html;
+  const block = `<style data-uplift-source>${css.slice(0, STYLE_TOTAL_CHARS)}</style>`;
+  return /<\/head>/i.test(html) ? html.replace(/<\/head>/i, `${block}</head>`) : `${block}${html}`;
 }
 
 async function handle(request: Request) {
   if (request.method === "OPTIONS") {
     return new Response(null, { status: 204, headers: CORS });
   }
+  if (request.method === "GET" && new URL(request.url).searchParams.get("action") === "health") {
+    return json({ ok: true, version: VERSION });
+  }
   if (request.method !== "POST") {
     return failure(405, "METHOD", "Use POST with { \"url\": \"your-shop.de\" }.");
   }
 
-  let body: { url?: unknown; html?: unknown } = {};
+  let body: { url?: unknown; html?: unknown; style?: unknown; answers?: unknown } = {};
   try {
     body = await request.json();
   } catch {
@@ -212,6 +318,10 @@ async function handle(request: Request) {
 
   const rawUrl = typeof body?.url === "string" ? body.url.trim() : "";
   const givenHtml = typeof body?.html === "string" ? body.html : "";
+  const styleRaw = typeof body?.style === "string" ? body.style.trim().toLowerCase() : "brand";
+  const style = STYLES.includes(styleRaw) ? styleRaw : "brand";
+  const answers = body?.answers && typeof body.answers === "object" ? body.answers : null;
+  const answersTag = answers ? JSON.stringify(answers).slice(0, 300) : "";
 
   let target = "";
   if (rawUrl) {
@@ -225,7 +335,7 @@ async function handle(request: Request) {
     return failure(413, "TOO_LARGE", "That page is larger than 2 MB of HTML, so Uplift stops before it gets slow.");
   }
 
-  const cacheKey = target ? `${target}|${modelKeyTag()}` : "";
+  const cacheKey = target ? `${target}|${style}|${VERSION}|${modelKeyTag()}|${answersTag}` : "";
   const now = Date.now();
   if (cacheKey) {
     const cached = cache.get(cacheKey);
@@ -251,55 +361,58 @@ async function handle(request: Request) {
   }
 
   const base = finalUrl || target;
-  const extracted = extractPage(html, target || base, base);
+  if (!givenHtml) html = await inlinePageStyles(html, base);
   const before = analyzeHtml(html, { url: target || base, finalUrl: base, bytes });
-
-  let plan: ModelPlan | null = null;
-  let engine = "rules";
-  let engineDetail = "rules";
-  const modelled = await modelPlan(extracted);
-  if (modelled) {
-    plan = modelled.plan;
-    engine = "model";
-    engineDetail = modelled.engine;
-  }
-
-  let report = buildUpgradeReport({
+  const caller = makeCaller(now + TOTAL_BUDGET_MS);
+  const result = await upgradeWithAi({
     html,
     url: target || base,
     finalUrl: base,
-    plan,
-    engine,
+    style,
     version: VERSION,
+    answers,
+    callModel: caller,
   });
-
-  // A model answer that slips past the plan checks still has to pass the rules.
-  if (engine === "model" && !isGoodPage(report.html, report.scoreBefore, report.scoreAfter)) {
-    console.warn("upl-upgrade model page failed the final check, using rules");
-    engine = "rules";
-    engineDetail = "rules";
-    report = buildUpgradeReport({ html, url: target || base, finalUrl: base, engine, version: VERSION });
-  }
+  if (caller?.engine) result.engineDetail = caller.engine;
 
   const payload = {
     ok: true,
     url: target || base,
     finalUrl: base,
-    host: displayHost(base) || extracted.host,
-    engine,
-    engineDetail,
+    host: displayHost(base) || result.facts?.host || "",
+    engine: result.engine,
+    engineDetail: result.engineDetail,
+    mode: result.mode,
     version: VERSION,
+    style,
     checkedAt: new Date().toISOString(),
     cached: false,
-    html: report.html,
-    brand: report.brand,
+    html: result.html,
+    brand: result.brand,
+    identity: result.identity,
+    answers: result.answers || answers || null,
+    features: result.features || null,
+    widgets: result.widgets || [],
+    sections: result.sections || [],
+    sectionsDropped: result.sectionsDropped || [],
     beforeHtml: buildBeforePreview(html, base),
-    changes: report.changes,
-    scoreBefore: report.scoreBefore,
-    scoreAfter: report.scoreAfter,
+    changes: result.changes,
+    scoreBefore: result.scoreBefore,
+    scoreAfter: result.scoreAfter,
+    kept: result.kept,
+    keptText: result.kept?.keptText || "",
+    imagesKept: result.imagesKept,
+    imagesTotal: result.kept?.imagesTotal ?? 0,
+    note: result.note || "",
+    caps: result.caps,
+    quality: result.quality,
+    repairs: result.repairs,
+    modelCalls: result.calls,
+    modelError: result.modelError || "",
+    takesMs: result.ms,
     before: { score: before.score, findings: before.findings.length, metrics: before.metrics },
-    after: { score: report.after.score, findings: report.after.findings.length, metrics: report.after.metrics },
-    bytes: { before: bytes, after: new TextEncoder().encode(report.html).length },
+    after: { score: result.after?.score ?? 0, findings: result.after?.findings?.length ?? 0, metrics: result.after?.metrics ?? {} },
+    bytes: { before: bytes, after: new TextEncoder().encode(result.html).length },
   };
 
   if (cacheKey) {

@@ -1,0 +1,100 @@
+/* Uplift — the invite page. Plain facts, three doors, one picture. */
+
+.invite-main { padding-block: clamp(32px, 6vw, 72px) var(--s-9); }
+.invite-wrap { max-width: 760px; }
+.invite-title {
+  margin: 8px 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 8vw, 4rem);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  max-width: 18ch;
+}
+.invite-lede {
+  margin: 14px 0 0;
+  max-width: 46ch;
+  color: var(--text-2);
+  font-size: clamp(1rem, 2.4vw, 1.15rem);
+  line-height: 1.55;
+}
+.invite-lines {
+  display: grid;
+  gap: 10px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.invite-lines li {
+  position: relative;
+  padding-left: 26px;
+  color: var(--text);
+  font-size: var(--t-body);
+  line-height: 1.5;
+}
+.invite-lines li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.55em;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.invite-pass,
+.invite-picture {
+  display: grid;
+  gap: 12px;
+  margin-top: 22px;
+  padding: clamp(18px, 4vw, 28px);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-lg);
+  background: linear-gradient(180deg, var(--glass-hi), var(--glass));
+}
+.invite-pass .h3,
+.invite-picture .h3 { margin: 0; }
+.invite-pass .small,
+.invite-picture .small { margin: 0; }
+.invite-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 4px;
+}
+.invite-action {
+  min-height: 48px;
+  gap: 8px;
+  padding-inline: 12px;
+  white-space: nowrap;
+}
+.invite-action svg { width: 18px; height: 18px; flex: none; }
+.invite-action:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.invite-picture__head { display: grid; gap: 4px; }
+.invite-picture__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--bg-soft);
+}
+.invite-picture__links { margin: 0; }
+.invite-free {
+  margin: 28px 0 0;
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--line));
+  border-radius: var(--r-md);
+  color: var(--accent);
+  font-size: var(--t-small);
+  line-height: 1.5;
+  text-align: center;
+}
+.invite-back { margin: 18px 0 0; }
+
+@media (max-width: 560px) {
+  .invite-actions { grid-template-columns: 1fr; }
+  .invite-action { justify-content: flex-start; }
+}

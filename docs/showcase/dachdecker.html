@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html  lang="de">
+<head><meta name="color-scheme" content="dark light"><meta name="generator" content="Uplift 1.40.0"><meta name="description" content="Die Dachdecker-Innung Vechta/Cloppenburg: 31 Dachdeckerbetriebe in den Landkreisen Vechta und Cloppenburg. Dachdecker finden, Dachmaterialien ausprobieren…">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dachdecker-Innung Vechta/Cloppenburg | Dachdecker in den</title>
+
+<style>img,svg,video{max-width:100%;height:auto}html,body{overflow-x:clip}body{overflow-wrap:break-word}table{width:100%;max-width:100%;border-collapse:collapse}td,th{overflow-wrap:anywhere}input,select,textarea,button{max-width:100%}
+
+  :root {
+    --bg: #131517;
+    --text: #eceeef;
+    --accent: #d8231e;
+    --accent-text: #ffffff;
+    --links: #ff6a5f;
+    --card-bg: #1c2024;
+    --border: #2a3038;
+    --space-1: 8px;
+    --space-2: 16px;
+    --space-3: 24px;
+    --space-4: 40px;
+    --space-5: 72px;
+    --radius: 6px;
+    --max-width: 1100px;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: Barlow Condensed, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+    font-size: 1.125rem;
+    line-height: 1.6;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: Barlow Condensed, Arial Narrow, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+    color: var(--text);
+    margin-top: 0;
+    line-height: 1.2;
+  }
+
+  p {
+    margin-top: 0;
+    margin-bottom: var(--space-2);
+  }
+
+  a {
+    color: var(--links);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+
+  .container {
+    width: 100%;
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 0 var(--space-2);
+  }
+
+  @media (min-width: 768px) {
+    .container {
+      padding: 0 var(--space-4);
+    }
+  }
+
+  header {
+    background-color: var(--card-bg);
+    border-bottom: 1px solid var(--border);
+    padding: var(--space-2) 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .brand img {
+    display: block;
+    height: auto;
+  }
+
+  nav ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+  }
+
+  nav a {
+    color: var(--text);
+    font-size: 1rem;
+    padding: var(--space-1);
+  }
+
+  nav a:hover {
+    color: var(--links);
+    text-decoration: none;
+  }
+
+  .btn {
+    display: inline-block;
+    background-color: var(--accent);
+    color: var(--accent-text);
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius);
+    font-weight: bold;
+    text-align: center;
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+    font-family: inherit;
+  }
+
+  .btn:hover {
+    background-color: #b51b17;
+    color: var(--accent-text);
+    text-decoration: none;
+  }
+
+  .hero {
+    padding: var(--space-5) 0;
+    min-height: calc(100vh - 80px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.6rem, 9vw, 5.4rem);
+    text-transform: uppercase;
+    margin-bottom: var(--space-2);
+  }
+
+  .hero p {
+    font-size: 1.5rem;
+    color: #a0a8b0;
+    max-width: 700px;
+  }
+
+  .hero-action {
+    margin-top: var(--space-3);
+  }
+
+  section {
+    padding: var(--space-5) 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+  }
+
+  @media (min-width: 768px) {
+    .grid-2 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+  }
+
+  @media (min-width: 768px) {
+    .grid-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: var(--space-3);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .card h3 {
+    font-size: 1.5rem;
+    margin-bottom: var(--space-2);
+  }
+
+  .search-box {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border);
+    padding: var(--space-3);
+    border-radius: var(--radius);
+    margin-top: var(--space-3);
+  }
+
+  .search-box input[type="search"],
+  .search-box input[type="range"] {
+    width: 100%;
+    padding: var(--space-1);
+    margin-top: var(--space-1);
+    margin-bottom: var(--space-2);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: var(--radius);
+  }
+
+  footer {
+    padding: var(--space-5) 0 var(--space-3) 0;
+    background-color: var(--bg);
+    font-size: 1rem;
+    color: #a0a8b0;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+    margin-bottom: var(--space-4);
+  }
+
+  @media (min-width: 768px) {
+    .footer-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .footer-bottom {
+    border-top: 1px solid var(--border);
+    padding-top: var(--space-3);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .footer-bottom ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
+    }
+  }
+</style><style data-uplift-brand>:root{--u-bg:#131517;--u-ink:#eceeef;--u-accent:#d8231e;--u-accent-ink:#ffffff;--u-link:#ff6a5f;--u-line:rgba(236,238,239,0.14)}
+html{background:var(--u-bg)}
+body{background-color:var(--u-bg)!important;color:var(--u-ink)!important;font-family:Barlow Condensed, system-ui, -apple-system, "Segoe UI", Arial, sans-serif}
+h1,h2,h3,h4,.hero__title{font-family:Barlow Condensed, Arial Narrow, system-ui, -apple-system, "Segoe UI", Arial, sans-serif}
+a{color:var(--u-link)}
+a:hover,a:focus-visible{color:var(--u-link)}
+button,.btn,.button,[class*="btn-"],[class*="cta"],input[type="submit"]{background-color:var(--u-accent);color:var(--u-accent-ink);border-color:var(--u-accent)}
+::selection{background:var(--u-accent);color:var(--u-accent-ink)}</style><style data-uplift-life>:root{--u-glow:rgba(216,35,30,0.38)}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:
+ radial-gradient(58% 46% at 16% -4%,rgba(216,35,30,0.18) 0%,transparent 68%),
+ radial-gradient(46% 40% at 96% 12%,rgba(255,106,95,0.14) 0%,transparent 70%),
+ linear-gradient(180deg,rgba(216,35,30,0.06) 0%,transparent 42%)}
+[data-uplift-canvas]{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.62}
+header,main,footer{position:relative;z-index:1}
+main .card,main [class*="card"],main form,main blockquote{background-color:rgba(255,255,255,0.07);border:1px solid rgba(236,238,239,0.22);box-shadow:inset 0 1px 0 rgba(255,255,255,0.14);backdrop-filter:blur(14px) saturate(1.12);-webkit-backdrop-filter:blur(14px) saturate(1.12)}
+main .card,main [class*="card"]{border-radius:max(14px,0.9em)}
+@media (max-width:640px){
+ header{padding-block:10px}
+ header nav{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:.78rem;line-height:1.25}
+ header nav a{min-height:34px;padding:4px 6px}
+ header img[data-logo]{max-height:52px;width:auto}
+ header a[href^="tel:"]{white-space:nowrap}
+ main>:first-child,main>section:first-child,.hero{padding-top:clamp(10px,3vw,28px)}
+}
+@media (prefers-reduced-motion: no-preference){
+ html.u-motion [data-u-reveal]{opacity:0;filter:blur(9px);transform:translateY(18px);transition:opacity .65s cubic-bezier(.2,.7,.2,1),filter .65s cubic-bezier(.2,.7,.2,1),transform .65s cubic-bezier(.2,.7,.2,1)}
+ html.u-motion [data-u-reveal].is-in{opacity:1;filter:none;transform:none}
+ html.u-ready header{animation:u-drop .6s cubic-bezier(.2,.7,.2,1) both}
+ html.u-ready main h1,html.u-ready .hero h1{animation:u-rise .8s cubic-bezier(.2,.7,.2,1) both}
+ html.u-ready main h1{animation-delay:.06s}
+ button,.btn,.button,[class*="btn-"],a[href^="tel:"]{transition:transform .18s ease,box-shadow .25s ease,background-color .2s ease}
+ button:hover,.btn:hover,.button:hover,[class*="btn-"]:hover,a[href^="tel:"]:hover{transform:translateY(-2px);box-shadow:0 0 0 1px rgba(216,35,30,0.5),0 12px 40px rgba(216,35,30,0.38)}
+ button:active,.btn:active,.button:active,[class*="btn-"]:active,a[href^="tel:"]:active{transform:scale(.98)}
+ a:focus-visible,button:focus-visible{outline:2px solid #d8231e;outline-offset:3px}
+}
+@media (prefers-reduced-motion: reduce){
+ [data-u-reveal]{opacity:1!important;filter:none!important;transform:none!important}
+ [data-uplift-canvas]{display:none}
+ button:hover,.btn:hover,button:active,.btn:active{transform:none;box-shadow:none}
+}
+@keyframes u-rise{from{opacity:0;transform:translateY(26px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes u-drop{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}</style></head>
+<body><canvas data-uplift-canvas aria-hidden="true"></canvas>
+
+  <header>
+    <div class="container header-inner">
+      <a href="https://www.dachdecker-innung.de/" class="brand">
+        <img src="https://www.dachdecker-innung.de/assets/logo.png" alt="Dachdecker-Innung Vechta/Cloppenburg | Dachdecker in den Landkreisen Vechta und Cloppenburg logo" width="167" height="52" data-logo decoding="async">
+      </a>
+      <nav aria-label="Navigation">
+        <ul>
+          <li><a href="https://www.dachdecker-innung.de/">Innung Vechta/ Cloppenburg</a></li>
+          <li><a href="https://www.dachdecker-innung.de/handwerk.html">Unser Handwerk</a></li>
+          <li><a href="https://www.dachdecker-innung.de/umwelt.html">Energie & Umwelt</a></li>
+          <li><a href="https://www.dachdecker-innung.de/ausbildung.html">Ausbildung</a></li>
+          <li><a href="https://www.dachdecker-innung.de/innung.html">Die Innung</a></li>
+          <li><a href="https://www.dachdecker-innung.de/vorstand.html">Vorstand</a></li>
+          <li><a href="https://www.dachdecker-innung.de/aktuelles.html">Aktuelles</a></li>
+          <li><a href="https://www.dachdecker-innung.de/kontakt.html">Kontakt</a></li>
+        </ul>
+      </nav>
+      <div>
+        <a href="tel:044419410" class="btn">Tel. 04441 941-0</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>Hoch hinaus.</h1>
+        <p>Dachdecker-Innung Vechta/Cloppenburg</p>
+        <p>Vom Fundament bis zum Dach.</p>
+        <p>31 Innungsbetriebe zwischen Barßel und Damme decken, dichten und dämmen: vom Ziegeldach über das Reetdach bis zum Gründach.</p>
+        <div class="hero-action">
+          <a href="https://www.dachdecker-innung.de/fachbetriebe.html" class="btn">Dachdecker finden</a>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <h2>Dach, Wand und Abdichtung.</h2>
+        <p>Das Dachdeckerhandwerk ist vielseitiger, als viele denken. Neun Arbeitsfelder, ein Ansprechpartner.</p>
+
+        <div class="grid-3" style="margin-top: var(--space-3);">
+          <div class="card">
+            <h3>Fachgerecht</h3>
+            <p>Steildach Die Krone des Hauses. Mehr → Bauklempnerarbeiten Metall am Bau. Mehr → Dachstuhlbau Alles aus einer Hand. Mehr → Reetdach Natur aus Norddeutschland. Mehr →</p>
+          </div>
+          <div class="card">
+            <h3>Gewährleistung</h3>
+            <p>Flachdach Dicht bei jedem Wetter. Mehr → Fassadenbekleidung Eine zweite Haut für die Wand. Mehr → Solartechnik Das Dach liefert Energie. Mehr →</p>
+          </div>
+          <div class="card">
+            <h3>Aus einer Hand</h3>
+            <p>Dachbegrünung Ein Garten über den Dächern. Mehr → Dämmung Weniger Wärme verschwenden. Mehr →</p>
+          </div>
+        </div>
+
+        <div style="margin-top: var(--space-3);">
+          <h3>Sicher beauftragt</h3>
+          <p>Der Klassiker im Oldenburger Münsterland: Ton, gebrannt, langlebig und in vielen Farben.</p>
+        </div>
+
+        <div class="search-box">
+          <form action="https://www.dachdecker-innung.de/fachbetriebe.html" method="get">
+            <label for="search-input">Dachdecker suchen</label>
+            <input type="search" id="search-input" name="search" placeholder="Nach Ort, Betrieb oder Leistung suchen">
+
+            <label for="range-input">Dachneigung 38°</label>
+            <input type="range" id="range-input" name="neigung" min="0" max="90" value="38">
+
+            <p style="font-size: 0.9rem; color: #a0a8b0;">bei 10 m Hausbreite, gerechnet ohne Dachüberstand</p>
+            <p style="font-size: 0.9rem; color: #a0a8b0;">Dach-Probierer Material wählen, Neigung schieben</p>
+
+            <button type="submit" class="btn">Suchen</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <h2>Zwei Landkreise, 31 Betriebe.</h2>
+        <div class="grid-2" style="margin-top: var(--space-3);">
+          <div class="card">
+            <h3>Landkreis Vechta 18 Betriebe</h3>
+            <p>Dachdecker im Landkreis Vechta</p>
+            <p><a href="https://www.dachdecker-innung.de/fachbetriebe.html?kreis=Vechta">Landkreis Vechta 18</a></p>
+          </div>
+          <div class="card">
+            <h3>Landkreis Cloppenburg 13 Betriebe</h3>
+            <p>Dachdecker im Landkreis Cloppenburg</p>
+            <p><a href="https://www.dachdecker-innung.de/fachbetriebe.html?kreis=Cloppenburg">Landkreis Cloppenburg 13</a></p>
+          </div>
+        </div>
+
+        <div style="margin-top: var(--space-4);">
+          <h3>Warum ein Innungsbetrieb?</h3>
+          <p>Innungsbetriebe arbeiten nach den Fachregeln des Dachdeckerhandwerks und bilden sich laufend weiter.</p>
+          <p>Für ihre Arbeit übernehmen sie die volle Gewährleistung und bieten auf Wunsch Wartung und Pflege.</p>
+          <p>Dach, Wand, Abdichtung, Dämmung und Solar: ein Ansprechpartner, der alles abstimmt.</p>
+          <p>Wer einen Innungsbetrieb beauftragt, schützt sich vor unseriösen Anbietern an der Haustür.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <h2>Neues vom Dach.</h2>
+        <div class="grid-3" style="margin-top: var(--space-3);">
+          <div class="card">
+            <h3>Nachwuchs auf dem Dach: drei neue Gesellen</h3>
+            <p>12. August 2026 Nachwuchs auf dem Dach: drei neue Gesellen</p>
+            <p>Drei Auszubildende haben im Sommer 2026 die Gesellenprüfung bestanden.</p>
+            <p><a href="https://www.dachdecker-innung.de/aktuelles.html">Weiterlesen →</a></p>
+          </div>
+          <div class="card">
+            <h3>Jan Grever neu im Vorstand</h3>
+            <p>18. Mai 2026 Jan Grever neu im Vorstand</p>
+            <p>Die Innungsversammlung hat Jan Grever einstimmig in den Vorstand gewählt.</p>
+            <p><a href="https://www.dachdecker-innung.de/aktuelles.html">Weiterlesen →</a></p>
+          </div>
+          <div class="card">
+            <h3>Goldener Meisterbrief für Burkhard Hofmann</h3>
+            <p>18. Mai 2026 Goldener Meisterbrief für Burkhard Hofmann</p>
+            <p>Ehrung durch den Präsidenten der Handwerkskammer Oldenburg und Abschied aus dem Vorstand.</p>
+            <p><a href="https://www.dachdecker-innung.de/aktuelles.html">Weiterlesen →</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <h2>Mach was mit Aussicht.</h2>
+        <p>Drei Jahre, zwei Fachrichtungen, jeden Tag draußen: Dachdeckerinnen und Dachdecker arbeiten mit Ziegel, Schiefer, Reet, Metall und Abdichtung und montieren Solaranlagen.</p>
+        <p><a href="https://www.dachdecker-innung.de/ausbildung.html">Alles zur Ausbildung →</a> <a href="https://www.dachdecker-innung.de/kontakt.html">Frage stellen</a></p>
+
+        <div class="grid-3" style="margin-top: var(--space-3);">
+          <div class="card">
+            <h3>1. Jahr Grundlagen</h3>
+            <p>1. Jahr Grundlagen in Betrieb, Berufsschule und Ausbildungszentrum</p>
+          </div>
+          <div class="card">
+            <h3>2. Jahr Vertiefen</h3>
+            <p>2. Jahr Vertiefen und Zwischenprüfung</p>
+          </div>
+          <div class="card">
+            <h3>3. Jahr Fachrichtung</h3>
+            <p>3. Jahr Fachrichtung Dach-, Wand- und Abdichtungstechnik oder Reetdachtechnik, Gesellenprüfung</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <h2>Stärke durch Gemeinschaft.</h2>
+        <p>Nur gemeinsam verschafft sich das Handwerk Gehör bei Politik, Medien und Wirtschaft. In der Innung tauschen sich the Betriebe aus, ob es um Technik, Nachwuchs, Arbeitsrecht oder die Bekämpfung von Schwarzarbeit geht. Obermeister ist Kurt Grefenkamp.</p>
+        <p><a href="https://www.dachdecker-innung.de/vorstand.html">Mitglied werden →</a> Vorstand und Team</p>
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <h2>Gut zu wissen.</h2>
+        <div class="grid-2" style="margin-top: var(--space-3);">
+          <div class="card">
+            <h3>Wie finde ich einen Dachdecker in meiner Nähe?</h3>
+            <p>Wie finde ich einen Dachdecker in meiner Nähe? In der Betriebssuche können Sie nach Ort, Landkreis, Name und Leistung suchen. Oder tippen Sie oben auf Ihren Ort.</p>
+          </div>
+          <div class="card">
+            <h3>Wie oft sollte ich mein Dach prüfen lassen?</h3>
+            <p>Wie oft sollte ich mein Dach prüfen lassen? Eine regelmäßige Inspektion durch den Fachbetrieb lohnt sich, auch nach schweren Stürmen. Kleine Schäden lassen sich dann beheben, bevor Wasser eindringt. Viele Innungsbetriebe bieten Wartungsverträge an.</p>
+          </div>
+          <div class="card">
+            <h3>Jemand klingelt und bietet eine günstige Dachreinigung an. Was tun?</h3>
+            <p>Jemand klingelt und bietet eine günstige Dachreinigung an. Was tun? Vorsicht bei Angeboten an der Haustür. Lassen Sie sich nicht drängen und holen Sie ein Angebot bei einem Innungsbetrieb ein.</p>
+          </div>
+          <div class="card">
+            <h3>Lohnt sich eine Dämmung bei der Neueindeckung?</h3>
+            <p>Lohnt sich eine Dämmung bei der Neueindeckung? Ja, der Mehraufwand ist dann vergleichsweise gering. Mit dem Sparrechner sehen Sie, wie viel Heizöl oder Gas sich sparen lässt.</p>
+          </div>
+          <div class="card" style="grid-column: 1 / -1;">
+            <h3>Wie werde ich Mitglied?</h3>
+            <p>Wie werde ich Mitglied? Rufen Sie die Geschäftsstelle an (04441 941-0) oder füllen Sie die Beitrittserklärung aus. Mehr unter Mitglied werden .</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  <section><div class="container"><h2>Gut gedeckt.</h2></div></section><section><div class="container"><h2>Adressen</h2><p>Weiterlesen → 18. Mai 2026 Jan Grever neu im Vorstand</p><p>Weiterlesen → 18. Mai 2026 Goldener Meisterbrief für Burkhard Hofmann</p></div></section></main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h2>Geschäftsstelle</h2>
+          <p>Geschäftsstelle im Haus des Handwerks · An der Gräfte 22 · 49377 Vechta Tel. 04441 941-0 · Mo–Do 8:00–16:30 · Fr 8:00–12:30</p>
+          <p>49377 Vechta</p>
+          <p><a href="mailto:info@dachdecker-innung.de">info@dachdecker-innung.de</a></p>
+          <p>8:00–12:30 und 13:00–16:30</p>
+          <p>weitere nach Vereinbarung</p>
+          <p>info@dachdecker-innung.de Mo–Do 8:00–12:30 · 13:00–16:30 Fr 8:00–12:30</p>
+          <p>Tel. 04441 941-250</p>
+        </div>
+        <div>
+          <h2>Navigation</h2>
+          <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--space-1);">
+            <li><a href="https://www.dachdecker-innung.de/">Innung Vechta/ Cloppenburg</a></li>
+            <li><a href="https://www.dachdecker-innung.de/handwerk.html">Unser Handwerk</a></li>
+            <li><a href="https://www.dachdecker-innung.de/umwelt.html">Energie & Umwelt</a></li>
+            <li><a href="https://www.dachdecker-innung.de/ausbildung.html">Ausbildung</a></li>
+            <li><a href="https://www.dachdecker-innung.de/innung.html">Die Innung</a></li>
+            <li><a href="https://www.dachdecker-innung.de/vorstand.html">Vorstand</a></li>
+            <li><a href="https://www.dachdecker-innung.de/aktuelles.html">Aktuelles</a></li>
+            <li><a href="https://www.dachdecker-innung.de/kontakt.html">Kontakt</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Schnell gefunden</h2>
+          <p>Die Innung der Dachdeckerbetriebe in den Landkreisen Vechta und Cloppenburg. Körperschaft des öffentlichen Rechts, Mitglied im Landesinnungsverband des Dachdeckerhandwerks Niedersachsen-Bremen.</p>
+          <p><img src="https://www.dachdecker-innung.de/assets/logo-weiss.png" alt="Dachdecker-Innung Vechta/Cloppenburg | Dachdecker in den Landkreisen Vechta und Cloppenburg logo" width="167" height="52" data-logo style="margin-top: var(--space-2);display: block" decoding="async"></p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div>
+          <p>© 2026 Dachdecker-Innung Vechta/Cloppenburg Impressum Datenschutz</p>
+        </div>
+        <div>
+          <ul>
+            <li><a href="https://www.dachdecker-innung.de/">Impressum</a></li>
+            <li><a href="https://www.dachdecker-innung.de/">Datenschutz</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+<script data-uplift-life>(function(){try{
+var m=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)");
+if(m&&m.matches)return;
+var root=document.documentElement,body=document.body;
+if(!root||!body)return;
+root.classList.add("u-motion");
+var items=[].slice.call(document.querySelectorAll("main section,main article,main .card")).slice(0,36);
+items.forEach(function(el){el.setAttribute("data-u-reveal","")});
+if("IntersectionObserver" in window){
+var io=new IntersectionObserver(function(list){list.forEach(function(entry){if(!entry.isIntersecting)return;entry.target.classList.add("is-in");io.unobserve(entry.target)})},{rootMargin:"0px 0px -8% 0px",threshold:0.05});
+items.forEach(function(el){io.observe(el)});
+}else{items.forEach(function(el){el.classList.add("is-in")})}
+requestAnimationFrame(function(){root.classList.add("u-ready")});
+var c=document.querySelector("[data-uplift-canvas]");
+if(!c||!c.getContext)return;
+var ctx=c.getContext("2d");
+if(!ctx)return;
+var dpr=Math.min(1.5,window.devicePixelRatio||1),W=0,H=0,vis=!document.hidden,raf=0,last=0,scrollY0=0,px=0,py=0;
+var pal=["#d8231e","#ff6a5f","#131517"];
+function size(){W=c.clientWidth||window.innerWidth;H=c.clientHeight||window.innerHeight;c.width=Math.max(1,Math.round(W*dpr));c.height=Math.max(1,Math.round(H*dpr))}
+function tint(hex,a){var n=parseInt(hex.slice(1),16);return "rgba("+((n>>16)&255)+","+((n>>8)&255)+","+(n&255)+","+a+")"}
+// One small sprite per colour: a full-screen radial gradient every frame is a
+// long task, a scaled sprite is cheap.
+var sprites=pal.map(function(hex){var s=document.createElement("canvas");s.width=s.height=256;var sc=s.getContext("2d");var g=sc.createRadialGradient(128,128,0,128,128,128);g.addColorStop(0,tint(hex,0.62));g.addColorStop(1,tint(hex,0));sc.fillStyle=g;sc.fillRect(0,0,256,256);return s});
+function blob(x,y,r,sprite,a){ctx.globalAlpha=a;ctx.drawImage(sprite,x-r,y-r,r*2,r*2);ctx.globalAlpha=1}
+function draw(t){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);var s=(t||0)/1000;px+=(scrollY0-px)*0.06;py+=((window.scrollY||0)-py)*0.06;
+blob(W*0.18+Math.sin(s*0.23)*W*0.05+py*0.04,H*0.22+Math.cos(s*0.19)*H*0.05+px*0.03,Math.min(W,H)*0.42,sprites[0],0.2);
+blob(W*0.82+Math.cos(s*0.17)*W*0.05,H*0.14+Math.sin(s*0.21)*H*0.04,Math.min(W,H)*0.36,sprites[1],0.16);
+blob(W*0.55+Math.sin(s*0.13+2)*W*0.06,H*0.62+Math.cos(s*0.15)*H*0.05,Math.min(W,H)*0.4,sprites[2],0.1)}
+function loop(ts){raf=0;if(!vis)return;if(ts-last<1000/30){raf=requestAnimationFrame(loop);return}last=ts;draw(ts);raf=requestAnimationFrame(loop)}
+function start(){if(!raf&&vis)raf=requestAnimationFrame(loop)}
+window.addEventListener("pointermove",function(e){scrollY0=(e.clientY/window.innerHeight-0.5)*40},{passive:true});
+window.addEventListener("touchmove",function(e){if(e.touches[0])scrollY0=(e.touches[0].clientY/window.innerHeight-0.5)*40},{passive:true});
+window.addEventListener("scroll",function(){scrollY0=window.scrollY||0},{passive:true});
+window.addEventListener("resize",function(){size();draw(performance.now())});
+document.addEventListener("visibilitychange",function(){vis=!document.hidden;if(vis)start()});
+size();draw(performance.now());start();
+}catch(e){}})();</script></body>
+</html>
