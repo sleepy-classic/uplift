@@ -1,6 +1,7 @@
 // Uplift — shared UI: theme, reveal, waitlist, small format helpers.
-import { WAITLIST_ENDPOINT } from "./config.js?v=1.41.1";
-import { dateLocale, numberLocale, t } from "./i18n.js?v=1.41.1";
+import { WAITLIST_ENDPOINT } from "./config.js?v=1.41.2";
+import { dateLocale, numberLocale, t } from "./i18n.js?v=1.41.2";
+import { initStars } from "./stars.js?v=1.41.2";
 
 const THEME_KEY = "uplift:theme";
 
@@ -83,6 +84,11 @@ export function initAura() {
     const aura = make("div", "aura");
     for (const name of ["one", "two", "three"]) aura.append(make("span", `aura__${name}`));
     body.prepend(aura);
+  }
+  const aura = document.querySelector(".aura");
+  if (aura) {
+    if (!aura.querySelector(".aura__sweep")) aura.append(make("span", "aura__sweep"));
+    initStars(aura);
   }
   if (body && !document.querySelector(".scene")) {
     const scene = make("div", "scene");
@@ -552,7 +558,7 @@ export function initWaitlist() {
 export function registerServiceWorker() {
   if (!("serviceWorker" in navigator)) return;
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=1.41.1", { updateViaCache: "none" }).catch(() => {
+    navigator.serviceWorker.register("sw.js?v=1.41.2", { updateViaCache: "none" }).catch(() => {
       /* Old browsers and offline first visits can skip the worker. */
     });
   });

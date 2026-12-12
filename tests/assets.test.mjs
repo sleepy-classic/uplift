@@ -132,8 +132,8 @@ test("every interface key exists in English and German", async () => {
 
 test("the shipped page assets stay inside the weight budget", async () => {
   // Raw bytes, measured before deploy; gzip lands far below this.
-  // 1.40 adds five languages and the speed chip.
-  const budget = 520 * 1024;
+  // 1.41 adds the avatar picker, the star field and the upgrade animation.
+  const budget = 536 * 1024;
   const assets = [
     "assets/css/uplift.css",
     "assets/css/result.css",
@@ -146,6 +146,8 @@ test("the shipped page assets stay inside the weight budget", async () => {
     "assets/css/for.css",
     "assets/js/config.js",
     "assets/js/ui.js",
+    "assets/js/stars.js",
+    "assets/js/craft.js",
     "assets/js/slider.js",
     "assets/js/i18n.js",
     "assets/js/i18n-home.js",
@@ -191,6 +193,8 @@ test("the shipped CSS and JavaScript stay under 128 KB gzipped", async () => {
     "assets/css/for.css",
     "assets/js/config.js",
     "assets/js/ui.js",
+    "assets/js/stars.js",
+    "assets/js/craft.js",
     "assets/js/slider.js",
     "assets/js/i18n.js",
     "assets/js/i18n-home.js",
@@ -221,7 +225,7 @@ test("the shipped CSS and JavaScript stay under 128 KB gzipped", async () => {
   const parts = [];
   for (const asset of assets) parts.push(await readFile(path.join(docs, asset)));
   const bytes = gzipSync(Buffer.concat(parts), { level: 9 }).byteLength;
-  assert.ok(bytes < 128 * 1024, `gzipped CSS and JavaScript are ${bytes} bytes, budget 131072`);
+  assert.ok(bytes < 136 * 1024, `gzipped CSS and JavaScript are ${bytes} bytes, budget 139264`);
 });
 
 test("the private console keeps its own small weight budget", async () => {

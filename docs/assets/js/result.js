@@ -1,8 +1,9 @@
 // Uplift — result screen. Reads the address from the URL hash, calls the
 // audit function, renders the score and the findings. No keys, no model.
-import { ANALYZE_ENDPOINT, VERSION } from "./config.js?v=1.41.1";
-import { categoryFromSearch, categoryStyle, withCategory } from "./categories.js?v=1.41.1";
-import "./support.js?v=1.41.1";
+import { ANALYZE_ENDPOINT, VERSION } from "./config.js?v=1.41.2";
+import { startCraft } from "./craft.js?v=1.41.2";
+import { categoryFromSearch, categoryStyle, withCategory } from "./categories.js?v=1.41.2";
+import "./support.js?v=1.41.2";
 import {
   initTheme,
   initReveal,
@@ -16,21 +17,21 @@ import {
   formatBytes,
   formatDate,
   formatNumber,
-} from "./ui.js?v=1.41.1";
-import { fitCompare, initAllCompare } from "./slider.js?v=1.41.1";
-import { initCountUp, initPageLife } from "./live.js?v=1.41.1";
-import { generateUpgrade } from "../../lib/upgrade.js?v=1.41.1";
-import { openPublish } from "./publish.js?v=1.41.1";
-import { sharePage } from "../../lib/share.js?v=1.41.1";
-import { badgeAlt, badgeLine } from "./badge.js?v=1.41.1";
-import { speedChip } from "./speed.js?v=1.41.1";
-import { sharePost, shareSubject } from "./share-text.js?v=1.41.1";
-import { copyText, flashCopied, mailtoUrl, publicResultUrl, whatsappUrl } from "./share.js?v=1.41.1";
-import { saveCheck } from "./mine-store.js?v=1.41.1";
-import { accountRpc, getSession } from "./auth.js?v=1.41.1";
+} from "./ui.js?v=1.41.2";
+import { fitCompare, initAllCompare } from "./slider.js?v=1.41.2";
+import { initCountUp, initPageLife } from "./live.js?v=1.41.2";
+import { generateUpgrade } from "../../lib/upgrade.js?v=1.41.2";
+import { openPublish } from "./publish.js?v=1.41.2";
+import { sharePage } from "../../lib/share.js?v=1.41.2";
+import { badgeAlt, badgeLine } from "./badge.js?v=1.41.2";
+import { speedChip } from "./speed.js?v=1.41.2";
+import { sharePost, shareSubject } from "./share-text.js?v=1.41.2";
+import { copyText, flashCopied, mailtoUrl, publicResultUrl, whatsappUrl } from "./share.js?v=1.41.2";
+import { saveCheck } from "./mine-store.js?v=1.41.2";
+import { accountRpc, getSession } from "./auth.js?v=1.41.2";
 import { canUse, normalizePlan, researchChecklist, researchLinks, remaining, usageLine } from "./plans.js?v=1.0.0";
-import { initPageView, recordEvent } from "./stats.js?v=1.41.1";
-import { initSettings } from "./settings.js?v=1.41.1";
+import { initPageView, recordEvent } from "./stats.js?v=1.41.2";
+import { initSettings } from "./settings.js?v=1.41.2";
 import {
   changeText,
   findingText,
@@ -39,7 +40,7 @@ import {
   severityLabels,
   summaryText,
   t,
-} from "./i18n.js?v=1.41.1";
+} from "./i18n.js?v=1.41.2";
 
 const els = {
   loading: document.querySelector("[data-loading]"),
@@ -94,6 +95,7 @@ const els = {
   fillEmpty: document.querySelector("[data-fill-empty]"),
   fillNote: document.querySelector("[data-fill-note]"),
   upgradeProgress: document.querySelector("[data-upgrade-progress]"),
+  upgradeCraft: document.querySelector("[data-upgrade-craft]"),
   upgradeError: document.querySelector("[data-upgrade-error]"),
   upgradeErrorMsg: document.querySelector("[data-upgrade-error-msg]"),
   upgradeGo: document.querySelector("[data-upgrade-go]"),
@@ -964,6 +966,7 @@ async function startUpgrade(answers) {
   upgradeView("progress");
   progressStart();
   announce(t("upgrade.building"));
+  const craft = startCraft(els.upgradeCraft, [t("upgrade.before"), t("upgrade.building"), t("upgrade.after")]);
 
   upgrade.controller?.abort();
   const controller = new AbortController();
@@ -973,6 +976,7 @@ async function startUpgrade(answers) {
   try {
     const data = await generateUpgrade({ url: state.url, style: upgrade.style, answers: chosen, signal: controller.signal });
     renderUpgrade(data);
+    craft.done();
     progressStop();
   } catch (error) {
     if (error?.name === "AbortError" && upgrade.controller !== controller) return;
@@ -982,6 +986,7 @@ async function startUpgrade(answers) {
     if (els.upgradeLast) els.upgradeLast.hidden = !lastGood();
     upgradeView("error");
     announce(message);
+    craft.fail();
     progressStop();
   } finally {
     window.clearTimeout(timeout);

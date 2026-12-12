@@ -1,11 +1,12 @@
 // Uplift — the builder screen. The browser only sees files and a score. The
 // service role, the site key and the signed-out key stay on the server.
-import { VERSION } from "./config.js?v=1.41.1";
-import { getSession } from "./auth.js?v=1.41.1";
-import { initAura, initGlassLit, initTheme, registerServiceWorker } from "./ui.js?v=1.41.1";
-import { getLang, initLanguage, t } from "./i18n.js?v=1.41.1";
-import { openPublish } from "./publish.js?v=1.41.1";
-import { initPageLife } from "./live.js?v=1.41.1";
+import { VERSION } from "./config.js?v=1.41.2";
+import { getSession } from "./auth.js?v=1.41.2";
+import { initAura, initGlassLit, initTheme, registerServiceWorker } from "./ui.js?v=1.41.2";
+import { getLang, initLanguage, t } from "./i18n.js?v=1.41.2";
+import { openPublish } from "./publish.js?v=1.41.2";
+import { initPageLife } from "./live.js?v=1.41.2";
+import { startCraft } from "./craft.js?v=1.41.2";
 
 const API = "/build/api";
 const PAGES = [
@@ -55,6 +56,7 @@ const els = {
   submit: document.querySelector("[data-build-submit]"),
   submitLabel: document.querySelector("[data-build-submit-label]"),
   status: document.querySelector("[data-build-status]"),
+  craft: document.querySelector("[data-build-craft]"),
   note: document.querySelector("[data-build-note]"),
   result: document.querySelector("[data-result]"),
   score: document.querySelector("[data-build-score]"),
@@ -401,6 +403,7 @@ async function onBuild(event) {
   if (els.submit) els.submit.disabled = true;
   if (els.submitLabel) els.submitLabel.textContent = t("build.statusBuilding");
   setStatus(t("build.statusBuilding"));
+  const craft = startCraft(els.craft, [t("build.brief"), t("build.style"), t("build.resultEyebrow")]);
   try {
     const payload = await api("build", {
       method: "POST",
@@ -413,9 +416,11 @@ async function onBuild(event) {
       },
     });
     applyPayload(payload);
+    craft.done();
     setStatus(t("build.statusReady"), "ok");
     els.result?.scrollIntoView({ behavior: "smooth", block: "start" });
   } catch (error) {
+    craft.fail();
     setStatus(error?.message || t("build.statusFailed"), "error");
   } finally {
     state.busy = false;

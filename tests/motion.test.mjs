@@ -28,13 +28,15 @@ test("the word move is short, staggered and has no blur on text", async () => {
   assert.doesNotMatch(css, /\.u-word[^}]*filter:/);
 });
 
-test("the hero picture keeps the scroll move and adds a slow drift", async () => {
+test("the home hero pushes in for 20 seconds and lets the field show", async () => {
   const css = await read("docs/assets/css/uplift.css");
   const forCss = await read("docs/assets/css/for.css");
-  for (const source of [css, forCss]) {
-    assert.match(source, /@keyframes hero-drift \{ from \{ transform: scale\(1\.005\); \} to \{ transform: scale\(1\.02\); \} \}/);
-    assert.match(source, /animation: hero-drift 20s ease-in-out infinite alternate/);
-  }
+  assert.match(css, /@keyframes hero-push \{\n  from \{ transform: scale\(1\.02\) translate3d\(0, 0, 0\); \}/);
+  assert.match(css, /to \{ transform: scale\(1\.1\) translate3d\(-1\.8%, -1\.4%, 0\); \}/);
+  assert.match(css, /animation: hero-push 20s var\(--ease-in-out\) infinite alternate/);
+  assert.match(css, /\.hero__media \{[^}]*mask-image: linear-gradient\(180deg, transparent 0, #000 9%, #000 88%, transparent 100%\)/);
+  assert.match(forCss, /@keyframes hero-drift \{ from \{ transform: scale\(1\.005\); \} to \{ transform: scale\(1\.02\); \} \}/);
+  assert.match(forCss, /animation: hero-drift 20s ease-in-out infinite alternate/);
   assert.match(css, /min\(calc\(var\(--sy, 0\) \* 0\.1px\), 40px\)/);
   assert.match(forCss, /min\(calc\(var\(--sy, 0\) \* 0\.1px\), 40px\)/);
 });

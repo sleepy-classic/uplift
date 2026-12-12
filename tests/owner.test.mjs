@@ -596,7 +596,7 @@ test("the console page is a real room, readable without scripts, and safe", asyn
   assert.match(html, /data-links-list/);
   assert.match(html, /data-waitlist-copy/);
   assert.match(html, /data-waitlist-list/);
-  assert.match(html, /assets\/css\/owner\.css\?v=1\.41\.1/);
+  assert.match(html, /assets\/css\/owner\.css\?v=1\.41\.2/);
   assert.equal(html.includes("x-owner-key"), false);
   assert.equal(/name="email"/.test(html), false);
 });

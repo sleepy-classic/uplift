@@ -1,9 +1,9 @@
 // Uplift — landing page: scene, categories, examples, small features, intake.
-import { COMMUNITY_URL, VERSION } from "./config.js?v=1.41.1";
-import { categoryFromSearch, rememberCategory, storedCategory, withCategory } from "./categories.js?v=1.41.1";
-import { getSession } from "./auth.js?v=1.41.1";
-import { initInstall } from "./install.js?v=1.41.1";
-import "./support.js?v=1.41.1";
+import { COMMUNITY_URL, VERSION } from "./config.js?v=1.41.2";
+import { categoryFromSearch, rememberCategory, storedCategory, withCategory } from "./categories.js?v=1.41.2";
+import { getSession } from "./auth.js?v=1.41.2";
+import { initInstall } from "./install.js?v=1.41.2";
+import "./support.js?v=1.41.2";
 import {
   initTheme,
   initReveal,
@@ -17,14 +17,14 @@ import {
   initTicker,
   progressStart,
   registerServiceWorker,
-} from "./ui.js?v=1.41.1";
-import { initAllCompare } from "./slider.js?v=1.41.1";
-import { initLanguage, t } from "./i18n.js?v=1.41.1";
-import { demoUrl, initDesigns } from "./design.js?v=1.41.1";
-import { initPageView } from "./stats.js?v=1.41.1";
-import { initSettings } from "./settings.js?v=1.41.1";
-import { initTour } from "./tour.js?v=1.41.1";
-import { initWords } from "./live.js?v=1.41.1";
+} from "./ui.js?v=1.41.2";
+import { initAllCompare } from "./slider.js?v=1.41.2";
+import { initLanguage, t } from "./i18n.js?v=1.41.2";
+import { demoUrl, initDesigns } from "./design.js?v=1.41.2";
+import { initPageView } from "./stats.js?v=1.41.2";
+import { initSettings } from "./settings.js?v=1.41.2";
+import { initTour } from "./tour.js?v=1.41.2";
+import { initWords } from "./live.js?v=1.41.2";
 
 initLanguage();
 initWords(document.querySelector(".hero h1"));

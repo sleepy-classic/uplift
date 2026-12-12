@@ -1,8 +1,8 @@
 // Uplift — owner console. Same-origin API, signed HttpOnly cookie, no keys in
 // this file and no email outside the waitlist.
-import { VERSION } from "./config.js?v=1.41.1";
-import { initAura } from "./ui.js?v=1.41.1";
-import { barHeight, dayLabel, emptyRoom, kpiList, weekChange } from "../../lib/owner-room.js?v=1.41.1";
+import { VERSION } from "./config.js?v=1.41.2";
+import { initAura } from "./ui.js?v=1.41.2";
+import { barHeight, dayLabel, emptyRoom, kpiList, weekChange } from "../../lib/owner-room.js?v=1.41.2";
 
 const API = "/owner/api";
 const PANELS = ["overview", "wall", "published", "links", "inbox", "settings"];

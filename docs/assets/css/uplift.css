@@ -1205,15 +1205,20 @@ background-size: 160px 160px;
   overflow: hidden;
   pointer-events: none;
   background: var(--bg);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 9%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 9%, #000 88%, transparent 100%);
 }
 .hero__media picture {
   display: block;
   width: 100%;
   height: 100%;
   transform-origin: 64% 50%;
-  animation: hero-drift 20s ease-in-out infinite alternate;
+  animation: hero-push 20s var(--ease-in-out) infinite alternate;
 }
-@keyframes hero-drift { from { transform: scale(1.005); } to { transform: scale(1.02); } }
+@keyframes hero-push {
+  from { transform: scale(1.02) translate3d(0, 0, 0); }
+  to { transform: scale(1.1) translate3d(-1.8%, -1.4%, 0); }
+}
 .hero__media img {
   width: 100%;
   height: 100%;
@@ -2141,4 +2146,47 @@ html.is-paused .is-counting::after { animation-play-state: paused !important; }
   .live-numbers { padding: 12px; }
   .live-numbers__value { font-size: clamp(1.2rem, 5.8vw, 1.55rem); }
   .live-numbers__label { font-size: 0.64rem; }
+}
+
+/* The star field: gold and cool light in three depths, over the glow orbs. */
+.aura__stars{position:absolute;inset:0;z-index:1;width:100%;height:100%;pointer-events:none}
+.aura__sweep{position:absolute;inset:-30% -10%;z-index:0;pointer-events:none;background:linear-gradient(104deg,transparent 40%,rgba(var(--g,238,216,172),.16) 49%,rgba(var(--g,238,216,172),.05) 56%,transparent 65%);mix-blend-mode:screen;animation:aura-sweep 42s linear infinite;will-change:transform}
+@keyframes aura-sweep{from{transform:translate3d(-26%,0,0)}to{transform:translate3d(26%,0,0)}}
+html.is-paused .aura__sweep{animation-play-state:paused}
+:root[data-theme="light"] .aura__sweep{mix-blend-mode:multiply;background:linear-gradient(104deg,transparent 40%,rgba(150,104,44,.12) 49%,rgba(150,104,44,.04) 56%,transparent 65%)}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .aura__sweep{mix-blend-mode:multiply;background:linear-gradient(104deg,transparent 40%,rgba(150,104,44,.12) 49%,rgba(150,104,44,.04) 56%,transparent 65%)}}
+
+/* The photo hero: a slow push in and a gold sweep, with the field at the edges. */
+.hero__sweep{position:absolute;inset:-30% -12%;pointer-events:none;background:linear-gradient(102deg,transparent 42%,rgba(238,216,172,.18) 50%,rgba(238,216,172,.05) 56%,transparent 64%);mix-blend-mode:screen;animation:hero-sweep 20s var(--ease-in-out) infinite;will-change:transform}
+@keyframes hero-sweep{0%{transform:translate3d(-58%,0,0)}55%,100%{transform:translate3d(58%,0,0)}}
+html.is-paused .hero__sweep{animation-play-state:paused}
+
+/* The upgrade: old blocks break, gold light runs, new sections assemble. */
+.craft{display:grid;gap:10px;margin-top:4px;pointer-events:none}
+.craft[hidden]{display:none}
+.craft__stage{position:relative;height:116px;overflow:hidden;border:1px solid var(--line);border-radius:var(--r-md);background:radial-gradient(120% 130% at 50% -10%,rgba(var(--g,238,216,172),.12),transparent 70%),var(--glass)}
+.craft__old,.craft__new{position:absolute;inset:12px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;align-content:space-between}
+.craft__block{grid-column:span var(--span,2);height:var(--h,10px);border:1px solid var(--line-strong);border-radius:6px;background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 12%,var(--glass-hi)),var(--glass))}
+.craft__block--old{animation:craft-break 1.05s var(--ease-out) both;animation-delay:calc(var(--i)*55ms)}
+@keyframes craft-break{to{opacity:0;translate:calc((var(--i) - 3) * 14px) 46px;rotate:calc((var(--i) - 3) * 5deg);scale:.7}}
+.craft__block--new{animation:craft-build .8s var(--ease-out) both;animation-delay:calc(640ms + var(--i)*130ms)}
+@keyframes craft-build{from{opacity:0;translate:0 14px;scale:.94}to{opacity:1;translate:0 0;scale:1}}
+.craft__glint{position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 42%,rgba(232,199,102,.3) 50%,transparent 58%);mix-blend-mode:screen;animation:craft-glint 2.6s var(--ease-in-out) infinite}
+@keyframes craft-glint{from{transform:translate3d(-70%,0,0)}to{transform:translate3d(70%,0,0)}}
+.craft__steps{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.craft__steps li{display:inline-flex;align-items:center;gap:6px;min-height:26px;padding:0 10px;border:1px solid var(--line);border-radius:999px;color:var(--text-3);font-size:.72rem;line-height:1.1}
+.craft__steps li::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.5}
+.craft__steps li.is-on{color:var(--text);border-color:color-mix(in srgb,var(--accent) 48%,var(--line))}
+.craft__steps li.is-on::before{background:var(--accent);opacity:1;box-shadow:0 0 8px var(--accent)}
+.craft.is-done .craft__stage{border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+.craft.is-failed .craft__stage{opacity:.6}
+.craft.is-failed .craft__glint{animation:none;opacity:0}
+@media (prefers-reduced-motion: reduce){
+.craft__block,.craft__glint{animation:none!important}
+.craft__old{display:none}
+.hero__sweep{animation:none!important;opacity:.45}
+.aura__sweep{animation:none!important;transform:translate3d(0,0,0)}
+}
+@media (max-width: 719px){
+.craft__stage{height:96px}
 }
