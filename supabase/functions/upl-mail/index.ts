@@ -30,7 +30,9 @@ const MAIL_SITE_URL = "https://uplift-nro00c.freebuff.site";
 const BREVO_ENDPOINT = "https://api.brevo.com/v3/smtp/email";
 const RESEND_ENDPOINT = "https://api.resend.com/emails";
 const MAIL_SENDER_NAME = "Uplift";
-const MAIL_SENDER_EMAIL = "signtouplift@gmail.com";
+// The sender must be a verified sender in Brevo.
+const MAIL_SENDER_EMAIL = "mamoses788@gmail.com";
+const MAIL_REPLY_TO = "signtouplift@gmail.com";
 const MAIL_FROM = "Uplift <onboarding@resend.dev>";
 const RATE_MAX = 3;
 const RATE_WINDOW_SECONDS = 600;
@@ -216,7 +218,7 @@ async function sendBrevo({ key, email, subject, html, fetchImpl }) {
     body: JSON.stringify({
       sender: { name: MAIL_SENDER_NAME, email: MAIL_SENDER_EMAIL },
       to: [{ email }],
-      replyTo: { email: MAIL_SENDER_EMAIL },
+      replyTo: { email: MAIL_REPLY_TO },
       subject,
       htmlContent: html,
     }),

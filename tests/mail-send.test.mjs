@@ -22,7 +22,7 @@ const ENV = {
 const HASH = "a".repeat(64);
 const BREVO_URL = "https://api.brevo.com/v3/smtp/email";
 const RESEND_URL = "https://api.resend.com/emails";
-const SENDER = { name: "Uplift", email: "signtouplift@gmail.com" };
+const SENDER = { name: "Uplift", email: "mamoses788@gmail.com" };
 
 function env(values) {
   return { get: (name) => values[name] ?? "" };
