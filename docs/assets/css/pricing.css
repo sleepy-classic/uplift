@@ -1,0 +1,486 @@
+/* Uplift — plans and prices. Gold on ink, glass cards, full-width on a phone. */
+
+.pricing-page {
+  overflow-x: clip;
+}
+
+.pricing-main {
+  padding-bottom: var(--s-10);
+}
+
+.pricing-hero {
+  max-width: 1040px;
+  padding-block: var(--s-8) var(--s-7);
+}
+
+.pricing-title {
+  margin: var(--s-3) 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.9rem, 11vw, 5.8rem);
+  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.pricing-title em {
+  color: var(--accent);
+  font-style: italic;
+}
+
+.pricing-lede {
+  max-width: 54ch;
+  margin-top: var(--s-4);
+}
+
+.pricing-note {
+  margin-top: var(--s-3);
+  color: var(--text-3);
+}
+
+/* ------------------------------------------------------------------ plans */
+.plan-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-4);
+  align-items: stretch;
+}
+
+.plan-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  padding: var(--s-6) var(--s-5);
+  border-radius: var(--r-xl);
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(120% 80% at 0% 0%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 60%),
+    linear-gradient(165deg, var(--glass-hi), var(--glass));
+  box-shadow: var(--card-shadow);
+}
+
+.plan-card--featured {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent),
+    0 26px 80px rgba(0, 0, 0, 0.5);
+}
+
+.plan-badge {
+  position: absolute;
+  top: -13px;
+  left: var(--s-5);
+  margin: 0;
+  padding: 5px 12px;
+  border-radius: var(--r-pill);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.plan-card__head {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.plan-card__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 2.6rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.plan-card__for {
+  margin: 0;
+  min-height: 2.9em;
+  color: var(--text-2);
+  font-size: var(--t-small);
+  line-height: 1.45;
+}
+
+.plan-card__price {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 5vw, 2.8rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.plan-card__cadence {
+  color: var(--text-3);
+  font-family: var(--font-sans);
+  font-size: var(--t-small);
+  letter-spacing: 0;
+}
+
+.plan-card__under {
+  margin: 0;
+  color: var(--text-3);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.plan-list {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: var(--s-4) 0 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.plan-list li {
+  position: relative;
+  padding-left: 20px;
+  color: var(--text-2);
+  font-size: var(--t-small);
+  line-height: 1.45;
+}
+
+.plan-list li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.55em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.8;
+}
+
+/* --------------------------------------------------------------- code line */
+.code-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-5);
+  margin-top: var(--s-5);
+  padding: var(--s-5) var(--s-6);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  background: linear-gradient(120deg, color-mix(in srgb, var(--accent) 8%, transparent), var(--glass));
+}
+
+.code-line .h3 {
+  margin: var(--s-2) 0 var(--s-1);
+}
+
+/* --------------------------------------------------------------- compare */
+.compare-section {
+  margin-top: var(--s-9);
+}
+
+.compare-head {
+  display: grid;
+  gap: var(--s-2);
+  margin-bottom: var(--s-4);
+}
+
+.compare-tabs {
+  display: none;
+  gap: var(--s-2);
+  margin-bottom: var(--s-3);
+}
+
+.compare-tabs button {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 var(--s-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--glass);
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--t-small);
+  cursor: pointer;
+}
+
+.compare-tabs button[aria-selected="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--text);
+}
+
+.compare-scroll {
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  overflow: auto;
+  max-height: min(70vh, 620px);
+  background: color-mix(in srgb, var(--bg-soft) 40%, transparent);
+}
+
+.compare-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--t-small);
+}
+
+.compare-table th,
+.compare-table td {
+  padding: 13px var(--s-4);
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.compare-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: color-mix(in srgb, var(--bg) 92%, var(--accent));
+  color: var(--text);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.compare-table tbody th {
+  color: var(--text-2);
+  font-weight: 500;
+}
+
+.compare-table td {
+  color: var(--text);
+}
+
+.compare-table tbody tr:last-child th,
+.compare-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.compare-table [data-plan-col="premium"] {
+  background: color-mix(in srgb, var(--accent) 5%, transparent);
+}
+
+/* ------------------------------------------------------------------- FAQ */
+.faq-section {
+  margin-top: var(--s-9);
+  max-width: 900px;
+}
+
+.faq-head {
+  display: grid;
+  gap: var(--s-2);
+  margin-bottom: var(--s-4);
+}
+
+.faq-list {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.faq-list details {
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--glass);
+  overflow: hidden;
+}
+
+.faq-list summary {
+  min-height: 52px;
+  padding: var(--s-4) var(--s-5);
+  cursor: pointer;
+  color: var(--text);
+  font-weight: 600;
+  list-style: none;
+}
+
+.faq-list summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-list summary::after {
+  content: "+";
+  float: right;
+  color: var(--accent);
+  font-weight: 400;
+}
+
+.faq-list details[open] summary::after {
+  content: "−";
+}
+
+.faq-list details p {
+  margin: 0;
+  padding: 0 var(--s-5) var(--s-5);
+  color: var(--text-2);
+  font-size: var(--t-small);
+  line-height: 1.6;
+}
+
+/* ---------------------------------------------------------------- dialog */
+.plan-dialog {
+  width: min(460px, calc(100vw - 32px));
+  padding: var(--s-6);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
+  border-radius: var(--r-xl);
+  background:
+    radial-gradient(120% 100% at 0% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 60%),
+    var(--bg-soft);
+  color: var(--text);
+  box-shadow: 0 40px 120px rgba(0, 0, 0, 0.6);
+}
+
+.plan-dialog::backdrop {
+  background: rgba(4, 5, 7, 0.72);
+  backdrop-filter: blur(6px);
+}
+
+.plan-dialog__close-form {
+  position: absolute;
+  top: var(--s-3);
+  right: var(--s-3);
+  margin: 0;
+}
+
+.plan-dialog__close {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--glass);
+  color: var(--text);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.plan-dialog .h2 {
+  margin: var(--s-2) 0 var(--s-2);
+  max-width: 16ch;
+}
+
+.plan-dialog__form {
+  display: grid;
+  gap: var(--s-2);
+  margin-top: var(--s-5);
+}
+
+.plan-dialog__msg {
+  min-height: 1.4em;
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--t-small);
+}
+
+.plan-dialog__msg[data-state="error"] {
+  color: var(--accent);
+}
+
+.plan-dialog__done {
+  margin-top: var(--s-4);
+  padding: var(--s-4);
+  border: 1px solid color-mix(in srgb, var(--ok) 45%, var(--line));
+  border-radius: var(--r-md);
+  color: var(--ok);
+}
+
+/* ----------------------------------------------------------------- phone */
+@media (max-width: 760px) {
+  .pricing-hero {
+    padding-block: var(--s-7) var(--s-5);
+  }
+
+  .plan-grid {
+    grid-template-columns: 1fr;
+    gap: var(--s-3);
+  }
+
+  .plan-card {
+    padding: var(--s-5) var(--s-4);
+  }
+
+  .plan-card__for {
+    min-height: 0;
+  }
+
+  .code-line {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--s-4);
+    padding: var(--s-5) var(--s-4);
+  }
+
+  .compare-tabs {
+    display: flex;
+  }
+
+  .compare-table [data-plan-col] {
+    display: none;
+  }
+
+  .compare-table[data-active-plan="free"] [data-plan-col="free"],
+  .compare-table[data-active-plan="premium"] [data-plan-col="premium"],
+  .compare-table[data-active-plan="max"] [data-plan-col="max"] {
+    display: table-cell;
+  }
+
+  .compare-table th,
+  .compare-table td {
+    padding: 12px var(--s-3);
+  }
+
+  .compare-table thead th {
+    font-size: 0.68rem;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Keep the header on one line: the page has its own plan buttons. */
+  .pricing-page .site-header__inner {
+    flex-wrap: nowrap;
+    gap: var(--s-2);
+  }
+
+  .pricing-page .header-actions {
+    flex: 0 1 auto;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  .pricing-page .header-ai--build,
+  .pricing-page .header-ai[href="/wall"] {
+    display: none;
+  }
+
+  /* The three plan cards run edge to edge on a phone. */
+  .plan-grid.wrap {
+    max-width: none;
+    padding-inline: 0;
+  }
+
+  .plan-card {
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+  }
+
+  .plan-card--featured {
+    border-left: 0;
+    border-right: 0;
+  }
+
+  .plan-badge {
+    left: var(--s-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plan-card,
+  .compare-tabs button {
+    transition: none;
+  }
+}

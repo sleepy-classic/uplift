@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plans and prices — Uplift</title>
+<meta name="description" content="Free to look. Premium 24.99 € a month with five upgraded sites and the code. Max 49.99 € a month with no limit. The code for one site is 19 € once.">
+<meta name="theme-color" content="#08090b">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%2308090b'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23e6d6b8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/uplift.css?v=1.40.1">
+<link rel="stylesheet" href="assets/css/pricing.css?v=1.0.1">
+<link rel="manifest" href="/manifest.webmanifest">
+<script>
+  try {
+    var saved = localStorage.getItem("uplift:theme");
+    if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+    else document.documentElement.dataset.theme = "dark";
+    var lang = new URLSearchParams(location.search).get("lang") || localStorage.getItem("uplift:lang");
+    if (lang === "de" || lang === "en") document.documentElement.lang = lang;
+  } catch (e) {}
+  document.documentElement.classList.add("js");
+</script>
+<script type="module" src="assets/js/pricing.js?v=1.0.0"></script>
+</head>
+<body class="pricing-page">
+<a class="skip-link" href="#main" data-copy="a11y.skip">Skip to content</a>
+<div class="aura" aria-hidden="true"><span class="aura__one"></span><span class="aura__two"></span><span class="aura__three"></span></div>
+<div class="page">
+  <header class="site-header">
+    <div class="wrap site-header__inner">
+      <a class="wordmark" href="./" aria-label="Uplift, home"><span class="wordmark__mark" aria-hidden="true"></span>Uplift</a>
+      <div class="header-actions">
+        <a class="header-ai header-ai--build" href="/build" data-copy="nav.build">Build a new site</a>
+        <a class="header-ai" href="/wall" data-copy="nav.wall">Wall</a>
+        <a class="header-ai" href="/account" data-copy="nav.account">Account</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-switch="en" aria-pressed="true" aria-label="English">EN</button>
+          <button type="button" data-lang-switch="de" aria-pressed="false" aria-label="German">DE</button>
+        </div>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Use the light theme" aria-pressed="false">
+          <svg class="icon-btn__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+          <svg class="icon-btn__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z"></path></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="pricing-main">
+    <section class="pricing-hero wrap">
+      <p class="eyebrow" data-copy="hero.eyebrow">Plans and prices</p>
+      <h1 class="pricing-title" data-copy-html="hero.title">Free to look.<br><em>19 € to keep the code.</em></h1>
+      <p class="lede pricing-lede" data-copy="hero.lede">Check your page for free. Pay only when you want the new page, the code, or more than one upgrade a month.</p>
+      <p class="pricing-note small" data-copy="hero.note">Prices in euro. Billed monthly. Cancel anytime. No card is asked for on this page. Stop when you like; you keep the code you already have.</p>
+    </section>
+
+    <section class="wrap plan-grid" aria-label="Plans">
+      <article class="plan-card glass" data-plan-card="free">
+        <div class="plan-card__head">
+          <p class="eyebrow" data-copy="plan.free.eyebrow">Start here</p>
+          <h2 class="plan-card__name" data-copy="plan.free.name">Free</h2>
+          <p class="plan-card__for" data-copy="plan.free.for">For one page you want to look at first.</p>
+        </div>
+        <p class="plan-card__price"><span data-copy="plan.free.price">0 €</span><span class="plan-card__cadence" data-copy="plan.free.cadence">forever</span></p>
+        <a class="btn btn--quiet btn--wide" href="/build" data-copy="plan.free.button">Start free</a>
+        <p class="plan-card__under" data-copy="plan.free.under">Free forever, no card. The badge stays; the code comes with Premium.</p>
+        <ul class="plan-list">
+          <li data-copy="plan.free.1">1 upgraded site a month</li>
+          <li data-copy="plan.free.2">The “Made with Uplift” badge stays on the page</li>
+          <li data-copy="plan.free.3">Share page and wall</li>
+          <li data-copy="plan.free.4">No code download</li>
+        </ul>
+      </article>
+
+      <article class="plan-card plan-card--featured glass" data-plan-card="premium">
+        <p class="plan-badge" data-copy="plan.premium.badge">Most chosen</p>
+        <div class="plan-card__head">
+          <p class="eyebrow" data-copy="plan.premium.eyebrow">For a working shop</p>
+          <h2 class="plan-card__name" data-copy="plan.premium.name">Premium</h2>
+          <p class="plan-card__for" data-copy="plan.premium.for">For a shop that changes its page every week.</p>
+        </div>
+        <p class="plan-card__price"><span data-copy="plan.premium.price">24.99 €</span><span class="plan-card__cadence" data-copy="plan.premium.cadence">a month</span></p>
+        <button class="btn btn--gold btn--wide" type="button" data-open-plan="premium" data-copy="plan.premium.button">Get Premium</button>
+        <p class="plan-card__under" data-copy="plan.premium.under">Billed monthly, cancel anytime, the code is yours at once.</p>
+        <ul class="plan-list">
+          <li data-copy="plan.premium.1">5 upgraded sites a month</li>
+          <li data-copy="plan.premium.2">No “Made with Uplift” badge</li>
+          <li data-copy="plan.premium.3">Download the code and keep it</li>
+          <li data-copy="plan.premium.4">All builder features and languages</li>
+          <li data-copy="plan.premium.5">The strong NVIDIA model and priority queue</li>
+        </ul>
+      </article>
+
+      <article class="plan-card glass" data-plan-card="max">
+        <div class="plan-card__head">
+          <p class="eyebrow" data-copy="plan.max.eyebrow">For a team</p>
+          <h2 class="plan-card__name" data-copy="plan.max.name">Max</h2>
+          <p class="plan-card__for" data-copy="plan.max.for">For a team with many pages and no time to watch them.</p>
+        </div>
+        <p class="plan-card__price"><span data-copy="plan.max.price">49.99 €</span><span class="plan-card__cadence" data-copy="plan.max.cadence">a month</span></p>
+        <button class="btn btn--quiet btn--wide" type="button" data-open-plan="max" data-copy="plan.max.button">Get Max</button>
+        <p class="plan-card__under" data-copy="plan.max.under">Billed monthly, cancel anytime, the code is yours at once.</p>
+        <ul class="plan-list">
+          <li data-copy="plan.max.1">No monthly limit</li>
+          <li data-copy="plan.max.2">A research report before every build</li>
+          <li data-copy="plan.max.3">Every saved site rebuilt once a month</li>
+          <li data-copy="plan.max.4">First to new features</li>
+          <li data-copy="plan.max.5">Three team seats and custom domain help</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="wrap code-line glass" aria-labelledby="code-title">
+      <div>
+        <p class="eyebrow" data-copy="code.eyebrow">One page, one payment</p>
+        <h2 class="h3" id="code-title" data-copy="code.title">The code for one site: 19 € once.</h2>
+        <p class="small muted" data-copy="code.lede">No subscription. You get the HTML file and keep it. The badge stays on this one.</p>
+      </div>
+      <button class="btn btn--quiet" type="button" data-open-plan="code" data-copy="code.button">Ask for the code</button>
+    </section>
+
+    <section class="wrap compare-section" aria-labelledby="compare-title">
+      <div class="compare-head">
+        <p class="eyebrow" data-copy="compare.eyebrow">Side by side</p>
+        <h2 class="h2" id="compare-title" data-copy="compare.title">What each plan gives you.</h2>
+      </div>
+      <div class="compare-tabs" role="tablist" aria-label="Plan columns">
+        <button type="button" role="tab" aria-selected="true" data-compare-tab="free" data-copy="compare.tab.free">Free</button>
+        <button type="button" role="tab" aria-selected="false" data-compare-tab="premium" data-copy="compare.tab.premium">Premium</button>
+        <button type="button" role="tab" aria-selected="false" data-compare-tab="max" data-copy="compare.tab.max">Max</button>
+      </div>
+      <div class="compare-scroll">
+        <table class="compare-table" data-compare-table data-active-plan="free">
+          <thead>
+            <tr>
+              <th scope="col" data-copy="compare.feature">Feature</th>
+              <th scope="col" data-plan-col="free" data-copy="compare.tab.free">Free</th>
+              <th scope="col" data-plan-col="premium" data-copy="compare.tab.premium">Premium</th>
+              <th scope="col" data-plan-col="max" data-copy="compare.tab.max">Max</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row" data-copy="compare.price">Price</th><td data-plan-col="free" data-copy="compare.price.free">0 €</td><td data-plan-col="premium" data-copy="compare.price.premium">24.99 € / month</td><td data-plan-col="max" data-copy="compare.price.max">49.99 € / month</td></tr>
+            <tr><th scope="row" data-copy="compare.upgrades">Upgraded sites</th><td data-plan-col="free" data-copy="compare.upgrades.free">1 a month</td><td data-plan-col="premium" data-copy="compare.upgrades.premium">5 a month</td><td data-plan-col="max" data-copy="compare.upgrades.max">No limit</td></tr>
+            <tr><th scope="row" data-copy="compare.code">Code download</th><td data-plan-col="free" data-copy="compare.no">No</td><td data-plan-col="premium" data-copy="compare.yes">Yes</td><td data-plan-col="max" data-copy="compare.yes">Yes</td></tr>
+            <tr><th scope="row" data-copy="compare.badge">Uplift badge</th><td data-plan-col="free" data-copy="compare.yes">Yes</td><td data-plan-col="premium" data-copy="compare.no">No</td><td data-plan-col="max" data-copy="compare.no">No</td></tr>
+            <tr><th scope="row" data-copy="compare.builder">All builder features</th><td data-plan-col="free" data-copy="compare.no">No</td><td data-plan-col="premium" data-copy="compare.yes">Yes</td><td data-plan-col="max" data-copy="compare.yes">Yes</td></tr>
+            <tr><th scope="row" data-copy="compare.research">Research report</th><td data-plan-col="free" data-copy="compare.no">No</td><td data-plan-col="premium" data-copy="compare.no">No</td><td data-plan-col="max" data-copy="compare.yes">Yes</td></tr>
+            <tr><th scope="row" data-copy="compare.rebuild">Monthly auto-rebuild</th><td data-plan-col="free" data-copy="compare.no">No</td><td data-plan-col="premium" data-copy="compare.no">No</td><td data-plan-col="max" data-copy="compare.yes">Yes</td></tr>
+            <tr><th scope="row" data-copy="compare.seats">Team seats</th><td data-plan-col="free" data-copy="compare.seats.free">1</td><td data-plan-col="premium" data-copy="compare.seats.premium">1</td><td data-plan-col="max" data-copy="compare.seats.max">3</td></tr>
+            <tr><th scope="row" data-copy="compare.domain">Custom domain help</th><td data-plan-col="free" data-copy="compare.no">No</td><td data-plan-col="premium" data-copy="compare.no">No</td><td data-plan-col="max" data-copy="compare.yes">Yes</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="wrap faq-section" aria-labelledby="faq-title">
+      <div class="faq-head">
+        <p class="eyebrow" data-copy="faq.eyebrow">Questions</p>
+        <h2 class="h2" id="faq-title" data-copy="faq.title">The short answers.</h2>
+      </div>
+      <div class="faq-list">
+        <details><summary data-copy="faq.cancel.q">Can I cancel?</summary><p data-copy="faq.cancel.a">Yes. Cancel from your account at any time. You keep the code you already downloaded, and the pages you already published stay online until you take them down.</p></details>
+        <details><summary data-copy="faq.refund.q">Do you give refunds?</summary><p data-copy="faq.refund.a">If a paid month did not work for you, write to us within 14 days and we refund that month. The one-time code is not refunded after download.</p></details>
+        <details><summary data-copy="faq.site.q">What counts as a site?</summary><p data-copy="faq.site.a">One website address. A rebuilt page for that address counts once, even if you try several styles. A new address counts as another site.</p></details>
+        <details><summary data-copy="faq.code.q">Do I own the code?</summary><p data-copy="faq.code.a">Yes. On Premium and Max you download the HTML file and keep it. On the 19 € one-time plan you own that one file too. Free pages stay on Uplift and carry the badge.</p></details>
+        <details><summary data-copy="faq.hosting.q">Is hosting included?</summary><p data-copy="faq.hosting.a">Publishing on Uplift is included. If you want the page on your own server or host, download the code and upload it there. We do not sell server space.</p></details>
+        <details><summary data-copy="faq.domain.q">Can I keep my domain?</summary><p data-copy="faq.domain.a">Yes. Keep the domain you already have and point it at the page. Max includes help with the DNS records.</p></details>
+        <details><summary data-copy="faq.limit.q">What happens when I reach the limit?</summary><p data-copy="faq.limit.a">The next upgrade waits until the month turns, or you move up a plan. Your account shows one line with the count and the way up. Nothing is deleted.</p></details>
+        <details><summary data-copy="faq.month.q">What do I get every month?</summary><p data-copy="faq.month.a">Premium: five upgraded sites, the code, no badge and all builder features. Max: no limit, a research report before each build, and every saved site rebuilt once a month.</p></details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap site-footer__inner">
+      <div class="site-footer__brand">
+        <strong>Uplift</strong>
+        <span data-copy="foot.tagline">Better web pages for small shops.</span>
+        <span data-copy="foot.place">Leipzig, Germany</span>
+      </div>
+      <nav aria-label="More">
+        <a href="/pricing" data-copy="foot.pricing">Plans</a>
+        <a href="/wall" data-copy="foot.wall">Wall</a>
+        <a href="/account" data-copy="foot.account">Account</a>
+        <a href="/impressum.html" data-copy="foot.legal">Impressum</a>
+        <a href="/datenschutz.html" data-copy="foot.privacy">Datenschutz</a>
+      </nav>
+      <div class="site-footer__legal">
+        <span>© 2026 Uplift</span>
+        <span data-copy="foot.what">Prices in euro. No card is asked for on this page.</span>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<dialog class="plan-dialog" data-plan-dialog aria-labelledby="plan-dialog-title">
+  <form method="dialog" class="plan-dialog__close-form">
+    <button class="plan-dialog__close" type="submit" aria-label="Close" data-copy-attr="dialog.close:aria-label">−</button>
+  </form>
+  <p class="eyebrow" data-copy="dialog.eyebrow">Opening soon</p>
+  <h2 class="h2" id="plan-dialog-title" data-dialog-title>Premium is opening soon.</h2>
+  <p class="small muted" data-dialog-lede>Leave your email and we write once, when this plan is ready. No card, no charge.</p>
+  <form class="plan-dialog__form" data-plan-form novalidate>
+    <label class="field-label" for="plan-email" data-copy="dialog.label">Email</label>
+    <input class="field-input" id="plan-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@your-shop.de" required>
+    <button class="btn btn--gold btn--wide" type="submit" data-copy="dialog.button">Leave my email</button>
+    <p class="plan-dialog__msg" data-plan-msg role="status" aria-live="polite"></p>
+  </form>
+  <div class="plan-dialog__done" data-plan-done hidden>
+    <p data-copy="dialog.done">You are on the list. We write once, when it is ready.</p>
+  </div>
+</dialog>
+
+<noscript><div class="wrap"><p class="small muted">The plan buttons need JavaScript. You can still read every price and every answer on this page.</p></div></noscript>
+</body>
+</html>
