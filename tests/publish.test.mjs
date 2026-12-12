@@ -366,7 +366,7 @@ test("a fresh account gets one free site, and the second new site is refused", a
   const beforeBody = await before.json();
   assert.equal(beforeBody.freeSite.available, true);
   assert.equal(beforeBody.freeSite.usedAt, null);
-  assert.equal(beforeBody.freeSite.price, "29 €");
+  assert.equal(beforeBody.freeSite.price, "19 €");
 
   const first = await handlePublish(request("publish", {
     method: "POST",
@@ -391,7 +391,7 @@ test("a fresh account gets one free site, and the second new site is refused", a
   const secondBody = await second.json();
   assert.equal(secondBody.ok, false);
   assert.equal(secondBody.error.code, "FREE_USED");
-  assert.equal(secondBody.error.message, "Your free site is used. Another published site costs 29 €.");
+  assert.equal(secondBody.error.message, "Your free site is used. Another published site costs 19 €.");
   assert.equal(db.store.published.length, 1, "the second site is not saved");
 
   const again = await handlePublish(request("publish", {

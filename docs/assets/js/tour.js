@@ -2,34 +2,34 @@
 // It never covers the page, and it is done for this browser once it is
 // finished, skipped or closed with Escape.
 
-import { t } from "./i18n.js?v=1.41.8";
+import { t } from "./i18n.js?v=1.41.9";
 
 export const TOUR_KEY = "uplift:tour:done";
 export const CARD_TEXT = {
   en: {
     address: "Put your address in. It reads the page, not your account.",
     style: "Pick a look. You can try another one.",
-    price: "Free to look. 29 EUR to keep the code.",
+    price: "Free to look. 19 EUR to keep the code.",
   },
   de: {
     address: "Tragen Sie Ihre Adresse ein. Wir lesen die Seite, nicht Ihr Konto.",
     style: "Wählen Sie einen Look. Sie können einen anderen probieren.",
-    price: "Ansehen kostenlos. 29 EUR für den Code.",
+    price: "Ansehen kostenlos. 19 EUR für den Code.",
   },
   es: {
     address: "Escribe tu dirección. Lee la página, no tu cuenta.",
     style: "Elige un estilo. Puedes probar otro.",
-    price: "Mirar es gratis. 29 EUR para quedarte con el código.",
+    price: "Mirar es gratis. 19 EUR para quedarte con el código.",
   },
   fr: {
     address: "Mettez votre adresse. Il lit la page, pas votre compte.",
     style: "Choisissez un style. Vous pouvez en essayer un autre.",
-    price: "Regarder est gratuit. 29 EUR pour garder le code.",
+    price: "Regarder est gratuit. 19 EUR pour garder le code.",
   },
   tr: {
     address: "Adresinizi girin. Hesabınızı değil, sayfayı okur.",
     style: "Bir stil seçin. Başka bir tane deneyebilirsiniz.",
-    price: "Bakmak ücretsiz. Kodu saklamak 29 EUR.",
+    price: "Bakmak ücretsiz. Kodu saklamak 19 EUR.",
   },
 };
 

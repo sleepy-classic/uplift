@@ -1,4 +1,4 @@
-// Uplift 1.41.8 — sign in on every page, and one free site per account.
+// Uplift 1.41.9 — sign in on every page, and one free site per account.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -12,7 +12,7 @@ test("the four pages carry a sign-in slot, a hero button and the dialog", async 
     const html = await read(page);
     assert.match(html, /data-auth-slot/, `${page} has a header slot`);
     assert.match(html, /data-signin/, `${page} has a sign-in button`);
-    assert.match(html, /signin\.js\?v=1\.41\.8/, `${page} loads the dialog`);
+    assert.match(html, /signin\.js\?v=1\.41\.9/, `${page} loads the dialog`);
   }
 });
 
@@ -41,7 +41,7 @@ test("the account and the builder show the free-site state", async () => {
 test("the server counts the free site and refuses a second one", async () => {
   const publish = await read("shared/publish.js");
   const migration = await read("supabase/migrations/0012_upl_free_sites.sql");
-  assert.match(publish, /FREE_SITE_PRICE = "29 €"/);
+  assert.match(publish, /FREE_SITE_PRICE = "19 €"/);
   assert.match(publish, /FREE_USED/);
   assert.match(publish, /Your free site is used\. Another published site costs/);
   assert.match(publish, /upl_free_sites/);

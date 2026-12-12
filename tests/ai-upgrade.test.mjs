@@ -1,4 +1,4 @@
-// Uplift 1.41.8 — the real AI upgrade. The model writes the page; Uplift
+// Uplift 1.41.9 — the real AI upgrade. The model writes the page; Uplift
 // proves every fact and image is still there, repairs missing blocks, caps the
 // input and falls back to the safe template page with a plain sentence.
 import test from "node:test";

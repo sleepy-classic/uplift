@@ -1,4 +1,4 @@
-// Uplift 1.41.8 — no ads. The ad video, its poster, player, CSS and JS are
+// Uplift 1.41.9 — no ads. The ad video, its poster, player, CSS and JS are
 // gone. These four strings may never appear again in the built site.
 import test from "node:test";
 import assert from "node:assert/strict";

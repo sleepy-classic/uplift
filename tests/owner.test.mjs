@@ -500,7 +500,7 @@ test("a missing settings row keeps the current values", async () => {
     now: () => NOW,
   });
   const body = await response.json();
-  assert.equal(body.settings.priceLine, "Free to look. 29 € to keep the code.");
+  assert.equal(body.settings.priceLine, "Free to look. 19 € to keep the code.");
   assert.equal(body.settings.freeSiteLimit, 10);
   assert.equal(body.settings.dailyCheckCap, 600);
   assert.equal(body.settings.wallHeadline, "Real shops. Better pages.");
@@ -596,7 +596,7 @@ test("the console page is a real room, readable without scripts, and safe", asyn
   assert.match(html, /data-links-list/);
   assert.match(html, /data-waitlist-copy/);
   assert.match(html, /data-waitlist-list/);
-  assert.match(html, /assets\/css\/owner\.css\?v=1\.41\.8/);
+  assert.match(html, /assets\/css\/owner\.css\?v=1\.41\.9/);
   assert.equal(html.includes("x-owner-key"), false);
   assert.equal(/name="email"/.test(html), false);
 });

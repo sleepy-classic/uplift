@@ -1,5 +1,5 @@
 {
-  "a.1": "The audit and the examples are free. The code costs 29 €; during the beta the download is free.",
+  "a.1": "The audit and the examples are free. The code costs 19 €; during the beta the download is free.",
   "a.2": "No. Paste a public address and read the result. No sign-up, no card.",
   "a.3": "It keeps your words, links and images. When a title, description or main heading is missing, it writes a plain one.",
   "a.4": "Public HTML pages. Not pages behind a login, and not pages that build all text with scripts.",
@@ -127,8 +127,8 @@
   "price.keep2": "No scripts, no trackers, no lock-in",
   "price.keep3": "Free while the beta runs",
   "price.keepCta": "Start with an audit",
-  "price.keepTitle": "Keep — 29 €",
-  "price.line": "Free to look. 29 € to keep the code.",
+  "price.keepTitle": "Keep — 19 €",
+  "price.line": "Free to look. 19 € to keep the code.",
   "price.look1": "The full audit, with every finding",
   "price.look2": "All four designs and three examples",
   "price.look3": "No account, no card",

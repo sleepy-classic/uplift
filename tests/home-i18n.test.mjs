@@ -74,9 +74,9 @@ test("every visible home string exists in all five languages", () => {
   assert.deepEqual(missing, []);
 });
 
-test("the price line keeps 29 EUR in every language", () => {
+test("the price line keeps 19 EUR in every language", () => {
   for (const lang of i18n.HOME_LANGS) {
-    assert.match(i18n.tFor("price.line", lang), /29 EUR/);
+    assert.match(i18n.tFor("price.line", lang), /19 EUR/);
   }
 });
 
@@ -87,7 +87,7 @@ test("the tour cards say the same three things in every language", () => {
     for (const key of ["address", "style", "price"]) {
       assert.ok(card[key] && card[key].length > 10, `${lang}:${key}`);
     }
-    assert.match(card.price, /29 EUR/);
+    assert.match(card.price, /19 EUR/);
   }
 });
 

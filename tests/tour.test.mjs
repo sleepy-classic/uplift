@@ -52,10 +52,10 @@ test("?tour=off never shows the tour, even on a restart", () => {
 test("the three card texts are exact, in both languages", () => {
   assert.equal(CARD_TEXT.en.address, "Put your address in. It reads the page, not your account.");
   assert.equal(CARD_TEXT.en.style, "Pick a look. You can try another one.");
-  assert.equal(CARD_TEXT.en.price, "Free to look. 29 EUR to keep the code.");
+  assert.equal(CARD_TEXT.en.price, "Free to look. 19 EUR to keep the code.");
   assert.equal(CARD_TEXT.de.address, "Tragen Sie Ihre Adresse ein. Wir lesen die Seite, nicht Ihr Konto.");
   assert.equal(CARD_TEXT.de.style, "Wählen Sie einen Look. Sie können einen anderen probieren.");
-  assert.equal(CARD_TEXT.de.price, "Ansehen kostenlos. 29 EUR für den Code.");
+  assert.equal(CARD_TEXT.de.price, "Ansehen kostenlos. 19 EUR für den Code.");
 });
 
 test("the tour has Next, Skip, the keyboard path and reduced motion", () => {
@@ -77,6 +77,6 @@ test("the tour has Next, Skip, the keyboard path and reduced motion", () => {
 test("the home page carries the footer link and the tour styles", () => {
   const html = readFileSync(new URL("../docs/index.html", import.meta.url), "utf8");
   assert.match(html, /data-tour-restart/);
-  assert.match(html, /tour\.css\?v=1\.41\.8/);
+  assert.match(html, /tour\.css\?v=1\.41\.9/);
   assert.match(html, /data-i18n="tour\.link">First time here\?</);
 });

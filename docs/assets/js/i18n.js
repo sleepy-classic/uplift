@@ -1,13 +1,13 @@
 // Uplift — one dictionary for every word in the interface.
 
-import { HOME_EXTRA } from "./i18n-home.js?v=1.41.8";
-import { MORE_A } from "./i18n-more-a.js?v=1.41.8";
-import { MORE_B } from "./i18n-more-b.js?v=1.41.8";
-import { MORE_C } from "./i18n-more-c.js?v=1.41.8";
-import { UI_EXTRA } from "./i18n-ui.js?v=1.41.8";
-import { BUILD_EXTRA } from "./i18n-build-extra.js?v=1.41.8";
-import { AI_EXTRA } from "./i18n-ai.js?v=1.41.8";
-import { CHANGES_MORE, FINDINGS_MORE, SUMMARIES_MORE } from "./i18n-findings.js?v=1.41.8";
+import { HOME_EXTRA } from "./i18n-home.js?v=1.41.9";
+import { MORE_A } from "./i18n-more-a.js?v=1.41.9";
+import { MORE_B } from "./i18n-more-b.js?v=1.41.9";
+import { MORE_C } from "./i18n-more-c.js?v=1.41.9";
+import { UI_EXTRA } from "./i18n-ui.js?v=1.41.9";
+import { BUILD_EXTRA } from "./i18n-build-extra.js?v=1.41.9";
+import { AI_EXTRA } from "./i18n-ai.js?v=1.41.9";
+import { CHANGES_MORE, FINDINGS_MORE, SUMMARIES_MORE } from "./i18n-findings.js?v=1.41.9";
 
 export const LANGS = ["en", "de", "es", "fr", "tr"];
 export const HOME_LANGS = LANGS;
@@ -306,7 +306,7 @@ const DICT = {
     "how.3p": "A calmer, faster page built from your own words. Yours to keep.",
 
     "price.eyebrow": "Price",
-    "price.line": "Free to look. 29 EUR to keep the code.",
+    "price.line": "Free to look. 19 EUR to keep the code.",
     "price.note": "One page at a time. The audit and the examples are free. While the beta runs, the download is free too.",
     "price.1": "The full audit, with every finding",
     "price.2": "The new page as clean, static HTML and CSS",
@@ -427,7 +427,7 @@ const DICT = {
     "price.look2": "All four designs and three examples",
     "price.look3": "No account, no card",
     "price.lookCta": "Audit my site",
-    "price.keepTitle": "Keep — 29 EUR",
+    "price.keepTitle": "Keep — 19 EUR",
     "price.keep1": "The new page as one HTML file",
     "price.keep2": "No scripts, no trackers, no lock-in",
     "price.keep3": "Free while the beta runs",
@@ -437,7 +437,7 @@ const DICT = {
     "questions.eyebrow": "Questions",
     "questions.title": "Eight real questions.",
     "q.1": "Is it really free?",
-    "a.1": "The audit and the examples are free. The code costs 29 EUR; during the beta the download is free.",
+    "a.1": "The audit and the examples are free. The code costs 19 EUR; during the beta the download is free.",
     "q.2": "Do I need an account?",
     "a.2": "No. Paste a public address and read the result. No sign-up, no card.",
     "q.3": "Does Uplift rewrite my text?",
@@ -1086,7 +1086,7 @@ const DICT = {
     "how.3p": "Eine ruhigere, schnellere Seite aus Ihren Worten. Zum Behalten.",
 
     "price.eyebrow": "Preis",
-    "price.line": "Ansehen kostenlos. 29 EUR für den Code.",
+    "price.line": "Ansehen kostenlos. 19 EUR für den Code.",
     "price.note": "Eine Seite auf einmal. Prüfung und Beispiele sind kostenlos. Solange die Beta läuft, ist der Download ebenfalls kostenlos.",
     "price.1": "Die volle Prüfung mit allen Befunden",
     "price.2": "Die neue Seite als reines HTML und CSS",
@@ -1207,7 +1207,7 @@ const DICT = {
     "price.look2": "Alle vier Designs und drei Beispiele",
     "price.look3": "Kein Konto, keine Karte",
     "price.lookCta": "Meine Seite prüfen",
-    "price.keepTitle": "Behalten — 29 EUR",
+    "price.keepTitle": "Behalten — 19 EUR",
     "price.keep1": "Die neue Seite als eine HTML-Datei",
     "price.keep2": "Keine Skripte, keine Tracker, kein Lock-in",
     "price.keep3": "In der Beta kostenlos",
@@ -1217,7 +1217,7 @@ const DICT = {
     "questions.eyebrow": "Fragen",
     "questions.title": "Acht echte Fragen.",
     "q.1": "Ist es wirklich kostenlos?",
-    "a.1": "Prüfung und Beispiele sind kostenlos. Der Code kostet 29 EUR; in der Beta ist der Download kostenlos.",
+    "a.1": "Prüfung und Beispiele sind kostenlos. Der Code kostet 19 EUR; in der Beta ist der Download kostenlos.",
     "q.2": "Brauche ich ein Konto?",
     "a.2": "Nein. Öffentliche Adresse einfügen und das Ergebnis lesen. Keine Anmeldung, keine Karte.",
     "q.3": "Schreibt Uplift meinen Text um?",

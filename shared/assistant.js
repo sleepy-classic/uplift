@@ -51,14 +51,14 @@ export const STYLES = [
   "Obsidian Gold",
 ];
 
-export const PRICE_LINE = "Free to look. 29 EUR to keep the code.";
+export const PRICE_LINE = "Free to look. 19 EUR to keep the code.";
 
 const FACTS = `
 Uplift facts:
 - Uplift reads a public web page and runs a real, rule-based audit. It shows a score from 0 to 100, the problems in plain words, and what to fix.
 - A higher score is better. 100 means the page passes every rule: title, description, viewport, language, headings, image alt text, labels, content, links and page weight. The audit is free and does not need an account.
 - The upgrade keeps the page's words, links, images and form labels. It rebuilds the page as one self-contained HTML file with a new design. It fixes the audit findings and uses the model only for copy when a key is available.
-- Price, exactly: "Free to look. 29 EUR to keep the code." During the beta the download is free. Never invent another price, discount, deadline or promise.
+- Price, exactly: "Free to look. 19 EUR to keep the code." During the beta the download is free. Never invent another price, discount, deadline or promise.
 - The waitlist is an email list. People leave an email to hear when the next piece is ready. There is no account and no card.
 - The three demos: Bäckerei Sommer (bakery), Elektro Meyer (electrician), and Nora Feld (illustrator).
 - The styles: brand, aurora, neon, space, solar, chrome, hologram, Liquid Aurora, Prism, Neon Liquid, Obsidian Gold. Each one changes the colours, glass, glow, type weight and button shape.
@@ -399,7 +399,7 @@ export function fallbackAnswer(question, lang = "en", mode = "support") {
   if (/(?:bomb|weapon|malware|hack|steal|fraud|kill|hurt|illegal|drug|explosive)/i.test(q)) return fallbackText("safety", lang);
   if (/(?:human|mensch|contact|kontakt|support)/i.test(q)) return fallbackText("human", lang);
   if (/(?:waitlist|warteliste|wait list|email list)/i.test(q)) return fallbackText("waitlist", lang);
-  if (/(?:price|preis|cost|kostet|29|euro|eur|pay|bezahlen)/i.test(q)) return fallbackText("price", lang);
+  if (/(?:price|preis|cost|kostet|19|euro|eur|pay|bezahlen)/i.test(q)) return fallbackText("price", lang);
   if (/(?:style|stil|design|look|aurora|prism|neon|obsidian)/i.test(q)) return fallbackText("styles", lang);
   if (/(?:demo|example|beispiel|sommer|meyer|feld)/i.test(q)) return fallbackText("demos", lang);
   if (/(?:score|wert|points|punkte|audit|check|prüf|test)/i.test(q)) return fallbackText("check", lang);
@@ -428,7 +428,7 @@ export function chooseNext(question, answer, lang = "en", mode = "support") {
   else if (/(?:style|stil|design|aurora|prism|neon liquid|obsidian)/i.test(text)) key = "styles";
   else if (/(?:demo|example|beispiel|sommer|meyer|feld)/i.test(text)) key = "demos";
   else if (/(?:ai chat|general|allgemein|anything)/i.test(text)) key = "ai";
-  else if (/(?:price|preis|kostet|29 eur|pay|bezahlen)/i.test(text)) key = "check";
+  else if (/(?:price|preis|kostet|19 eur|pay|bezahlen)/i.test(text)) key = "check";
   const item = NEXT[key];
   return { kind: item.kind, label: item.label[lang] || item.label.en, href: item.href };
 }

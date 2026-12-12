@@ -3,7 +3,7 @@
 // and the defaults are today's values when the row is missing.
 
 export const SETTINGS_DEFAULTS = {
-  priceLine: "Free to look. 29 € to keep the code.",
+  priceLine: "Free to look. 19 € to keep the code.",
   freeSiteLimit: 10,
   dailyCheckCap: 600,
   wallHeadline: "Real shops. Better pages.",

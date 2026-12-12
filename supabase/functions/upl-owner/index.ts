@@ -240,7 +240,7 @@ async function publicDemo(fetchImpl, env, demo) {
 }
 
 async function readSettings(fetchImpl, env) {
-  const fallback = { priceLine: "Free to look. 29 € to keep the code.", freeSiteLimit: 10, dailyCheckCap: 600, wallHeadline: "Real shops. Better pages." };
+  const fallback = { priceLine: "Free to look. 19 € to keep the code.", freeSiteLimit: 10, dailyCheckCap: 600, wallHeadline: "Real shops. Better pages." };
   try {
     const response = await rest(fetchImpl, env, "upl_settings?id=eq.1&select=price_line,free_site_limit,daily_check_cap,wall_headline,updated_at&limit=1");
     if (!response.ok) return fallback;

@@ -90,7 +90,7 @@ async function result(response) {
 }
 
 test("the prompt carries the price, demos, styles, score, waitlist and upgrade knowledge", () => {
-  assert.match(SYSTEM_SUPPORT, /Free to look\. 29 EUR to keep the code\./);
+  assert.match(SYSTEM_SUPPORT, /Free to look\. 19 EUR to keep the code\./);
   assert.match(SYSTEM_SUPPORT, /Bäckerei Sommer/);
   assert.match(SYSTEM_SUPPORT, /Elektro Meyer/);
   assert.match(SYSTEM_SUPPORT, /Nora Feld/);
@@ -100,7 +100,7 @@ test("the prompt carries the price, demos, styles, score, waitlist and upgrade k
   for (const style of STYLES) assert.match(SYSTEM_SUPPORT, new RegExp(style, "i"));
   assert.equal(STYLES.length, 11);
   assert.equal(DEMOS.length, 3);
-  assert.equal(PRICE_LINE, "Free to look. 29 EUR to keep the code.");
+  assert.equal(PRICE_LINE, "Free to look. 19 EUR to keep the code.");
 });
 
 test("the five guardrails and the general safety rules are in both prompts", () => {
@@ -145,8 +145,8 @@ test("written fallback answers are short, useful and in the right language", () 
       assert.ok(!/undefined|\[object Object\]|api key/i.test(answer));
     }
   }
-  assert.match(fallbackAnswer("Was kostet das?", "de"), /29 EUR/);
-  assert.match(fallbackAnswer("What does it cost?", "en"), /29 EUR/);
+  assert.match(fallbackAnswer("Was kostet das?", "de"), /19 EUR/);
+  assert.match(fallbackAnswer("What does it cost?", "en"), /19 EUR/);
 });
 
 test("answers are sanitised to short paragraphs and capped at 900 characters", () => {
@@ -221,7 +221,7 @@ test("no key returns a written answer and never calls Gemini", async () => {
   assert.equal(out.payload.ok, true);
   assert.equal(out.payload.source, "fallback");
   assert.equal(out.payload.lang, "de");
-  assert.match(out.payload.answer, /29 EUR/);
+  assert.match(out.payload.answer, /19 EUR/);
   assert.equal(calls.some((call) => call.url.includes("generativelanguage")), false);
 });
 

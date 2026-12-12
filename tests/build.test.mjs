@@ -108,8 +108,8 @@ test("the worker has the builder door, the cookie and the new cache", async () =
   assert.match(worker, /HttpOnly/);
   assert.match(worker, /delete payload\.buildKey/);
   assert.match(sw, /uplift-\$\{VERSION\}-\d+/);
-  assert.match(sw, /build\.css\?v=1\.41\.8/);
-  assert.match(sw, /build\.js\?v=1\.41\.8/);
+  assert.match(sw, /build\.css\?v=1\.41\.9/);
+  assert.match(sw, /build\.js\?v=1\.41\.9/);
 });
 
 test("the zip contains the real pages and the two assets", () => {
