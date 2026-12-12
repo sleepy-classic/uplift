@@ -1,7 +1,7 @@
 // Uplift — the plans page. Every word is here in English and German. The
 // Premium and Max buttons open a short waitlist form; there is no pay button.
-import { WAITLIST_ENDPOINT } from "./config.js?v=1.41.9";
-import { initAura } from "./ui.js?v=1.41.9";
+import { WAITLIST_ENDPOINT } from "./config.js?v=1.42.0";
+import { initAura } from "./ui.js?v=1.42.0";
 
 const COPY = {
   en: {

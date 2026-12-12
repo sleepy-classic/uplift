@@ -214,6 +214,14 @@ function surface(width, height, palette = PALETTE) {
   };
 }
 
+/** The Uplift orb at card size: a gold rim, ink glass and a gold U. */
+function drawOrb(view, cx, cy, radius) {
+  view.circle(cx, cy, radius, 1);
+  view.circle(cx, cy, Math.max(1, radius - 2), 0);
+  const scale = Math.max(1, Math.round(radius / 6));
+  view.text("U", Math.round(cx - scale * 2.5), Math.round(cy - scale * 3.5), scale, 1);
+}
+
 /** The one badge score. Unknown values are null, never a made-up zero. */
 export function badgeScore(value) {
   const score = number(value);
@@ -264,7 +272,7 @@ export function scoreCardPng(model) {
     }
   }
 
-  view.circle(CARD_MARGIN + 12, 62, 12, 1);
+  drawOrb(view, CARD_MARGIN + 12, 62, 12);
   view.text("UPLIFT", CARD_MARGIN + 40, 44, 3, 1);
   view.textRight(fit(model.host || "SITE", 520, 3), CARD_WIDTH - CARD_MARGIN, 46, 3, 2);
   view.rect(CARD_MARGIN, 104, CARD_WIDTH - CARD_MARGIN * 2, 2, 3);
@@ -325,7 +333,7 @@ export function squareCardPng(model) {
     }
   }
 
-  view.circle(84, 82, 14, 1);
+  drawOrb(view, 84, 82, 14);
   view.text("UPLIFT", 116, 58, 4, 1);
   view.textRight(fit(model.host || "SITE", 560, 3), 1008, 62, 3, 2);
   view.rect(72, 132, 936, 2, 3);
@@ -391,7 +399,7 @@ export function genericCardPng(shape = "link", lang = "en") {
     }
   }
 
-  view.circle(margin + 12, square ? 82 : 62, square ? 14 : 12, 1);
+  drawOrb(view, margin + 12, square ? 82 : 62, square ? 14 : 12);
   view.text("UPLIFT", margin + 40, square ? 58 : 44, square ? 4 : 3, 1);
   view.rect(margin, square ? 132 : 104, width - margin * 2, 2, 3);
 

@@ -1,13 +1,13 @@
 // Uplift — one dictionary for every word in the interface.
 
-import { HOME_EXTRA } from "./i18n-home.js?v=1.41.9";
-import { MORE_A } from "./i18n-more-a.js?v=1.41.9";
-import { MORE_B } from "./i18n-more-b.js?v=1.41.9";
-import { MORE_C } from "./i18n-more-c.js?v=1.41.9";
-import { UI_EXTRA } from "./i18n-ui.js?v=1.41.9";
-import { BUILD_EXTRA } from "./i18n-build-extra.js?v=1.41.9";
-import { AI_EXTRA } from "./i18n-ai.js?v=1.41.9";
-import { CHANGES_MORE, FINDINGS_MORE, SUMMARIES_MORE } from "./i18n-findings.js?v=1.41.9";
+import { HOME_EXTRA } from "./i18n-home.js?v=1.42.0";
+import { MORE_A } from "./i18n-more-a.js?v=1.42.0";
+import { MORE_B } from "./i18n-more-b.js?v=1.42.0";
+import { MORE_C } from "./i18n-more-c.js?v=1.42.0";
+import { UI_EXTRA } from "./i18n-ui.js?v=1.42.0";
+import { BUILD_EXTRA } from "./i18n-build-extra.js?v=1.42.0";
+import { AI_EXTRA } from "./i18n-ai.js?v=1.42.0";
+import { CHANGES_MORE, FINDINGS_MORE, SUMMARIES_MORE } from "./i18n-findings.js?v=1.42.0";
 
 export const LANGS = ["en", "de", "es", "fr", "tr"];
 export const HOME_LANGS = LANGS;

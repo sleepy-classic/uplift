@@ -283,11 +283,11 @@ text-decoration: none;
 color: var(--text);
 }
 .wordmark__mark {
-width: 10px;
-height: 10px;
+width: 18px;
+height: 18px;
 border-radius: 50%;
-background: var(--accent);
-box-shadow: 0 0 0 4px rgba(230, 214, 184, 0.12);
+flex: 0 0 auto;
+background: url("/assets/img/orb.svg") center / contain no-repeat;
 }
 
 .header-actions { display: flex; align-items: center; gap: var(--s-2); }

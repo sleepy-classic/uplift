@@ -72,12 +72,12 @@ test("the phone sheet is full screen and motion has a reduced path", () => {
 
 test("the assistant is on the landing, result, AI and 404 pages", async () => {
   for (const html of [index, result, notFound]) {
-    assert.match(html, /assets\/css\/assistant\.css\?v=1.41.9/);
+    assert.match(html, /assets\/css\/assistant\.css\?v=1.42.0/);
   }
-  assert.match(ai, /assets\/css\/assistant\.css\?v=1.41.9/);
-  assert.match(await readFile(path.join(root, "docs/assets/js/ai.js"), "utf8"), /import "\.\/support\.js\?v=1.41.9"/);
-  assert.match(index, /assets\/js\/app\.js\?v=1.41.9/);
-  assert.match(notFound, /assets\/js\/support\.js\?v=1.41.9/);
+  assert.match(ai, /assets\/css\/assistant\.css\?v=1.42.0/);
+  assert.match(await readFile(path.join(root, "docs/assets/js/ai.js"), "utf8"), /import "\.\/support\.js\?v=1.42.0"/);
+  assert.match(index, /assets\/js\/app\.js\?v=1.42.0/);
+  assert.match(notFound, /assets\/js\/support\.js\?v=1.42.0/);
 });
 
 test("every page with the panel has JavaScript-off fallback text and an AI link", () => {

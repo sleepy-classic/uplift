@@ -363,7 +363,7 @@ function shareCardPng({ title = "Uplift site", host = "uplift", url = "" } = {})
       view.rect(x, y, 8, 1, `#${[8 + amount, 9 + amount, 11 + Math.round(amount * 0.8)].map((n) => Math.min(255, n).toString(16).padStart(2, "0")).join("")}`);
     }
   }
-  view.circle(76, 74, 15, gold);
+  orbMark(view, 76, 74, 15, gold);
   view.text("UPLIFT", 104, 57, 4, gold);
 
   const words = ascii(title).split(/\s+/).filter(Boolean);
@@ -407,13 +407,17 @@ function shareCardPng({ title = "Uplift site", host = "uplift", url = "" } = {})
   return view.png();
 }
 
+/** The Uplift orb at mark size: a bright rim, dark glass and a gold U. */
+function orbMark(view, cx, cy, radius, gold) {
+  view.circle(cx, cy, radius, gold);
+  view.circle(cx, cy, Math.max(1, radius - 2), "#08090b");
+  const unit = Math.max(1, Math.round(radius / 6));
+  view.text("U", Math.round(cx - unit * 2.5), Math.round(cy - unit * 3.5), unit, gold);
+}
+
 function iconPng(size = 512) {
   const view = canvas(size, size, "#08090b");
-  const gold = "#e6d6b8";
-  view.circle(size / 2, size / 2, Math.round(size * 0.39), gold);
-  view.circle(size / 2, size / 2, Math.round(size * 0.245), "#08090b");
-  view.rect(Math.round(size * 0.47), Math.round(size * 0.3), Math.round(size * 0.06), Math.round(size * 0.4), gold);
-  view.rect(Math.round(size * 0.38), Math.round(size * 0.42), Math.round(size * 0.24), Math.round(size * 0.06), gold);
+  orbMark(view, size / 2, size / 2, Math.round(size * 0.38), "#c9a75e");
   return view.png();
 }
 
@@ -2932,6 +2936,14 @@ function surface(width, height, palette = PALETTE) {
   };
 }
 
+/** The Uplift orb at card size: a gold rim, ink glass and a gold U. */
+function drawOrb(view, cx, cy, radius) {
+  view.circle(cx, cy, radius, 1);
+  view.circle(cx, cy, Math.max(1, radius - 2), 0);
+  const scale = Math.max(1, Math.round(radius / 6));
+  view.text("U", Math.round(cx - scale * 2.5), Math.round(cy - scale * 3.5), scale, 1);
+}
+
 /** The one badge score. Unknown values are null, never a made-up zero. */
 function badgeScore(value) {
   const score = number(value);
@@ -2982,7 +2994,7 @@ function scoreCardPng(model) {
     }
   }
 
-  view.circle(CARD_MARGIN + 12, 62, 12, 1);
+  drawOrb(view, CARD_MARGIN + 12, 62, 12);
   view.text("UPLIFT", CARD_MARGIN + 40, 44, 3, 1);
   view.textRight(fit(model.host || "SITE", 520, 3), CARD_WIDTH - CARD_MARGIN, 46, 3, 2);
   view.rect(CARD_MARGIN, 104, CARD_WIDTH - CARD_MARGIN * 2, 2, 3);
@@ -3043,7 +3055,7 @@ function squareCardPng(model) {
     }
   }
 
-  view.circle(84, 82, 14, 1);
+  drawOrb(view, 84, 82, 14);
   view.text("UPLIFT", 116, 58, 4, 1);
   view.textRight(fit(model.host || "SITE", 560, 3), 1008, 62, 3, 2);
   view.rect(72, 132, 936, 2, 3);
@@ -3109,7 +3121,7 @@ function genericCardPng(shape = "link", lang = "en") {
     }
   }
 
-  view.circle(margin + 12, square ? 82 : 62, square ? 14 : 12, 1);
+  drawOrb(view, margin + 12, square ? 82 : 62, square ? 14 : 12);
   view.text("UPLIFT", margin + 40, square ? 58 : 44, square ? 4 : 3, 1);
   view.rect(margin, square ? 132 : 104, width - margin * 2, 2, 3);
 

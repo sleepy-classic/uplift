@@ -1,4 +1,4 @@
-// Uplift 1.41.9 — shop blocks built only from the customer's own facts.
+// Uplift 1.42.0 — shop blocks built only from the customer's own facts.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { addWidgets, pickWidgets } from "../shared/widgets.js";

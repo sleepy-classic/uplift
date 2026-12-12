@@ -359,7 +359,7 @@ export function shareCardPng({ title = "Uplift site", host = "uplift", url = "" 
       view.rect(x, y, 8, 1, `#${[8 + amount, 9 + amount, 11 + Math.round(amount * 0.8)].map((n) => Math.min(255, n).toString(16).padStart(2, "0")).join("")}`);
     }
   }
-  view.circle(76, 74, 15, gold);
+  orbMark(view, 76, 74, 15, gold);
   view.text("UPLIFT", 104, 57, 4, gold);
 
   const words = ascii(title).split(/\s+/).filter(Boolean);
@@ -403,12 +403,16 @@ export function shareCardPng({ title = "Uplift site", host = "uplift", url = "" 
   return view.png();
 }
 
+/** The Uplift orb at mark size: a bright rim, dark glass and a gold U. */
+function orbMark(view, cx, cy, radius, gold) {
+  view.circle(cx, cy, radius, gold);
+  view.circle(cx, cy, Math.max(1, radius - 2), "#08090b");
+  const unit = Math.max(1, Math.round(radius / 6));
+  view.text("U", Math.round(cx - unit * 2.5), Math.round(cy - unit * 3.5), unit, gold);
+}
+
 export function iconPng(size = 512) {
   const view = canvas(size, size, "#08090b");
-  const gold = "#e6d6b8";
-  view.circle(size / 2, size / 2, Math.round(size * 0.39), gold);
-  view.circle(size / 2, size / 2, Math.round(size * 0.245), "#08090b");
-  view.rect(Math.round(size * 0.47), Math.round(size * 0.3), Math.round(size * 0.06), Math.round(size * 0.4), gold);
-  view.rect(Math.round(size * 0.38), Math.round(size * 0.42), Math.round(size * 0.24), Math.round(size * 0.06), gold);
+  orbMark(view, size / 2, size / 2, Math.round(size * 0.38), "#c9a75e");
   return view.png();
 }

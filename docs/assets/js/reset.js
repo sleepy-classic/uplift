@@ -7,8 +7,8 @@ import {
   resetPasswordForEmail,
   signOut,
   updatePassword,
-} from "./auth.js?v=1.41.9";
-import { initAura, initTheme } from "./ui.js?v=1.41.9";
+} from "./auth.js?v=1.42.0";
+import { initAura, initTheme } from "./ui.js?v=1.42.0";
 
 const COPY = {
   en: {

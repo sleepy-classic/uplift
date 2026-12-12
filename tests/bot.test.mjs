@@ -1,4 +1,4 @@
-// Uplift 1.41.9 — the /bot page. The command list is the bot's own definition
+// Uplift 1.42.0 — the /bot page. The command list is the bot's own definition
 // set, the search is local, and a missing table says so instead of showing 0.
 import test from "node:test";
 import assert from "node:assert/strict";
