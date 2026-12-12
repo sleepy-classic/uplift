@@ -1,9 +1,9 @@
 // Uplift — the wall. One public request, then every card is built from the
 // exact row shape. Reactions go through the same-origin wall door, which gives
 // a signed-out person an HttpOnly device id. No count is made in the browser.
-import { STATS_API, WALL_API, VERSION } from "./config.js?v=1.41.7";
-import { getSession } from "./auth.js?v=1.41.7";
-import { initSettings } from "./settings.js?v=1.41.7";
+import { STATS_API, WALL_API, VERSION } from "./config.js?v=1.41.8";
+import { getSession } from "./auth.js?v=1.41.8";
+import { initSettings } from "./settings.js?v=1.41.8";
 import {
   initAura,
   initGlassLit,
@@ -11,10 +11,10 @@ import {
   initScrollScene,
   initTheme,
   registerServiceWorker,
-} from "./ui.js?v=1.41.7";
-import { dateLocale, getLang, initLanguage, numberLocale, t } from "./i18n.js?v=1.41.7";
-import { speedChip } from "./speed.js?v=1.41.7";
-import { initPageView } from "./stats.js?v=1.41.7";
+} from "./ui.js?v=1.41.8";
+import { dateLocale, getLang, initLanguage, numberLocale, t } from "./i18n.js?v=1.41.8";
+import { speedChip } from "./speed.js?v=1.41.8";
+import { initPageView } from "./stats.js?v=1.41.8";
 import {
   WALL_FILTERS,
   categoryOf,
@@ -24,7 +24,7 @@ import {
   stateFromSearch,
   styleLabel,
   styleOf,
-} from "./wall-model.js?v=1.41.7";
+} from "./wall-model.js?v=1.41.8";
 
 const REACTIONS = [
   { kind: "nice", labelKey: "wall.nice" },

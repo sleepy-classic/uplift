@@ -17,7 +17,7 @@ test("the star field has 220 points in three depths and a phone count", async ()
   for (const word of ["near", "mid"]) {
     assert.ok(stars.includes(`const ${word}`), `stars.js needs a ${word} depth name`);
   }
-  assert.match(stars, /point\.depth === 2 \? 0\.9 : point\.depth === 1 \? 0\.5 : 0\.25/);
+  assert.match(stars, /depth === 2 \? 0\.9 : depth === 1 \? 0\.5 : 0\.25/);
   assert.match(stars, /drawImage/);
   assert.match(stars, /WARM_INK/);
 });
@@ -28,29 +28,54 @@ test("the points are bold, pulsing, gold and blue, and fast enough to see", asyn
   assert.match(stars, /core: near \? 1\.6 \+ Math\.random\(\) : mid \? 1 \+ Math\.random\(\) \* 0\.5 : 0\.5 \+ Math\.random\(\) \* 0\.4/);
   assert.match(stars, /glow: near \? 6 \+ Math\.random\(\) \* 8 : mid \? 3\.5 \+ Math\.random\(\) \* 2\.5 : 2\.2 \+ Math\.random\(\) \* 1\.4/);
   assert.match(stars, /const size = glow \* 2;/);
-  assert.match(stars, /ctx\.arc\(x, y, Math\.max\(0\.5, point\.core/);
+  assert.match(stars, /const core = Math\.max\(0\.5, point\.core/);
+  assert.match(stars, /ctx\.arc\(x, y, core, 0, Math\.PI \* 2\)/);
   // About 30 percent pulse slowly in size and brightness.
   assert.match(stars, /pulse: Math\.random\(\) < 0\.3/);
   assert.match(stars, /breathe = point\.pulse \? 0\.78 \+ 0\.32 \* Math\.sin/);
   // Four gold to one pale blue.
   assert.match(stars, /cool: i % 5 === 0/);
   assert.match(stars, /Math\.sin\(time \* point\.tw \+ point\.phase\)/);
-  // Drift 8 to 20 px a second, and near points trail the scroll.
+  // Drift 8 to 20 px a second, and each point keeps its depth.
   assert.match(stars, /vy: near \? 14 \+ Math\.random\(\) \* 6 : mid \? 10 \+ Math\.random\(\) \* 4 : 8 \+ Math\.random\(\) \* 2/);
-  assert.match(stars, /lagScroll \+= \(scroll - lagScroll\) \* 0\.08/);
-  assert.match(stars, /const scrolled = point\.depth === 2 \? lagScroll : scroll/);
+  assert.match(stars, /parallax: depth === 2 \? 0\.9 : depth === 1 \? 0\.5 : 0\.25/);
 });
 
-test("the star field is capped, smooth and quiet when it must be", async () => {
+test("the star field runs on the frame loop with a frame-time step", async () => {
   const stars = await read("docs/assets/js/stars.js");
-  assert.match(stars, /const FRAME_MS = 16/);
-  assert.match(stars, /now - last < FRAME_MS/);
+  assert.match(stars, /window\.requestAnimationFrame\(loop\)/);
+  // Every step comes from the frame clock, never from a fixed tick.
+  assert.match(stars, /const step = last \? now - last : 0/);
+  assert.match(stars, /const dt = step \? Math\.min\(step \/ 1000, MAX_DT\) : 1 \/ 60/);
+  assert.match(stars, /scrollSmooth \+= \(scrollTarget - scrollSmooth\) \* \(still\(\) \? 1 : 1 - Math\.exp\(-dt \* EASE\)\)/);
+  // The scroll listener only records the target position.
+  const handler = stars.slice(stars.indexOf('window.addEventListener("scroll"'), stars.indexOf('document.addEventListener("visibilitychange"'));
+  assert.match(handler, /scrollTarget = window\.scrollY \|\| 0;/);
+  assert.doesNotMatch(handler, /paint\(|drawImage|requestAnimationFrame/, "the scroll handler must not paint");
+  // Pure transform work: no layout property is written or read in the frame.
+  const paint = stars.slice(stars.indexOf("const paint = (now, dt)"), stars.indexOf("const thin ="));
+  assert.doesNotMatch(paint, /offsetTop|offsetLeft|getBoundingClientRect|clientHeight|innerHeight|scrollY/);
+  assert.doesNotMatch(paint, /\.style\.(top|left|margin)/);
+  assert.match(paint, /ctx\.setTransform\(dpr, 0, 0, dpr, 0, 0\)/);
   assert.match(stars, /Math\.min\(window\.devicePixelRatio \|\| 1, width < 720 \? 1\.5 : 2\)/);
   assert.match(stars, /document\.addEventListener\("visibilitychange"/);
   assert.match(stars, /if \(document\.hidden\) stop\(\)/);
-  assert.match(stars, /if \(stillQuery\.matches \|\| document\.hidden\) \{\n      paint\(performance\.now\(\)\);/);
+  assert.match(stars, /if \(still\(\) \|\| document\.hidden\) \{\n      paint\(performance\.now\(\), 0\);/);
   assert.match(stars, /prefers-reduced-motion: reduce/);
   assert.match(stars, /prefers-color-scheme: light/);
+  // The stars are made once, never per frame.
+  assert.equal((stars.match(/makePoints\(/g) || []).length, 2, "one definition, one call in fit");
+});
+
+test("the field thins on a slow device instead of dropping frames", async () => {
+  const stars = await read("docs/assets/js/stars.js");
+  const css = await read("docs/assets/css/uplift.css");
+  assert.match(stars, /const SLOW_MS = 22/);
+  assert.match(stars, /if \(slow >= SLOW_FRAMES\) \{\n        thin\(\);/);
+  assert.match(stars, /points = points\.slice\(0, Math\.max\(MIN_POINTS, Math\.floor\(points\.length \* 0\.6\)\)\)/);
+  // The canvas keeps its own layer, and no node is added or removed.
+  assert.match(css, /\.aura__stars\{[^}]*will-change:transform\}/);
+  assert.doesNotMatch(stars, /appendChild|removeChild|\.remove\(\)/);
 });
 
 test("the stars sit above the photo and under the text, in both themes", async () => {
@@ -62,7 +87,7 @@ test("the stars sit above the photo and under the text, in both themes", async (
   assert.match(ui, /aura\.append\(make\("span", "aura__sweep"\)\)/);
   // The canvas leaves the contained aura layer, so the screen blend reaches
   // the hero picture. It is fixed above the photo and under the text.
-  assert.match(css, /\.aura__stars\{position:fixed;inset:0;z-index:1;[^}]*mix-blend-mode:screen\}/);
+  assert.match(css, /\.aura__stars\{position:fixed;inset:0;z-index:1;[^}]*mix-blend-mode:screen/);
   assert.match(css, /\.hero__media \{[^}]*z-index: 0;/);
   assert.match(css, /\.hero--photo \{[^}]*isolation: auto;/);
   assert.match(css, /\.hero \.wrap \{ position: relative; z-index: 2; \}/);

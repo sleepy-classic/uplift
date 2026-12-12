@@ -1,7 +1,7 @@
 // Uplift — one public settings read. Today's words stay in the HTML when the
 // row is missing or the request fails. No email, no IP, no owner key.
-import { CONFIG_ENDPOINT } from "./config.js?v=1.41.7";
-import { getLang } from "./i18n.js?v=1.41.7";
+import { CONFIG_ENDPOINT } from "./config.js?v=1.41.8";
+import { getLang } from "./i18n.js?v=1.41.8";
 
 const DEFAULT_PRICE = "Free to look. 29 € to keep the code.";
 const DEFAULT_WALL = "Real shops. Better pages.";

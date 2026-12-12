@@ -1,4 +1,4 @@
-// Uplift 1.41.7 — the public numbers. Real counts, a two-minute worker cache,
+// Uplift 1.41.8 — the public numbers. Real counts, a two-minute worker cache,
 // a quiet hidden state and five language labels.
 import test from "node:test";
 import assert from "node:assert/strict";

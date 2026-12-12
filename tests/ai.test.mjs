@@ -45,7 +45,7 @@ test("the chat posts the documented payload to the assistant endpoint", () => {
   assert.match(js, /mode: "general"/);
   assert.match(js, /lang: \(document\.documentElement\.lang \|\| "en"\)\.slice\(0, 2\)/);
   assert.match(js, /payload\.source === "fallback"/);
-  assert.match(js, /import "\.\/support\.js\?v=1.41.7"/);
+  assert.match(js, /import "\.\/support\.js\?v=1.41.8"/);
   assert.ok(!/GEMINI_API_KEY|service_role|SUPABASE_SERVICE/.test(js), "the page carries no key");
 });
 

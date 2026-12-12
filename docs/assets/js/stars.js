@@ -1,11 +1,27 @@
 // Uplift — the star field. Gold and cool points in three depths, drawn above
 // the hero picture so the light adds to it. About 8 to 20 px a second, a slow
 // pulse on every third point, a still field for less motion, and no frames
-// while the tab is hidden. 60 fps at most.
+// while the tab is hidden.
+//
+// All motion runs in one requestAnimationFrame loop with a frame-time step.
+// The scroll listener only stores the target; the field eases toward it with
+// the same step, so a phone that reports the scroll in bursts still shows one
+// fluid move and no jump at each tick. Nothing is read from layout in the
+// frame: the size is cached, the stars are made once, and the frame only
+// draws. The stars are pixels on one canvas, so they move in the canvas
+// transform, never with top, left or margin, and the canvas stays on its own
+// compositor layer. On a slow device the field drops points instead of frames.
 
 const WIDE = 220;
 const NARROW = 110;
-const FRAME_MS = 16;
+// A frame longer than this means the device is busy; enough of them in a row
+// and the field gets lighter. A long pause must never jump the stars.
+const SLOW_MS = 22;
+const SLOW_FRAMES = 45;
+const MIN_POINTS = 48;
+const MAX_DT = 0.05;
+// How fast the field catches up with the scroll. Higher is tighter.
+const EASE = 9;
 
 const WARM = "246,222,168";
 const COOL = "162,204,238";
@@ -38,6 +54,8 @@ function makePoints(count) {
       x: Math.random(),
       y: Math.random(),
       depth,
+      // Cached, so the frame does no branching for the depth.
+      parallax: depth === 2 ? 0.9 : depth === 1 ? 0.5 : 0.25,
       // Near points are 1.6 to 2.6 px wide with a 6 to 14 px glow.
       core: near ? 1.6 + Math.random() : mid ? 1 + Math.random() * 0.5 : 0.5 + Math.random() * 0.4,
       glow: near ? 6 + Math.random() * 8 : mid ? 3.5 + Math.random() * 2.5 : 2.2 + Math.random() * 1.4,
@@ -64,7 +82,7 @@ export function initStars(host) {
   canvas.className = "aura__stars";
   canvas.setAttribute("aria-hidden", "true");
   // Above the hero picture and under the text: the header and the page text
-  // paint after it, the picture sits at z-index -1. A fixed layer, so the
+  // paint after it, the picture sits at z-index 0. A fixed layer, so the
   // screen blend adds to the photo and to the cream sections alike.
   // The page wrapper holds the header, the hero and the footer. The canvas
   // goes before it, so cards and text that build their own layer stay above.
@@ -78,23 +96,28 @@ export function initStars(host) {
   const lightQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : { matches: false, addEventListener: null };
   const stillQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false, addEventListener: null };
   const isLight = () => root.dataset.theme === "light" || (!root.dataset.theme && lightQuery.matches);
+  const still = () => Boolean(stillQuery.matches);
 
   const start = performance.now();
   let width = 0;
   let height = 0;
+  let span = 0;
   let dpr = 1;
   let points = [];
   let sprites = null;
   let darkSprites = null;
   let frame = 0;
   let last = 0;
-  let lagScroll = 0;
+  let slow = 0;
+  // The scroll listener writes this one number and nothing else.
+  let scrollTarget = window.scrollY || 0;
+  let scrollSmooth = scrollTarget;
 
-  const paint = (now) => {
+  const paint = (now, dt) => {
     const time = (now - start) / 1000;
-    const scroll = parseFloat(root.style.getPropertyValue("--sy")) || 0;
-    // Near points trail the scroll for a moment, so the field feels deep.
-    lagScroll += (scroll - lagScroll) * 0.08;
+    // Frame-time ease: the same feel at 60 or 120 frames a second.
+    scrollSmooth += (scrollTarget - scrollSmooth) * (still() ? 1 : 1 - Math.exp(-dt * EASE));
+    if (Math.abs(scrollTarget - scrollSmooth) < 0.1) scrollSmooth = scrollTarget;
     const dark = !isLight();
     if (!sprites || darkSprites !== dark) {
       darkSprites = dark;
@@ -102,43 +125,69 @@ export function initStars(host) {
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
-    for (const point of points) {
-      const span = height + 80;
-      const parallax = point.depth === 2 ? 0.9 : point.depth === 1 ? 0.5 : 0.25;
-      const scrolled = point.depth === 2 ? lagScroll : scroll;
-      let y = ((point.y * height - point.vy * time - scrolled * parallax) % span + span) % span - 40;
+    const wrap = span;
+    for (let i = 0; i < points.length; i += 1) {
+      const point = points[i];
+      let y = ((point.y * height - point.vy * time - scrollSmooth * point.parallax) % wrap + wrap) % wrap - 40;
       const x = point.x * width + Math.sin(time * 0.24 + point.phase) * point.sway;
       const breathe = point.pulse ? 0.78 + 0.32 * Math.sin(time * point.pulseRate + point.phase) : 1;
       const alpha = point.a * (0.82 + 0.18 * Math.sin(time * point.tw + point.phase)) * breathe;
       const glow = point.glow * (point.pulse ? 0.85 + 0.3 * breathe : 1);
       const size = glow * 2;
-      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-      ctx.drawImage(sprites[point.cool ? 1 : 0], x - size / 2, y - size / 2, size, size);
+      const spriteIndex = point.cool ? 1 : 0;
+      const core = Math.max(0.5, point.core * (point.pulse ? 0.9 + 0.2 * breathe : 1));
+      ctx.globalAlpha = alpha > 1 ? 1 : alpha < 0 ? 0 : alpha;
+      ctx.drawImage(sprites[spriteIndex], x - size / 2, y - size / 2, size, size);
       // A small, bright core so the point reads at arm's length.
       ctx.beginPath();
-      ctx.arc(x, y, Math.max(0.5, point.core * (point.pulse ? 0.9 + 0.2 * breathe : 1)), 0, Math.PI * 2);
-      ctx.fillStyle = `rgb(${point.cool ? COOL : WARM})`;
+      ctx.arc(x, y, core, 0, Math.PI * 2);
+      ctx.fillStyle = point.cool ? "rgb(162,204,238)" : "rgb(246,222,168)";
       ctx.fill();
     }
     ctx.globalAlpha = 1;
   };
 
+  /** Fewer points, never fewer frames: the field thins on a slow device. */
+  const thin = () => {
+    if (points.length <= MIN_POINTS) return;
+    points = points.slice(0, Math.max(MIN_POINTS, Math.floor(points.length * 0.6)));
+  };
+
   const loop = (now) => {
     frame = window.requestAnimationFrame(loop);
-    if (document.hidden || now - last < FRAME_MS) return;
+    if (document.hidden || still()) {
+      last = 0;
+      return;
+    }
+    const step = last ? now - last : 0;
     last = now;
-    paint(now);
+    const dt = step ? Math.min(step / 1000, MAX_DT) : 1 / 60;
+    // A frame that takes too long means a busy device. Enough of them and the
+    // field drops points, so the frame stays short.
+    if (step > SLOW_MS) {
+      slow += 1;
+      if (slow >= SLOW_FRAMES) {
+        thin();
+        slow = 0;
+      }
+    } else if (slow > 0) {
+      slow -= 1;
+    }
+    paint(now, dt);
   };
 
   const stop = () => {
     if (frame) window.cancelAnimationFrame(frame);
     frame = 0;
+    last = 0;
   };
 
   const run = () => {
     stop();
-    if (stillQuery.matches || document.hidden) {
-      paint(performance.now());
+    scrollTarget = window.scrollY || 0;
+    scrollSmooth = scrollTarget;
+    if (still() || document.hidden) {
+      paint(performance.now(), 0);
       return;
     }
     frame = window.requestAnimationFrame(loop);
@@ -147,18 +196,27 @@ export function initStars(host) {
   const fit = () => {
     width = window.innerWidth;
     height = window.innerHeight;
+    span = height + 80;
     dpr = Math.min(window.devicePixelRatio || 1, width < 720 ? 1.5 : 2);
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     points = makePoints(width < 720 ? NARROW : WIDE);
+    slow = 0;
   };
+
+  // The only listener for the scroll: it records the target and does no work.
+  window.addEventListener("scroll", () => {
+    scrollTarget = window.scrollY || 0;
+  }, { passive: true });
 
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) stop();
     else run();
   });
   stillQuery.addEventListener?.("change", run);
-  lightQuery.addEventListener?.("change", () => paint(performance.now()));
+  lightQuery.addEventListener?.("change", () => {
+    if (still() || document.hidden) paint(performance.now(), 0);
+  });
 
   let resize = 0;
   window.addEventListener(
@@ -174,6 +232,5 @@ export function initStars(host) {
   );
 
   fit();
-  paint(performance.now());
   run();
 }
