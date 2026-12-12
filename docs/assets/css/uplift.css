@@ -289,6 +289,19 @@ border-radius: 50%;
 flex: 0 0 auto;
 background: url("/assets/img/orb.svg") center / contain no-repeat;
 }
+.site-footer__brand strong {
+display: inline-flex;
+align-items: center;
+gap: 8px;
+}
+.site-footer__brand strong::before {
+content: "";
+width: 18px;
+height: 18px;
+flex: 0 0 auto;
+border-radius: 50%;
+background: url("/assets/img/orb.svg") center / contain no-repeat;
+}
 
 .header-actions { display: flex; align-items: center; gap: var(--s-2); }
 
