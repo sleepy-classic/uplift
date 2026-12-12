@@ -1,7 +1,7 @@
 // Uplift — the browser side of the upgrade. The model key lives only in the
 // Supabase function. This file sends a page address and a style seed, and gets
 // back a real page written by the model, with its proof of kept facts.
-import { UPGRADE_ENDPOINT, VERSION } from "../assets/js/config.js?v=1.41.0";
+import { UPGRADE_ENDPOINT, VERSION } from "../assets/js/config.js?v=1.41.1";
 
 export class UpgradeError extends Error {}
 

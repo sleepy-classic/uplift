@@ -5,7 +5,7 @@ import {
   REST_ENDPOINT,
   SITE_URL,
   SUPABASE_PUBLISHABLE_KEY,
-} from "./config.js?v=1.41.0";
+} from "./config.js?v=1.41.1";
 
 const SESSION_KEY = "uplift:auth:1.11";
 const SETTINGS_KEY = "uplift:auth-settings:1.11";
@@ -328,6 +328,17 @@ export function initials(name, email = "") {
   const parts = source.split(/\s+/).filter(Boolean);
   if (parts.length > 1) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
   return source.slice(0, 2).toUpperCase();
+}
+
+export function firstLetter(name, email = "") {
+  const source = String(name || String(email).split("@")[0] || "U").trim();
+  return source ? source[0].toUpperCase() : "U";
+}
+
+/** Only a public https URL from our own bucket is shown as a picture. */
+export function avatarSrc(profile) {
+  const url = String(profile?.avatar_url || "").trim();
+  return /^https:\/\/\S+$/i.test(url) && url.length <= 500 ? url : "";
 }
 
 export function displayName(user, profile) {

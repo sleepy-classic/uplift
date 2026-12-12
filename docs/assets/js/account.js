@@ -1,15 +1,17 @@
 // Uplift — account. Optional accounts only save work; the audit stays open.
 // Every read and write runs through the verified Supabase session. The screen
 // never supplies a user id.
-import { VERSION } from "./config.js?v=1.41.0";
+import { VERSION } from "./config.js?v=1.41.1";
 import {
   accountRequest,
   accountRpc,
   authSettings,
+  avatarSrc,
   captureHashSession,
   clearSession,
   currentUser,
   displayName,
+  firstLetter,
   getSession,
   initials,
   resetPasswordForEmail,
@@ -19,18 +21,19 @@ import {
   signInPassword,
   signOut,
   signUp,
-} from "./auth.js?v=1.41.0";
-import { initPageView, recordEvent } from "./stats.js?v=1.41.0";
-import { initInstall } from "./install.js?v=1.41.0";
-import { initSettings } from "./settings.js?v=1.41.0";
-import { initLanguage, setLang } from "./i18n.js?v=1.41.0";
+} from "./auth.js?v=1.41.1";
+import { initPageView, recordEvent } from "./stats.js?v=1.41.1";
+import { initInstall } from "./install.js?v=1.41.1";
+import { initSettings } from "./settings.js?v=1.41.1";
+import { initLanguage, setLang } from "./i18n.js?v=1.41.1";
 import { canUse, normalizePlan, planFor, usageLine } from "./plans.js?v=1.0.0";
+import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "./config.js?v=1.41.1";
 import {
   formatDate,
   initAura,
   initGlassLit,
   initTheme,
-} from "./ui.js?v=1.41.0";
+} from "./ui.js?v=1.41.1";
 
 const els = {
   signedOut: document.querySelector("[data-signed-out]"),
@@ -57,6 +60,9 @@ const els = {
   avatar: document.querySelector("[data-avatar]"),
   avatarImage: document.querySelector("[data-avatar-image]"),
   avatarInitials: document.querySelector("[data-avatar-initials]"),
+  avatarPick: document.querySelector("[data-avatar-pick]"),
+  avatarFile: document.querySelector("[data-avatar-file]"),
+  avatarStatus: document.querySelector("[data-avatar-status]"),
   signOut: document.querySelector("[data-signout]"),
   accountStatus: document.querySelector("[data-account-status]"),
   planCard: document.querySelector("[data-plan-card]"),
@@ -574,6 +580,9 @@ function bindAccount() {
   els.upgrades?.addEventListener("click", onWorkAction);
   els.downloads?.addEventListener("click", onWorkAction);
   els.profileForm?.addEventListener("submit", onProfileSave);
+  els.avatarPick?.addEventListener("click", () => els.avatarFile?.click());
+  els.avatarFile?.addEventListener("change", onAvatarPick);
+  document.addEventListener("uplift:lang", renderProfile);
   els.notices.forEach((box) => box.addEventListener("change", onNoticesChange));
   els.exportData?.addEventListener("click", exportData);
   els.deleteAccount?.addEventListener("click", deleteAccount);
@@ -602,10 +611,11 @@ function renderProfile() {
   const name = displayName(state.user, state.profile);
   if (els.profileName) els.profileName.textContent = name;
   if (els.profileEmail) els.profileEmail.textContent = state.user?.email || "";
-  if (els.avatarInitials) els.avatarInitials.textContent = initials(name, state.user?.email || "");
+  if (els.avatarInitials) els.avatarInitials.textContent = firstLetter(name, state.user?.email || "");
+  if (els.avatarPick) els.avatarPick.setAttribute("aria-label", avatarCopy().pick);
 
-  const avatarUrl = String(state.profile?.avatar_url || "");
-  if (els.avatarImage && /^https:\/\//i.test(avatarUrl)) {
+  const avatarUrl = avatarSrc(state.profile);
+  if (els.avatarImage && avatarUrl) {
     els.avatarImage.hidden = false;
     els.avatarImage.src = avatarUrl;
     els.avatarImage.alt = `${name} avatar`;
@@ -623,6 +633,117 @@ function renderProfile() {
       els.avatarImage.removeAttribute("src");
     }
     if (els.avatarInitials) els.avatarInitials.hidden = false;
+  }
+}
+
+/* ---------------------------------------------------------------- avatar */
+
+const AVATAR_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+const AVATAR_MAX = 2 * 1024 * 1024;
+
+const AVATAR_COPY = {
+  en: {
+    pick: "Change profile picture",
+    type: "Use a JPG, PNG or WebP picture.",
+    size: "The picture must be 2 MB or less.",
+    saving: "Uploading your picture…",
+    saved: "Picture saved.",
+    failed: "The picture did not upload. Try again.",
+  },
+  de: {
+    pick: "Profilbild ändern",
+    type: "Bitte ein Bild als JPG, PNG oder WebP wählen.",
+    size: "Das Bild darf höchstens 2 MB groß sein.",
+    saving: "Bild wird gesendet…",
+    saved: "Bild gespeichert.",
+    failed: "Das Bild wurde nicht gesendet. Versuchen Sie es erneut.",
+  },
+};
+
+function avatarCopy() {
+  return AVATAR_COPY[document.documentElement.lang === "de" ? "de" : "en"];
+}
+
+function setAvatarStatus(text = "") {
+  if (els.avatarStatus) els.avatarStatus.textContent = text;
+}
+
+/** Crop the middle square of the picture and shrink it to 512 px. */
+async function squareAvatar(file) {
+  const url = URL.createObjectURL(file);
+  const image = new Image();
+  try {
+    await new Promise((resolve, reject) => {
+      image.onload = resolve;
+      image.onerror = reject;
+      image.src = url;
+    });
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+  const width = image.naturalWidth || image.width;
+  const height = image.naturalHeight || image.height;
+  const side = Math.min(width, height);
+  if (!side) throw new Error("image");
+
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 512;
+  const context = canvas.getContext("2d");
+  context.drawImage(image, (width - side) / 2, (height - side) / 2, side, side, 0, 0, 512, 512);
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.9));
+  if (!blob) throw new Error("image");
+  return blob;
+}
+
+async function onAvatarPick(event) {
+  const input = event.target;
+  const file = input.files?.[0];
+  input.value = "";
+  if (!file || !state.user || !state.profile) return;
+  const copy = avatarCopy();
+  if (!AVATAR_TYPES.has(file.type)) {
+    setAvatarStatus(copy.type);
+    return;
+  }
+  if (file.size > AVATAR_MAX) {
+    setAvatarStatus(copy.size);
+    return;
+  }
+
+  setAvatarStatus(copy.saving);
+  if (els.avatarPick) els.avatarPick.disabled = true;
+  try {
+    const blob = await squareAvatar(file);
+    const session = await getSession();
+    if (!session?.access_token) throw new Error("auth");
+    const path = `${state.user.id}/avatar.jpg`;
+    const upload = await fetch(`${SUPABASE_URL}/storage/v1/object/upl-avatars/${path}`, {
+      method: "POST",
+      headers: {
+        apikey: SUPABASE_PUBLISHABLE_KEY,
+        authorization: `Bearer ${session.access_token}`,
+        "cache-control": "max-age=31536000",
+        "x-upsert": "true",
+        "content-type": "image/jpeg",
+      },
+      body: blob,
+    });
+    if (!upload.ok) throw new Error("upload");
+
+    const avatarUrl = `${SUPABASE_URL}/storage/v1/object/public/upl-avatars/${path}?v=${Date.now()}`;
+    const rows = await accountRequest(`/upl_profiles?id=eq.${encodeURIComponent(state.user.id)}`, {
+      method: "PATCH",
+      body: { avatar_url: avatarUrl },
+      prefer: "return=representation",
+    });
+    state.profile = Array.isArray(rows) && rows[0] ? rows[0] : { ...state.profile, avatar_url: avatarUrl };
+    renderProfile();
+    setAvatarStatus(copy.saved);
+    document.dispatchEvent(new CustomEvent("uplift:avatar", { detail: { url: avatarUrl } }));
+  } catch {
+    setAvatarStatus(copy.failed);
+  } finally {
+    if (els.avatarPick) els.avatarPick.disabled = false;
   }
 }
 

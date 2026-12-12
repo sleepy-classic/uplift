@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Your invitation to Uplift</title>
+</head>
+<body style="margin:0;padding:0;background:#08080a;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#08080a;">
+<tr><td align="center" style="padding:28px 12px;">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
+<tr><td style="padding:0 6px 16px;font-family:Georgia,'Times New Roman',serif;font-size:24px;line-height:1.2;font-weight:bold;color:#f0d79a;letter-spacing:0.04em;">Uplift</td></tr>
+<tr><td style="background:#14110f;border:1px solid #4a3a18;border-radius:16px;padding:30px 26px;">
+<p style="margin:0 0 8px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.4;font-weight:bold;color:#c9a75e;letter-spacing:0.14em;text-transform:uppercase;">Invitation</p>
+<h1 style="margin:0 0 14px;font-family:Georgia,'Times New Roman',serif;font-size:26px;line-height:1.25;font-weight:bold;color:#f7f1e3;">You are invited to Uplift</h1>
+<p style="margin:0 0 6px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#d6cdbb;">Accept the invitation and your account is ready. Your first published site is free.</p>
+<p style="margin:0 0 24px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.5;color:#a99f8c;">Einladung annehmen. Die erste Seite ist gratis.</p>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+<td style="background:#e8c766;border-radius:999px;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:14px 30px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1;font-weight:bold;color:#14100a;text-decoration:none;border-radius:999px;">Accept invitation</a></td>
+</tr></table>
+<p style="margin:24px 0 6px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#8d8474;">Or paste this link into your browser:</p>
+<p style="margin:0 0 18px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#c9a75e;word-break:break-all;"><a href="{{ .ConfirmationURL }}" style="color:#c9a75e;text-decoration:underline;">{{ .ConfirmationURL }}</a></p>
+<p style="margin:0 0 8px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#8d8474;">The invitation is for {{ .Email }}. It expires soon. If you did not expect it, ignore this mail.</p>
+<p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#8d8474;">Für {{ .Email }}. Die Einladung läuft bald ab.</p>
+</td></tr>
+<tr><td style="padding:16px 6px 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.6;color:#6f6759;">Uplift · {{ .SiteURL }} · This mail invites you to a Uplift account. It expires soon. No ads. Do not reply.</td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>

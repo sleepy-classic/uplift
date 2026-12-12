@@ -77,6 +77,6 @@ test("the tour has Next, Skip, the keyboard path and reduced motion", () => {
 test("the home page carries the footer link and the tour styles", () => {
   const html = readFileSync(new URL("../docs/index.html", import.meta.url), "utf8");
   assert.match(html, /data-tour-restart/);
-  assert.match(html, /tour\.css\?v=1\.41\.0/);
+  assert.match(html, /tour\.css\?v=1\.41\.1/);
   assert.match(html, /data-i18n="tour\.link">First time here\?</);
 });

@@ -1,9 +1,12 @@
 // Uplift — one sign-in dialog for every page. The checker stays open without
 // an account. A new account gets one free published site.
 import {
+  accountRequest,
+  avatarSrc,
   captureHashSession,
   currentUser,
   displayName,
+  firstLetter,
   getSession,
   initials,
   resetPasswordForEmail,
@@ -12,7 +15,7 @@ import {
   signInPassword,
   signOut,
   signUp,
-} from "./auth.js?v=1.41.0";
+} from "./auth.js?v=1.41.1";
 
 const STRINGS = {
   en: {
@@ -198,6 +201,7 @@ let mode = "signin";
 let tab = "password";
 let user = null;
 let profileName = "";
+let profileAvatar = "";
 let resendTimer = 0;
 let resendLeft = 0;
 
@@ -538,9 +542,12 @@ export function openSignIn() {
 
 function chipMarkup() {
   const name = profileName || displayName(user, null);
+  const face = profileAvatar
+    ? `<img src="${esc(profileAvatar)}" alt="" width="32" height="32" referrerpolicy="no-referrer">`
+    : esc(firstLetter(name, user?.email || ""));
   return `<div class="auth-chip">
     <button class="auth-chip__btn" type="button" data-auth-toggle aria-haspopup="menu" aria-expanded="false" aria-label="${esc(t("signedIn", { name }))}">
-      <span class="auth-chip__avatar" aria-hidden="true">${esc(initials(name, user?.email || ""))}</span>
+      <span class="auth-chip__avatar" aria-hidden="true">${face}</span>
       <span class="auth-chip__name">${esc(name)}</span>
     </button>
     <div class="auth-menu" role="menu" data-auth-menu hidden>
@@ -582,6 +589,7 @@ async function onSignOut() {
   await signOut();
   user = null;
   profileName = "";
+  profileAvatar = "";
   renderSlots();
   document.dispatchEvent(new CustomEvent("uplift:auth", { detail: { signedIn: false } }));
 }
@@ -602,6 +610,16 @@ export async function refresh() {
       return null;
     }
     profileName = displayName(user, null);
+    profileAvatar = "";
+    try {
+      const [row] = await accountRequest("/upl_profiles?select=name,avatar_url&limit=1");
+      if (row) {
+        profileName = displayName(user, row);
+        profileAvatar = avatarSrc(row);
+      }
+    } catch {
+      // The chip still shows the first letter.
+    }
     renderSlots();
     return user;
   } catch {
@@ -619,6 +637,10 @@ export function initSignIn() {
   buildDialog();
   captureHashSession();
   renderSlots();
+  document.addEventListener("uplift:avatar", (event) => {
+    profileAvatar = String(event.detail?.url || "");
+    renderSlots();
+  });
   void refresh();
   document.addEventListener("click", (event) => {
     for (const chip of document.querySelectorAll(".auth-chip")) {
