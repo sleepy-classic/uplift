@@ -65,6 +65,11 @@ const TARGETS = [
     handler: "supabase/functions/upl-link/handler.ts",
   },
   {
+    name: "upl-mail",
+    shared: ["shared/mail-templates.js", "shared/mail.js"],
+    handler: "supabase/functions/upl-mail/handler.ts",
+  },
+  {
     name: "upl-publish",
     shared: ["shared/audit.js", "shared/design.js", "shared/build.js", "shared/qr.js", "shared/png.js", "shared/link.js", "shared/publish.js"],
     handler: "supabase/functions/upl-publish/handler.ts",

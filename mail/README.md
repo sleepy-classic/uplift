@@ -1,7 +1,12 @@
 # Uplift auth mail templates
 
-Each file is one Supabase auth email template. Paste the whole file into the
-matching field in the Supabase dashboard: **Authentication → Emails**.
+These files are the design for our own auth mail. The edge function `upl-mail`
+reads them, fills in the link and the address, and sends the mail with Resend.
+The Supabase mail template page is no longer needed.
+
+Each file can still be pasted into the matching field in the Supabase
+dashboard: **Authentication → Emails**. That is a fallback only; keep the files
+here as the source of truth.
 
 | Supabase field | File | Subject line to use |
 | --- | --- | --- |

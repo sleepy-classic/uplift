@@ -6,7 +6,8 @@
   "description": "Uplift — paste your site, get a better one.",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
-    "bundle": "node scripts/bundle-functions.mjs",
+    "bundle": "node scripts/build-mail-templates.mjs && node scripts/bundle-functions.mjs",
+    "bundle:mail": "node scripts/build-mail-templates.mjs",
     "build:best": "node scripts/build-best.mjs",
     "build:search": "node scripts/build-search-index.mjs",
     "serve": "python3 -m http.server 3000 --directory docs"

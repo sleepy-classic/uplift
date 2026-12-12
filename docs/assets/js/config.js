@@ -26,6 +26,7 @@ export const STATS_ENDPOINT = `${SUPABASE_URL}/functions/v1/upl-stats`;
 export const PUBLISH_ENDPOINT = `${SUPABASE_URL}/functions/v1/upl-publish`;
 export const CONFIG_ENDPOINT = `${SUPABASE_URL}/functions/v1/upl-config`;
 export const WALL_ENDPOINT = `${SUPABASE_URL}/functions/v1/upl-wall`;
+export const MAIL_ENDPOINT = `${SUPABASE_URL}/functions/v1/upl-mail`;
 export const WALL_API = "/wall/api";
 export const BOT_INVITE_URL = "https://discord.gg/7sDdntCJ5";
 export const STATS_API = "/numbers/api";

@@ -2,6 +2,7 @@
 // stays in history, and every account read/write uses the verified session.
 import {
   AUTH_ENDPOINT,
+  MAIL_ENDPOINT,
   REST_ENDPOINT,
   SITE_URL,
   SUPABASE_PUBLISHABLE_KEY,
@@ -183,7 +184,36 @@ export async function signUp({ email, password, name = "", referredBy = "" }) {
   });
 }
 
+function pageLang() {
+  try {
+    return String(document.documentElement.lang || "en").slice(0, 2);
+  } catch {
+    return "en";
+  }
+}
+
+/**
+ * Our own mail function. It answers ok only when the mail is sent. Any other
+ * answer (no key, a limit, a network fault) is a plain false, so the caller
+ * can use the Supabase call instead.
+ */
+export async function requestMail({ email, kind = "magiclink" }) {
+  try {
+    const response = await fetch(MAIL_ENDPOINT, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email, kind, lang: pageLang() }),
+      credentials: "omit",
+    });
+    const payload = await response.json().catch(() => null);
+    return Boolean(response.ok && payload?.ok === true);
+  } catch {
+    return false;
+  }
+}
+
 export async function resetPasswordForEmail({ email }) {
+  if (await requestMail({ email, kind: "recovery" })) return { ok: true, mail: true };
   return request(`/recover?redirect_to=${encodeURIComponent(resetRedirectTo())}`, {
     method: "POST",
     body: { email },
@@ -221,6 +251,9 @@ export async function signInPassword({ email, password }) {
 }
 
 export async function sendMagicLink({ email, referredBy = "" }) {
+  // Our own mail first. Any other answer falls back to Supabase, so the form
+  // keeps working while the mail key is missing or Resend is down.
+  if (await requestMail({ email, kind: "magiclink" })) return { ok: true, mail: true };
   return request(`/otp?redirect_to=${encodeURIComponent(redirectTo())}`, {
     method: "POST",
     body: {
@@ -230,6 +263,12 @@ export async function sendMagicLink({ email, referredBy = "" }) {
       data: { referred_by: referredBy },
     },
   });
+}
+
+/** Invite mail from our own code. A failure falls back to a sign-in link. */
+export async function inviteByEmail({ email }) {
+  if (await requestMail({ email, kind: "invite" })) return { ok: true, mail: true };
+  return sendMagicLink({ email });
 }
 
 export async function signInGithub() {
