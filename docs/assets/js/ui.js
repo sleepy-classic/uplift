@@ -1,6 +1,6 @@
 // Uplift — shared UI: theme, reveal, waitlist, small format helpers.
-import { WAITLIST_ENDPOINT } from "./config.js?v=1.40.0";
-import { dateLocale, numberLocale, t } from "./i18n.js?v=1.40.0";
+import { WAITLIST_ENDPOINT } from "./config.js?v=1.41.0";
+import { dateLocale, numberLocale, t } from "./i18n.js?v=1.41.0";
 
 const THEME_KEY = "uplift:theme";
 
@@ -66,12 +66,68 @@ export function initReveal() {
   items.forEach((item) => observer.observe(item));
 }
 
-/** Stop the background drift when the tab is hidden: no frames, no battery. */
+/** The live background on every page: three light layers, one scroll depth,
+ *  no frames while the tab is hidden, and a still picture for less motion. */
 export function initAura() {
-  if (!document.querySelector(".aura")) return;
-  const sync = () => document.documentElement.classList.toggle("is-paused", document.hidden);
-  document.addEventListener("visibilitychange", sync);
-  sync();
+  const root = document.documentElement;
+  if (root.dataset.auraBound === "1") return;
+  root.dataset.auraBound = "1";
+  const body = document.body;
+  const make = (tag, cls) => {
+    const el = document.createElement(tag);
+    el.className = cls;
+    el.setAttribute("aria-hidden", "true");
+    return el;
+  };
+  if (body && !document.querySelector(".aura")) {
+    const aura = make("div", "aura");
+    for (const name of ["one", "two", "three"]) aura.append(make("span", `aura__${name}`));
+    body.prepend(aura);
+  }
+  if (body && !document.querySelector(".scene")) {
+    const scene = make("div", "scene");
+    scene.append(make("span", "scene__wash"));
+    body.prepend(scene);
+  }
+  if (body && !document.querySelector(".grain")) body.prepend(make("div", "grain"));
+
+  const media = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  const still = () => Boolean(media && media.matches);
+  let frame = 0;
+  let target = window.scrollY || 0;
+  let current = target;
+
+  const paint = () => {
+    frame = 0;
+    current += (target - current) * 0.18;
+    if (Math.abs(target - current) < 0.5) current = target;
+    const max = Math.max(1, (root.scrollHeight || 0) - window.innerHeight);
+    root.style.setProperty("--sy", current.toFixed(1));
+    root.style.setProperty("--bgp", Math.min(1, Math.max(0, current / max)).toFixed(4));
+    if (current !== target && !document.hidden) frame = window.requestAnimationFrame(paint);
+  };
+  const onScroll = () => {
+    target = window.scrollY || 0;
+    if (!frame && !document.hidden) frame = window.requestAnimationFrame(paint);
+  };
+  const bind = () => {
+    if (still()) {
+      window.removeEventListener("scroll", onScroll);
+      root.style.setProperty("--sy", "0");
+      root.style.setProperty("--bgp", "0");
+      return;
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+  };
+  const pause = () => {
+    root.classList.toggle("is-paused", document.hidden);
+    if (!document.hidden) onScroll();
+  };
+  document.addEventListener("visibilitychange", pause);
+  if (media && typeof media.addEventListener === "function") media.addEventListener("change", bind);
+  pause();
+  bind();
 }
 
 /** A small pull toward the pointer on the primary button. Fine pointers only. */
@@ -152,14 +208,11 @@ export function onceInView(element, callback, options = {}) {
   observer.observe(element);
 }
 
-/** Scroll: depth, glow and the section scene. One passive listener, one rAF,
- *  section offsets cached on resize, so no layout reads per frame. */
+/** The section scene follows the scroll. Offsets are cached on resize. */
 export function initScrollScene() {
   const root = document.documentElement;
   const sections = Array.from(document.querySelectorAll("[data-section]"));
-  const wash = document.querySelector(".scene__wash");
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    root.style.setProperty("--sy", "0");
     root.style.setProperty("--glow", "1");
     if (sections[0]) root.dataset.scene = sections[0].dataset.section;
     return;
@@ -170,42 +223,22 @@ export function initScrollScene() {
   };
   measure();
 
-  let target = window.scrollY;
-  let current = target;
   let sceneTarget = -1;
-  let scene = 0;
-  let frame = 0;
-
-  const paint = () => {
-    frame = 0;
-    current += (target - current) * 0.2;
-    if (Math.abs(target - current) < 0.5) current = target;
-    scene += (sceneTarget - scene) * 0.12;
-    if (Math.abs(sceneTarget - scene) < 0.01) scene = sceneTarget;
-    root.style.setProperty("--sy", current.toFixed(1));
-    if (wash) wash.style.transform = `translate3d(0, ${(scene * 9).toFixed(1)}px, 0)`;
-    if (current !== target || scene !== sceneTarget) frame = window.requestAnimationFrame(paint);
-  };
-
   const onScroll = () => {
-    target = window.scrollY;
-    if (sections.length) {
-      const mid = target + window.innerHeight * 0.45;
-      let index = 0;
-      for (let i = 0; i < tops.length; i += 1) {
-        if (mid >= tops[i]) index = i;
-      }
-      if (index !== sceneTarget) {
-        sceneTarget = index;
-        root.dataset.scene = sections[index].dataset.section;
-      }
+    if (!sections.length) return;
+    const mid = window.scrollY + window.innerHeight * 0.45;
+    let index = 0;
+    for (let i = 0; i < tops.length; i += 1) {
+      if (mid >= tops[i]) index = i;
     }
-    if (!frame) frame = window.requestAnimationFrame(paint);
+    if (index !== sceneTarget) {
+      sceneTarget = index;
+      root.dataset.scene = sections[index].dataset.section;
+    }
   };
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", measure, { passive: true });
   onScroll();
-  paint();
 }
 
 /** Glass panels brighten a little as they enter the viewport. */
@@ -519,7 +552,7 @@ export function initWaitlist() {
 export function registerServiceWorker() {
   if (!("serviceWorker" in navigator)) return;
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=1.40.0", { updateViaCache: "none" }).catch(() => {
+    navigator.serviceWorker.register("sw.js?v=1.41.0", { updateViaCache: "none" }).catch(() => {
       /* Old browsers and offline first visits can skip the worker. */
     });
   });

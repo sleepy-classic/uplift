@@ -1,6 +1,7 @@
 // Uplift — the plans page. Every word is here in English and German. The
 // Premium and Max buttons open a short waitlist form; there is no pay button.
-import { WAITLIST_ENDPOINT } from "./config.js?v=1.40.0";
+import { WAITLIST_ENDPOINT } from "./config.js?v=1.41.0";
+import { initAura } from "./ui.js?v=1.41.0";
 
 const COPY = {
   en: {
@@ -416,6 +417,7 @@ function init() {
   }
   applyCopy();
   initTheme();
+  initAura();
   initCompare();
   for (const button of document.querySelectorAll("[data-open-plan]")) {
     button.addEventListener("click", () => openPlan(button.getAttribute("data-open-plan")));

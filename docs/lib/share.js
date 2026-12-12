@@ -1,6 +1,6 @@
 // Uplift — the browser side of a temporary public page.
 // Sends the generated HTML to the server and gets a real address back.
-import { SHARE_ENDPOINT } from "../assets/js/config.js?v=1.40.0";
+import { SHARE_ENDPOINT } from "../assets/js/config.js?v=1.41.0";
 
 export class ShareError extends Error {}
 

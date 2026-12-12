@@ -1,5 +1,6 @@
 // Uplift — the /best page. The list is static; this only opens the next 24.
-import { t } from "./i18n.js?v=1.40.0";
+import { t } from "./i18n.js?v=1.41.0";
+import { initAura } from "./ui.js?v=1.41.0";
 
 const PAGE = 24;
 
@@ -21,7 +22,8 @@ function initMore() {
 }
 
 if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", initMore, { once: true });
+  document.addEventListener("DOMContentLoaded", () => { initAura(); initMore(); }, { once: true });
 } else {
+  initAura();
   initMore();
 }

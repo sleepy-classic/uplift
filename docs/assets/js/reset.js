@@ -7,8 +7,8 @@ import {
   resetPasswordForEmail,
   signOut,
   updatePassword,
-} from "./auth.js?v=1.40.0";
-import { initTheme } from "./ui.js?v=1.40.0";
+} from "./auth.js?v=1.41.0";
+import { initAura, initTheme } from "./ui.js?v=1.41.0";
 
 const COPY = {
   en: {
@@ -194,6 +194,7 @@ const hadToken = Boolean(hashParams.get("access_token"));
 const session = hadToken ? captureHashSession() : readSession();
 
 applyCopy();
+initAura();
 initTheme();
 el.form?.addEventListener("submit", onSave);
 el.request?.addEventListener("submit", onSend);

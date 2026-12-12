@@ -116,11 +116,13 @@ html {
 text-size-adjust: 100%;
 scroll-behavior: smooth;
 overflow-x: clip;
+background: var(--bg);
 }
 
 body {
 margin: 0;
 min-height: 100svh;
+min-height: 100dvh;
 background: var(--bg);
 color: var(--text);
 font-family: var(--font-sans);
@@ -131,27 +133,6 @@ font-optical-sizing: auto;
 text-rendering: optimizeLegibility;
 overflow-x: clip;
 transition: background-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out);
-}
-
-body::before {
-content: "";
-position: fixed;
-inset: -20% -10% auto -10%;
-height: 78vh;
-pointer-events: none;
-z-index: 0;
-background:
-radial-gradient(58% 55% at 50% 0%, rgba(230, 214, 184, 0.09) 0%, rgba(230, 214, 184, 0) 68%),
-radial-gradient(48% 42% at 82% 12%, rgba(140, 165, 190, 0.055) 0%, rgba(140, 165, 190, 0) 70%);
-}
-
-@media (prefers-color-scheme: light) {
-:root:not([data-theme="dark"]) body::before {
-background: radial-gradient(58% 55% at 50% 0%, rgba(138, 106, 53, 0.09) 0%, rgba(138, 106, 53, 0) 70%);
-}
-}
-:root[data-theme="light"] body::before {
-background: radial-gradient(58% 55% at 50% 0%, rgba(138, 106, 53, 0.09) 0%, rgba(138, 106, 53, 0) 70%);
 }
 
 img, svg, canvas, iframe { display: block; max-width: 100%; }
@@ -736,59 +717,22 @@ background: var(--bg-soft);
 }
 }
 
-.aura {
-position: fixed;
-inset: 0;
-z-index: 0;
-pointer-events: none;
-overflow: hidden;
-contain: strict;
-}
-.aura span {
-position: absolute;
-width: 92vmax;
-height: 92vmax;
-border-radius: 50%;
-will-change: transform;
-opacity: 0.85;
-}
-.aura__one {
-left: -34vmax;
-top: -40vmax;
-background: radial-gradient(circle at 50% 50%, rgba(230, 214, 184, 0.16) 0%, rgba(230, 214, 184, 0.05) 38%, rgba(230, 214, 184, 0) 64%);
-animation: aura-one 46s var(--ease-in-out) infinite alternate;
-}
-.aura__two {
-right: -40vmax;
-top: 4vmax;
-background: radial-gradient(circle at 50% 50%, rgba(150, 170, 196, 0.1) 0%, rgba(150, 170, 196, 0.03) 40%, rgba(150, 170, 196, 0) 66%);
-animation: aura-two 62s var(--ease-in-out) infinite alternate;
-}
-.aura__three {
-left: 12vmax;
-bottom: -52vmax;
-background: radial-gradient(circle at 50% 50%, rgba(230, 214, 184, 0.1) 0%, rgba(230, 214, 184, 0.03) 44%, rgba(230, 214, 184, 0) 68%);
-animation: aura-three 54s var(--ease-in-out) infinite alternate;
-}
-@keyframes aura-one {
-from { transform: translate3d(0, 0, 0) scale(1); }
-to { transform: translate3d(10vmax, 7vmax, 0) scale(1.12); }
-}
-@keyframes aura-two {
-from { transform: translate3d(0, 0, 0) scale(1.06); }
-to { transform: translate3d(-9vmax, 9vmax, 0) scale(1); }
-}
-@keyframes aura-three {
-from { transform: translate3d(0, 0, 0) scale(1); }
-to { transform: translate3d(8vmax, -8vmax, 0) scale(1.1); }
-}
-.is-paused .aura span { animation-play-state: paused; }
-
-:root[data-theme="light"] .aura__one { background: radial-gradient(circle at 50% 50%, rgba(138, 106, 53, 0.14) 0%, rgba(138, 106, 53, 0.04) 40%, rgba(138, 106, 53, 0) 66%); }
-:root[data-theme="light"] .aura__two { background: radial-gradient(circle at 50% 50%, rgba(90, 106, 126, 0.08) 0%, rgba(90, 106, 126, 0.02) 42%, rgba(90, 106, 126, 0) 68%); }
-@media (prefers-color-scheme: light) {
-:root:not([data-theme="dark"]) .aura__one { background: radial-gradient(circle at 50% 50%, rgba(138, 106, 53, 0.14) 0%, rgba(138, 106, 53, 0.04) 40%, rgba(138, 106, 53, 0) 66%); }
-:root:not([data-theme="dark"]) .aura__three { background: radial-gradient(circle at 50% 50%, rgba(138, 106, 53, 0.08) 0%, rgba(138, 106, 53, 0.02) 44%, rgba(138, 106, 53, 0) 68%); }
+/* Live background: gold and cool light on ink, in 6 to 12 second cycles. */
+.aura{position:fixed;inset:0;height:100lvh;z-index:0;pointer-events:none;overflow:hidden;contain:strict}
+.aura span{position:absolute;width:108vmax;height:108vmax;border-radius:50%;will-change:transform,opacity;opacity:.9}
+.aura__one{left:-38vmax;top:-40vmax;background:radial-gradient(circle,rgba(var(--g,238,216,172),.48),rgba(var(--g,214,170,96),.24) 26%,rgba(0,0,0,0) 54%);animation:aura-one 9s var(--ease-in-out) infinite alternate,aura-breathe 7s var(--ease-in-out) infinite alternate}
+.aura__two{right:-48vmax;top:-10vmax;background:radial-gradient(circle,rgba(var(--b,126,176,220),.4),rgba(var(--b,94,140,190),.2) 28%,rgba(0,0,0,0) 56%);animation:aura-two 12s var(--ease-in-out) infinite alternate,aura-breathe 8s var(--ease-in-out) infinite alternate}
+.aura__three{left:0;bottom:-52vmax;background:radial-gradient(circle,rgba(var(--g,228,166,98),.38),rgba(var(--g,188,128,62),.18) 28%,rgba(0,0,0,0) 56%);animation:aura-three 7s var(--ease-in-out) infinite alternate,aura-breathe 6s var(--ease-in-out) infinite alternate}
+@keyframes aura-one{from{transform:translate3d(0,0,0) scale(.94)}to{transform:translate3d(34vmax,22vmax,0) scale(1.26)}}
+@keyframes aura-two{from{transform:translate3d(0,0,0) scale(1.26)}to{transform:translate3d(-32vmax,24vmax,0) scale(.98)}}
+@keyframes aura-three{from{transform:translate3d(2vmax,-2vmax,0) scale(.92)}to{transform:translate3d(26vmax,-24vmax,0) scale(1.22)}}
+@keyframes aura-breathe{from{opacity:.7}to{opacity:1}}
+html.is-paused .aura span{animation-play-state:paused}
+/* On the cream pages the same light is drawn by darkening, so it still shows. */
+:root[data-theme="light"] .aura span{mix-blend-mode:multiply}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .aura span{mix-blend-mode:multiply}}
+:root[data-theme="light"]{--g:150,104,44;--b:78,110,148}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--g:150,104,44;--b:78,110,148}}
 }
 
 :root {
@@ -1225,10 +1169,11 @@ contain: strict;
 background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
 background-size: 160px 160px;
 }
-.aura span { translate: 0 calc(var(--sy, 0) * var(--par, 0.04) * 1px); }
-.aura__one { --par: 0.035; }
-.aura__two { --par: 0.07; }
-.aura__three { --par: 0.02; }
+/* Scroll depth: each layer moves at its own speed, so the light changes. */
+.aura span{translate:calc(var(--sy,0) * var(--par-x,0) * 1px) calc(var(--sy,0) * var(--par-y,.04) * 1px)}
+.aura__one{--par-y:.14;--par-x:.05}
+.aura__two{--par-y:.26;--par-x:-.09}
+.aura__three{--par-y:.1;--par-x:.04}
 
 /* Full-bleed picture heroes. The photo sits under an ink layer and never
    replaces a headline. It moves less than the page; less motion stops it. */
@@ -1741,16 +1686,9 @@ transition: --scene-a 1000ms var(--ease-out), --scene-b 1000ms var(--ease-out);
 [data-scene="questions"] { --scene-a: #c9c0b1; --scene-b: #8fa0ae; }
 [data-scene="community"] { --scene-a: #e0cfae; --scene-b: #a89476; }
 
-.scene { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-.scene__wash {
-position: absolute;
-inset: -14%;
-background:
-radial-gradient(58% 46% at 18% 16%, color-mix(in srgb, var(--scene-a) 15%, transparent), transparent 72%),
-radial-gradient(52% 42% at 86% 76%, color-mix(in srgb, var(--scene-b) 12%, transparent), transparent 74%);
-will-change: transform;
-}
-.aura span { translate: 0 calc(var(--sy, 0) * var(--par, 0.04) * 1px); }
+.scene{position:fixed;inset:0;height:100lvh;z-index:0;pointer-events:none;overflow:hidden}
+.scene__wash{position:absolute;inset:-14%;background:radial-gradient(58% 46% at 18% 16%,color-mix(in srgb,var(--scene-a) 24%,transparent),transparent 72%),radial-gradient(52% 42% at 86% 76%,color-mix(in srgb,var(--scene-b) 20%,transparent),transparent 74%);translate:0 calc(var(--sy,0) * -0.06px);opacity:calc(.82 + var(--bgp,0) * .18);will-change:transform;animation:wash-drift 11s var(--ease-in-out) infinite alternate}
+@keyframes wash-drift{from{transform:scale(1) rotate(0)}to{transform:scale(1.1) rotate(2deg)}}
 
 .section__head { position: relative; isolation: isolate; }
 .section__head::before {
@@ -1936,7 +1874,12 @@ box-shadow: 0 0 48px color-mix(in srgb, var(--accent) 10%, transparent);
 .catbar.is-pop .catbar__scroll { animation: none; }
 .player__bar span { transition: none; }
 .step__hit { transition: none; }
-.scene__wash { display: none; }
+/* A still picture that still has the light: no movement, same colours. */
+.scene__wash{animation:none !important;transform:none !important;opacity:1}
+.aura span{animation:none !important;translate:none !important;opacity:.9}
+.aura__one{transform:translate3d(4vmax,2vmax,0) scale(1.06)}
+.aura__two{transform:translate3d(-4vmax,3vmax,0) scale(1.02)}
+.aura__three{transform:translate3d(3vmax,-3vmax,0) scale(1.04)}
 }
 
 /* A small install line, shown only when the browser can install the app. */
@@ -1972,8 +1915,10 @@ box-shadow: 0 0 48px color-mix(in srgb, var(--accent) 10%, transparent);
 .hero__offers a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 
 /* Live desktop layer: gold light on ink, words, reveals and a small tilt. */
-[data-live-canvas]{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.55}
 .page{position:relative;z-index:1}
+/* The photo heroes carry the same live light, screened over the picture. */
+.hero__media::after,.for-hero__media::after{content:"";position:absolute;inset:-15%;pointer-events:none;background:radial-gradient(34% 30% at 24% 18%,rgba(238,216,172,.55),transparent 62%),radial-gradient(30% 26% at 78% 70%,rgba(126,176,220,.36),transparent 64%);mix-blend-mode:screen;opacity:.58;animation:hero-light 8s var(--ease-in-out) infinite alternate}
+@keyframes hero-light{from{transform:translate3d(-12%,-9%,0) scale(1)}to{transform:translate3d(14%,12%,0) scale(1.12)}}
 [data-tilt]{transform-style:preserve-3d;transition:transform .25s var(--ease-out),box-shadow .25s var(--ease-out)}
 [data-tilt]:hover{box-shadow:0 26px 60px rgba(0,0,0,.42)}
 [data-tilt].is-pressed{transform:scale(.985)}
@@ -1985,7 +1930,9 @@ box-shadow: 0 0 48px color-mix(in srgb, var(--accent) 10%, transparent);
 
 /* Motion that must stop when the tab is hidden or the system asks for less. */
 html.is-paused .hero__media picture,
+html.is-paused .hero__media::after,
 html.is-paused .for-hero__media picture,
+html.is-paused .for-hero__media::after,
 html.is-paused .u-word>span,
 html.is-paused .page,
 html.is-paused .reveal,
@@ -2022,7 +1969,7 @@ html.is-paused .is-counting::after { animation-play-state: paused !important; }
 .score-ring__inner, .score-ring canvas, .live-numbers__item > * { position: relative; z-index: 1; }
 
 @media (prefers-reduced-motion: reduce){
-  [data-live-canvas]{display:none}
+  .hero__media::after,.for-hero__media::after{animation:none;transform:none;opacity:.3}
   .u-word>span{animation:none;transform:none}
   [data-reveal]{opacity:1;transform:none;filter:none}
   [data-tilt]{transform:none!important}

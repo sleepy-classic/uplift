@@ -1,8 +1,8 @@
 // Uplift — the support assistant on every page. It keeps the conversation in
 // this tab only, sends questions to the edge function, and never holds a key.
-import { ASSISTANT_ENDPOINT, WAITLIST_ENDPOINT } from "./config.js?v=1.40.0";
-import { applyTranslations, getLang, hasKey, t } from "./i18n.js?v=1.40.0";
-import { isEmail } from "./ui.js?v=1.40.0";
+import { ASSISTANT_ENDPOINT, WAITLIST_ENDPOINT } from "./config.js?v=1.41.0";
+import { applyTranslations, getLang, hasKey, t } from "./i18n.js?v=1.41.0";
+import { initAura, isEmail } from "./ui.js?v=1.41.0";
 
 const STORAGE_KEY = "uplift:support";
 const MAX_STORED = 24;
@@ -142,6 +142,7 @@ function paragraphs(text) {
 }
 
 function mount() {
+  initAura();
   if (document.querySelector("[data-support]")) return;
   const holder = document.createElement("div");
   holder.innerHTML = createMarkup();

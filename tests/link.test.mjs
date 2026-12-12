@@ -394,6 +394,6 @@ test("the tables are service-role only, and the new surfaces and cache are prese
   assert.match(owner, /data-links-list/);
   const sw = await readFile(path.join(ROOT, "docs/sw.js"), "utf8");
   assert.match(sw, /uplift-\$\{VERSION\}-\d+/);
-  assert.match(sw, /const VERSION = "1\.40\.0"/);
+  assert.match(sw, /const VERSION = "1\.41\.0"/);
   assert.match(sw, /url\.pathname === "\/publish\/api" \|\| url\.pathname === "\/owner\/api"/);
 });

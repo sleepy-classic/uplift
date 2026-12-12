@@ -12,7 +12,7 @@ import {
   signInPassword,
   signOut,
   signUp,
-} from "./auth.js?v=1.40.0";
+} from "./auth.js?v=1.41.0";
 
 const STRINGS = {
   en: {
