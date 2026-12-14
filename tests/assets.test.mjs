@@ -268,3 +268,34 @@ test("the result page has a real phone and desktop preview with inert links", as
   assert.match(js, /showPreviewHint/);
   assert.match(js, /data-preview-device/);
 });
+
+test("every page script points at a file that exists", async () => {
+  const docs = path.join(root, "docs");
+  const pages = [];
+  async function walk(dir) {
+    for (const entry of await readdir(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        if (entry.name === "assets") continue;
+        await walk(full);
+      } else if (entry.name.endsWith(".html")) pages.push(full);
+    }
+  }
+  await walk(docs);
+  const problems = [];
+  let checked = 0;
+  for (const file of pages) {
+    const html = await readFile(file, "utf8");
+    const tags = [...html.matchAll(/<script\s+type="module"\s+src="([^"]+)"/g)].map((match) => match[1]);
+    if (!tags.length) continue;
+    if (tags.length > 1) problems.push(`${path.relative(root, file)}: ${tags.length} scripts, expected one bundle`);
+    for (const src of tags) {
+      const clean = src.split("?")[0];
+      const target = clean.startsWith("/") ? path.join(docs, clean.slice(1)) : path.resolve(path.dirname(file), clean);
+      checked += 1;
+      if (!(await readFile(target).catch(() => null))) problems.push(`${path.relative(root, file)}: ${src} is not there`);
+    }
+  }
+  assert.ok(checked >= 25, `expected the site pages, checked ${checked}`);
+  assert.deepEqual(problems, []);
+});

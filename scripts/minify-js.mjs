@@ -26,6 +26,8 @@ async function copyTree(from, to) {
       const code = await readFile(source, "utf8");
       const clean = code
         .replace(/(from\s+["'][^"']+?)\.js\?v=[\d.]+(["'])/g, "$1.js$2")
+        // A side-effect import: import "./support.js?v=1.48.2";
+        .replace(/(import\s+["'][^"']+?)\.js\?v=[\d.]+(["'])/g, "$1.js$2")
         .replace(/(import\(\s*[`"'][^`"']+?)\.js\?v=[\d.]+([`"']\s*\))/g, "$1.js$2")
         // The bundle lives in assets/js/pages/, so the language packs need a
         // path from the site root.
@@ -72,7 +74,11 @@ for (const file of pages) {
   const already = previous[rel]?.sources;
   const entries = already
     ? already.map((name) => path.join(docs, name))
-    : scripts.map((match) => path.resolve(path.dirname(file), match[1].split("?")[0]));
+    : scripts.map((match) => {
+        const src = match[1].split("?")[0];
+        // "/assets/js/x.js" starts at the site root, not at the disk root.
+        return src.startsWith("/") ? path.join(docs, src.slice(1)) : path.resolve(path.dirname(file), src);
+      });
   const sources = entries.map((entry) => path.relative(docs, entry).replaceAll("\\", "/"));
   // The entry imports the real modules, in the order the page had them.
   const entryFile = path.join(build, `entry-${slug}.js`);

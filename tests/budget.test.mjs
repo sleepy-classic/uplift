@@ -1,4 +1,4 @@
-// Uplift — the page budget. These are the gzip sizes from 1.48.2, the night the
+// Uplift — the page budget. These are the gzip sizes from 1.48.3, the night the
 // site got faster. A change that makes a page heavier fails here, not on a
 // phone in the field.
 import test from "node:test";

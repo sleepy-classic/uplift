@@ -14,6 +14,30 @@
       "assets/js/stage.js"
     ]
   },
+  "ai/index": {
+    "bundle": "assets/js/pages/ai.min.js",
+    "sources": [
+      "assets/js/ai.js",
+      "assets/js/nav.js"
+    ]
+  },
+  "best": {
+    "bundle": "assets/js/pages/best.min.js",
+    "sources": [
+      "assets/js/app.js",
+      "assets/js/signin.js",
+      "assets/js/best.js",
+      "assets/js/nav.js"
+    ]
+  },
+  "best.template": {
+    "bundle": "assets/js/pages/best.template.min.js",
+    "sources": [
+      "assets/js/app.js",
+      "assets/js/signin.js",
+      "assets/js/best.js"
+    ]
+  },
   "bot": {
     "bundle": "assets/js/pages/bot.min.js",
     "sources": [
@@ -40,19 +64,61 @@
   "demos/feld/index": {
     "bundle": "assets/js/pages/demos-feld.min.js",
     "sources": [
-      "demos/demos.js"
+      "assets/js/demos.js"
     ]
   },
   "demos/meyer/index": {
     "bundle": "assets/js/pages/demos-meyer.min.js",
     "sources": [
-      "demos/demos.js"
+      "assets/js/demos.js"
     ]
   },
   "demos/sommer/index": {
     "bundle": "assets/js/pages/demos-sommer.min.js",
     "sources": [
-      "demos/demos.js"
+      "assets/js/demos.js"
+    ]
+  },
+  "edit": {
+    "bundle": "assets/js/pages/edit.min.js",
+    "sources": [
+      "assets/js/edit.js",
+      "assets/js/nav.js"
+    ]
+  },
+  "for/friseur/index": {
+    "bundle": "assets/js/pages/for-friseur.min.js",
+    "sources": [
+      "assets/js/for.js",
+      "assets/js/nav.js"
+    ]
+  },
+  "for/gastronomie/index": {
+    "bundle": "assets/js/pages/for-gastronomie.min.js",
+    "sources": [
+      "assets/js/for.js",
+      "assets/js/nav.js"
+    ]
+  },
+  "for/handwerk/index": {
+    "bundle": "assets/js/pages/for-handwerk.min.js",
+    "sources": [
+      "assets/js/for.js",
+      "assets/js/nav.js"
+    ]
+  },
+  "for/praxis/index": {
+    "bundle": "assets/js/pages/for-praxis.min.js",
+    "sources": [
+      "assets/js/for.js",
+      "assets/js/nav.js"
+    ]
+  },
+  "for/shop/index": {
+    "bundle": "assets/js/pages/for-shop.min.js",
+    "sources": [
+      "assets/js/for.js",
+      "assets/js/nav.js"
     ]
   },
   "impressum": {
@@ -76,6 +142,13 @@
     "bundle": "assets/js/pages/invite.min.js",
     "sources": [
       "assets/js/invite.js",
+      "assets/js/nav.js"
+    ]
+  },
+  "keep": {
+    "bundle": "assets/js/pages/keep.min.js",
+    "sources": [
+      "assets/js/keep.js",
       "assets/js/nav.js"
     ]
   },

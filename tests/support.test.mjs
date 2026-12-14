@@ -72,10 +72,10 @@ test("the phone sheet is full screen and motion has a reduced path", () => {
 
 test("the assistant is on the landing, result, AI and 404 pages", async () => {
   for (const html of [index, result, notFound]) {
-    assert.match(html, /assets\/css\/assistant\.min\.css\?v=1.48.2/);
+    assert.match(html, /assets\/css\/assistant\.min\.css\?v=1.48.3/);
   }
-  assert.match(ai, /assets\/css\/assistant\.min\.css\?v=1.48.2/);
-  assert.match(await readFile(path.join(root, "docs/assets/js/ai.js"), "utf8"), /import "\.\/support\.js\?v=1.48.2"/);
+  assert.match(ai, /assets\/css\/assistant\.min\.css\?v=1.48.3/);
+  assert.match(await readFile(path.join(root, "docs/assets/js/ai.js"), "utf8"), /import "\.\/support\.js\?v=1.48.3"/);
   // The page scripts and the assistant ride in the one page bundle now.
   const home = await readFile(path.join(root, "docs/assets/js/pages/home.min.js"), "utf8");
   assert.match(home, /support/, "the home bundle carries the assistant");

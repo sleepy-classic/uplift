@@ -1,7 +1,7 @@
 // Uplift — shared UI: theme, reveal, waitlist, small format helpers.
-import { WAITLIST_ENDPOINT } from "./config.js?v=1.48.2";
-import { dateLocale, numberLocale, t } from "./i18n.js?v=1.48.2";
-import { initStars } from "./stars.js?v=1.48.2";
+import { WAITLIST_ENDPOINT } from "./config.js?v=1.48.3";
+import { dateLocale, numberLocale, t } from "./i18n.js?v=1.48.3";
+import { initStars } from "./stars.js?v=1.48.3";
 
 const THEME_KEY = "uplift:theme";
 
@@ -52,6 +52,8 @@ const FONT_NAMES = ["bricolage", "fraunces", "instrument", "space", "unbounded"]
 /** The font chooser in the footer. Fraunces is the default and sets no
  *  attribute. The choice is stored like the theme, and a small inline script
  *  in each page reads it before first paint. */
+import { paintFirst } from "./paint.js?v=1.48.3";
+
 export function initFont() {
   const root = document.documentElement;
   const buttons = Array.from(document.querySelectorAll("[data-font-option]"));
@@ -82,7 +84,10 @@ export function initFont() {
   apply(saved, false);
 
   for (const button of buttons) {
-    button.addEventListener("click", () => apply(button.dataset.fontOption, true));
+    button.addEventListener("click", () => {
+      // The chosen face is set on this paint; the boots and the reflow follow.
+      void paintFirst(() => apply(button.dataset.fontOption, true));
+    });
   }
 
   // The names are set in their own faces. Wait until the row is near the
@@ -621,7 +626,7 @@ export function initWaitlist() {
 export function registerServiceWorker() {
   if (!("serviceWorker" in navigator)) return;
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=1.48.2", { updateViaCache: "none" }).then((registration) => {
+    navigator.serviceWorker.register("sw.js?v=1.48.3", { updateViaCache: "none" }).then((registration) => {
       // Ask for a new worker now, and again when the tab comes back. A deploy
       // then reaches the phone without a manual cache clear.
       registration.update().catch(() => {});
