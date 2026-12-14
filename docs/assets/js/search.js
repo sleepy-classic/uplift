@@ -1,6 +1,6 @@
 // Uplift — /search. Reads one prebuilt index, filters it in the browser and
 // keeps the choice in the address bar. No database call, no account.
-import { VERSION } from "./config.js?v=1.48.3";
+import { VERSION } from "./config.js?v=1.48.4";
 import {
   initAura,
   initGlassLit,
@@ -8,15 +8,15 @@ import {
   initScrollScene,
   initTheme,
   registerServiceWorker,
-} from "./ui.js?v=1.48.3";
-import { dateLocale, initLanguage, t } from "./i18n.js?v=1.48.3";
-import { initPageView } from "./stats.js?v=1.48.3";
+} from "./ui.js?v=1.48.4";
+import { dateLocale, initLanguage, t } from "./i18n.js?v=1.48.4";
+import { initPageView } from "./stats.js?v=1.48.4";
 import {
   PAGE_SIZE,
   filterSites,
   readSearch,
   searchParamsFor,
-} from "./search-core.js?v=1.48.3";
+} from "./search-core.js?v=1.48.4";
 
 const el = {
   form: document.querySelector("[data-search-form]"),

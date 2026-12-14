@@ -1,8 +1,8 @@
 // Uplift — the private edit page. The key is sent to the server and checked
 // there; this page never decides who may edit.
-import { VERSION } from "./config.js?v=1.48.3";
-import { initLanguage, t } from "./i18n.js?v=1.48.3";
-import { initAura, initTheme, registerServiceWorker } from "./ui.js?v=1.48.3";
+import { VERSION } from "./config.js?v=1.48.4";
+import { initLanguage, t } from "./i18n.js?v=1.48.4";
+import { initAura, initTheme, registerServiceWorker } from "./ui.js?v=1.48.4";
 
 const API = "/publish/api";
 const KEY_PREFIX = "uplift:keep:";

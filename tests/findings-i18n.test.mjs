@@ -20,9 +20,15 @@ globalThis.document = {
 const { changeText, findingText, setFindingTables, setLang, severityLabels, summaryText } = await import(
   "../docs/assets/js/i18n.js"
 );
-// The result page sends the audit words in. This test does the same.
-const { CHANGES_MORE, FINDINGS_MORE, SUMMARIES_MORE } = await import("../docs/assets/js/i18n-findings.js");
-setFindingTables({ findings: FINDINGS_MORE, changes: CHANGES_MORE, summaries: SUMMARIES_MORE });
+// The result page loads one language of audit words. This test loads all three.
+const words = {};
+for (const lang of ["es", "fr", "tr"]) {
+  const part = await import(`../docs/assets/js/i18n-findings-${lang}.js`);
+  words.findings = { ...words.findings, ...part.FINDINGS_MORE };
+  words.changes = { ...words.changes, ...part.CHANGES_MORE };
+  words.summaries = { ...words.summaries, ...part.SUMMARIES_MORE };
+}
+setFindingTables(words);
 
 test("findings, changes and summaries speak all five languages", () => {
   const titles = { en: "Title", de: "Kein Seitentitel", es: "Falta el título", fr: "titre", tr: "başlı" };

@@ -1,12 +1,12 @@
 // Uplift — landing page: scene, categories, examples, small features, intake.
-import { COMMUNITY_URL, VERSION } from "./config.js?v=1.48.3";
-import { categoryFromSearch, rememberCategory, storedCategory, withCategory } from "./categories.js?v=1.48.3";
-import { getSession } from "./auth.js?v=1.48.3";
-import { initInstall } from "./install.js?v=1.48.3";
+import { COMMUNITY_URL, VERSION } from "./config.js?v=1.48.4";
+import { categoryFromSearch, rememberCategory, storedCategory, withCategory } from "./categories.js?v=1.48.4";
+import { getSession } from "./auth.js?v=1.48.4";
+import { initInstall } from "./install.js?v=1.48.4";
 // The home page shows its own copy. The file comes with this script, so the
 // first headline never waits for a second round trip.
-import { HOME_WORDS as EN_HOME } from "./i18n-en-home.js?v=1.48.3";
-import "./support.js?v=1.48.3";
+import { HOME_WORDS as EN_HOME } from "./i18n-en-home.js?v=1.48.4";
+import "./support.js?v=1.48.4";
 import {
   initTheme,
   initFont,
@@ -21,16 +21,16 @@ import {
   initTicker,
   progressStart,
   registerServiceWorker,
-} from "./ui.js?v=1.48.3";
-import { initAllCompare } from "./slider.js?v=1.48.3";
-import { addStrings, initLanguage, t } from "./i18n.js?v=1.48.3";
+} from "./ui.js?v=1.48.4";
+import { initAllCompare } from "./slider.js?v=1.48.4";
+import { addStrings, initLanguage, t } from "./i18n.js?v=1.48.4";
 
 addStrings({ en: EN_HOME });
-import { demoUrl, initDesigns } from "./design.js?v=1.48.3";
-import { initPageView } from "./stats.js?v=1.48.3";
-import { initSettings } from "./settings.js?v=1.48.3";
-import { initTour } from "./tour.js?v=1.48.3";
-import { initWords } from "./live.js?v=1.48.3";
+import { demoUrl, initDesigns } from "./design.js?v=1.48.4";
+import { initPageView } from "./stats.js?v=1.48.4";
+import { initSettings } from "./settings.js?v=1.48.4";
+import { initTour } from "./tour.js?v=1.48.4";
+import { initWords } from "./live.js?v=1.48.4";
 
 initLanguage();
 initWords(document.querySelector(".hero h1"));

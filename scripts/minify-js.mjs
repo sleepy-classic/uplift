@@ -66,7 +66,15 @@ for (const file of pages) {
   const first = [...html.matchAll(/<script\s+type="module"\s+src="([^"]+)"\s*><\/script>/g)];
   let source = html;
   if (first.length === 1 && first[0][1].includes("/pages/")) {
-    source = execFileSync("git", ["show", `HEAD:docs/${rel}.html`], { encoding: "utf8" });
+    // Walk back to the last version of the page that still named its modules.
+    for (const rev of ["HEAD", "HEAD~1", "HEAD~2", "HEAD~3", "HEAD~4", "HEAD~5", "HEAD~6"]) {
+      try {
+        const older = execFileSync("git", ["show", `${rev}:docs/${rel}.html`], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+        if (!/src="[^"]*pages\//.test(older)) { source = older; break; }
+      } catch {
+        /* no such revision: keep looking */
+      }
+    }
   }
   const scripts = [...source.matchAll(/<script\s+type="module"\s+src="([^"]+)"\s*><\/script>/g)];
   if (!scripts.length) continue;

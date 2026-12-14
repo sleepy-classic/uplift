@@ -1,9 +1,9 @@
 // Uplift — the public numbers. One cached answer from the worker feeds the
 // home strip and the plain /numbers page. No key, no owner data, no guesses.
-import { VERSION } from "./config.js?v=1.48.3";
-import { dateLocale, getLang, initLanguage, numberLocale, t } from "./i18n.js?v=1.48.3";
-import { initAura, initTheme, registerServiceWorker } from "./ui.js?v=1.48.3";
-import { initPageView } from "./stats.js?v=1.48.3";
+import { VERSION } from "./config.js?v=1.48.4";
+import { dateLocale, getLang, initLanguage, numberLocale, t } from "./i18n.js?v=1.48.4";
+import { initAura, initTheme, registerServiceWorker } from "./ui.js?v=1.48.4";
+import { initPageView } from "./stats.js?v=1.48.4";
 
 const API = "/numbers/api";
 

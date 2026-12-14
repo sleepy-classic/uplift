@@ -1,10 +1,10 @@
 // Uplift — one category page. The copy is static; this file only loads the
 // real wall pages of this kind and adds their score and score card link.
-import { VERSION, WALL_ENDPOINT } from "./config.js?v=1.48.3";
-import { categoryBySlug, examplesFor } from "./categories.js?v=1.48.3";
-import { initLanguage, t } from "./i18n.js?v=1.48.3";
-import { initReveals, initWords } from "./live.js?v=1.48.3";
-import { initAura, initGlassLit, initScrollScene, initTheme, registerServiceWorker } from "./ui.js?v=1.48.3";
+import { VERSION, WALL_ENDPOINT } from "./config.js?v=1.48.4";
+import { categoryBySlug, examplesFor } from "./categories.js?v=1.48.4";
+import { initLanguage, t } from "./i18n.js?v=1.48.4";
+import { initReveals, initWords } from "./live.js?v=1.48.4";
+import { initAura, initGlassLit, initScrollScene, initTheme, registerServiceWorker } from "./ui.js?v=1.48.4";
 
 const root = document.documentElement;
 const slug = categoryBySlug(root.getAttribute("data-for"))?.slug || "";

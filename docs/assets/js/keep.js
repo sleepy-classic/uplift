@@ -1,7 +1,7 @@
 // Uplift — keep one upgraded page free. One name, no account, one key.
-import { VERSION } from "./config.js?v=1.48.3";
-import { initLanguage, t } from "./i18n.js?v=1.48.3";
-import { initAura, initTheme, registerServiceWorker } from "./ui.js?v=1.48.3";
+import { VERSION } from "./config.js?v=1.48.4";
+import { initLanguage, t } from "./i18n.js?v=1.48.4";
+import { initAura, initTheme, registerServiceWorker } from "./ui.js?v=1.48.4";
 
 const API = "/publish/api";
 const HTML_KEY = "uplift:keep:html";

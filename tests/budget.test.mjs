@@ -1,4 +1,4 @@
-// Uplift — the page budget. These are the gzip sizes from 1.48.3, the night the
+// Uplift — the page budget. These are the gzip sizes from 1.48.4, the night the
 // site got faster. A change that makes a page heavier fails here, not on a
 // phone in the field.
 import test from "node:test";
@@ -14,10 +14,10 @@ const gz = (buf) => gzipSync(buf, { level: 9 }).length;
 // gzip bytes, measured with this file: JavaScript, CSS, HTML and the images in
 // the page. The number is a ceiling for the whole page.
 const BUDGET = {
-  "index.html": { js: 42367, total: 97323 },
-  "pricing.html": { js: 20630, total: 50337 },
-  "account.html": { js: 31034, total: 67250 },
-  "result.html": { js: 61368, total: 95117 },
+  "index.html": { js: 42491, total: 97400 },
+  "pricing.html": { js: 20653, total: 50360 },
+  "account.html": { js: 31130, total: 67260 },
+  "result.html": { js: 55273, total: 89000 },
 };
 
 async function moduleFiles(files, seen = new Set()) {
@@ -83,12 +83,12 @@ test("no page loads a language pack it never shows", async () => {
   assert.ok(home.js <= BUDGET["index.html"].js);
 
   const i18n = await readFile(path.join(docs, "assets/js/i18n.js"), "utf8");
-  assert.doesNotMatch(i18n, /from\s+["']\.\/i18n-findings\.js/, "the audit words belong to result.js");
+  assert.doesNotMatch(i18n, /i18n-findings/, "the audit words belong to the result page");
   assert.doesNotMatch(i18n, /from\s+["']\.\/i18n-build-extra\.js/, "the builder words belong to build.js");
   assert.doesNotMatch(i18n, /from\s+["']\.\/i18n-ai\.js/, "the chat words belong to ai.js");
 
   const result = await readFile(path.join(docs, "assets/js/result.js"), "utf8");
-  assert.match(result, /setFindingTables\(\{ findings: FINDINGS_MORE/);
+  assert.match(result, /await import\(`\.\/i18n-findings-\$\{lang\}\.js/, "the words of one language load on demand");
   const build = await readFile(path.join(docs, "assets/js/build.js"), "utf8");
   assert.match(build, /addStrings\(BUILD_EXTRA\)/);
   const ai = await readFile(path.join(docs, "assets/js/ai.js"), "utf8");

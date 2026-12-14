@@ -1,10 +1,10 @@
 // Uplift — the Discord bot page. Commands are read from the bot's own command
 // definitions. The numbers are two real table counts, or their empty lines.
-import { BOT_INVITE_URL, VERSION } from "./config.js?v=1.48.3";
-import { BOT_GROUPS, BOT_COMMANDS } from "../data/bot-commands.js?v=1.48.3";
-import { allMetricsEmpty, botMetrics, countCommands, filterGroups } from "./bot-model.js?v=1.48.3";
-import { initLanguage, t } from "./i18n.js?v=1.48.3";
-import { initSettings } from "./settings.js?v=1.48.3";
+import { BOT_INVITE_URL, VERSION } from "./config.js?v=1.48.4";
+import { BOT_GROUPS, BOT_COMMANDS } from "../data/bot-commands.js?v=1.48.4";
+import { allMetricsEmpty, botMetrics, countCommands, filterGroups } from "./bot-model.js?v=1.48.4";
+import { initLanguage, t } from "./i18n.js?v=1.48.4";
+import { initSettings } from "./settings.js?v=1.48.4";
 import {
   initAura,
   initGlassLit,
@@ -12,8 +12,8 @@ import {
   initScrollScene,
   initTheme,
   registerServiceWorker,
-} from "./ui.js?v=1.48.3";
-import { initPageView } from "./stats.js?v=1.48.3";
+} from "./ui.js?v=1.48.4";
+import { initPageView } from "./stats.js?v=1.48.4";
 
 const API = "/numbers/api";
 const state = {
