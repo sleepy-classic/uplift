@@ -60,7 +60,6 @@ page uses is downloaded. Each file is 21–62 KB.
 | `--font-display` | `"Fraunces"` | `fraunces-latin.woff2` (variable, optical size 9–144, weight 300–800) | OFL 1.1 |
 | `--font-sans` | `"Manrope"`, then system UI | `manrope-latin.woff2` (variable 400–800) | OFL 1.1 |
 | `--font-serif` | `"Fraunces"`, then system serif | `fraunces-latin.woff2` | OFL 1.1 |
-| `--font-pixel` | `"Silkscreen"` | `silkscreen-400/700.woff2` | OFL 1.1 |
 | `--font-mono` | system mono stack | none | — |
 
 Font choices, set with `data-font` on `<html>` and stored in

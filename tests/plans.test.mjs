@@ -1,4 +1,4 @@
-// Uplift 1.44.0 — plans, monthly limits, the pricing page and the badge.
+// Uplift 1.45.0 — plans, monthly limits, the pricing page and the badge.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
