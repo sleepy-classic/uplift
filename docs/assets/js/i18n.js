@@ -1,13 +1,13 @@
 // Uplift — one dictionary for every word in the interface.
 
-import { HOME_EXTRA } from "./i18n-home.js?v=1.45.1";
-import { MORE_A } from "./i18n-more-a.js?v=1.45.1";
-import { MORE_B } from "./i18n-more-b.js?v=1.45.1";
-import { MORE_C } from "./i18n-more-c.js?v=1.45.1";
-import { UI_EXTRA } from "./i18n-ui.js?v=1.45.1";
-import { BUILD_EXTRA } from "./i18n-build-extra.js?v=1.45.1";
-import { AI_EXTRA } from "./i18n-ai.js?v=1.45.1";
-import { CHANGES_MORE, FINDINGS_MORE, SUMMARIES_MORE } from "./i18n-findings.js?v=1.45.1";
+import { HOME_EXTRA } from "./i18n-home.js?v=1.46.0";
+import { MORE_A } from "./i18n-more-a.js?v=1.46.0";
+import { MORE_B } from "./i18n-more-b.js?v=1.46.0";
+import { MORE_C } from "./i18n-more-c.js?v=1.46.0";
+import { UI_EXTRA } from "./i18n-ui.js?v=1.46.0";
+import { BUILD_EXTRA } from "./i18n-build-extra.js?v=1.46.0";
+import { AI_EXTRA } from "./i18n-ai.js?v=1.46.0";
+import { CHANGES_MORE, FINDINGS_MORE, SUMMARIES_MORE } from "./i18n-findings.js?v=1.46.0";
 
 export const LANGS = ["en", "de", "es", "fr", "tr"];
 export const HOME_LANGS = LANGS;
@@ -666,8 +666,7 @@ const DICT = {
     "upgrade.note": "Runs only when you press it. About 20 seconds. One AI write, up to two repairs.",
     "upgrade.building": "Reading your page, then writing it again. Every fact stays.",
     "upgrade.error": "We could not build the page just now.",
-    "upgrade.retry": "Try again",
-    "upgrade.timeout": "The AI took too long. Try again, or pick a smaller page.",
+    "upgrade.retry": "Try again from here",
     "upgrade.lastSaved": "Download my last saved version",
     "upgrade.before": "before",
     "upgrade.after": "after",
@@ -777,7 +776,11 @@ const DICT = {
     "preview.inert": "This link is inert in the preview. Use Open the full site below.",
     "preview.shareReady": "Opened a real address. The link expires in 24 hours.",
     "preview.shareFallback": "Sharing is unavailable. Showing the full-page preview here instead.",
-    "upgrade.timeout": "That took too long. The site may be slow right now.",
+    "upgrade.step.write": "Writing the new page",
+    "upgrade.step.save": "Saving your page",
+    "upgrade.step.write.tooLong": "Writing the new page took too long. Your audit and answers are kept.",
+    "upgrade.step.write.failed": "Writing the new page stopped.",
+    "upgrade.step.save.failed": "Your page is ready. The copy is not in your account yet.",
     "styles.group": "Page styles",
     "styles.applied": "Style applied",
 
@@ -1448,8 +1451,7 @@ const DICT = {
     "upgrade.note": "Startet nur auf Knopfdruck. Etwa 20 Sekunden. Ein KI-Schreiben, bis zu zwei Reparaturen.",
     "upgrade.building": "Wir lesen Ihre Seite und schreiben sie neu. Jeder Fakt bleibt.",
     "upgrade.error": "Wir konnten die Seite gerade nicht bauen.",
-    "upgrade.retry": "Erneut versuchen",
-    "upgrade.timeout": "Die KI war zu langsam. Versuchen Sie es erneut oder nehmen Sie eine kleinere Seite.",
+    "upgrade.retry": "Von hier erneut versuchen",
     "upgrade.lastSaved": "Meine letzte gespeicherte Version laden",
     "upgrade.before": "vorher",
     "upgrade.after": "nachher",
@@ -1559,7 +1561,11 @@ const DICT = {
     "preview.inert": "Dieser Link ist in der Vorschau inaktiv. Nutzen Sie unten „Die ganze Seite öffnen“.",
     "preview.shareReady": "Eine echte Adresse ist offen. Der Link gilt 24 Stunden.",
     "preview.shareFallback": "Teilen ist gerade nicht möglich. Die ganze Seite wird hier in der Vorschau geöffnet.",
-    "upgrade.timeout": "Das hat zu lange gedauert. Die Seite ist vielleicht gerade langsam.",
+    "upgrade.step.write": "Neue Seite wird geschrieben",
+    "upgrade.step.save": "Seite wird gespeichert",
+    "upgrade.step.write.tooLong": "Das Schreiben der neuen Seite hat zu lange gedauert. Ihre Prüfung und Ihre Antworten sind gespeichert.",
+    "upgrade.step.write.failed": "Das Schreiben der neuen Seite wurde gestoppt.",
+    "upgrade.step.save.failed": "Ihre Seite ist fertig. Die Kopie ist noch nicht in Ihrem Konto.",
     "styles.group": "Seitenstile",
     "styles.applied": "Stil angewendet",
 

@@ -1,7 +1,7 @@
 // Uplift — the browser side of the upgrade. The model key lives only in the
 // Supabase function. This file sends a page address and a style seed, and gets
 // back a real page written by the model, with its proof of kept facts.
-import { UPGRADE_ENDPOINT, VERSION } from "../assets/js/config.js?v=1.45.1";
+import { UPGRADE_ENDPOINT, VERSION } from "../assets/js/config.js?v=1.46.0";
 
 export class UpgradeError extends Error {}
 
@@ -37,9 +37,12 @@ export async function generateUpgrade({ url = "", html = "", style = "brand", an
   }
 
   if (!response.ok || !payload?.ok || typeof payload.html !== "string" || !payload.html) {
-    throw new UpgradeError(
+    const failure = new UpgradeError(
       payload?.error?.message || "The upgrade did not finish. Try again in a minute.",
     );
+    // The page needs the real status to tell a too-large page from a failure.
+    failure.status = response.status;
+    throw failure;
   }
 
   return {

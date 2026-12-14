@@ -1,9 +1,9 @@
 // Uplift — result screen. Reads the address from the URL hash, calls the
 // audit function, renders the score and the findings. No keys, no model.
-import { ANALYZE_ENDPOINT, VERSION } from "./config.js?v=1.45.1";
-import { startCraft } from "./craft.js?v=1.45.1";
-import { categoryFromSearch, categoryStyle, withCategory } from "./categories.js?v=1.45.1";
-import "./support.js?v=1.45.1";
+import { ANALYZE_ENDPOINT, VERSION } from "./config.js?v=1.46.0";
+import { startCraft } from "./craft.js?v=1.46.0";
+import { categoryFromSearch, categoryStyle, withCategory } from "./categories.js?v=1.46.0";
+import "./support.js?v=1.46.0";
 import {
   initTheme,
   initReveal,
@@ -17,21 +17,28 @@ import {
   formatBytes,
   formatDate,
   formatNumber,
-} from "./ui.js?v=1.45.1";
-import { fitCompare, initAllCompare } from "./slider.js?v=1.45.1";
-import { initCountUp, initPageLife } from "./live.js?v=1.45.1";
-import { generateUpgrade } from "../../lib/upgrade.js?v=1.45.1";
-import { openPublish } from "./publish.js?v=1.45.1";
-import { sharePage } from "../../lib/share.js?v=1.45.1";
-import { badgeAlt, badgeLine } from "./badge.js?v=1.45.1";
-import { speedChip } from "./speed.js?v=1.45.1";
-import { sharePost, shareSubject } from "./share-text.js?v=1.45.1";
-import { copyText, flashCopied, mailtoUrl, publicResultUrl, whatsappUrl } from "./share.js?v=1.45.1";
-import { saveCheck } from "./mine-store.js?v=1.45.1";
-import { accountRpc, getSession } from "./auth.js?v=1.45.1";
+} from "./ui.js?v=1.46.0";
+import { fitCompare, initAllCompare } from "./slider.js?v=1.46.0";
+import { initCountUp, initPageLife } from "./live.js?v=1.46.0";
+import { generateUpgrade } from "../../lib/upgrade.js?v=1.46.0";
+import {
+  barPercent,
+  errorKey,
+  errorReason,
+  progressLine,
+  runUpgradeSteps,
+} from "../../lib/upgrade-progress.js?v=1.46.0";
+import { openPublish } from "./publish.js?v=1.46.0";
+import { sharePage } from "../../lib/share.js?v=1.46.0";
+import { badgeAlt, badgeLine } from "./badge.js?v=1.46.0";
+import { speedChip } from "./speed.js?v=1.46.0";
+import { sharePost, shareSubject } from "./share-text.js?v=1.46.0";
+import { copyText, flashCopied, mailtoUrl, publicResultUrl, whatsappUrl } from "./share.js?v=1.46.0";
+import { saveCheck } from "./mine-store.js?v=1.46.0";
+import { accountRpc, getSession } from "./auth.js?v=1.46.0";
 import { canUse, normalizePlan, researchChecklist, researchLinks, remaining, usageLine } from "./plans.js?v=1.0.0";
-import { initPageView, recordEvent } from "./stats.js?v=1.45.1";
-import { initSettings } from "./settings.js?v=1.45.1";
+import { initPageView, recordEvent } from "./stats.js?v=1.46.0";
+import { initSettings } from "./settings.js?v=1.46.0";
 import {
   changeText,
   findingText,
@@ -40,7 +47,7 @@ import {
   severityLabels,
   summaryText,
   t,
-} from "./i18n.js?v=1.45.1";
+} from "./i18n.js?v=1.46.0";
 
 const els = {
   loading: document.querySelector("[data-loading]"),
@@ -95,6 +102,9 @@ const els = {
   fillEmpty: document.querySelector("[data-fill-empty]"),
   fillNote: document.querySelector("[data-fill-note]"),
   upgradeProgress: document.querySelector("[data-upgrade-progress]"),
+  upgradeStep: document.querySelector("[data-upgrade-step]"),
+  upgradeBar: document.querySelector("[data-upgrade-bar]"),
+  upgradeSaveNote: document.querySelector("[data-upgrade-save-note]"),
   upgradeCraft: document.querySelector("[data-upgrade-craft]"),
   upgradeError: document.querySelector("[data-upgrade-error]"),
   upgradeErrorMsg: document.querySelector("[data-upgrade-error-msg]"),
@@ -911,7 +921,7 @@ function measureFill() {
   if (els.fillNote) els.fillNote.textContent = pass ? t("upgrade.fillPass") : t("upgrade.fillFail");
 }
 
-function renderUpgrade(data) {
+function renderUpgrade(data, { save = true } = {}) {
   upgrade.data = data;
   upgrade.baseHtml = data.html;
   upgrade.style = data.style || upgrade.style || "brand";
@@ -941,13 +951,15 @@ function renderUpgrade(data) {
 
   renderChanges(data.changes);
   upgradeView("result");
-  void afterUpgrade(data);
+  if (els.upgradeSaveNote) els.upgradeSaveNote.hidden = true;
+  const saving = save ? afterUpgrade(data) : Promise.resolve(null);
   // Both pictures now exist: turn the single frame into the real slider.
   window.requestAnimationFrame(() => initAllCompare());
   window.setTimeout(measureFill, 500);
   announce(
     t("upgrade.eyebrow") + ": " + data.scoreBefore + " → " + data.scoreAfter + " · " + data.changes.length,
   );
+  return saving;
 }
 
 async function startUpgrade(answers) {
@@ -971,17 +983,58 @@ async function startUpgrade(answers) {
   upgrade.controller?.abort();
   const controller = new AbortController();
   upgrade.controller = controller;
-  const timeout = window.setTimeout(() => controller.abort(), 150000);
+  const startedAt = Date.now();
+  let stepId = "write";
+  const paint = () => {
+    const elapsed = Date.now() - startedAt;
+    if (els.upgradeStep) els.upgradeStep.textContent = progressLine(t(`upgrade.step.${stepId}`), elapsed);
+    if (els.upgradeBar) els.upgradeBar.style.width = `${barPercent(elapsed)}%`;
+  };
+  paint();
+  const ticker = window.setInterval(paint, 1000);
+  // The function stops at about 140 s; this cap waits a little longer.
+  const timeout = window.setTimeout(() => controller.abort("timeout"), 150000);
+  const steps = [
+    {
+      id: "write",
+      run: () => generateUpgrade({ url: state.url, style: upgrade.style, answers: chosen, signal: controller.signal }),
+    },
+    {
+      id: "save",
+      run: async (data) => {
+        renderUpgrade(data, { save: false });
+        return afterUpgrade(data);
+      },
+    },
+  ];
 
   try {
-    const data = await generateUpgrade({ url: state.url, style: upgrade.style, answers: chosen, signal: controller.signal });
-    renderUpgrade(data);
-    craft.done();
-    progressStop();
-  } catch (error) {
-    if (error?.name === "AbortError" && upgrade.controller !== controller) return;
-    const message =
-      error?.name === "AbortError" ? t("upgrade.timeout") : error?.message || t("upgrade.error");
+    const outcome = await runUpgradeSteps(steps, {
+      onStep: ({ id, running }) => {
+        if (!running) return;
+        stepId = id;
+        paint();
+      },
+    });
+    if (outcome.ok) {
+      craft.done();
+      progressStop();
+      return;
+    }
+    if (outcome.step === "save") {
+      // The page is on screen; only the account copy failed.
+      if (els.upgradeSaveNote) {
+        els.upgradeSaveNote.textContent = t("upgrade.step.save.failed");
+        els.upgradeSaveNote.hidden = false;
+      }
+      announce(t("upgrade.step.save.failed"));
+      craft.done();
+      progressStop();
+      return;
+    }
+    const reason = errorReason(outcome.error);
+    const detail = reason === "timeout" ? "" : String(outcome.error?.message || "").trim();
+    const message = [t(errorKey("write", reason)), detail].filter(Boolean).join(" ");
     if (els.upgradeErrorMsg) els.upgradeErrorMsg.textContent = message;
     if (els.upgradeLast) els.upgradeLast.hidden = !lastGood();
     upgradeView("error");
@@ -989,6 +1042,7 @@ async function startUpgrade(answers) {
     craft.fail();
     progressStop();
   } finally {
+    window.clearInterval(ticker);
     window.clearTimeout(timeout);
     if (upgrade.controller === controller) upgrade.controller = null;
     upgrade.loading = false;
