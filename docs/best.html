@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title data-i18n="best.metaTitle">Best of the week — Uplift</title>
-    <meta name="description" content="Real upgrades from the last seven days. Ranked by score gain first, then by visits. Every number comes from the wall." data-i18n-attr="content:best.pageLede" />
+    <title data-i18n="best.metaTitle">Demo pages, scored — Uplift</title>
+    <meta name="description" content="Six demo pages, scored by the same twelve rules. No customer numbers and no visits." data-i18n-attr="content:best.pageLede" />
     <meta property="og:image" content="https://uplift-nro00c.freebuff.site/card?host=baeckerei-sommer.de&amp;v=1">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -15,8 +15,8 @@
     <meta name="theme-color" content="#08090b" />
     <meta name="color-scheme" content="dark light" />
     <link rel="icon" href="/assets/img/favicon.svg">
-    <link rel="stylesheet" href="/assets/css/uplift.css?v=1.42.0" />
-    <link rel="stylesheet" href="/assets/css/best.css?v=1.42.0" />
+    <link rel="stylesheet" href="/assets/css/uplift.css?v=1.43.0" />
+    <link rel="stylesheet" href="/assets/css/best.css?v=1.43.0" />
     <script>
       try {
         var saved = localStorage.getItem("uplift:theme");
@@ -26,10 +26,11 @@
       } catch (e) {}
       document.documentElement.classList.add("js");
     </script>
-    <script type="module" src="/assets/js/app.js?v=1.42.0"></script>
-    <script type="module" src="/assets/js/signin.js?v=1.42.0"></script>
-    <script type="module" src="/assets/js/best.js?v=1.42.0"></script>
-  </head>
+    <script type="module" src="/assets/js/app.js?v=1.43.0"></script>
+    <script type="module" src="/assets/js/signin.js?v=1.43.0"></script>
+    <script type="module" src="/assets/js/best.js?v=1.43.0"></script>
+  <script type="module" src="assets/js/nav.js?v=1.43.0"></script>
+</head>
   <body class="best-page">
     <a class="skip-link" href="#main" data-i18n="a11y.skip">Skip to content</a>
     <div class="aura" aria-hidden="true">
@@ -66,21 +67,21 @@
         <section class="best-hero" data-section="best">
           <div class="wrap">
             <div class="best-hero__panel glass reveal">
-              <p class="eyebrow" data-i18n="best.heroEyebrow">The week</p>
-              <h1 class="best-title" data-i18n-html="best.titleHtml">Best of<br /><span>the week.</span></h1>
+              <p class="eyebrow" data-i18n="best.heroEyebrow">The demo set</p>
+              <h1 class="best-title" data-i18n-html="best.titleHtml">Six demo<br /><span>pages, scored.</span></h1>
               <p class="best-lede" data-i18n="best.pageLede">
-                Real upgrades from the last seven days. Ranked by score gain
-                first, then by visits. Every number comes from the wall.
+                Six demo pages, scored by the same twelve rules. No customer
+                numbers and no visits.
               </p>
-              <p class="best-hero__meta"><span class="best-live" aria-hidden="true"></span><span data-i18n="best.metaLine" data-i18n-count="8">Built from the live tables · 8 this week</span></p>
+              <p class="best-hero__meta"><span class="best-live" aria-hidden="true"></span><span data-i18n="best.metaLine" data-i18n-count="8">Demo set · scored by the same rules</span></p>
             </div>
             <div class="best-stats-panel glass reveal">
-              <p class="best-stats-panel__title" data-i18n="best.statsTitle">This week</p>
+              <p class="best-stats-panel__title" data-i18n="best.statsTitle">Demo set</p>
               <dl class="week-stats" data-week-stats>
-  <div class="week-stat"><dt data-i18n="best.upgradesWeek">Upgrades this week</dt><dd>8</dd></div>
-  <div class="week-stat"><dt data-i18n="best.avgGain">Average gain</dt><dd>+15.1</dd></div>
-  <div class="week-stat"><dt data-i18n="best.bestGain">Best gain</dt><dd>+33</dd></div>
-  <div class="week-stat"><dt data-i18n="best.topStyle">Top style</dt><dd>Brand</dd></div>
+  <div class="week-stat"><dt data-i18n="best.upgradesWeek">Demo pages</dt><dd>—</dd></div>
+  <div class="week-stat"><dt data-i18n="best.avgGain">Average gain</dt><dd>—</dd></div>
+  <div class="week-stat"><dt data-i18n="best.bestGain">Best gain</dt><dd>—</dd></div>
+  <div class="week-stat"><dt data-i18n="best.topStyle">Top style</dt><dd>—</dd></div>
 </dl>
             </div>
           </div>
@@ -91,7 +92,7 @@
             <div class="best-board__head reveal">
               <div>
                 <p class="eyebrow" data-i18n="best.ranking">The ranking</p>
-                <h2 class="h2" data-i18n="best.rankingTitle">Gain first. Visits next.</h2>
+                <h2 class="h2" data-i18n="best.rankingTitle">Ranked by gain.</h2>
               </div>
               <a class="btn btn--quiet" href="/wall" data-i18n="best.seeWall">See the wall</a>
             </div>
@@ -112,9 +113,8 @@
     <span class="best-item__after">91</span>
     <span class="best-item__gain">+33</span>
   </p>
-  <p class="best-item__meta"><span>Brand</span><span class="best-item__dot" aria-hidden="true">·</span><span data-i18n="best.visits" data-i18n-count="41">41 visits</span></p>
+  <p class="best-item__meta"><span>Brand</span></p>
   <div class="best-item__links">
-    <a class="btn btn--quiet best-item__link" href="https://baeckerei-sommer.de" rel="noopener" data-i18n="best.openLive">Open the live page</a>
     <a class="btn btn--quiet best-item__link" href="/s/baeckerei-sommer" data-i18n="best.openCopy">Open the copy</a>
     <a class="best-item__card" href="/card?host=baeckerei-sommer.de&amp;v=1" target="_blank" rel="noopener" data-i18n="best.card">Card</a>
   </div>
@@ -130,9 +130,8 @@
     <span class="best-item__after">88</span>
     <span class="best-item__gain">+24</span>
   </p>
-  <p class="best-item__meta"><span>Aurora</span><span class="best-item__dot" aria-hidden="true">·</span><span data-i18n="best.visits" data-i18n-count="27">27 visits</span></p>
+  <p class="best-item__meta"><span>Aurora</span></p>
   <div class="best-item__links">
-    <a class="btn btn--quiet best-item__link" href="https://elektro-meyer.de" rel="noopener" data-i18n="best.openLive">Open the live page</a>
     <a class="btn btn--quiet best-item__link" href="/s/look-2" data-i18n="best.openCopy">Open the copy</a>
     <a class="best-item__card" href="/card?host=elektro-meyer.de&amp;v=1" target="_blank" rel="noopener" data-i18n="best.card">Card</a>
   </div>
@@ -148,9 +147,8 @@
     <span class="best-item__after">90</span>
     <span class="best-item__gain">+19</span>
   </p>
-  <p class="best-item__meta"><span>Solar</span><span class="best-item__dot" aria-hidden="true">·</span><span data-i18n="best.visits" data-i18n-count="18">18 visits</span></p>
+  <p class="best-item__meta"><span>Solar</span></p>
   <div class="best-item__links">
-    <a class="btn btn--quiet best-item__link" href="https://nora-feld.de" rel="noopener" data-i18n="best.openLive">Open the live page</a>
     <a class="btn btn--quiet best-item__link" href="/s/look-3" data-i18n="best.openCopy">Open the copy</a>
     <a class="best-item__card" href="/card?host=nora-feld.de&amp;v=1" target="_blank" rel="noopener" data-i18n="best.card">Card</a>
   </div>
@@ -166,9 +164,8 @@
     <span class="best-item__after">74</span>
     <span class="best-item__gain">+19</span>
   </p>
-  <p class="best-item__meta"><span>Neon</span><span class="best-item__dot" aria-hidden="true">·</span><span data-i18n="best.visits" data-i18n-count="9">9 visits</span></p>
+  <p class="best-item__meta"><span>Neon</span></p>
   <div class="best-item__links">
-    <a class="btn btn--quiet best-item__link" href="https://hof-linden.de" rel="noopener" data-i18n="best.openLive">Open the live page</a>
     <a class="btn btn--quiet best-item__link" href="/s/look-5" data-i18n="best.openCopy">Open the copy</a>
     <a class="best-item__card" href="/card?host=hof-linden.de&amp;v=1" target="_blank" rel="noopener" data-i18n="best.card">Card</a>
   </div>
@@ -184,9 +181,8 @@
     <span class="best-item__after">70</span>
     <span class="best-item__gain">+8</span>
   </p>
-  <p class="best-item__meta"><span>Prism</span><span class="best-item__dot" aria-hidden="true">·</span><span data-i18n="best.visits" data-i18n-count="5">5 visits</span></p>
+  <p class="best-item__meta"><span>Prism</span></p>
   <div class="best-item__links">
-    <a class="btn btn--quiet best-item__link" href="https://druckerei-werk.de" rel="noopener" data-i18n="best.openLive">Open the live page</a>
     <a class="btn btn--quiet best-item__link" href="/s/p19-051727" data-i18n="best.openCopy">Open the copy</a>
     <a class="best-item__card" href="/card?host=druckerei-werk.de&amp;v=1" target="_blank" rel="noopener" data-i18n="best.card">Card</a>
   </div>
@@ -202,9 +198,8 @@
     <span class="best-item__after">100</span>
     <span class="best-item__gain">+7</span>
   </p>
-  <p class="best-item__meta"><span>Brand</span><span class="best-item__dot" aria-hidden="true">·</span><span data-i18n="best.visits" data-i18n-count="12">12 visits</span></p>
+  <p class="best-item__meta"><span>Brand</span></p>
   <div class="best-item__links">
-    <a class="btn btn--quiet best-item__link" href="https://dachdecker-innung.de" rel="noopener" data-i18n="best.openLive">Open the live page</a>
     <a class="btn btn--quiet best-item__link" href="/s/look-4" data-i18n="best.openCopy">Open the copy</a>
     <a class="best-item__card" href="/card?host=dachdecker-innung.de&amp;v=1" target="_blank" rel="noopener" data-i18n="best.card">Card</a>
   </div>
@@ -220,9 +215,8 @@
     <span class="best-item__after">86</span>
     <span class="best-item__gain">+6</span>
   </p>
-  <p class="best-item__meta"><span>Chrome</span><span class="best-item__dot" aria-hidden="true">·</span><span data-i18n="best.visits" data-i18n-count="31">31 visits</span></p>
+  <p class="best-item__meta"><span>Chrome</span></p>
   <div class="best-item__links">
-    <a class="btn btn--quiet best-item__link" href="https://studio-kran.de" rel="noopener" data-i18n="best.openLive">Open the live page</a>
     <a class="btn btn--quiet best-item__link" href="/s/look-7" data-i18n="best.openCopy">Open the copy</a>
     <a class="best-item__card" href="/card?host=studio-kran.de&amp;v=1" target="_blank" rel="noopener" data-i18n="best.card">Card</a>
   </div>
@@ -238,9 +232,8 @@
     <span class="best-item__after">79</span>
     <span class="best-item__gain">+5</span>
   </p>
-  <p class="best-item__meta"><span>Brand</span><span class="best-item__dot" aria-hidden="true">·</span><span data-i18n="best.visits" data-i18n-count="22">22 visits</span></p>
+  <p class="best-item__meta"><span>Brand</span></p>
   <div class="best-item__links">
-    <a class="btn btn--quiet best-item__link" href="https://cafe-morgen.de" rel="noopener" data-i18n="best.openLive">Open the live page</a>
     <a class="btn btn--quiet best-item__link" href="/s/look-1" data-i18n="best.openCopy">Open the copy</a>
     <a class="best-item__card" href="/card?host=cafe-morgen.de&amp;v=1" target="_blank" rel="noopener" data-i18n="best.card">Card</a>
   </div>
@@ -293,7 +286,7 @@
             </div>
           </nav>
           <div class="site-footer__legal">
-            <span>© 2026 Uplift · Version <span data-version>1.42.0</span></span>
+            <span>© 2026 Uplift · Version <span data-version>1.43.0</span></span>
             <a class="foot-status" href="/status" data-i18n="foot.statusLink">Status</a>
             <span class="site-footer__what">What it checks: title, description, language, headings, alt text, form labels, contrast, tap targets, page weight.</span>
           </div>

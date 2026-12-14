@@ -8,10 +8,11 @@
 <meta name="theme-color" content="#08090b">
 <meta name="color-scheme" content="dark light">
 <link rel="icon" href="/assets/img/favicon.svg">
-<link rel="stylesheet" href="assets/css/uplift.css?v=1.42.0">
-<link rel="stylesheet" href="assets/css/assistant.css?v=1.42.0">
-<link rel="stylesheet" href="assets/css/best.css?v=1.42.0">
-<link rel="stylesheet" href="assets/css/tour.css?v=1.42.0">
+<link rel="stylesheet" href="assets/css/uplift.css?v=1.43.0">
+<link rel="stylesheet" href="assets/css/assistant.css?v=1.43.0">
+<link rel="stylesheet" href="assets/css/best.css?v=1.43.0">
+<link rel="stylesheet" href="assets/css/tour.css?v=1.43.0">
+<link rel="stylesheet" href="assets/css/stage.css?v=1.43.0">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/img/icons/apple-touch-icon.png">
 <link rel="preload" as="image" href="assets/img/heroes/hero-1600.webp" imagesrcset="assets/img/heroes/hero-800.webp 800w, assets/img/heroes/hero-1600.webp 1600w" imagesizes="100vw" fetchpriority="high">
@@ -26,9 +27,11 @@
   } catch (e) {}
   document.documentElement.classList.add("js");
 </script>
-<script type="module" src="assets/js/app.js?v=1.42.0"></script>
-<script type="module" src="assets/js/signin.js?v=1.42.0"></script>
-<script type="module" src="assets/js/numbers.js?v=1.42.0"></script>
+<script type="module" src="assets/js/app.js?v=1.43.0"></script>
+<script type="module" src="assets/js/signin.js?v=1.43.0"></script>
+<script type="module" src="assets/js/numbers.js?v=1.43.0"></script>
+<script type="module" src="assets/js/stage.js?v=1.43.0"></script>
+<script type="module" src="assets/js/nav.js?v=1.43.0"></script>
 </head>
 <body>
 <a class="skip-link" href="#main" data-i18n="a11y.skip">Skip to content</a>
@@ -61,11 +64,32 @@
           </button>
         </div>
       </div>
+      <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">
+        <span class="nav-toggle__bars" aria-hidden="true"><i></i><i></i></span>
+        <span>Menu</span>
+      </button>
     </div>
   </header>
 
+  <nav class="site-nav" id="site-nav" aria-label="Site">
+    <div class="site-nav__top">
+      <a class="wordmark" href="./"><span class="wordmark__mark" aria-hidden="true"></span>Uplift</a>
+      <button class="site-nav__close" type="button" data-nav-close aria-label="Close menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+      </button>
+    </div>
+    <div class="site-nav__links">
+      <a href="build/" data-i18n="nav.build">Build a new site <span aria-hidden="true">01</span></a>
+      <a href="account/" data-i18n="foot.account">Account <span aria-hidden="true">02</span></a>
+      <a href="/pricing">Plans <span aria-hidden="true">03</span></a>
+      <a href="wall/" data-i18n="nav.wall">Wall <span aria-hidden="true">04</span></a>
+      <a href="ai/" data-i18n="nav.ai">AI chat <span aria-hidden="true">05</span></a>
+      <a href="/numbers" data-i18n="numbers.more">See the numbers <span aria-hidden="true">06</span></a>
+    </div>
+    <p class="site-nav__note">Leipzig, Germany · <a href="mailto:signtouplift@gmail.com">signtouplift@gmail.com</a><br>Invite a shop with the code <b>UP-1ED82</b>.</p>
+  </nav>
+
   <main id="main">
-    <div class="wrap"><p class="install-line" data-install-line hidden><span data-install-copy data-i18n="home.installCopy">Use Uplift from your home screen.</span> <button class="text-link" type="button" data-install data-i18n="home.install" hidden>Install Uplift</button></p></div>
     <section class="hero hero--photo" id="top">
       <div class="hero__media" aria-hidden="true">
         <picture>
@@ -80,50 +104,65 @@
       <div class="wrap">
         <div class="hero__panel glass">
           <div class="hero__inner">
-            <p class="eyebrow" data-i18n="hero.eyebrow">Website audit · for small shops</p>
-            <h1 data-i18n-html="hero.title">Paste your site.<br>Get a <em>better</em> one.</h1>
-            <p class="hero__sub" data-i18n="hero.sub">See what is wrong with your site in 20 seconds. Then see what it could look like.</p>
+            <div class="hero__copy">
+              <p class="hero__meta"><span data-i18n="hero.eyebrow">Website audit · for small shops</span><span class="hero__meta-rule" aria-hidden="true"></span></p>
+              <h1 data-i18n-html="hero.title">Paste your site.<br>Get a <em>better</em> one.</h1>
+              <p class="hero__sub" data-i18n="hero.sub">See what is wrong with your site in 20 seconds. Then see what it could look like.</p>
 
-            <form class="intake" data-intake novalidate>
-              <div class="intake__shell">
-                <label class="sr-only" for="site-url" data-i18n="hero.urlLabel">Your website address</label>
-                <input class="intake__input" id="site-url" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" placeholder="your-shop.de" required aria-describedby="intake-msg" data-i18n-attr="placeholder:hero.placeholder">
+              <form class="intake" data-intake novalidate>
+                <div class="intake__shell">
+                  <label class="sr-only" for="site-url" data-i18n="hero.urlLabel">Your website address</label>
+                  <input class="intake__input" id="site-url" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" placeholder="your-shop.de" required aria-describedby="intake-msg" data-i18n-attr="placeholder:hero.placeholder">
+                </div>
+                <button class="btn intake__btn" type="submit" data-magnetic>
+                  <span data-i18n="hero.button">Audit my site</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+                </button>
+                <p class="intake__msg" id="intake-msg" data-intake-msg role="status" aria-live="polite"></p>
+              </form>
+
+              <nav class="for-row" aria-label="Kinds of business" data-i18n-attr="aria-label:for.chipLabel">
+                <a class="for-chip" href="/for/gastronomie" data-i18n="for.chip.gastronomie">Gastronomy</a>
+                <a class="for-chip" href="/for/handwerk" data-i18n="for.chip.handwerk">Trades</a>
+                <a class="for-chip" href="/for/friseur" data-i18n="for.chip.friseur">Hairdressers</a>
+                <a class="for-chip" href="/for/praxis" data-i18n="for.chip.praxis">Medical practice</a>
+                <a class="for-chip" href="/for/shop" data-i18n="for.chip.shop">Shop</a>
+              </nav>
+
+              <div class="hero__foot">
+                <p class="hero__note">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="3"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>
+                  <span data-i18n="hero.note">Public pages only. No sign-up, no card.</span>
+                </p>
+                <p class="hero__signin"><button class="text-link" type="button" data-signin data-i18n="home.signin">Sign in</button> <span class="small muted" data-i18n="home.signinNote">New accounts get one free published site.</span></p>
               </div>
-              <button class="btn intake__btn" type="submit" data-magnetic>
-                <span data-i18n="hero.button">Audit my site</span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-              </button>
-              <p class="intake__msg" id="intake-msg" data-intake-msg role="status" aria-live="polite"></p>
-            </form>
+              <p class="lang-note" id="lang-note" data-i18n="lang.homeOnly">Spanish, French and Turkish are on this page only for now.</p>
 
-            <nav class="for-row" aria-label="Kinds of business" data-i18n-attr="aria-label:for.chipLabel">
-              <a class="for-chip" href="/for/gastronomie" data-i18n="for.chip.gastronomie">Gastronomy</a>
-              <a class="for-chip" href="/for/handwerk" data-i18n="for.chip.handwerk">Trades</a>
-              <a class="for-chip" href="/for/friseur" data-i18n="for.chip.friseur">Hairdressers</a>
-              <a class="for-chip" href="/for/praxis" data-i18n="for.chip.praxis">Medical practice</a>
-              <a class="for-chip" href="/for/shop" data-i18n="for.chip.shop">Shop</a>
-            </nav>
-
-            <p class="hero__note">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="3"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>
-              <span data-i18n="hero.note">Public pages only. No sign-up, no card.</span>
-            </p>
-
-            <p class="hero__signin"><button class="btn btn--quiet" type="button" data-signin data-i18n="home.signin">Sign in</button> <span class="small muted" data-i18n="home.signinNote">New accounts get one free published site.</span></p>
-            <p class="lang-note" id="lang-note" data-i18n="lang.homeOnly">Spanish, French and Turkish are on this page only for now.</p>
-
-            <div class="hero__offers">
-              <p><a href="result.html" data-i18n="home.offerUpgrade">Upgrade my page — one page, AI writes it again from your facts.</a></p>
-              <p><a href="build/" data-i18n="home.offerBuild">Build me a new one — a whole new site from your answers.</a></p>
+              <div class="hero__offers">
+                <p><a href="result.html" data-i18n="home.offerUpgrade">Upgrade my page — one page, AI writes it again from your facts.</a></p>
+                <p><a href="build/" data-i18n="home.offerBuild">Build me a new one — a whole new site from your answers.</a></p>
+              </div>
             </div>
 
+            <aside class="hero__visual" aria-hidden="true">
+              <div class="hero__portal" data-hero-portal>
+                <div class="hero__score">
+                  <p class="hero__score-row"><span class="hero__score-from">62</span><span class="hero__score-arrow">→</span><span class="hero__score-to">91</span></p>
+                  <p class="hero__score-note" data-i18n="hero.scoreNote">Sample score</p>
+                </div>
+              </div>
+            </aside>
           </div>
         </div>
       </div>
+      <a class="hero__cue" href="#check" aria-label="Go to the checks">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"></path></svg>
+      </a>
     </section>
 
     <div class="hero-extras">
       <div class="wrap">
+        <p class="install-line" data-install-line hidden><span data-install-copy data-i18n="home.installCopy">Use Uplift from your home screen.</span> <button class="text-link" type="button" data-install data-i18n="home.install" hidden>Install Uplift</button></p>
         <div class="live-numbers glass" data-live-numbers data-state="loading" aria-live="polite">
           <p class="live-numbers__loading" data-i18n="numbers.loading">Reading the numbers…</p>
           <div class="live-numbers__grid" data-live-numbers-grid>
@@ -300,18 +339,18 @@
         <div class="examples">
           <div class="tabs-row">
             <div class="tabs" role="tablist" aria-label="Examples" data-i18n-attr="aria-label:examples.tabs">
-              <button class="tab" type="button" role="tab" id="tab-shop" aria-selected="true" tabindex="0" data-example="shop" data-demo="demos/sommer/" data-before="demo/sample-before.html?v=1.42.0" data-after="demo/sample-upgrade.html?v=1.42.0" data-caption="examples.shopTitle" data-i18n="examples.tabShop">Shop</button>
-              <button class="tab" type="button" role="tab" id="tab-service" aria-selected="false" tabindex="-1" data-example="service" data-demo="demos/meyer/" data-before="demo/service-before.html?v=1.42.0" data-after="demo/service-after.html?v=1.42.0" data-caption="examples.serviceTitle" data-i18n="examples.tabService">Service</button>
-              <button class="tab" type="button" role="tab" id="tab-portfolio" aria-selected="false" tabindex="-1" data-example="portfolio" data-demo="demos/feld/" data-before="demo/portfolio-before.html?v=1.42.0" data-after="demo/portfolio-after.html?v=1.42.0" data-caption="examples.portfolioTitle" data-i18n="examples.tabPortfolio">Portfolio</button>
+              <button class="tab" type="button" role="tab" id="tab-shop" aria-selected="true" tabindex="0" data-example="shop" data-demo="demos/sommer/" data-before="demo/sample-before.html?v=1.43.0" data-after="demo/sample-upgrade.html?v=1.43.0" data-caption="examples.shopTitle" data-i18n="examples.tabShop">Shop</button>
+              <button class="tab" type="button" role="tab" id="tab-service" aria-selected="false" tabindex="-1" data-example="service" data-demo="demos/meyer/" data-before="demo/service-before.html?v=1.43.0" data-after="demo/service-after.html?v=1.43.0" data-caption="examples.serviceTitle" data-i18n="examples.tabService">Service</button>
+              <button class="tab" type="button" role="tab" id="tab-portfolio" aria-selected="false" tabindex="-1" data-example="portfolio" data-demo="demos/feld/" data-before="demo/portfolio-before.html?v=1.43.0" data-after="demo/portfolio-after.html?v=1.43.0" data-caption="examples.portfolioTitle" data-i18n="examples.tabPortfolio">Portfolio</button>
             </div>
           </div>
 
           <div class="compare__frame glass" data-compare-frame role="slider" tabindex="0" aria-label="Before and after: a sample page" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50 percent of the new page is visible" data-i18n-attr="aria-label:examples.frame">
             <div class="compare__pane compare__pane--before">
-              <iframe data-compare-before data-demo-before src="demo/sample-before.html?v=1.42.0" title="The example before Uplift" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe>
+              <iframe data-compare-before data-demo-before src="demo/sample-before.html?v=1.43.0" title="The example before Uplift" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe>
             </div>
             <div class="compare__pane compare__pane--after">
-              <iframe data-compare-after data-demo-after data-src="demo/sample-upgrade.html?v=1.42.0" src="demo/sample-upgrade.html?v=1.42.0" title="The example after Uplift" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe>
+              <iframe data-compare-after data-demo-after data-src="demo/sample-upgrade.html?v=1.43.0" src="demo/sample-upgrade.html?v=1.43.0" title="The example after Uplift" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe>
             </div>
             <div class="compare__divider" aria-hidden="true">
               <span class="compare__handle" data-compare-handle>
@@ -361,9 +400,9 @@
       <div class="section__glow section__glow--right" aria-hidden="true"></div>
       <div class="wrap">
         <div class="section__head reveal">
-          <p class="eyebrow" data-i18n="best.eyebrow">The week</p>
-          <h2 class="h2" data-i18n="best.title">Best of the week.</h2>
-          <p class="lede" data-i18n="best.lede">The biggest real gains of the last seven days. Gain first, visits next.</p>
+          <p class="eyebrow" data-i18n="best.eyebrow">Sample set</p>
+          <h2 class="h2" data-i18n="best.title">Six demo pages, scored.</h2>
+          <p class="lede" data-i18n="best.lede">Demo sites only, measured by the same twelve rules. No customer numbers and no visits.</p>
         </div>
         <!--BEST_HOME_START-->
 <ol class="best-list best-list--home"><li class="best-item glass reveal" style="--best-i:0">
@@ -377,9 +416,8 @@
     <span class="best-item__after">91</span>
     <span class="best-item__gain">+33</span>
   </p>
-  <p class="best-item__meta"><span data-i18n="style.brand">Brand</span><span class="best-item__dot" aria-hidden="true">·</span><span data-i18n="best.visits" data-i18n-count="41">41 visits</span></p>
+  <p class="best-item__meta"><span data-i18n="style.brand">Brand</span></p>
   <div class="best-item__links">
-    <a class="btn btn--quiet best-item__link" href="https://baeckerei-sommer.de" rel="noopener" data-i18n="best.openLive">Open the live page</a>
     <a class="btn btn--quiet best-item__link" href="/s/baeckerei-sommer" data-i18n="best.openCopy">Open the copy</a>
     <a class="best-item__card" href="/card?host=baeckerei-sommer.de&amp;v=1" target="_blank" rel="noopener" data-i18n="best.card">Card</a>
   </div>
@@ -395,9 +433,8 @@
     <span class="best-item__after">88</span>
     <span class="best-item__gain">+24</span>
   </p>
-  <p class="best-item__meta"><span data-i18n="style.aurora">Aurora</span><span class="best-item__dot" aria-hidden="true">·</span><span data-i18n="best.visits" data-i18n-count="27">27 visits</span></p>
+  <p class="best-item__meta"><span data-i18n="style.aurora">Aurora</span></p>
   <div class="best-item__links">
-    <a class="btn btn--quiet best-item__link" href="https://elektro-meyer.de" rel="noopener" data-i18n="best.openLive">Open the live page</a>
     <a class="btn btn--quiet best-item__link" href="/s/look-2" data-i18n="best.openCopy">Open the copy</a>
     <a class="best-item__card" href="/card?host=elektro-meyer.de&amp;v=1" target="_blank" rel="noopener" data-i18n="best.card">Card</a>
   </div>
@@ -413,9 +450,8 @@
     <span class="best-item__after">90</span>
     <span class="best-item__gain">+19</span>
   </p>
-  <p class="best-item__meta"><span data-i18n="style.solar">Solar</span><span class="best-item__dot" aria-hidden="true">·</span><span data-i18n="best.visits" data-i18n-count="18">18 visits</span></p>
+  <p class="best-item__meta"><span data-i18n="style.solar">Solar</span></p>
   <div class="best-item__links">
-    <a class="btn btn--quiet best-item__link" href="https://nora-feld.de" rel="noopener" data-i18n="best.openLive">Open the live page</a>
     <a class="btn btn--quiet best-item__link" href="/s/look-3" data-i18n="best.openCopy">Open the copy</a>
     <a class="best-item__card" href="/card?host=nora-feld.de&amp;v=1" target="_blank" rel="noopener" data-i18n="best.card">Card</a>
   </div>
@@ -431,9 +467,8 @@
     <span class="best-item__after">74</span>
     <span class="best-item__gain">+19</span>
   </p>
-  <p class="best-item__meta"><span data-i18n="style.neon">Neon</span><span class="best-item__dot" aria-hidden="true">·</span><span data-i18n="best.visits" data-i18n-count="9">9 visits</span></p>
+  <p class="best-item__meta"><span data-i18n="style.neon">Neon</span></p>
   <div class="best-item__links">
-    <a class="btn btn--quiet best-item__link" href="https://hof-linden.de" rel="noopener" data-i18n="best.openLive">Open the live page</a>
     <a class="btn btn--quiet best-item__link" href="/s/look-5" data-i18n="best.openCopy">Open the copy</a>
     <a class="best-item__card" href="/card?host=hof-linden.de&amp;v=1" target="_blank" rel="noopener" data-i18n="best.card">Card</a>
   </div>
@@ -449,9 +484,8 @@
     <span class="best-item__after">70</span>
     <span class="best-item__gain">+8</span>
   </p>
-  <p class="best-item__meta"><span data-i18n="style.prism">Prism</span><span class="best-item__dot" aria-hidden="true">·</span><span data-i18n="best.visits" data-i18n-count="5">5 visits</span></p>
+  <p class="best-item__meta"><span data-i18n="style.prism">Prism</span></p>
   <div class="best-item__links">
-    <a class="btn btn--quiet best-item__link" href="https://druckerei-werk.de" rel="noopener" data-i18n="best.openLive">Open the live page</a>
     <a class="btn btn--quiet best-item__link" href="/s/p19-051727" data-i18n="best.openCopy">Open the copy</a>
     <a class="best-item__card" href="/card?host=druckerei-werk.de&amp;v=1" target="_blank" rel="noopener" data-i18n="best.card">Card</a>
   </div>
@@ -467,9 +501,8 @@
     <span class="best-item__after">100</span>
     <span class="best-item__gain">+7</span>
   </p>
-  <p class="best-item__meta"><span data-i18n="style.brand">Brand</span><span class="best-item__dot" aria-hidden="true">·</span><span data-i18n="best.visits" data-i18n-count="12">12 visits</span></p>
+  <p class="best-item__meta"><span data-i18n="style.brand">Brand</span></p>
   <div class="best-item__links">
-    <a class="btn btn--quiet best-item__link" href="https://dachdecker-innung.de" rel="noopener" data-i18n="best.openLive">Open the live page</a>
     <a class="btn btn--quiet best-item__link" href="/s/look-4" data-i18n="best.openCopy">Open the copy</a>
     <a class="best-item__card" href="/card?host=dachdecker-innung.de&amp;v=1" target="_blank" rel="noopener" data-i18n="best.card">Card</a>
   </div>
@@ -711,11 +744,12 @@
         </div>
       </nav>
       <div class="site-footer__legal">
-        <span>© 2026 Uplift · <span data-i18n="foot.version">Version</span> <span data-version>1.42.0</span></span>
+        <span>© 2026 Uplift · <span data-i18n="foot.version">Version</span> <span data-version>1.43.0</span></span>
         <a class="foot-status" href="/status" data-i18n="foot.statusLink">Status</a>
         <button class="foot-tour" type="button" data-tour-restart data-i18n="tour.link">First time here?</button>
         <span class="site-footer__what" data-i18n="foot.what">What it checks: title, description, language, headings, alt text, form labels, contrast, tap targets, page weight.</span>
-        <span data-i18n="foot.status">Impressum and Datenschutz are placeholders until launch.</span>
+        <span class="foot-contact"><a href="mailto:signtouplift@gmail.com">signtouplift@gmail.com</a></span>
+        <span class="foot-ref">Invite a shop · UP-1ED82</span>
       </div>
     </div>
   </footer>

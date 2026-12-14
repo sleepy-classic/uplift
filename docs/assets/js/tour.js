@@ -2,7 +2,7 @@
 // It never covers the page, and it is done for this browser once it is
 // finished, skipped or closed with Escape.
 
-import { t } from "./i18n.js?v=1.42.0";
+import { t } from "./i18n.js?v=1.43.0";
 
 export const TOUR_KEY = "uplift:tour:done";
 export const CARD_TEXT = {
@@ -303,10 +303,15 @@ export function initTour({ storage } = {}) {
     });
   }
 
-  const ready = () => {
-    if (!state.canShow()) return;
-    window.requestAnimationFrame(() => window.requestAnimationFrame(start));
-  };
-  if (document.readyState === "complete") window.setTimeout(ready, 120);
-  else window.addEventListener("load", () => window.setTimeout(ready, 120), { once: true });
+  // No auto-start: the tour used to scroll the page and cover the hero on
+  // first visit. It opens from the footer link, or with ?tour=on.
+  const auto = new URLSearchParams(window.location.search).get("tour") === "on";
+  if (auto) {
+    const ready = () => {
+      if (!state.canShow()) return;
+      window.requestAnimationFrame(() => window.requestAnimationFrame(start));
+    };
+    if (document.readyState === "complete") window.setTimeout(ready, 120);
+    else window.addEventListener("load", () => window.setTimeout(ready, 120), { once: true });
+  }
 }

@@ -8,8 +8,9 @@
 <meta name="theme-color" content="#08090b">
 <meta name="color-scheme" content="dark light">
 <link rel="icon" href="/assets/img/favicon.svg">
-<link rel="stylesheet" href="assets/css/uplift.css?v=1.42.0">
+<link rel="stylesheet" href="assets/css/uplift.css?v=1.43.0">
 <link rel="stylesheet" href="assets/css/pricing.css?v=1.0.1">
+<link rel="stylesheet" href="assets/css/stage.css?v=1.43.0">
 <link rel="manifest" href="/manifest.webmanifest">
 <script>
   try {
@@ -22,6 +23,8 @@
   document.documentElement.classList.add("js");
 </script>
 <script type="module" src="assets/js/pricing.js?v=1.0.0"></script>
+<script type="module" src="assets/js/nav.js?v=1.43.0"></script>
+<script type="module" src="assets/js/stage.js?v=1.43.0"></script>
 </head>
 <body class="pricing-page">
 <a class="skip-link" href="#main" data-copy="a11y.skip">Skip to content</a>
@@ -49,7 +52,7 @@
   <main id="main" class="pricing-main">
     <section class="pricing-hero wrap">
       <p class="eyebrow" data-copy="hero.eyebrow">Plans and prices</p>
-      <h1 class="pricing-title" data-copy-html="hero.title">Free to look.<br><em>19 € to keep the code.</em></h1>
+      <h1 class="pricing-title" data-copy-html="hero.title">Free to look.<br><em>19 EUR to keep the code.</em></h1>
       <p class="lede pricing-lede" data-copy="hero.lede">Check your page for free. Pay only when you want the new page, the code, or more than one upgrade a month.</p>
       <p class="pricing-note small" data-copy="hero.note">Prices in euro. Billed monthly. Cancel anytime. No card is asked for on this page. Stop when you like; you keep the code you already have.</p>
     </section>
@@ -73,7 +76,7 @@
       </article>
 
       <article class="plan-card plan-card--featured glass" data-plan-card="premium">
-        <p class="plan-badge" data-copy="plan.premium.badge">Most chosen</p>
+        <p class="plan-badge" data-copy="plan.premium.badge">Best for a shop</p>
         <div class="plan-card__head">
           <p class="eyebrow" data-copy="plan.premium.eyebrow">For a working shop</p>
           <h2 class="plan-card__name" data-copy="plan.premium.name">Premium</h2>
@@ -189,6 +192,8 @@
       <div class="site-footer__legal">
         <span>© 2026 Uplift</span>
         <span data-copy="foot.what">Prices in euro. No card is asked for on this page.</span>
+        <span class="foot-contact"><a href="mailto:signtouplift@gmail.com">signtouplift@gmail.com</a></span>
+        <span class="foot-ref">Invite a shop · UP-1ED82</span>
       </div>
     </div>
   </footer>
@@ -196,7 +201,7 @@
 
 <dialog class="plan-dialog" data-plan-dialog aria-labelledby="plan-dialog-title">
   <form method="dialog" class="plan-dialog__close-form">
-    <button class="plan-dialog__close" type="submit" aria-label="Close" data-copy-attr="dialog.close:aria-label">−</button>
+    <button class="plan-dialog__close" type="submit" aria-label="Close" data-copy-attr="dialog.close:aria-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
   </form>
   <p class="eyebrow" data-copy="dialog.eyebrow">Opening soon</p>
   <h2 class="h2" id="plan-dialog-title" data-dialog-title>Premium is opening soon.</h2>
@@ -207,6 +212,7 @@
     <button class="btn btn--gold btn--wide" type="submit" data-copy="dialog.button">Leave my email</button>
     <p class="plan-dialog__msg" data-plan-msg role="status" aria-live="polite"></p>
   </form>
+  <p class="small muted plan-dialog__alt">Prefer an account now? <a href="/account">Create one free</a>. No card.</p>
   <div class="plan-dialog__done" data-plan-done hidden>
     <p data-copy="dialog.done">You are on the list. We write once, when it is ready.</p>
   </div>

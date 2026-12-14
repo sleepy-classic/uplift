@@ -1,13 +1,13 @@
 // Uplift — one dictionary for every word in the interface.
 
-import { HOME_EXTRA } from "./i18n-home.js?v=1.42.0";
-import { MORE_A } from "./i18n-more-a.js?v=1.42.0";
-import { MORE_B } from "./i18n-more-b.js?v=1.42.0";
-import { MORE_C } from "./i18n-more-c.js?v=1.42.0";
-import { UI_EXTRA } from "./i18n-ui.js?v=1.42.0";
-import { BUILD_EXTRA } from "./i18n-build-extra.js?v=1.42.0";
-import { AI_EXTRA } from "./i18n-ai.js?v=1.42.0";
-import { CHANGES_MORE, FINDINGS_MORE, SUMMARIES_MORE } from "./i18n-findings.js?v=1.42.0";
+import { HOME_EXTRA } from "./i18n-home.js?v=1.43.0";
+import { MORE_A } from "./i18n-more-a.js?v=1.43.0";
+import { MORE_B } from "./i18n-more-b.js?v=1.43.0";
+import { MORE_C } from "./i18n-more-c.js?v=1.43.0";
+import { UI_EXTRA } from "./i18n-ui.js?v=1.43.0";
+import { BUILD_EXTRA } from "./i18n-build-extra.js?v=1.43.0";
+import { AI_EXTRA } from "./i18n-ai.js?v=1.43.0";
+import { CHANGES_MORE, FINDINGS_MORE, SUMMARIES_MORE } from "./i18n-findings.js?v=1.43.0";
 
 export const LANGS = ["en", "de", "es", "fr", "tr"];
 export const HOME_LANGS = LANGS;
@@ -57,9 +57,9 @@ const DICT = {
     "numbers.back": "Back to Uplift",
     "numbers.day": "{date}: {count} checks",
     "numbers.weekEmpty": "No checks in the last seven days.",
-    "best.eyebrow": "The week",
-    "best.title": "Best of the week.",
-    "best.lede": "The biggest real gains of the last seven days. Gain first, visits next.",
+    "best.eyebrow": "Sample set",
+    "best.title": "Six demo pages, scored.",
+    "best.lede": "Demo sites only, measured by the same twelve rules. No customer numbers and no visits.",
     "best.openLive": "Open the live page",
     "best.openCopy": "Open the copy",
     "best.card": "Card",
@@ -126,8 +126,8 @@ const DICT = {
     "wall.nav": "Wall",
     "wall.account": "Account",
     "wall.eyebrow": "The wall",
-    "wall.titleHtml": "Real shops.<br><span>Better pages.</span>",
-    "wall.lede": "Every card is a real page, rebuilt with its own words. Look at the score it started with, then open the page that was kept.",
+    "wall.titleHtml": "Pages made<br><span>with Uplift.</span>",
+    "wall.lede": "Every card is a page rebuilt with its own words. Some are demos, some are from the beta. Every score comes from the same twelve rules.",
     "wall.check": "Check your site",
     "wall.totalsLabel": "Live totals",
     "wall.sitesLabel": "Sites checked",
@@ -259,6 +259,7 @@ const DICT = {
     "hero.placeholder": "your-shop.de",
     "hero.button": "Audit my site",
     "hero.note": "Public pages only. No sign-up, no card.",
+    "hero.scoreNote": "Sample score",
     "hero.build": "The same AI can build a whole site from one sentence.",
     "hero.buildCta": "Build a new site",
     "home.offerUpgrade": "Upgrade my page — one page, AI writes it again from your facts.",
@@ -422,7 +423,7 @@ const DICT = {
     "who.4": "Clubs and societies",
     "who.4p": "Dates, a location, a contact. Often maintained by one person.",
 
-    "price.lookTitle": "Look — 0 €",
+    "price.lookTitle": "Look — 0 EUR",
     "price.look1": "The full audit, with every finding",
     "price.look2": "All four designs and three examples",
     "price.look3": "No account, no card",
@@ -837,9 +838,9 @@ const DICT = {
     "numbers.back": "Zurück zu Uplift",
     "numbers.day": "{date}: {count} Prüfungen",
     "numbers.weekEmpty": "Keine Prüfungen in den letzten sieben Tagen.",
-    "best.eyebrow": "Die Woche",
-    "best.title": "Das Beste der Woche.",
-    "best.lede": "Die größten echten Fortschritte der letzten sieben Tage. Zuerst der Zuwachs, dann die Besuche.",
+    "best.eyebrow": "Beispiele",
+    "best.title": "Sechs Demo-Seiten mit Punkten.",
+    "best.lede": "Nur Demo-Seiten, mit denselben zwölf Regeln gemessen. Keine Kundenzahlen, keine Besuche.",
     "best.openLive": "Live-Seite öffnen",
     "best.openCopy": "Kopie öffnen",
     "best.card": "Karte",
@@ -906,8 +907,8 @@ const DICT = {
     "wall.nav": "Wand",
     "wall.account": "Konto",
     "wall.eyebrow": "Die Wand",
-    "wall.titleHtml": "Echte Läden.<br><span>Bessere Seiten.</span>",
-    "wall.lede": "Jede Karte ist eine echte Seite, mit ihren eigenen Worten neu gebaut. Sehen Sie den Startpunkt und öffnen Sie die Seite, die geblieben ist.",
+    "wall.titleHtml": "Seiten, gebaut<br><span>mit Uplift.</span>",
+    "wall.lede": "Jede Karte ist eine Seite, mit ihren eigenen Worten neu gebaut. Manche sind Demos, manche aus der Beta. Jeder Punkt kommt aus denselben zwölf Regeln.",
     "wall.check": "Seite prüfen",
     "wall.totalsLabel": "Live-Zahlen",
     "wall.sitesLabel": "Geprüfte Seiten",
@@ -1039,6 +1040,7 @@ const DICT = {
     "hero.placeholder": "ihr-laden.de",
     "hero.button": "Meine Seite prüfen",
     "hero.note": "Nur öffentliche Seiten. Keine Anmeldung, keine Karte.",
+    "hero.scoreNote": "Beispielwert",
     "hero.build": "Dieselbe KI baut aus einem Satz eine ganze Website.",
     "hero.buildCta": "Neue Website bauen",
     "home.offerUpgrade": "Meine Seite upgraden — eine Seite, KI schreibt sie aus Ihren Fakten neu.",
@@ -1202,7 +1204,7 @@ const DICT = {
     "who.4": "Vereine",
     "who.4p": "Termine, ein Ort, ein Kontakt. Oft von einer Person gepflegt.",
 
-    "price.lookTitle": "Ansehen — 0 €",
+    "price.lookTitle": "Ansehen — 0 EUR",
     "price.look1": "Die volle Prüfung mit allen Befunden",
     "price.look2": "Alle vier Designs und drei Beispiele",
     "price.look3": "Kein Konto, keine Karte",

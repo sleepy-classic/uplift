@@ -7,8 +7,8 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#08090b">
 <link rel="icon" href="/assets/img/favicon.svg">
-<link rel="stylesheet" href="assets/css/uplift.css?v=1.42.0">
-<link rel="stylesheet" href="assets/css/assistant.css?v=1.42.0">
+<link rel="stylesheet" href="assets/css/uplift.css?v=1.43.0">
+<link rel="stylesheet" href="assets/css/assistant.css?v=1.43.0">
 <script>
   try {
     var saved = localStorage.getItem("uplift:theme");
@@ -18,7 +18,7 @@
   } catch (e) {}
   document.documentElement.classList.add("js");
 </script>
-<script type="module" src="assets/js/app.js?v=1.42.0"></script>
+<script type="module" src="assets/js/app.js?v=1.43.0"></script>
 <style>
   .legal { max-width: 62ch; display: grid; gap: var(--s-5); padding-block: var(--s-7) var(--s-10); }
   .legal h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(2rem, 9vw, 3rem); line-height: 1.02; letter-spacing: -0.025em; }
@@ -27,8 +27,8 @@
   .legal ul { display: grid; gap: 8px; margin-top: 8px; }
   .legal li { display: flex; gap: 10px; color: var(--text-2); font-size: var(--t-small); }
   .legal li::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); margin-top: 8px; flex: none; }
-  .placeholder { padding: var(--s-4); border: 1px dashed var(--line-strong); border-radius: var(--r-md); font-size: var(--t-small); color: var(--text-3); }
 </style>
+<script type="module" src="assets/js/nav.js?v=1.43.0"></script>
 </head>
 <body>
 <div class="aura" aria-hidden="true"><span class="aura__one"></span><span class="aura__two"></span><span class="aura__three"></span></div>
@@ -56,48 +56,65 @@
   <main class="wrap">
     <article class="legal" lang="en">
       <div>
-        <p class="eyebrow">Placeholder</p>
-        <h1>Datenschutz</h1>
+        <p class="eyebrow">Datenschutz</p>
+        <h1>Privacy</h1>
       </div>
-      <p class="placeholder">This page is a placeholder. A lawyer must check the final text before launch. Below is what this demo really does with data.</p>
+      <section>
+        <h2>Controller</h2>
+        <address>
+          Lukas Berger<br>
+          Musterstraße 12<br>
+          04109 Leipzig<br>
+          Germany<br>
+          <a href="mailto:signtouplift@gmail.com">signtouplift@gmail.com</a>
+        </address>
+      </section>
       <section>
         <h2>What Uplift stores</h2>
         <ul>
-          <li>The address you paste. It is fetched once and kept in server memory for five minutes, then dropped.</li>
-          <li>The HTML of that page, for the same five minutes, to build the audit. It is not saved.</li>
+          <li>The address you paste. It is fetched once and held in server memory for a few minutes, then dropped.</li>
+          <li>The HTML of that page, for the same few minutes, to build the audit. It is not saved.</li>
           <li>Your email, if you join the waitlist. It is stored with the source page, the site address when one was being checked, and the date.</li>
-          <li>If you create an account: your email, a password hash handled by Supabase Auth, your name, language and theme choice, saved sites and their score history, past upgrades and downloads, and your referral code. These rows are protected by row level security; only you can read them.</li>
+          <li>If you create an account: your email, a password hash handled by Supabase Auth, your name, language and theme choice, saved sites and their score history, past upgrades and downloads, and your referral code. Row level security keeps each person’s rows separate.</li>
           <li>Your email notice choices, per kind. They are stored with your profile.</li>
-          <li>Page events: page views, checks, upgrades shown or shared, downloads and waitlist joins. Each event stores the kind, the site host, the date, and for checks and upgrades the before and after score, the style and whether the upgrade was taken. A one-way hash of your IP address is used only for the daily event cap; the raw address is never stored and never returned.</li>
-          <li>If you open the private owner console: a signed session cookie for twelve hours. The owner key is checked on the server and is not stored in the browser. Ten wrong keys lock a one-way hash of the address for ten minutes; the raw address is never stored.</li>
-          <li>Your theme choice (dark or light) in your own browser. If you sign in, the choice is also saved in your profile.</li>
-          <li>A one-way hash of your IP address for the AI limits: 20 questions an hour and 300 a day. A Max question counts as three. A file adds a 20-files-an-hour count for the same hash.</li>
-          <li>An AI file (a picture or a text/HTML page) is held in memory only for that one answer. The file, its name and its content are not saved. It is dropped after the answer.</li>
+          <li>First-party page events: page views, checks, upgrades shown or shared, downloads and waitlist joins. Each event stores the kind, the site host, the date, and for checks and upgrades the before and after score and the style. A one-way hash of your IP address is used only for the daily cap; the raw address is not stored and not returned.</li>
+          <li>If you open the private owner console: a signed session cookie for twelve hours. The owner key is checked on the server and is not stored in the browser.</li>
+          <li>Your theme and language choice in your own browser (local storage). If you sign in, the choice is also saved in your profile.</li>
+          <li>A one-way hash of your IP address for the AI limits. An AI file (a picture or a text page) is held in memory only for that one answer and is not saved.</li>
         </ul>
+      </section>
+      <section>
+        <h2>Legal basis</h2>
+        <ul>
+          <li>Account, saved sites, upgrades and downloads: Art. 6(1)(b) GDPR, to provide the service you asked for.</li>
+          <li>Security, rate limits, abuse prevention and the site’s own first-party numbers: Art. 6(1)(f) GDPR, our legitimate interest in a safe, working service.</li>
+          <li>Waitlist email and optional notices: Art. 6(1)(a) GDPR, your consent. You can withdraw it at any time.</li>
+        </ul>
+      </section>
+      <section>
+        <h2>Retention</h2>
+        <p>Audit pages stay in memory for a few minutes only. Account rows stay until you delete your account. Waitlist entries stay until you ask us to remove them. Event rows keep aggregate counts and a one-way IP hash for rate limits, not the raw address. An owner session ends after twelve hours.</p>
       </section>
       <section>
         <h2>What Uplift does not do</h2>
         <ul>
-          <li>No advertising, no tracking pixels, no third-party analytics.</li>
-          <li>No card. An account is optional; the audit works without one.</li>
-          <li>No public email and no public IP. The numbers page returns totals only. The owner console shows an email only in the waitlist; it never shows an IP or a key.</li>
-          <li>The audit is a set of rules. The AI chat can read a page or a picture only when you attach it, and only for that answer. No file is kept.</li>
-          <li>An upgraded page can appear on the public wall. It contains the page content and scores, not your email. Do not keep a page on the wall if it contains private text.</li>
+          <li>No advertising, no tracking pixels, no third-party analytics. The only statistics are the site’s own first-party events.</li>
+          <li>No card is needed. An account is optional; the audit works without one.</li>
+          <li>No public email and no public IP. The numbers page returns totals only.</li>
+          <li>The audit is a set of rules. The AI chat reads a page or a picture only when you attach it, and only for that answer.</li>
+          <li>An upgraded page can appear on the public wall. It contains the page content and scores, not your email. Do not put a page on the wall if it contains private text.</li>
         </ul>
       </section>
       <section>
+        <h2>Third parties</h2>
+        <p>The site is served as static files by its host. Sign-in, the database and the server functions run on Supabase. A Discord link opens Discord’s own website, where Discord’s privacy policy applies. This page does not claim a database region; the project owner sets it.</p>
+      </section>
+      <section>
         <h2>Your rights</h2>
-        <p>Signed in, the account page can export your data as JSON and delete your account with one confirmation. Deleting removes your profile, saved sites, upgrades, downloads and referrals. For the waitlist, write to [hello@your-domain.de] to see or delete your email. We answer within 30 days.</p>
+        <p>You can ask for access, rectification, erasure, restriction, portability and objection. You can withdraw consent at any time. Signed in, the account page can export your data as JSON and delete your account with one confirmation. Deleting removes your profile, saved sites, upgrades, downloads and referrals. For the waitlist, write to <a href="mailto:signtouplift@gmail.com">signtouplift@gmail.com</a>. We answer within 30 days.</p>
+        <p>You may also complain to a data protection authority, for example the Saxon authority (Sächsische Datenschutzbeauftragte) or the authority where you live.</p>
       </section>
-      <section>
-        <h2>Owner settings</h2>
-        <p>The price line, free-plan site limit, daily check cap and wall headline are stored in one private settings row. The public pages read only those four values through a public function. Only the owner console writes the row.</p>
-      </section>
-      <section>
-        <h2>Hosting</h2>
-        <p>The site is served as static files. The audit and the waitlist run on Supabase in the EU (Frankfurt). [Add your host and the data processing agreement before launch.]</p>
-      </section>
-      <p><a href="./">Back to Uplift</a></p>
+      <p><a href="./">Back to Uplift</a> · <a href="impressum.html">Impressum</a></p>
     </article>
   </main>
   <footer class="site-footer">
@@ -107,7 +124,7 @@
         <a href="ai/" data-i18n="foot.ai">AI chat</a>
         <a href="impressum.html" data-i18n="foot.legal">Impressum</a><a href="datenschutz.html" data-i18n="foot.privacy">Datenschutz</a></nav>
       <div class="site-footer__legal">
-        <span>© 2026 Uplift · <span data-i18n="foot.version">Version</span> <span data-version>1.42.0</span></span>
+        <span>© 2026 Uplift · <span data-i18n="foot.version">Version</span> <span data-version>1.43.0</span></span>
         <a class="foot-status" href="/status" data-i18n="foot.statusLink">Status</a>
         <span class="site-footer__what" data-i18n="foot.what">What it checks: title, description, language, headings, alt text, form labels, contrast, tap targets, page weight.</span>
       </div>

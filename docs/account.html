@@ -9,9 +9,10 @@
 <meta name="color-scheme" content="dark light">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="/assets/img/favicon.svg">
-<link rel="stylesheet" href="assets/css/uplift.css?v=1.42.0">
-<link rel="stylesheet" href="assets/css/assistant.css?v=1.42.0">
-<link rel="stylesheet" href="assets/css/account.css?v=1.42.0">
+<link rel="stylesheet" href="assets/css/uplift.css?v=1.43.0">
+<link rel="stylesheet" href="assets/css/assistant.css?v=1.43.0">
+<link rel="stylesheet" href="assets/css/account.css?v=1.43.0">
+<link rel="stylesheet" href="assets/css/stage.css?v=1.43.0">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/img/icons/icon-192.png">
 <script>
@@ -23,7 +24,9 @@
   } catch (e) {}
   document.documentElement.classList.add("js");
 </script>
-<script type="module" src="assets/js/account.js?v=1.42.0"></script>
+<script type="module" src="assets/js/account.js?v=1.43.0"></script>
+<script type="module" src="assets/js/nav.js?v=1.43.0"></script>
+<script type="module" src="assets/js/stage.js?v=1.43.0"></script>
 </head>
 <body class="account-page">
 <a class="skip-link" href="#main" data-i18n="a11y.skip">Skip to content</a>
@@ -88,8 +91,13 @@
               <input class="field-input" id="account-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@your-shop.de" required>
             </div>
             <div class="account-field">
-              <label class="field-label" for="account-password">Password</label>
-              <input class="field-input" id="account-password" name="password" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters" required>
+              <div class="account-field__top">
+                <label class="field-label" for="account-password">Password</label>
+                <button class="account-forgot" type="button" data-forgot>Forgot your password?</button>
+              </div>
+              <div class="password-wrap">
+                <input class="field-input" id="account-password" name="password" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters" required>
+              </div>
               <p class="account-hint small muted" data-password-hint hidden>Use at least 6 characters.</p>
             </div>
             <p class="account-form__error" data-auth-error role="alert" hidden></p>
@@ -414,9 +422,11 @@
         </div>
       </nav>
       <div class="site-footer__legal">
-        <span>© 2026 Uplift · <span data-i18n="foot.version">Version</span> <span data-version>1.42.0</span></span>
+        <span>© 2026 Uplift · <span data-i18n="foot.version">Version</span> <span data-version>1.43.0</span></span>
         <a class="foot-status" href="/status" data-i18n="foot.statusLink">Status</a>
         <span>Accounts are optional. Row level security keeps each person’s rows separate.</span>
+        <span class="foot-contact"><a href="mailto:signtouplift@gmail.com">signtouplift@gmail.com</a></span>
+        <span class="foot-ref">Invite a shop · UP-1ED82</span>
       </div>
     </div>
   </footer>

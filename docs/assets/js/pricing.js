@@ -1,7 +1,7 @@
 // Uplift — the plans page. Every word is here in English and German. The
 // Premium and Max buttons open a short waitlist form; there is no pay button.
-import { WAITLIST_ENDPOINT } from "./config.js?v=1.42.0";
-import { initAura } from "./ui.js?v=1.42.0";
+import { WAITLIST_ENDPOINT } from "./config.js?v=1.43.0";
+import { initAura } from "./ui.js?v=1.43.0";
 
 const COPY = {
   en: {
@@ -12,7 +12,7 @@ const COPY = {
     "nav.wall": "Wall",
     "nav.account": "Account",
     "hero.eyebrow": "Plans and prices",
-    "hero.title": "Free to look.<br><em>19 € to keep the code.</em>",
+    "hero.title": "Free to look.<br><em>19 EUR to keep the code.</em>",
     "hero.lede": "Check your page for free. Pay only when you want the new page, the code, or more than one upgrade a month.",
     "hero.note": "Prices in euro. Billed monthly. Cancel anytime. No card is asked for on this page. Stop when you like; you keep the code you already have.",
     "plan.free.eyebrow": "Start here",
@@ -26,7 +26,7 @@ const COPY = {
     "plan.free.2": "The “Made with Uplift” badge stays on the page",
     "plan.free.3": "Share page and wall",
     "plan.free.4": "No code download",
-    "plan.premium.badge": "Most chosen",
+    "plan.premium.badge": "Best for a shop",
     "plan.premium.eyebrow": "For a working shop",
     "plan.premium.name": "Premium",
     "plan.premium.for": "For a shop that changes its page every week.",
@@ -127,7 +127,7 @@ const COPY = {
     "nav.wall": "Wand",
     "nav.account": "Konto",
     "hero.eyebrow": "Pläne und Preise",
-    "hero.title": "Kostenlos ansehen.<br><em>19 € für den Code.</em>",
+    "hero.title": "Kostenlos ansehen.<br><em>19 EUR für den Code.</em>",
     "hero.lede": "Prüfen Sie Ihre Seite kostenlos. Zahlen Sie erst, wenn Sie die neue Seite, den Code oder mehr als ein Upgrade im Monat wollen.",
     "hero.note": "Preise in Euro. Monatlich abgerechnet. Jederzeit kündbar. Auf dieser Seite wird keine Karte verlangt. Hören Sie auf, wann Sie wollen; den Code, den Sie schon haben, behalten Sie.",
     "plan.free.eyebrow": "Hier starten",
@@ -141,7 +141,7 @@ const COPY = {
     "plan.free.2": "Das „Gemacht mit Uplift“-Zeichen bleibt auf der Seite",
     "plan.free.3": "Teilen-Seite und Wand",
     "plan.free.4": "Kein Code-Download",
-    "plan.premium.badge": "Am häufigsten gewählt",
+    "plan.premium.badge": "Am besten für einen Laden",
     "plan.premium.eyebrow": "Für einen laufenden Laden",
     "plan.premium.name": "Premium",
     "plan.premium.for": "Für einen Laden, der seine Seite jede Woche ändert.",

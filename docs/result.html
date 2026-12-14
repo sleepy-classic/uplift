@@ -16,12 +16,12 @@
 <meta property="og:description" content="A real score out of 100, checked with Uplift." data-og-description>
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/img/favicon.svg">
-<link rel="stylesheet" href="assets/css/uplift.css?v=1.42.0">
-<link rel="stylesheet" href="assets/css/result.css?v=1.42.0">
-<link rel="stylesheet" href="assets/css/publish.css?v=1.42.0">
+<link rel="stylesheet" href="assets/css/uplift.css?v=1.43.0">
+<link rel="stylesheet" href="assets/css/result.css?v=1.43.0">
+<link rel="stylesheet" href="assets/css/publish.css?v=1.43.0">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/img/icons/icon-192.png">
-<link rel="stylesheet" href="assets/css/assistant.css?v=1.42.0">
+<link rel="stylesheet" href="assets/css/assistant.css?v=1.43.0">
 <script>
   try {
     var saved = localStorage.getItem("uplift:theme");
@@ -32,7 +32,8 @@
   document.documentElement.classList.add("js");
 </script>
 <script type="module" src="assets/js/result.js?v=1.40.1"></script>
-<script type="module" src="assets/js/signin.js?v=1.42.0"></script>
+<script type="module" src="assets/js/signin.js?v=1.43.0"></script>
+<script type="module" src="assets/js/nav.js?v=1.43.0"></script>
 </head>
 <body>
 <a class="skip-link" href="#main" data-i18n="a11y.skip">Skip to content</a>
@@ -88,7 +89,7 @@
               <span class="score-scale" data-i18n="result.outOf">out of 100</span>
             </div>
           </div>
-          <h1 class="score-summary" data-summary></h1>
+          <h1 class="score-summary" data-summary>Audit result</h1>
           <p class="score-meta" data-meta></p>
           <p class="save-line" data-save-line hidden><span data-save-text></span> <a href="/mine" data-save-link data-i18n="result.savedLink">See your checks</a></p>
           <p class="small muted"><span data-i18n="result.checked">Checked</span> <span data-checked></span>. <span data-i18n="result.rulesOnly">Rules only, no model.</span></p>
@@ -462,7 +463,7 @@
         <a href="datenschutz.html" data-i18n="foot.privacy">Datenschutz</a>
       </nav>
       <div class="site-footer__legal">
-        <span>© 2026 Uplift · <span data-i18n="foot.version">Version</span> <span data-version>1.42.0</span></span>
+        <span>© 2026 Uplift · <span data-i18n="foot.version">Version</span> <span data-version>1.43.0</span></span>
         <a class="foot-status" href="/status" data-i18n="foot.statusLink">Status</a>
         <span class="site-footer__what" data-i18n="foot.what">What it checks: title, description, language, headings, alt text, form labels, contrast, tap targets, page weight.</span>
       </div>

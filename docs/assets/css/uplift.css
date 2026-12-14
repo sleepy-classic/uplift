@@ -1,21 +1,46 @@
-
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("/assets/fonts/bricolage-latin.woff2") format("woff2");
+  font-weight: 400 800;
+  font-stretch: 75% 100%;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Silkscreen";
+  src: url("/assets/fonts/silkscreen-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Silkscreen";
+  src: url("/assets/fonts/silkscreen-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
 
 :root {
 color-scheme: dark;
 
---bg: #08090b;
---bg-soft: #0d0f12;
---text: #f2f0ea;
---text-2: #b6bcc2;
---text-3: #8d959d;
+--bg: #07080a;
+--bg-soft: #0d0e11;
+--text: #f5f2ea;
+--text-2: #c3c8ce;
+--text-3: #98a0a8;
 --line: rgba(255, 255, 255, 0.1);
---line-strong: rgba(255, 255, 255, 0.18);
+--line-strong: rgba(255, 255, 255, 0.2);
 --glass: rgba(255, 255, 255, 0.055);
---glass-hi: rgba(255, 255, 255, 0.1);
---accent: #e6d6b8;
---accent-ink: #1a1712;
---btn-primary: #e6d6b8;
---btn-primary-ink: #1a1712;
+--glass-hi: rgba(255, 255, 255, 0.11);
+--accent: #f2c879;
+--accent-ink: #14110b;
+--btn-primary: #f2c879;
+--btn-primary-ink: #14110b;
+--cyan: #6fe6ff;
+--coral: #ff7a5c;
+--mint: #9dffc4;
 --high: #e78e78;
 --medium: #dcb26e;
 --low: #8fb9a8;
@@ -24,7 +49,9 @@ color-scheme: dark;
 --card-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
 
 --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "Helvetica Neue", Arial, sans-serif;
---font-display: ui-serif, "New York", "Iowan Old Style", Georgia, "Times New Roman", serif;
+--font-display: "Bricolage Grotesque", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+--font-pixel: "Silkscreen", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+--font-serif: ui-serif, "New York", "Iowan Old Style", Georgia, "Times New Roman", serif;
 --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
 --t-display: clamp(2.7rem, 12.2vw, 5.2rem);
@@ -73,10 +100,13 @@ color-scheme: light;
 --line-strong: rgba(17, 19, 21, 0.2);
 --glass: rgba(255, 255, 255, 0.62);
 --glass-hi: rgba(255, 255, 255, 0.82);
---accent: #82622a;
+--accent: #7a5619;
 --accent-ink: #fdfaf4;
---btn-primary: #16181a;
+--btn-primary: #15171a;
 --btn-primary-ink: #f6f4ef;
+--cyan: #0b6b80;
+--coral: #a83c28;
+--mint: #1f6b44;
 --high: #a83c28;
 --medium: #8a5e14;
 --low: #2f6b57;
@@ -97,10 +127,13 @@ color-scheme: light;
 --line-strong: rgba(17, 19, 21, 0.2);
 --glass: rgba(255, 255, 255, 0.62);
 --glass-hi: rgba(255, 255, 255, 0.82);
---accent: #82622a;
+--accent: #7a5619;
 --accent-ink: #fdfaf4;
---btn-primary: #16181a;
+--btn-primary: #15171a;
 --btn-primary-ink: #f6f4ef;
+--cyan: #0b6b80;
+--coral: #a83c28;
+--mint: #1f6b44;
 --high: #a83c28;
 --medium: #8a5e14;
 --low: #2f6b57;
@@ -176,6 +209,8 @@ transform: translateY(-160%);
 transition: transform var(--dur-2) var(--ease-out);
 }
 .skip-link:focus { transform: translateY(0); }
+
+[hidden] { display: none !important; }
 
 .page { position: relative; z-index: 1; }
 
@@ -1098,7 +1133,7 @@ filter 360ms var(--ease-out);
 @keyframes vt-out { to { opacity: 0; transform: translateY(-4px); } }
 @keyframes vt-in { from { opacity: 0; transform: translateY(12px); } }
 .js .page { animation: page-in 220ms var(--ease-out) both; }
-@keyframes page-in { from { opacity: 0; transform: translateY(12px); } }
+@keyframes page-in { from { opacity: 0; } }
 
 @media (max-width: 719px) {
 :root { --t-display: clamp(2.45rem, 10.8vw, 5.2rem); }
@@ -1315,7 +1350,7 @@ will-change: transform;
 .hero .wrap { position: relative; z-index: 2; }
 
 .section--tall { padding-block: clamp(64px, 11vw, 120px); }
-.section { scroll-margin-top: 56px; }
+.section { scroll-margin-top: 80px; }
 .section__head { display: grid; gap: var(--s-3); margin-bottom: var(--s-7); }
 .section__head .h2 { max-width: 22ch; }
 .section__glow {
@@ -2200,3 +2235,141 @@ html.is-paused .hero__sweep{animation-play-state:paused}
 @media (max-width: 719px){
 .craft__stage{height:96px}
 }
+
+/* ---- v1.43 base repairs: legibility, one header row, visible focus ---- */
+
+/* The star field is light behind the content, never over the words. */
+.aura__stars { z-index: 0; }
+.page { z-index: 1; }
+.grain { z-index: 0; }
+
+/* A phone header stays one row. Extra links scroll instead of wrapping
+   over the page content. */
+@media (max-width: 620px) {
+  .site-header__inner { flex-wrap: nowrap; gap: 10px; }
+  .header-actions {
+    flex: 1 1 auto;
+    min-width: 0;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .header-actions::-webkit-scrollbar { display: none; }
+  .header-actions > * { flex: 0 0 auto; }
+  .lang-row { flex: 0 0 auto; }
+  .wordmark { flex: 0 0 auto; }
+}
+
+/* The hero is as tall as its content on a phone. Nothing is cut. */
+@media (max-width: 899px) {
+  .hero--photo { max-height: none; }
+}
+
+/* A focus ring you can see on a photo, a card and cream alike. */
+.field-input:focus,
+.field-input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+:focus-visible { outline-color: var(--accent); outline-width: 2px; outline-offset: 3px; }
+
+/* Headings carry weight, not a system serif. */
+.wordmark { font-weight: 700; letter-spacing: -0.035em; }
+.h2, .h3, .hero h1, .pricing-title, .account-title { font-family: var(--font-display); }
+.h2 { font-weight: 750; letter-spacing: -0.03em; }
+
+/* Small links still offer a real tap target. */
+.open-site, .text-link, .live-numbers__more { min-height: 44px; display: inline-flex; align-items: center; }
+/* ------------------------------------------------------------------- nav */
+
+.nav-toggle { display: none; }
+.site-nav { display: none; }
+
+@media (max-width: 900px) {
+  .site-header { padding-block: 12px; padding-top: max(12px, env(safe-area-inset-top)); }
+  .site-header .header-actions { display: none; }
+  .nav-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: var(--r-pill);
+    background: rgba(9, 10, 13, 0.5);
+    color: var(--text);
+    font-family: var(--font-pixel);
+    font-size: 0.625rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    cursor: pointer;
+  }
+  .nav-toggle__bars { display: grid; gap: 3px; }
+  .nav-toggle__bars i { display: block; width: 16px; height: 1.5px; background: currentColor; }
+
+  .site-nav {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: 12px;
+    padding: max(14px, env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
+    background: rgba(6, 7, 9, 0.96);
+    -webkit-backdrop-filter: blur(30px) saturate(160%);
+    backdrop-filter: blur(30px) saturate(160%);
+    transform: translate3d(0, -102%, 0);
+    transition: transform 460ms var(--ease-out);
+    overflow: auto;
+  }
+  body.nav-open .site-nav { transform: none; }
+  body.nav-open { overflow: hidden; }
+  body.nav-open .nav-toggle { visibility: hidden; }
+
+  .site-nav__top { display: flex; align-items: center; justify-content: space-between; }
+  .site-nav__top .wordmark { font-size: 1.3rem; }
+  .site-nav__close {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    background: var(--glass);
+    color: var(--text);
+    cursor: pointer;
+  }
+  .site-nav__close svg { width: 18px; height: 18px; }
+  .site-nav__links { display: grid; align-content: start; }
+  .site-nav__links a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 62px;
+    padding: 0 2px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    font-family: var(--font-display);
+    font-size: 1.55rem;
+    font-weight: 750;
+    letter-spacing: -0.03em;
+    text-decoration: none;
+    color: var(--text);
+  }
+  .site-nav__links a:first-child { border-top: 1px solid rgba(255, 255, 255, 0.12); }
+  .site-nav__links a span[aria-hidden] { color: var(--accent); font-family: var(--font-pixel); font-size: 0.75rem; }
+  .site-nav__links a:active { color: var(--accent); }
+  .site-nav__note { align-self: end; color: #aab1b8; font-size: 0.75rem; line-height: 1.5; }
+  .site-nav__note a { color: var(--accent); }
+}
+
+
+/* Small controls reach 44 px, and labels stop at 12 px. */
+.lang-switch button { min-width: 44px; }
+.signin-close { width: 44px; height: 44px; }
+.live-numbers__label, .foot-nav__title, .lang-note, .plan-badge, .wall-shot__label { font-size: 0.75rem; }

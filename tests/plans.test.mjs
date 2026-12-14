@@ -1,4 +1,4 @@
-// Uplift 1.42.0 — plans, monthly limits, the pricing page and the badge.
+// Uplift 1.43.0 — plans, monthly limits, the pricing page and the badge.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -101,7 +101,7 @@ test("the pricing page has three plans, the code line, the table and the FAQ", a
   assert.match(html, /24\.99/);
   assert.match(html, /49\.99/);
   assert.match(html, /19 €/);
-  assert.match(html, /Most chosen/);
+  assert.match(html, /Best for a shop/);
   assert.match(html, /data-plan-card="free"/);
   assert.match(html, /data-plan-card="premium"/);
   assert.match(html, /data-plan-card="max"/);

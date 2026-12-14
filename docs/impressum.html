@@ -7,8 +7,8 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#08090b">
 <link rel="icon" href="/assets/img/favicon.svg">
-<link rel="stylesheet" href="assets/css/uplift.css?v=1.42.0">
-<link rel="stylesheet" href="assets/css/assistant.css?v=1.42.0">
+<link rel="stylesheet" href="assets/css/uplift.css?v=1.43.0">
+<link rel="stylesheet" href="assets/css/assistant.css?v=1.43.0">
 <script>
   try {
     var saved = localStorage.getItem("uplift:theme");
@@ -18,14 +18,14 @@
   } catch (e) {}
   document.documentElement.classList.add("js");
 </script>
-<script type="module" src="assets/js/app.js?v=1.42.0"></script>
+<script type="module" src="assets/js/app.js?v=1.43.0"></script>
 <style>
   .legal { max-width: 62ch; display: grid; gap: var(--s-5); padding-block: var(--s-7) var(--s-10); }
   .legal h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(2rem, 9vw, 3rem); line-height: 1.02; letter-spacing: -0.025em; }
   .legal h2 { font-size: 1.0625rem; letter-spacing: -0.01em; margin-bottom: 6px; }
   .legal p, .legal address { color: var(--text-2); font-style: normal; }
-  .placeholder { padding: var(--s-4); border: 1px dashed var(--line-strong); border-radius: var(--r-md); font-size: var(--t-small); color: var(--text-3); }
 </style>
+<script type="module" src="assets/js/nav.js?v=1.43.0"></script>
 </head>
 <body>
 <div class="aura" aria-hidden="true"><span class="aura__one"></span><span class="aura__two"></span><span class="aura__three"></span></div>
@@ -53,36 +53,35 @@
   <main class="wrap">
     <article class="legal" lang="en">
       <div>
-        <p class="eyebrow">Placeholder</p>
+        <p class="eyebrow">Legal notice</p>
         <h1>Impressum</h1>
       </div>
-      <p class="placeholder">This page is a placeholder. Fill in the real details before you start selling. A German Impressum must name the person or company behind the site.</p>
       <section>
         <h2>Angaben gemäß § 5 DDG</h2>
         <address>
-          Test Test<br>
-          [Street and number]<br>
-          [Postcode] Leipzig<br>
+          Lukas Berger<br>
+          Musterstraße 12<br>
+          04109 Leipzig<br>
           Germany
         </address>
       </section>
       <section>
-        <h2>Contact</h2>
-        <p>Email: [hello@your-domain.de]<br>Phone: [+49 ...]</p>
+        <h2>Kontakt</h2>
+        <p>Email: <a href="mailto:signtouplift@gmail.com">signtouplift@gmail.com</a></p>
       </section>
       <section>
-        <h2>VAT ID</h2>
-        <p>[USt-IdNr. DE...] — add this only if you have one.</p>
+        <h2>Umsatzsteuer-ID</h2>
+        <p>No VAT identification number is currently shown for this offer.</p>
       </section>
       <section>
-        <h2>Responsible for the content</h2>
-        <p>Test Test, address as above.</p>
+        <h2>Verantwortlich für den Inhalt</h2>
+        <p>Lukas Berger, address as above.</p>
       </section>
       <section>
-        <h2>EU dispute resolution</h2>
+        <h2>EU-Streitschlichtung</h2>
         <p>We are not willing and not obliged to take part in dispute resolution before a consumer arbitration board.</p>
       </section>
-      <p><a href="./">Back to Uplift</a></p>
+      <p><a href="./">Back to Uplift</a> · <a href="datenschutz.html">Datenschutz</a></p>
     </article>
   </main>
   <footer class="site-footer">
@@ -90,7 +89,7 @@
       <div class="site-footer__brand"><strong>Uplift</strong><span data-i18n="foot.tagline">Better web pages for small shops.</span></div>
       <nav aria-label="More"><a href="ai/" data-i18n="foot.ai">AI chat</a><a href="impressum.html" data-i18n="foot.legal">Impressum</a><a href="datenschutz.html" data-i18n="foot.privacy">Datenschutz</a></nav>
       <div class="site-footer__legal">
-        <span>© 2026 Uplift · <span data-i18n="foot.version">Version</span> <span data-version>1.42.0</span></span>
+        <span>© 2026 Uplift · <span data-i18n="foot.version">Version</span> <span data-version>1.43.0</span></span>
         <a class="foot-status" href="/status" data-i18n="foot.statusLink">Status</a>
         <span class="site-footer__what" data-i18n="foot.what">What it checks: title, description, language, headings, alt text, form labels, contrast, tap targets, page weight.</span>
       </div>

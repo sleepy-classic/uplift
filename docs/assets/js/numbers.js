@@ -1,9 +1,9 @@
 // Uplift — the public numbers. One cached answer from the worker feeds the
 // home strip and the plain /numbers page. No key, no owner data, no guesses.
-import { VERSION } from "./config.js?v=1.42.0";
-import { dateLocale, getLang, initLanguage, numberLocale, t } from "./i18n.js?v=1.42.0";
-import { initAura, initTheme, registerServiceWorker } from "./ui.js?v=1.42.0";
-import { initPageView } from "./stats.js?v=1.42.0";
+import { VERSION } from "./config.js?v=1.43.0";
+import { dateLocale, getLang, initLanguage, numberLocale, t } from "./i18n.js?v=1.43.0";
+import { initAura, initTheme, registerServiceWorker } from "./ui.js?v=1.43.0";
+import { initPageView } from "./stats.js?v=1.43.0";
 
 const API = "/numbers/api";
 
@@ -163,7 +163,7 @@ function initNumbersPage() {
 
   void readNumbers().then((data) => {
     const numbers = visibleNumbers(data);
-    if (!numbers) {
+    if (!numbers || (!numbers.checks && !numbers.upgrades && !numbers.published)) {
       showEmpty();
       return;
     }
@@ -238,14 +238,12 @@ function initNumbersPage() {
     }
 
     if (newest && newestBody) {
-      newest.hidden = false;
       const site = data.newest;
       if (!site?.host) {
-        newestBody.replaceChildren(Object.assign(document.createElement("p"), {
-          className: "numbers-muted",
-          textContent: t("numbers.noNewest"),
-        }));
+        // A count with no listed site is not a contradiction to show.
+        newest.hidden = true;
       } else {
+        newest.hidden = false;
         const host = document.createElement(site.slug ? "a" : "span");
         host.className = "numbers-site__host";
         host.textContent = site.host;
