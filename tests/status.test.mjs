@@ -26,6 +26,9 @@ function response(body, status = 200, type = "application/json") {
   };
 }
 
+// The dictionary is split per language now. These checks want all five.
+{ const i18nAll = await import("../docs/assets/js/i18n.js"); if (i18nAll.loadAllLanguages) await i18nAll.loadAllLanguages(); if (i18nAll.loadAllHomeCopy) await i18nAll.loadAllHomeCopy(); }
+
 test("the four words are exact and short", () => {
   assert.deepEqual(STATUS_WORDS, ["working", "slow", "down", "unknown"]);
   assert.equal(SLOW_MS, 3000);

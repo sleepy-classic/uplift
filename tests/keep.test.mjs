@@ -91,6 +91,9 @@ async function call(backend, action, body, method = "POST", query = "") {
   return { status: response.status, payload: await response.json().catch(() => null), response };
 }
 
+// The dictionary is split per language now. These checks want all five.
+{ const i18nAll = await import("../docs/assets/js/i18n.js"); if (i18nAll.loadAllLanguages) await i18nAll.loadAllLanguages(); if (i18nAll.loadAllHomeCopy) await i18nAll.loadAllHomeCopy(); }
+
 test("the three wordings are exact", () => {
   assert.equal(KEEP_TAKEN_MESSAGE, "That name is taken. Try another.");
   assert.equal(EDIT_KEY_MESSAGE, "This key does not open a page.");

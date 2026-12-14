@@ -26,6 +26,9 @@ function be32(bytes, at) {
   return ((bytes[at] << 24) | (bytes[at + 1] << 16) | (bytes[at + 2] << 8) | bytes[at + 3]) >>> 0;
 }
 
+// The dictionary is split per language now. These checks want all five.
+{ const i18nAll = await import("../docs/assets/js/i18n.js"); if (i18nAll.loadAllLanguages) await i18nAll.loadAllLanguages(); if (i18nAll.loadAllHomeCopy) await i18nAll.loadAllHomeCopy(); }
+
 test("the English post names the host, the real score, one honest line and the link", () => {
   assert.equal(
     sharePost({ host: "baeckerei-sommer.de", score: 91, link }),

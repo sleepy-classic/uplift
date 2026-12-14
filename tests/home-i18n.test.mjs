@@ -64,6 +64,9 @@ function homeKeys() {
   return [...keys].sort();
 }
 
+// The dictionary is split per language now. These checks want all five.
+{ const i18nAll = await import(join(root, "docs/assets/js/i18n.js")); if (i18nAll.loadAllLanguages) await i18nAll.loadAllLanguages(); if (i18nAll.loadAllHomeCopy) await i18nAll.loadAllHomeCopy(); }
+
 test("every visible home string exists in all five languages", () => {
   const missing = [];
   for (const lang of i18n.HOME_LANGS) {

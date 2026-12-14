@@ -1,4 +1,4 @@
-// Uplift 1.48.0 — the /bot page. The command list is the bot's own definition
+// Uplift 1.48.1 — the /bot page. The command list is the bot's own definition
 // set, the search is local, and a missing table says so instead of showing 0.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -19,6 +19,9 @@ import { hasKeyIn } from "../docs/assets/js/i18n.js";
 
 const root = process.cwd();
 const read = (file) => readFile(path.join(root, file), "utf8");
+
+// The dictionary is split per language now. These checks want all five.
+{ const i18nAll = await import("../docs/assets/js/i18n.js"); if (i18nAll.loadAllLanguages) await i18nAll.loadAllLanguages(); if (i18nAll.loadAllHomeCopy) await i18nAll.loadAllHomeCopy(); }
 
 test("the bot definition set has all 87 commands in four groups", () => {
   assert.equal(countCommands(BOT_GROUPS), 87);

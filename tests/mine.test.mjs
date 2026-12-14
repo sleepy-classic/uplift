@@ -34,6 +34,9 @@ function blockedStorage() {
   return { getItem: fail, setItem: fail, removeItem: fail };
 }
 
+// The dictionary is split per language now. These checks want all five.
+{ const i18nAll = await import("../docs/assets/js/i18n.js"); if (i18nAll.loadAllLanguages) await i18nAll.loadAllLanguages(); if (i18nAll.loadAllHomeCopy) await i18nAll.loadAllHomeCopy(); }
+
 test("a saved check keeps the host, score, style, date and address", () => {
   const storage = memoryStorage();
   const saved = saveCheck({

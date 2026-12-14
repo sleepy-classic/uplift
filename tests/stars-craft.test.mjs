@@ -138,7 +138,8 @@ test("build and result run the animation with their own words", async () => {
 });
 
 test("the step words exist in English and German", async () => {
-  const files = ["docs/assets/js/i18n.js", "docs/assets/js/i18n-ui.js", "docs/assets/js/i18n-more-c.js"];
+  // One pack per language now. Two packs hold the English and German words.
+  const files = ["docs/assets/js/i18n.js", "docs/assets/js/i18n-de.js"];
   let text = "";
   for (const file of files) text += await read(file);
   for (const key of ["build.brief", "build.style", "build.resultEyebrow", "upgrade.before", "upgrade.building", "upgrade.after"]) {

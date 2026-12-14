@@ -1,4 +1,4 @@
-// Uplift 1.48.0 — the wall. Real rows, server counts, one reaction per person,
+// Uplift 1.48.1 — the wall. Real rows, server counts, one reaction per person,
 // link-kept filters and three honest sorts.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -298,8 +298,8 @@ test("the empty states are plain and exact", async () => {
   assert.match(html, /No pages on the wall yet\./);
   assert.match(html, /No pages in this group yet\./);
   const i18n = await read("docs/assets/js/i18n.js");
-  assert.match(i18n, /"wall.noLikes": "No likes yet\."/);
-  assert.match(i18n, /"wall.emptyTitle": "No pages on the wall yet\."/);
+  assert.match(i18n, /"wall.noLikes":"No likes yet\."/);
+  assert.match(i18n, /"wall.emptyTitle":"No pages on the wall yet\."/);
 });
 
 test("the service worker leaves the wall api to the network", async () => {

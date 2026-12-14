@@ -31,6 +31,9 @@ const WALL = [
   { host: "elektro-meyer.de", title: "Elektro Meyer", scoreBefore: 64, scoreAfter: 88, when: "2026-12-10T08:00:00Z" },
 ];
 
+// The dictionary is split per language now. These checks want all five.
+{ const i18nAll = await import("../docs/assets/js/i18n.js"); if (i18nAll.loadAllLanguages) await i18nAll.loadAllLanguages(); if (i18nAll.loadAllHomeCopy) await i18nAll.loadAllHomeCopy(); }
+
 test("the five slugs are exact", () => {
   assert.deepEqual(CATEGORY_SLUGS, ["gastronomie", "handwerk", "friseur", "praxis", "shop"]);
   assert.equal(CATEGORIES.length, 5);

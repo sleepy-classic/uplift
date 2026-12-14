@@ -97,7 +97,7 @@ test("the background is built on every page that loads our styles", async () => 
     const relative = path.relative(root, file).replaceAll("\\", "/");
     if (SAMPLES.test(relative)) continue;
     const html = await readFile(file, "utf8");
-    if (!/assets\/css\/uplift\.css/.test(html)) continue;
+    if (!/assets\/css\/uplift(\.min)?\.css/.test(html)) continue;
     checked += 1;
     const entry = /src="[^"]*assets\/js\/([a-z-]+)\.js\?v=/.exec(html)?.[1];
     if (!entry) {

@@ -1,4 +1,4 @@
-// Uplift 1.48.0 — the public numbers. Real counts, a two-minute worker cache,
+// Uplift 1.48.1 — the public numbers. Real counts, a two-minute worker cache,
 // a quiet hidden state and five language labels.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -11,6 +11,9 @@ import { HOME_LANGS, hasKeyIn } from "../docs/assets/js/i18n.js";
 const root = process.cwd();
 const html = readFileSync(join(root, "docs/numbers.html"), "utf8");
 const home = readFileSync(join(root, "docs/index.html"), "utf8");
+
+// The dictionary is split per language now. These checks want all five.
+{ const i18nAll = await import("../docs/assets/js/i18n.js"); if (i18nAll.loadAllLanguages) await i18nAll.loadAllLanguages(); if (i18nAll.loadAllHomeCopy) await i18nAll.loadAllHomeCopy(); }
 
 test("the count-up ends exactly on the real number", () => {
   assert.equal(countAt(0, 0), 0);

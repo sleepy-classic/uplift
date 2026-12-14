@@ -28,9 +28,10 @@ test("a language in the address wins and is remembered", () => {
   assert.equal(langFromLocation(), "fr");
 });
 
-test("a pick updates the address, the store and html lang", () => {
+test("a pick updates the address, the store and html lang", async () => {
   window.location.search = "?u=shop.de";
-  const next = setLang("es");
+  // A new language arrives on demand, so the pick is a promise.
+  const next = await setLang("es");
   assert.equal(next, "es");
   assert.match(replaced, /lang=es/);
   assert.equal(localStorage.getItem("uplift:lang"), "es");

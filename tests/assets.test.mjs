@@ -116,6 +116,10 @@ test("every interface key exists in English and German", async () => {
   const { AI_EXTRA } = await import(path.join(docs, "assets/js/i18n-ai.js"));
   addStrings(BUILD_EXTRA);
   addStrings(AI_EXTRA);
+  // Each language pack arrives on demand, and the home copy is its own file.
+  const i18nAll = await import(path.join(docs, "assets/js/i18n.js"));
+  if (i18nAll.loadAllLanguages) await i18nAll.loadAllLanguages();
+  if (i18nAll.loadAllHomeCopy) await i18nAll.loadAllHomeCopy();
   const keys = new Set();
   for (const file of htmlFiles) {
     const html = await readFile(file, "utf8");
@@ -156,7 +160,7 @@ test("the shipped page assets stay inside the weight budget", async () => {
     "assets/js/craft.js",
     "assets/js/slider.js",
     "assets/js/i18n.js",
-    "assets/js/i18n-home.js",
+    "assets/js/i18n.js",
     "assets/js/design.js",
     "assets/js/app.js",
     "assets/js/result.js",
@@ -203,7 +207,7 @@ test("the shipped CSS and JavaScript stay under 140 KB gzipped", async () => {
     "assets/js/craft.js",
     "assets/js/slider.js",
     "assets/js/i18n.js",
-    "assets/js/i18n-home.js",
+    "assets/js/i18n.js",
     "assets/js/design.js",
     "assets/js/app.js",
     "assets/js/result.js",

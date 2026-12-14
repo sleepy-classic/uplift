@@ -1,4 +1,4 @@
-// Uplift — the page budget. These are the gzip sizes from 1.48.0, the night the
+// Uplift — the page budget. These are the gzip sizes from 1.48.1, the night the
 // site got faster. A change that makes a page heavier fails here, not on a
 // phone in the field.
 import test from "node:test";
@@ -14,10 +14,10 @@ const gz = (buf) => gzipSync(buf, { level: 9 }).length;
 // gzip bytes, measured with this file: JavaScript, CSS, HTML and the images in
 // the page. The number is a ceiling for the whole page.
 const BUDGET = {
-  "index.html": { js: 119436, total: 201314 },
-  "pricing.html": { js: 95232, total: 129669 },
-  "account.html": { js: 112177, total: 153648 },
-  "result.html": { js: 146433, total: 184716 },
+  "index.html": { js: 63933, total: 140330 },
+  "pricing.html": { js: 36229, total: 65538 },
+  "account.html": { js: 53175, total: 88982 },
+  "result.html": { js: 87431, total: 120711 },
 };
 
 async function moduleFiles(files, seen = new Set()) {
@@ -57,7 +57,7 @@ async function weigh(page) {
       /* A missing picture is another test's problem. */
     }
   }
-  return { js, total: js + sheet + gz(html) + images, modules: modules.length };
+  return { js, total: js + sheet + gz(html) + images, modules: modules.length, files: modules };
 }
 
 for (const [page, limit] of Object.entries(BUDGET)) {
@@ -85,4 +85,34 @@ test("no page loads a language pack it never shows", async () => {
   assert.match(build, /addStrings\(BUILD_EXTRA\)/);
   const ai = await readFile(path.join(docs, "assets/js/ai.js"), "utf8");
   assert.match(ai, /addStrings\(AI_EXTRA\)/);
+});
+
+test("every stylesheet has a smaller minified twin", async () => {
+  // The pages load the .min.css file. The readable source stays for the next
+  // change, and `npm run minify:css` builds the twin again.
+  const { readdir } = await import("node:fs/promises");
+  const dir = path.join(docs, "assets/css");
+  const files = (await readdir(dir)).filter((file) => file.endsWith(".css") && !file.endsWith(".min.css"));
+  assert.ok(files.length > 10, "expected the stylesheets");
+  for (const file of files) {
+    const source = await readFile(path.join(dir, file));
+    const twin = await readFile(path.join(dir, file.replace(/\.css$/, ".min.css"))).catch(() => null);
+    assert.ok(twin, `${file} needs ${file.replace(/\.css$/, ".min.css")}`);
+    assert.ok(twin.length < source.length, `${file}.min.css must be smaller than ${file}`);
+  }
+});
+
+test("a page ships one language pack, not five", async () => {
+  // The fallback pack is in the graph. The visit's own pack arrives from the
+  // browser's cache or the network, and the home copy only on the home page.
+  for (const page of Object.keys(BUDGET)) {
+    const size = await weigh(page);
+    const packs = size.files.filter((file) => /i18n-(de|es|fr|tr)(-home)?\.js$/.test(file));
+    assert.deepEqual(packs, [], `${page} carries no second language`);
+    if (page === "index.html") assert.ok(size.files.some((file) => file.endsWith("i18n-en-home.js")), "the home copy comes with the page script");
+  }
+  const index = await readFile(path.join(docs, "index.html"), "utf8");
+  assert.match(index, /data-home-copy/, "the home page asks for its copy");
+  const other = await readFile(path.join(docs, "pricing.html"), "utf8");
+  assert.doesNotMatch(other, /data-home-copy/, "no other page asks for it");
 });

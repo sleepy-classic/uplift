@@ -1,4 +1,4 @@
-// Uplift 1.48.0 — the upgrade shows real steps and keeps finished work.
+// Uplift 1.48.1 — the upgrade shows real steps and keeps finished work.
 // The browser writes the page, then saves it. A failed step can start again
 // from where it stopped, and the bar and the line always tell the truth about
 // the step and the time.
@@ -160,6 +160,8 @@ test("the page shows the bar, the step line and a resume button", async () => {
   assert.match(css, /transition: width/);
 });
 
+const PACKS = ["i18n.js", "i18n-de.js", "i18n-es.js", "i18n-fr.js", "i18n-tr.js"];
+
 test("a failed write offers the old one call path as well", async () => {
   const html = await readFile(path.join(root, "docs/result.html"), "utf8");
   assert.match(html, /data-upgrade-old hidden data-i18n="upgrade.retry.old"/);
@@ -169,14 +171,13 @@ test("a failed write offers the old one call path as well", async () => {
   assert.match(js, /startUpgrade\(upgrade\.answers, \{ old: true \}\)/);
   assert.match(js, /if \(!old\) \{/);
 
-  const i18n = ["docs/assets/js/i18n.js", "docs/assets/js/i18n-more-c.js"];
-  const text = (await Promise.all(i18n.map((file) => readFile(path.join(root, file), "utf8")))).join("\n");
+  // One pack per language: the words no longer sit in one shared file.
+  const text = (await Promise.all(PACKS.map((pack) => readFile(path.join(root, "docs/assets/js", pack), "utf8")))).join("\n");
   assert.equal((text.match(/"upgrade\.retry\.old"/g) || []).length, 5, "five languages");
 });
 
 test("the step words exist in all five languages", async () => {
-  const files = ["docs/assets/js/i18n.js", "docs/assets/js/i18n-more-c.js"];
-  const text = (await Promise.all(files.map((file) => readFile(path.join(root, file), "utf8")))).join("\n");
+  const text = (await Promise.all(PACKS.map((pack) => readFile(path.join(root, "docs/assets/js", pack), "utf8")))).join("\n");
   const keys = [
     "upgrade.retry",
     "upgrade.step.write",
