@@ -1217,9 +1217,13 @@ filter 360ms var(--ease-out);
 .btn[data-magnetic] { translate: var(--mx, 0px) var(--my, 0px); }
 .btn[data-magnetic]:active { scale: 0.97; }
 
+/* A page change fades instead of flashing white. Off when the visitor asked
+   for less motion. */
+@media (prefers-reduced-motion: no-preference) {
 @view-transition { navigation: auto; }
 ::view-transition-old(root) { animation: vt-out 140ms var(--ease-out) both; }
 ::view-transition-new(root) { animation: vt-in 220ms var(--ease-out) both; }
+}
 @keyframes vt-out { to { opacity: 0; transform: translateY(-4px); } }
 @keyframes vt-in { from { opacity: 0; transform: translateY(12px); } }
 .js .page { animation: page-in 220ms var(--ease-out) both; }

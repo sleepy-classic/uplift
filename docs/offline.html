@@ -32,6 +32,14 @@ li{margin-bottom:8px}
 footer{margin-top:32px;color:var(--soft);font-size:.8rem}
 @media (max-width:520px){body{padding:16px}main{padding-top:20px}.button{flex:1 1 100%}}
 </style>
+<script type="speculationrules">
+  {
+    "prefetch": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }],
+    "prerender": [
+      { "where": { "href_matches": ["/", "/index.html", "/pricing", "/pricing.html", "/build", "/build.html"] }, "eagerness": "moderate" }
+    ]
+  }
+</script>
 </head>
 <body>
 <main>

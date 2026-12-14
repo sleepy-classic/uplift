@@ -64,6 +64,14 @@
     letter-spacing: 0.08em;
   }
 </style>
+<script type="speculationrules">
+  {
+    "prefetch": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }],
+    "prerender": [
+      { "where": { "href_matches": ["/", "/index.html", "/pricing", "/pricing.html", "/build", "/build.html"] }, "eagerness": "moderate" }
+    ]
+  }
+</script>
 </head>
 <body>
   <div class="bar">

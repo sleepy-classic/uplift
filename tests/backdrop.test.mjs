@@ -21,6 +21,8 @@ async function walk(dir) {
 }
 
 const SAMPLES = /^docs[\\/](demo|demos|example|preview|showcase)[\\/]/;
+// Each page loads one bundle. The manifest says which modules went in.
+const manifest = JSON.parse(await readFile(path.join(docs, "assets/js/pages/manifest.json"), "utf8"));
 
 test("the aura moves in 6 to 12 second cycles", async () => {
   const css = await read("docs/assets/css/uplift.css");
@@ -99,13 +101,16 @@ test("the background is built on every page that loads our styles", async () => 
     const html = await readFile(file, "utf8");
     if (!/assets\/css\/uplift(\.min)?\.css/.test(html)) continue;
     checked += 1;
-    const entry = /src="[^"]*assets\/js\/([a-z-]+)\.js\?v=/.exec(html)?.[1];
+    const key = path.relative(docs, file).replaceAll("\\", "/").replace(/\.html$/, "");
+    const entry = manifest[key]?.bundle || /src="[^"]*assets\/js\/([a-z-]+)\.js\?v=/.exec(html)?.[1];
     if (!entry) {
       problems.push(`${relative}: no page script`);
       continue;
     }
     const seen = new Set();
-    const queue = [path.join(docs, "assets/js", `${entry}.js`)];
+    const queue = manifest[key]
+      ? (manifest[key].sources || []).map((name) => path.join(docs, name.replace(/^(\.\.\/)+/, "assets/js/")))
+      : [path.join(docs, "assets/js", `${entry}.js`)];
     let reaches = false;
     while (queue.length && seen.size < 40) {
       const current = queue.shift();
@@ -125,7 +130,7 @@ test("the background is built on every page that loads our styles", async () => 
         queue.push(path.join(docs, "assets/js", `${match[1]}.js`));
       }
     }
-    if (!reaches) problems.push(`${relative}: ${entry}.js never calls initAura()`);
+    if (!reaches) problems.push(`${relative}: ${entry} never calls initAura()`);
   }
   assert.ok(checked >= 25, `expected the site pages, found ${checked}`);
   assert.deepEqual(problems, []);

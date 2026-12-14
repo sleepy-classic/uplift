@@ -1,4 +1,4 @@
-// Uplift — the page budget. These are the gzip sizes from 1.48.1, the night the
+// Uplift — the page budget. These are the gzip sizes from 1.48.2, the night the
 // site got faster. A change that makes a page heavier fails here, not on a
 // phone in the field.
 import test from "node:test";
@@ -14,10 +14,10 @@ const gz = (buf) => gzipSync(buf, { level: 9 }).length;
 // gzip bytes, measured with this file: JavaScript, CSS, HTML and the images in
 // the page. The number is a ceiling for the whole page.
 const BUDGET = {
-  "index.html": { js: 63933, total: 140330 },
-  "pricing.html": { js: 36229, total: 65538 },
-  "account.html": { js: 53175, total: 88982 },
-  "result.html": { js: 87431, total: 120711 },
+  "index.html": { js: 42367, total: 97323 },
+  "pricing.html": { js: 20630, total: 50337 },
+  "account.html": { js: 31034, total: 67250 },
+  "result.html": { js: 61368, total: 95117 },
 };
 
 async function moduleFiles(files, seen = new Set()) {
@@ -48,11 +48,19 @@ async function weigh(page) {
   for (const file of modules) js += gz(await readFile(file));
   let sheet = 0;
   for (const file of css) sheet += gz(await readFile(file));
+  // A phone takes the first name in srcset. The old src is the biggest one.
   let images = 0;
-  for (const match of html.matchAll(/src\s*=\s*["']([^"']+\.(?:webp|png|jpg|svg))["']/gi)) {
-    if (/^https?:/.test(match[1])) continue;
+  const picked = new Set();
+  for (const tag of html.matchAll(/<(?:img|source|link)\b[^>]*>/gi)) {
+    const element = tag[0];
+    const set = /srcset\s*=\s*["']([^"']+)["']/i.exec(element);
+    const src = /(?:^|\s)src\s*=\s*["']([^"']+\.(?:webp|png|jpg|svg))["']/i.exec(element);
+    const name = set ? set[1].split(",")[0].trim().split(/\s+/)[0] : src?.[1];
+    if (name && !/^https?:/.test(name)) picked.add(name);
+  }
+  for (const file of picked) {
     try {
-      images += (await readFile(path.join(docs, match[1]))).length;
+      images += (await readFile(path.join(docs, file))).length;
     } catch {
       /* A missing picture is another test's problem. */
     }
@@ -87,6 +95,36 @@ test("no page loads a language pack it never shows", async () => {
   assert.match(ai, /addStrings\(AI_EXTRA\)/);
 });
 
+test("each page loads one small script, and it is minified", async () => {
+  const pages = ["index.html", "pricing.html", "account.html", "result.html", "build.html"];
+  for (const page of pages) {
+    const html = await readFile(path.join(docs, page), "utf8");
+    const scripts = [...html.matchAll(/<script\s+type="module"\s+src="([^"]+)"/g)].map((match) => match[1]);
+    assert.equal(scripts.length, 1, `${page} loads one page script`);
+    assert.match(scripts[0], /assets\/js\/pages\/[a-z.-]+\.min\.js\?v=\d+\.\d+\.\d+$/, `${page} loads a minified bundle with a cache key`);
+    const bundle = await readFile(path.join(docs, scripts[0].split("?")[0]), "utf8");
+    assert.ok(bundle.length > 0, `${page} bundle is there`);
+  }
+});
+
+test("pages prefetch on hover and prerender only the safe three", async () => {
+  const index = await readFile(path.join(docs, "index.html"), "utf8");
+  const block = /<script type="speculationrules">([\s\S]*?)<\/script>/.exec(index)?.[1] ?? "";
+  assert.ok(block, "the page carries speculation rules");
+  assert.match(block, /"eagerness": "moderate"/);
+  assert.match(block, /"href_matches": "\/\*"/);
+  const prerender = /"prerender":\s*\[([\s\S]*?)\n\s*\]/.exec(block)?.[1] ?? "";
+  assert.doesNotMatch(prerender, /\/account/, "never prerender the account page");
+  assert.doesNotMatch(prerender, /\/result/, "never prerender the result page");
+  assert.match(prerender, /"\/pricing"/);
+  assert.match(prerender, /"\/build"/);
+});
+
+test("the page change fades, and stays still for reduced motion", async () => {
+  const css = await readFile(path.join(docs, "assets/css/uplift.min.css"), "utf8");
+  assert.match(css, /@media\(prefers-reduced-motion:no-preference\)\{@view-transition\{navigation:auto\}/);
+});
+
 test("every stylesheet has a smaller minified twin", async () => {
   // The pages load the .min.css file. The readable source stays for the next
   // change, and `npm run minify:css` builds the twin again.
@@ -109,7 +147,14 @@ test("a page ships one language pack, not five", async () => {
     const size = await weigh(page);
     const packs = size.files.filter((file) => /i18n-(de|es|fr|tr)(-home)?\.js$/.test(file));
     assert.deepEqual(packs, [], `${page} carries no second language`);
-    if (page === "index.html") assert.ok(size.files.some((file) => file.endsWith("i18n-en-home.js")), "the home copy comes with the page script");
+    if (page === "index.html") {
+      const app = await readFile(path.join(docs, "assets/js/app.js"), "utf8");
+      assert.match(app, /from "\.\/i18n-en-home\.js/, "the home script carries its copy");
+      const bundle = await readFile(path.join(docs, "assets/js/pages/home.min.js"), "utf8");
+      assert.match(bundle, /Audit my site/, "the copy is in the home bundle");
+      const pricingBundle = await readFile(path.join(docs, "assets/js/pages/pricing.min.js"), "utf8");
+      assert.doesNotMatch(pricingBundle, /Pick a look\. Watch it land\./, "no home copy on pricing");
+    }
   }
   const index = await readFile(path.join(docs, "index.html"), "utf8");
   assert.match(index, /data-home-copy/, "the home page asks for its copy");

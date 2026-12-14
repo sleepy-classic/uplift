@@ -17,12 +17,12 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/img/favicon.svg">
 <link rel="preconnect" href="https://lwxtgbleoysggleccprd.supabase.co" crossorigin>
-<link rel="stylesheet" href="assets/css/uplift.min.css?v=1.48.1">
-<link rel="stylesheet" href="assets/css/result.min.css?v=1.48.1">
-<link rel="stylesheet" href="assets/css/publish.min.css?v=1.48.1">
+<link rel="stylesheet" href="assets/css/uplift.min.css?v=1.48.2">
+<link rel="stylesheet" href="assets/css/result.min.css?v=1.48.2">
+<link rel="stylesheet" href="assets/css/publish.min.css?v=1.48.2">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/img/icons/icon-192.png">
-<link rel="stylesheet" href="assets/css/assistant.min.css?v=1.48.1">
+<link rel="stylesheet" href="assets/css/assistant.min.css?v=1.48.2">
 <script>
   try {
     var saved = localStorage.getItem("uplift:theme");
@@ -34,9 +34,15 @@
   } catch (e) {}
   document.documentElement.classList.add("js");
 </script>
-<script type="module" src="assets/js/result.js?v=1.40.1"></script>
-<script type="module" src="assets/js/signin.js?v=1.48.1"></script>
-<script type="module" src="assets/js/nav.js?v=1.48.1"></script>
+<script type="module" src="assets/js/pages/result.min.js?v=1.48.2"></script>
+<script type="speculationrules">
+  {
+    "prefetch": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }],
+    "prerender": [
+      { "where": { "href_matches": ["/", "/index.html", "/pricing", "/pricing.html", "/build", "/build.html"] }, "eagerness": "moderate" }
+    ]
+  }
+</script>
 </head>
 <body>
 <a class="skip-link" href="#main" data-i18n="a11y.skip">Skip to content</a>
@@ -469,7 +475,7 @@
         <a href="datenschutz.html" data-i18n="foot.privacy">Datenschutz</a>
       </nav>
       <div class="site-footer__legal">
-        <span>© 2026 Uplift · <span data-i18n="foot.version">Version</span> <span data-version>1.48.1</span></span>
+        <span>© 2026 Uplift · <span data-i18n="foot.version">Version</span> <span data-version>1.48.2</span></span>
         <a class="foot-status" href="/status" data-i18n="foot.statusLink">Status</a>
         <span class="site-footer__what" data-i18n="foot.what">What it checks: title, description, language, headings, alt text, form labels, contrast, tap targets, page weight.</span>
       </div>

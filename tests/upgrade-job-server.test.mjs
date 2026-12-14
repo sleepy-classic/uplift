@@ -176,5 +176,5 @@ test("the job answers the site with the step, the status and the elapsed time", 
   assert.equal(view.step, "write");
   assert.equal(view.status, "running");
   assert.ok(view.elapsedMs >= 29 * 1000);
-  assert.equal(view.version, "1.48.1");
+  assert.equal(view.version, "1.48.2");
 });

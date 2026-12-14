@@ -9,6 +9,14 @@
 <meta name="uplift:design" content="brand-side-none-h330-sans-system-r10-b2-o4">
 <link rel="stylesheet" href="assets/style.css?v=1.0.0">
 <script src="assets/site.js?v=1.0.0" defer></script>
+<script type="speculationrules">
+  {
+    "prefetch": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }],
+    "prerender": [
+      { "where": { "href_matches": ["/", "/index.html", "/pricing", "/pricing.html", "/build", "/build.html"] }, "eagerness": "moderate" }
+    ]
+  }
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>

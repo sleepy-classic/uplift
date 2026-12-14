@@ -25,7 +25,7 @@ export async function loadLanguage(lang) {
   const next = String(lang || "").slice(0, 2);
   if (!LANGS.includes(next) || LOADED.has(next)) return DICT[next] || DICT.en;
   try {
-    const mod = await import(`./i18n-${next}.js?v=1.48.1`);
+    const mod = await import(`./i18n-${next}.js?v=1.48.2`);
     DICT[next] = { ...DICT.en, ...(mod.WORDS || {}) };
     LOADED.add(next);
   } catch {
@@ -52,7 +52,7 @@ async function loadHomeCopy(lang) {
   if (!LANGS.includes(next) || LOADED.has(`home:${next}`)) return;
   LOADED.add(`home:${next}`);
   try {
-    const mod = await import(`./i18n-${next}-home.js?v=1.48.1`);
+    const mod = await import(`./i18n-${next}-home.js?v=1.48.2`);
     DICT[next] = { ...(DICT[next] || DICT.en), ...(mod.HOME_WORDS || {}) };
   } catch {
     /* A page without the file keeps its English words. */

@@ -49,14 +49,17 @@ test("every picture has a 1600 px and an 800 px WebP under 180 KB", async () => 
 
 test("the home page loads one hero picture and keeps its picture weight low", async () => {
   const html = await readFile(path.join(docs, "index.html"), "utf8");
-  const small = (await readFile(path.join(docs, "assets/img/heroes/hero-800.webp"))).byteLength;
+  const small = (await readFile(path.join(docs, "assets/img/heroes/hero-480.avif"))).byteLength;
   const large = (await readFile(path.join(docs, "assets/img/heroes/hero-1600.webp"))).byteLength;
+  assert.ok(small < 8 * 1024, `the phone picture is ${small} bytes`);
   assert.ok(small + large < 500 * 1024, "home picture weight");
-  assert.match(html, /<link rel="preload" as="image"[^>]*hero-1600\.webp/);
   assert.match(html, /class="hero hero--photo"/);
-  assert.match(html, /<source media="\(max-width: 719px\)" srcset="assets\/img\/heroes\/hero-800\.webp">/);
-  assert.match(html, /<img src="assets\/img\/heroes\/hero-1600\.webp" alt="" width="1600" height="864" fetchpriority="high"/);
-  assert.doesNotMatch(html, /hero-1600\.webp"[^>]*loading="lazy"/);
+  // Four widths, avif first, webp behind it, and the phone takes 480.
+  assert.match(html, /<source type="image\/avif" sizes="100vw" srcset="assets\/img\/heroes\/hero-480\.avif 480w, assets\/img\/heroes\/hero-800\.avif 800w, assets\/img\/heroes\/hero-1200\.avif 1200w, assets\/img\/heroes\/hero-1600\.avif 1600w">/);
+  assert.match(html, /<img src="assets\/img\/heroes\/hero-1600\.webp" srcset="assets\/img\/heroes\/hero-480\.webp 480w, assets\/img\/heroes\/hero-800\.webp 800w, assets\/img\/heroes\/hero-1200\.webp 1200w, assets\/img\/heroes\/hero-1600\.webp 1600w" sizes="100vw" alt="" width="1600" height="864" fetchpriority="high"/);
+  assert.doesNotMatch(html, /hero-1600\.(webp|avif)"[^>]*loading="lazy"/);
+  // The width and height keep the box, so nothing shifts.
+  assert.match(html, /width="1600" height="864"/);
 });
 
 test("each category page has its own picture, lazy and decorative", async () => {

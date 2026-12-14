@@ -1,15 +1,15 @@
 // Uplift — the builder screen. The browser only sees files and a score. The
 // service role, the site key and the signed-out key stay on the server.
-import { VERSION } from "./config.js?v=1.48.1";
-import { getSession } from "./auth.js?v=1.48.1";
-import { initAura, initGlassLit, initTheme, registerServiceWorker } from "./ui.js?v=1.48.1";
-import { addStrings, getLang, initLanguage, t } from "./i18n.js?v=1.48.1";
-import { BUILD_EXTRA } from "./i18n-build-extra.js?v=1.48.1";
+import { VERSION } from "./config.js?v=1.48.2";
+import { getSession } from "./auth.js?v=1.48.2";
+import { initAura, initGlassLit, initTheme, registerServiceWorker } from "./ui.js?v=1.48.2";
+import { addStrings, getLang, initLanguage, t } from "./i18n.js?v=1.48.2";
+import { BUILD_EXTRA } from "./i18n-build-extra.js?v=1.48.2";
 
 addStrings(BUILD_EXTRA);
-import { openPublish } from "./publish.js?v=1.48.1";
-import { initPageLife } from "./live.js?v=1.48.1";
-import { startCraft } from "./craft.js?v=1.48.1";
+import { openPublish } from "./publish.js?v=1.48.2";
+import { initPageLife } from "./live.js?v=1.48.2";
+import { startCraft } from "./craft.js?v=1.48.2";
 
 const API = "/build/api";
 const PAGES = [

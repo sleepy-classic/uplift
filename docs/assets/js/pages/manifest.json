@@ -1,0 +1,147 @@
+{
+  "404": {
+    "bundle": "assets/js/pages/404.min.js",
+    "sources": [
+      "assets/js/support.js",
+      "assets/js/nav.js"
+    ]
+  },
+  "account": {
+    "bundle": "assets/js/pages/account.min.js",
+    "sources": [
+      "assets/js/account.js",
+      "assets/js/nav.js",
+      "assets/js/stage.js"
+    ]
+  },
+  "bot": {
+    "bundle": "assets/js/pages/bot.min.js",
+    "sources": [
+      "assets/js/bot.js",
+      "assets/js/signin.js",
+      "assets/js/nav.js"
+    ]
+  },
+  "build": {
+    "bundle": "assets/js/pages/build.min.js",
+    "sources": [
+      "assets/js/build.js",
+      "assets/js/signin.js",
+      "assets/js/nav.js"
+    ]
+  },
+  "datenschutz": {
+    "bundle": "assets/js/pages/datenschutz.min.js",
+    "sources": [
+      "assets/js/app.js",
+      "assets/js/nav.js"
+    ]
+  },
+  "demos/feld/index": {
+    "bundle": "assets/js/pages/demos-feld.min.js",
+    "sources": [
+      "demos/demos.js"
+    ]
+  },
+  "demos/meyer/index": {
+    "bundle": "assets/js/pages/demos-meyer.min.js",
+    "sources": [
+      "demos/demos.js"
+    ]
+  },
+  "demos/sommer/index": {
+    "bundle": "assets/js/pages/demos-sommer.min.js",
+    "sources": [
+      "demos/demos.js"
+    ]
+  },
+  "impressum": {
+    "bundle": "assets/js/pages/impressum.min.js",
+    "sources": [
+      "assets/js/app.js",
+      "assets/js/nav.js"
+    ]
+  },
+  "index": {
+    "bundle": "assets/js/pages/home.min.js",
+    "sources": [
+      "assets/js/app.js",
+      "assets/js/signin.js",
+      "assets/js/numbers.js",
+      "assets/js/stage.js",
+      "assets/js/nav.js"
+    ]
+  },
+  "invite": {
+    "bundle": "assets/js/pages/invite.min.js",
+    "sources": [
+      "assets/js/invite.js",
+      "assets/js/nav.js"
+    ]
+  },
+  "mine": {
+    "bundle": "assets/js/pages/mine.min.js",
+    "sources": [
+      "assets/js/mine.js",
+      "assets/js/nav.js"
+    ]
+  },
+  "numbers": {
+    "bundle": "assets/js/pages/numbers.min.js",
+    "sources": [
+      "assets/js/numbers.js"
+    ]
+  },
+  "owner": {
+    "bundle": "assets/js/pages/owner.min.js",
+    "sources": [
+      "assets/js/owner.js"
+    ]
+  },
+  "pricing": {
+    "bundle": "assets/js/pages/pricing.min.js",
+    "sources": [
+      "assets/js/pricing.js",
+      "assets/js/nav.js",
+      "assets/js/stage.js"
+    ]
+  },
+  "reset": {
+    "bundle": "assets/js/pages/reset.min.js",
+    "sources": [
+      "assets/js/reset.js",
+      "assets/js/nav.js"
+    ]
+  },
+  "result": {
+    "bundle": "assets/js/pages/result.min.js",
+    "sources": [
+      "assets/js/result.js",
+      "assets/js/signin.js",
+      "assets/js/nav.js"
+    ]
+  },
+  "search": {
+    "bundle": "assets/js/pages/search.min.js",
+    "sources": [
+      "assets/js/search.js",
+      "assets/js/signin.js",
+      "assets/js/nav.js"
+    ]
+  },
+  "status": {
+    "bundle": "assets/js/pages/status.min.js",
+    "sources": [
+      "assets/js/status.js",
+      "assets/js/nav.js"
+    ]
+  },
+  "wall": {
+    "bundle": "assets/js/pages/wall.min.js",
+    "sources": [
+      "assets/js/wall.js",
+      "assets/js/signin.js",
+      "assets/js/nav.js"
+    ]
+  }
+}

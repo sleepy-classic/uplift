@@ -72,12 +72,15 @@ test("the phone sheet is full screen and motion has a reduced path", () => {
 
 test("the assistant is on the landing, result, AI and 404 pages", async () => {
   for (const html of [index, result, notFound]) {
-    assert.match(html, /assets\/css\/assistant\.min\.css\?v=1.48.1/);
+    assert.match(html, /assets\/css\/assistant\.min\.css\?v=1.48.2/);
   }
-  assert.match(ai, /assets\/css\/assistant\.min\.css\?v=1.48.1/);
-  assert.match(await readFile(path.join(root, "docs/assets/js/ai.js"), "utf8"), /import "\.\/support\.js\?v=1.48.1"/);
-  assert.match(index, /assets\/js\/app\.js\?v=1.48.1/);
-  assert.match(notFound, /assets\/js\/support\.js\?v=1.48.1/);
+  assert.match(ai, /assets\/css\/assistant\.min\.css\?v=1.48.2/);
+  assert.match(await readFile(path.join(root, "docs/assets/js/ai.js"), "utf8"), /import "\.\/support\.js\?v=1.48.2"/);
+  // The page scripts and the assistant ride in the one page bundle now.
+  const home = await readFile(path.join(root, "docs/assets/js/pages/home.min.js"), "utf8");
+  assert.match(home, /support/, "the home bundle carries the assistant");
+  const missing = await readFile(path.join(root, "docs/assets/js/pages/404.min.js"), "utf8");
+  assert.match(missing, /support/, "the 404 bundle carries the assistant");
 });
 
 test("every page with the panel has JavaScript-off fallback text and an AI link", () => {
