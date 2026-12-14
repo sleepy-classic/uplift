@@ -1,13 +1,14 @@
 // Uplift — one dictionary for every word in the interface.
 
-import { HOME_EXTRA } from "./i18n-home.js?v=1.47.1";
-import { MORE_A } from "./i18n-more-a.js?v=1.47.1";
-import { MORE_B } from "./i18n-more-b.js?v=1.47.1";
-import { MORE_C } from "./i18n-more-c.js?v=1.47.1";
-import { UI_EXTRA } from "./i18n-ui.js?v=1.47.1";
-import { BUILD_EXTRA } from "./i18n-build-extra.js?v=1.47.1";
-import { AI_EXTRA } from "./i18n-ai.js?v=1.47.1";
-import { CHANGES_MORE, FINDINGS_MORE, SUMMARIES_MORE } from "./i18n-findings.js?v=1.47.1";
+import { HOME_EXTRA } from "./i18n-home.js?v=1.48.0";
+import { MORE_A } from "./i18n-more-a.js?v=1.48.0";
+import { MORE_B } from "./i18n-more-b.js?v=1.48.0";
+import { MORE_C } from "./i18n-more-c.js?v=1.48.0";
+import { UI_EXTRA } from "./i18n-ui.js?v=1.48.0";
+
+// The builder, the chat and the result page carry their own words. Those packs
+// are 6 to 20 KB each and no other page shows them, so each page sends its pack
+// in with addStrings() or setFindingTables() instead of every page paying for it.
 
 export const LANGS = ["en", "de", "es", "fr", "tr"];
 export const HOME_LANGS = LANGS;
@@ -1595,8 +1596,27 @@ for (const lang of ["es", "fr", "tr"]) {
   DICT[lang] = { ...HOME_EXTRA[lang], ...MORE_A[lang], ...MORE_B[lang], ...MORE_C[lang] };
 }
 // English is the base: a new key is never a raw key in another language.
-for (const lang of LANGS) DICT[lang] = { ...DICT.en, ...DICT[lang], ...UI_EXTRA[lang], ...BUILD_EXTRA[lang], ...AI_EXTRA[lang] };
+for (const lang of LANGS) DICT[lang] = { ...DICT.en, ...DICT[lang], ...UI_EXTRA[lang] };
 export const ALL_KEYS = Object.keys(DICT.en);
+
+/** A page adds its own words before it calls initLanguage(). */
+export function addStrings(pack = {}) {
+  for (const lang of LANGS) {
+    if (pack[lang]) Object.assign(DICT[lang], pack[lang]);
+  }
+  for (const key of Object.keys(DICT.en)) if (!ALL_KEYS.includes(key)) ALL_KEYS.push(key);
+  return DICT;
+}
+
+// The result page sends the finding tables in. Every other page stays lean.
+let FINDING_WORDS = null;
+let CHANGE_WORDS = null;
+let SUMMARY_WORDS = null;
+export function setFindingTables({ findings = null, changes = null, summaries = null } = {}) {
+  FINDING_WORDS = findings;
+  CHANGE_WORDS = changes;
+  SUMMARY_WORDS = summaries;
+}
 
 // Findings come from shared/audit.js with a stable id. German is short and plain,
 // written by hand, never machine-translated.
@@ -1854,14 +1874,14 @@ export function initLanguage() {
 /** Translate one finding from the audit function. */
 export function findingText(finding) {
   if (current === "en") return finding;
-  const words = FINDINGS_MORE[current]?.[finding.id] || (current === "de" ? FINDINGS_DE[finding.id] : null);
+  const words = FINDING_WORDS?.[current]?.[finding.id] || (current === "de" ? FINDINGS_DE[finding.id] : null);
   return words ? { ...finding, ...words } : finding;
 }
 
 /** Translate one upgrade change. English text comes from the function. */
 export function changeText(change) {
   if (current === "en") return change;
-  const words = CHANGES_MORE[current]?.[change.id] || (current === "de" ? CHANGES_DE[change.id] : null);
+  const words = CHANGE_WORDS?.[current]?.[change.id] || (current === "de" ? CHANGES_DE[change.id] : null);
   return words ? { ...change, ...words } : change;
 }
 
@@ -1869,7 +1889,7 @@ export function changeText(change) {
 export function summaryText(data, lang = current) {
   const score = Number(data?.score) || 0;
   if (lang === "en") return data?.summary || "";
-  const lines = lang === "de" ? SUMMARIES_DE : SUMMARIES_MORE[lang] || SUMMARIES_DE;
+  const lines = lang === "de" ? SUMMARIES_DE : SUMMARY_WORDS?.[lang] || SUMMARIES_DE;
   return lines.find((entry) => score >= entry.min)?.text || "";
 }
 

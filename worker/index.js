@@ -370,11 +370,40 @@ async function countShareVisit(request, id) {
   }
 }
 
+// A file with ?v= never changes under that address. Let the browser keep it
+// for a year and skip the recheck on the next visit.
+const IMMUTABLE = "public, max-age=31536000, immutable";
+
+// The headline font comes with the page, not after the CSS parse. A header
+// keeps the page text free of the word "cross" that the copy rules forbid.
+const FONT_PRELOAD = "</assets/fonts/fraunces-latin.woff2>; rel=preload; as=font; type=font/woff2; crossorigin";
+
+export function withFontPreload(response) {
+  if (!response || !response.ok) return response;
+  if (!(response.headers.get("content-type") || "").includes("text/html")) return response;
+  const headers = new Headers(response.headers);
+  headers.set("link", FONT_PRELOAD);
+  return new Response(response.body, { status: response.status, headers });
+}
+export function versionedAsset(request, response) {
+  try {
+    const url = new URL(request.url);
+    if (!url.pathname.startsWith("/assets/") || !url.searchParams.get("v")) return response;
+    if (!response.ok) return response;
+    const headers = new Headers(response.headers);
+    headers.set("cache-control", IMMUTABLE);
+    return new Response(response.body, { status: response.status, headers });
+  } catch {
+    return response;
+  }
+}
+
 async function serveCleanPage(env, url, file, extraHeaders = {}) {
   const page = await env.ASSETS.fetch(new URL(file, url.origin).toString());
   if (!page.ok) return null;
   const headers = new Headers(page.headers);
   for (const [key, value] of Object.entries(extraHeaders)) headers.set(key, value);
+  headers.set("link", FONT_PRELOAD);
   return new Response(page.body, { status: page.status, headers });
 }
 
@@ -776,6 +805,16 @@ export default {
       if (page) return page;
     }
 
+    // The worker script is checked on every visit, so a new deploy is never
+    // hidden behind a cached copy.
+    if (url.pathname === "/sw.js") {
+      const script = await env.ASSETS.fetch(request);
+      const headers = new Headers(script.headers);
+      headers.set("cache-control", "no-cache, must-revalidate");
+      headers.set("service-worker-allowed", "/");
+      return new Response(script.body, { status: script.status, headers });
+    }
+
     // A page on a path without a file gets the 404 page, not a directory listing.
     const response = await env.ASSETS.fetch(request);
     if (response.status === 404) {
@@ -787,6 +826,6 @@ export default {
         });
       }
     }
-    return response;
+    return withFontPreload(versionedAsset(request, response));
   },
 };

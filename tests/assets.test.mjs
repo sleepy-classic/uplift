@@ -109,7 +109,13 @@ test("the upgrade seam calls the real function and keeps no demo", async () => {
 });
 
 test("every interface key exists in English and German", async () => {
-  const { hasKey } = await import(path.join(docs, "assets/js/i18n.js"));
+  const { addStrings, hasKey } = await import(path.join(docs, "assets/js/i18n.js"));
+  // The builder and the chat send their own words in on their own page. The
+  // dictionary must still hold every key in every language.
+  const { BUILD_EXTRA } = await import(path.join(docs, "assets/js/i18n-build-extra.js"));
+  const { AI_EXTRA } = await import(path.join(docs, "assets/js/i18n-ai.js"));
+  addStrings(BUILD_EXTRA);
+  addStrings(AI_EXTRA);
   const keys = new Set();
   for (const file of htmlFiles) {
     const html = await readFile(file, "utf8");

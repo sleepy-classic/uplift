@@ -1,7 +1,7 @@
 // Uplift — shared UI: theme, reveal, waitlist, small format helpers.
-import { WAITLIST_ENDPOINT } from "./config.js?v=1.47.1";
-import { dateLocale, numberLocale, t } from "./i18n.js?v=1.47.1";
-import { initStars } from "./stars.js?v=1.47.1";
+import { WAITLIST_ENDPOINT } from "./config.js?v=1.48.0";
+import { dateLocale, numberLocale, t } from "./i18n.js?v=1.48.0";
+import { initStars } from "./stars.js?v=1.48.0";
 
 const THEME_KEY = "uplift:theme";
 
@@ -621,7 +621,14 @@ export function initWaitlist() {
 export function registerServiceWorker() {
   if (!("serviceWorker" in navigator)) return;
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=1.47.1", { updateViaCache: "none" }).catch(() => {
+    navigator.serviceWorker.register("sw.js?v=1.48.0", { updateViaCache: "none" }).then((registration) => {
+      // Ask for a new worker now, and again when the tab comes back. A deploy
+      // then reaches the phone without a manual cache clear.
+      registration.update().catch(() => {});
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") registration.update().catch(() => {});
+      });
+    }).catch(() => {
       /* Old browsers and offline first visits can skip the worker. */
     });
   });

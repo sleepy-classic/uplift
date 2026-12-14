@@ -1,126 +1,20 @@
-// Uplift service worker. Version the cache, skip waiting, delete old caches.
-// A new deploy must never leave an old screen on the phone.
+// Uplift service worker. It keeps the offline page and a copy of what you
+// looked at. It never keeps a page in front of you: the network answers first,
+// so a new deploy shows on the first reload.
 
-const VERSION = "1.47.1";
-const CACHE = `uplift-${VERSION}-23`;
+const VERSION = "1.48.0";
+const CACHE = `uplift-${VERSION}-24`;
 const CACHE_PREFIX = "uplift-";
 
+// Only the offline floor waits here. Every other file is cached as it is used,
+// so a new worker starts in milliseconds instead of downloading the whole site.
 const PRECACHE = [
-  "./",
-  "./index.html",
-  "./result.html",
-  "./invite.html",
-  "./mine.html",
-  "./status.html",
-  "./keep.html",
-  "./edit.html",
-  "./for/gastronomie/index.html",
-  "./for/handwerk/index.html",
-  "./for/friseur/index.html",
-  "./for/praxis/index.html",
-  "./for/shop/index.html",
-  "./account.html",
-  "./reset.html",
-  "./assets/css/reset.css?v=1.47.1",
-  "./assets/js/reset.js?v=1.47.1",
-  "./bot.html",
-  "./wall.html",
-  "./search.html",
-  "./search-index.json",
-  "./best.html",
-  "./numbers.html",
-  "./build.html",
   "./offline.html",
   "./offline",
   "./manifest.webmanifest",
+  "./assets/img/favicon.svg",
   "./assets/img/icons/icon-192.png",
   "./assets/img/icons/icon-512.png",
-  "./assets/img/icons/icon-1024.png",
-  "./assets/img/icons/apple-touch-icon.png",
-  "./assets/img/favicon.svg",
-  "./assets/img/orb.svg",
-  "./assets/css/publish.css?v=1.47.1",
-  "./assets/js/publish.js?v=1.47.1",
-  "./assets/js/install.js?v=1.47.1",
-  "./impressum.html",
-  "./datenschutz.html",
-  "./assets/css/uplift.css?v=1.47.1",
-  "./assets/css/stage.css?v=1.47.1",
-  "./assets/js/stage.js?v=1.47.1",
-  "./assets/js/nav.js?v=1.47.1",
-  "./assets/fonts/bricolage-latin.woff2",
-  "./assets/css/result.css?v=1.47.1",
-  "./assets/css/invite.css?v=1.47.1",
-  "./assets/css/mine.css?v=1.47.1",
-  "./assets/css/status.css?v=1.47.1",
-  "./assets/css/for.css?v=1.47.1",
-  "./assets/css/keep.css?v=1.47.1",
-  "./assets/css/assistant.css?v=1.47.1",
-  "./assets/css/ai.css?v=1.47.1",
-  "./assets/css/account.css?v=1.47.1",
-  "./assets/css/bot.css?v=1.47.1",
-  "./assets/css/wall.css?v=1.47.1",
-  "./assets/css/best.css?v=1.47.1",
-  "./assets/css/tour.css?v=1.47.1",
-  "./assets/css/search.css?v=1.47.1",
-  "./assets/css/build.css?v=1.47.1",
-  "./assets/css/numbers.css?v=1.47.1",
-  "./assets/data/bot-commands.js?v=1.47.1",
-  "./assets/media/uplift-bot-hero.png?v=1.47.1",
-  "./assets/js/config.js?v=1.47.1",
-  "./assets/js/auth.js?v=1.47.1",
-  "./assets/js/stats.js?v=1.47.1",
-  "./assets/js/settings.js?v=1.47.1",
-  "./assets/js/support.js?v=1.47.1",
-  "./assets/js/ai.js?v=1.47.1",
-  "./ai/index.html",
-  "./assets/js/ui.js?v=1.47.1",
-  "./assets/js/slider.js?v=1.47.1",
-  "./assets/js/app.js?v=1.47.1",
-  "./assets/js/tour.js?v=1.47.1",
-  "./assets/js/search.js?v=1.47.1",
-  "./assets/js/search-core.js?v=1.47.1",
-  "./assets/js/result.js?v=1.47.1",
-  "./assets/js/invite.js?v=1.47.1",
-  "./assets/js/mine.js?v=1.47.1",
-  "./assets/js/mine-store.js?v=1.47.1",
-  "./assets/js/status.js?v=1.47.1",
-  "./assets/js/status-check.js?v=1.47.1",
-  "./assets/js/for.js?v=1.47.1",
-  "./assets/js/categories.js?v=1.47.1",
-  "./assets/js/keep.js?v=1.47.1",
-  "./assets/js/edit.js?v=1.47.1",
-  "./assets/js/share.js?v=1.47.1",
-  "./assets/js/share-text.js?v=1.47.1",
-  "./assets/js/badge.js?v=1.47.1",
-  "./assets/js/account.js?v=1.47.1",
-  "./assets/js/bot.js?v=1.47.1",
-  "./assets/js/bot-model.js?v=1.47.1",
-  "./assets/js/wall.js?v=1.47.1",
-  "./assets/js/wall-model.js?v=1.47.1",
-  "./assets/js/best.js?v=1.47.1",
-  "./assets/js/i18n.js?v=1.47.1",
-  "./assets/js/i18n-home.js?v=1.47.1",
-  "./assets/js/design.js?v=1.47.1",
-  "./assets/js/build.js?v=1.47.1",
-  "./assets/js/numbers.js?v=1.47.1",
-  "./lib/upgrade.js?v=1.47.1",
-  "./lib/share.js?v=1.47.1",
-  "./lib/compare.js?v=1.47.1",
-  "./lib/owner-room.js?v=1.47.1",
-  "./demo/designs.css?v=1.47.1",
-  "./demo/sample-before.html?v=1.47.1",
-  "./demo/sample-upgrade.html?v=1.47.1",
-  "./demo/service-before.html?v=1.47.1",
-  "./demo/service-after.html?v=1.47.1",
-  "./demo/portfolio-before.html?v=1.47.1",
-  "./demo/portfolio-after.html?v=1.47.1",
-  "./demos/demos.css?v=1.47.1",
-  "./demos/demos.js?v=1.47.1",
-  "./demos/copy.js?v=1.47.1",
-  "./demos/sommer/index.html",
-  "./demos/meyer/index.html",
-  "./demos/feld/index.html",
 ];
 
 self.addEventListener("install", (event) => {
@@ -153,6 +47,24 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+/** The offline floor, rebuilt as a plain response so it can answer a page. */
+async function offlinePage() {
+  const cache = await caches.open(CACHE);
+  const saved = await cache.match(new URL("./offline", self.registration.scope).toString())
+    || await cache.match(new URL("./offline.html", self.registration.scope).toString());
+  if (!saved) {
+    return new Response("<h1>No network</h1><p>Open Uplift again when you have a connection.</p>", {
+      status: 503,
+      headers: { "content-type": "text/html; charset=utf-8" },
+    });
+  }
+  return new Response(await saved.blob(), {
+    status: saved.status,
+    statusText: saved.statusText,
+    headers: saved.headers,
+  });
+}
+
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET") return;
@@ -162,75 +74,46 @@ self.addEventListener("fetch", (event) => {
 
   // Account and console answers are private and change at once. Never cache an
   // API response, even when a page asks with cache: no-store.
-  if (url.pathname === "/publish/api" || url.pathname === "/owner/api" || url.pathname === "/build/api" || url.pathname === "/numbers/api" || url.pathname === "/wall/api") return;
+  if (url.pathname === "/publish/api" || url.pathname === "/owner/api") return;
+  if (url.pathname === "/build/api" || url.pathname === "/numbers/api" || url.pathname === "/wall/api") return;
 
   // Published sites belong to their owners, not to this app shell. A republish
   // must show new files at once, so never cache /s/ pages or their assets.
   if (url.pathname === "/s" || url.pathname.startsWith("/s/")) return;
 
-  // Pages: network first, so a new version is seen at once. Cache is the fallback.
+  // The worker itself is always fresh. A stale worker is a stale app.
+  if (url.pathname === "/sw.js") return;
+
+  // Pages: the network answers first, so a new version is on the screen at
+  // once. The saved copy only answers when the network is gone.
   if (request.mode === "navigate") {
     event.respondWith(
       (async () => {
-        const cache = await caches.open(CACHE);
-        const page = new URL(request.url);
-        const path = page.pathname.replace(/\/$/, "");
-        // A cached page that came through a redirect cannot answer a navigation
-        // directly. Rebuild it as a plain response so the browser can show it.
-        const plain = async (response) => {
-          if (!response) return null;
-          return new Response(await response.blob(), {
-            status: response.status,
-            statusText: response.statusText,
-            headers: response.headers,
-          });
-        };
-        const savedPage = await cache.match(request)
-          || await cache.match(new URL(page.pathname, self.registration.scope).toString())
-          || await cache.match(new URL(`${path}.html`, self.registration.scope).toString());
         try {
-          const fresh = await fetch(request);
-          if (fresh && fresh.ok) {
-            try {
-              await cache.put(request, fresh.clone());
-            } catch {
-              // A page that cannot be cached still shows.
-            }
-          }
-          return fresh;
+          return await fetch(request);
         } catch {
-          const saved = await plain(savedPage);
-          if (saved) return saved;
-          const fallback = await plain(await cache.match(new URL("./offline", self.registration.scope).toString()))
-            || await plain(await cache.match(new URL("./offline.html", self.registration.scope).toString()));
-          return fallback || new Response("<h1>No network</h1><p>Open Uplift again when you have a connection.</p>", {
-            status: 503,
-            headers: { "content-type": "text/html; charset=utf-8" },
-          });
+          return await offlinePage();
         }
-      })().catch(async () => {
-        const cache = await caches.open(CACHE);
-        const fallback = await cache.match(new URL("./offline", self.registration.scope).toString())
-          || await cache.match(new URL("./offline.html", self.registration.scope).toString());
-        return fallback ? new Response(await fallback.blob(), { status: fallback.status, headers: fallback.headers })
-          : new Response("<h1>No network</h1>", { status: 503, headers: { "content-type": "text/html" } });
-      }),
+      })().catch(() => offlinePage()),
     );
     return;
   }
 
-  // Versioned assets: cache first, then network. Old versions are dropped on activate.
+  // Everything else: network first, then the saved copy. The saved copy also
+  // gives the next offline visit its pictures and styles.
   event.respondWith(
     (async () => {
-      const cache = await caches.open(CACHE);
-      const cached = await cache.match(request);
-      if (cached) return cached;
       try {
         const fresh = await fetch(request);
-        if (fresh.ok) cache.put(request, fresh.clone());
+        if (fresh && fresh.ok) {
+          const copy = fresh.clone();
+          caches.open(CACHE).then((cache) => cache.put(request, copy)).catch(() => {});
+        }
         return fresh;
       } catch {
-        return new Response("", { status: 504 });
+        const cached = await caches.match(request);
+        if (cached) return cached;
+        return new Response("", { status: 504, statusText: "Offline" });
       }
     })(),
   );

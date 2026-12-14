@@ -15,7 +15,7 @@ import {
   signInPassword,
   signOut,
   signUp,
-} from "./auth.js?v=1.47.1";
+} from "./auth.js?v=1.48.0";
 
 const STRINGS = {
   en: {

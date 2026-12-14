@@ -17,9 +17,12 @@ globalThis.document = {
   dispatchEvent: () => true,
 };
 
-const { changeText, findingText, setLang, severityLabels, summaryText } = await import(
+const { changeText, findingText, setFindingTables, setLang, severityLabels, summaryText } = await import(
   "../docs/assets/js/i18n.js"
 );
+// The result page sends the audit words in. This test does the same.
+const { CHANGES_MORE, FINDINGS_MORE, SUMMARIES_MORE } = await import("../docs/assets/js/i18n-findings.js");
+setFindingTables({ findings: FINDINGS_MORE, changes: CHANGES_MORE, summaries: SUMMARIES_MORE });
 
 test("findings, changes and summaries speak all five languages", () => {
   const titles = { en: "Title", de: "Kein Seitentitel", es: "Falta el título", fr: "titre", tr: "başlı" };

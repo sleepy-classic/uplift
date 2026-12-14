@@ -108,8 +108,11 @@ test("the worker has the builder door, the cookie and the new cache", async () =
   assert.match(worker, /HttpOnly/);
   assert.match(worker, /delete payload\.buildKey/);
   assert.match(sw, /uplift-\$\{VERSION\}-\d+/);
-  assert.match(sw, /build\.css\?v=1\.47\.1/);
-  assert.match(sw, /build\.js\?v=1\.47\.1/);
+  // The precache holds the offline floor only. Everything else is cached as it
+  // is used, so a new worker starts at once instead of downloading the site.
+  const precache = /const PRECACHE = \[([\s\S]*?)\];/.exec(sw)?.[1] ?? "";
+  assert.ok(precache.split("\n").filter((line) => line.trim().startsWith("\"")).length <= 8, "the precache list stays small");
+  assert.match(sw, /cache\.put\(request, copy\)/);
 });
 
 test("the zip contains the real pages and the two assets", () => {
