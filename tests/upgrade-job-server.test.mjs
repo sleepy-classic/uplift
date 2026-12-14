@@ -97,6 +97,75 @@ test("only public web addresses are read", () => {
   assert.equal(good.url, "https://shop.de/");
 });
 
+test("the write step gets 130 seconds", () => {
+  assert.equal(job.WRITE_BUDGET_MS, 130000);
+  assert.match(source, /setTimeout\(\(\) => controller\.abort\(\), STEP_LIMIT_MS\)/);
+});
+
+test("the input is trimmed: scripts, styles, svg, comments and blobs go", () => {
+  const html = [
+    "<!doctype html><html><head><title>Shop</title>",
+    "<script>window.big = 1;</script>",
+    "<style>.a{color:red}</style>",
+    "<meta name=\"x\" content=\"y\">",
+    "</head><body class=\"page home\">",
+    "<!-- a long comment -->",
+    "<svg viewBox=\"0 0 10 10\"><path d=\"M0 0\"></path></svg>",
+    "<img src=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB\">",
+    "<p class=\"lead\">Fresh bread every morning.</p>",
+    "<script type=\"application/ld+json\">{\"@type\":\"Bakery\"}</script>",
+    "</body></html>",
+  ].join("");
+  const out = job.trimHtml(html);
+  assert.doesNotMatch(out, /<script/i);
+  assert.doesNotMatch(out, /<style/i);
+  assert.doesNotMatch(out, /<svg/i);
+  assert.doesNotMatch(out, /<!--/);
+  assert.doesNotMatch(out, /base64/);
+  assert.doesNotMatch(out, /window\.big/);
+  assert.doesNotMatch(out, /@type/);
+  assert.match(out, /<title>Shop<\/title>/);
+  assert.match(out, /class="page home"/);
+  assert.match(out, /Fresh bread every morning\./);
+});
+
+test("the trim keeps the head, the order and the class names", () => {
+  const html = "<html><head><title>T</title></head><body><h1 class=\"one\">A</h1><p class=\"two\">B</p></body></html>";
+  const out = job.trimHtml(html);
+  assert.ok(out.indexOf("<title>T</title>") < out.indexOf("class=\"one\""));
+  assert.ok(out.indexOf("class=\"one\"") < out.indexOf("class=\"two\""));
+});
+
+test("a long page is cut at the limit and still starts with the head", () => {
+  const body = "<p class=\"row\">" + "x".repeat(200) + "</p>";
+  const html = "<html><head><title>Big</title></head><body>" + body.repeat(400) + "</body></html>";
+  const out = job.trimHtml(html, 5000);
+  assert.ok(out.length <= 5000, `trimmed to ${out.length}`);
+  assert.match(out, /<title>Big<\/title>/);
+  assert.match(out, /class="row"/);
+});
+
+test("a retry uses the saved trimmed copy and never trims it again", () => {
+  const saved = "<html><head><title>Shop</title></head><body><p>Hi</p></body></html>";
+  const again = job.prepareWriteHtml({ html: saved });
+  assert.equal(again.html, saved);
+  assert.equal(again.trimmed, false);
+
+  const long = "<html><head><title>Shop</title></head><body>" + "<p>word</p>".repeat(9000) + "</body></html>";
+  const first = job.prepareWriteHtml({ html: long });
+  assert.equal(first.trimmed, true);
+  assert.ok(first.html.length <= job.TRIM_LIMIT);
+  const second = job.prepareWriteHtml({ html: first.html });
+  assert.equal(second.trimmed, false);
+  assert.equal(second.html, first.html);
+});
+
+test("the read step saves the trimmed page, so the write step gets it", () => {
+  assert.match(source, /patch: \{ html: trimHtml\(page\.html\) \}/);
+  assert.match(source, /const prepared = prepareWriteHtml\(row\)/);
+  assert.match(source, /html: prepared\.html/);
+});
+
 test("the job answers the site with the step, the status and the elapsed time", () => {
   const view = job.jobView({
     id: "a",
@@ -107,5 +176,5 @@ test("the job answers the site with the step, the status and the elapsed time", 
   assert.equal(view.step, "write");
   assert.equal(view.status, "running");
   assert.ok(view.elapsedMs >= 29 * 1000);
-  assert.equal(view.version, "1.47.0");
+  assert.equal(view.version, "1.47.1");
 });

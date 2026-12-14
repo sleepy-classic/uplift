@@ -1,13 +1,13 @@
 // Uplift — one dictionary for every word in the interface.
 
-import { HOME_EXTRA } from "./i18n-home.js?v=1.47.0";
-import { MORE_A } from "./i18n-more-a.js?v=1.47.0";
-import { MORE_B } from "./i18n-more-b.js?v=1.47.0";
-import { MORE_C } from "./i18n-more-c.js?v=1.47.0";
-import { UI_EXTRA } from "./i18n-ui.js?v=1.47.0";
-import { BUILD_EXTRA } from "./i18n-build-extra.js?v=1.47.0";
-import { AI_EXTRA } from "./i18n-ai.js?v=1.47.0";
-import { CHANGES_MORE, FINDINGS_MORE, SUMMARIES_MORE } from "./i18n-findings.js?v=1.47.0";
+import { HOME_EXTRA } from "./i18n-home.js?v=1.47.1";
+import { MORE_A } from "./i18n-more-a.js?v=1.47.1";
+import { MORE_B } from "./i18n-more-b.js?v=1.47.1";
+import { MORE_C } from "./i18n-more-c.js?v=1.47.1";
+import { UI_EXTRA } from "./i18n-ui.js?v=1.47.1";
+import { BUILD_EXTRA } from "./i18n-build-extra.js?v=1.47.1";
+import { AI_EXTRA } from "./i18n-ai.js?v=1.47.1";
+import { CHANGES_MORE, FINDINGS_MORE, SUMMARIES_MORE } from "./i18n-findings.js?v=1.47.1";
 
 export const LANGS = ["en", "de", "es", "fr", "tr"];
 export const HOME_LANGS = LANGS;
@@ -667,6 +667,7 @@ const DICT = {
     "upgrade.building": "Reading your page, then writing it again. Every fact stays.",
     "upgrade.error": "We could not build the page just now.",
     "upgrade.retry": "Try again from here",
+    "upgrade.retry.old": "Try the old way",
     "upgrade.lastSaved": "Download my last saved version",
     "upgrade.before": "before",
     "upgrade.after": "after",
@@ -1454,6 +1455,7 @@ const DICT = {
     "upgrade.building": "Wir lesen Ihre Seite und schreiben sie neu. Jeder Fakt bleibt.",
     "upgrade.error": "Wir konnten die Seite gerade nicht bauen.",
     "upgrade.retry": "Von hier erneut versuchen",
+    "upgrade.retry.old": "Alten Weg versuchen",
     "upgrade.lastSaved": "Meine letzte gespeicherte Version laden",
     "upgrade.before": "vorher",
     "upgrade.after": "nachher",

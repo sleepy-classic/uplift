@@ -1,9 +1,9 @@
 // Uplift — result screen. Reads the address from the URL hash, calls the
 // audit function, renders the score and the findings. No keys, no model.
-import { ANALYZE_ENDPOINT, VERSION } from "./config.js?v=1.47.0";
-import { startCraft } from "./craft.js?v=1.47.0";
-import { categoryFromSearch, categoryStyle, withCategory } from "./categories.js?v=1.47.0";
-import "./support.js?v=1.47.0";
+import { ANALYZE_ENDPOINT, VERSION } from "./config.js?v=1.47.1";
+import { startCraft } from "./craft.js?v=1.47.1";
+import { categoryFromSearch, categoryStyle, withCategory } from "./categories.js?v=1.47.1";
+import "./support.js?v=1.47.1";
 import {
   initTheme,
   initReveal,
@@ -17,29 +17,29 @@ import {
   formatBytes,
   formatDate,
   formatNumber,
-} from "./ui.js?v=1.47.0";
-import { fitCompare, initAllCompare } from "./slider.js?v=1.47.0";
-import { initCountUp, initPageLife } from "./live.js?v=1.47.0";
-import { generateUpgrade, getUpgradeJob, jobUnavailable, startUpgradeJob, stepUpgradeJob } from "../../lib/upgrade.js?v=1.47.0";
-import { clearStoredJob, loadStoredJob, runJobLoop, saveStoredJob, stepLabelKey } from "../../lib/upgrade-job.js?v=1.47.0";
+} from "./ui.js?v=1.47.1";
+import { fitCompare, initAllCompare } from "./slider.js?v=1.47.1";
+import { initCountUp, initPageLife } from "./live.js?v=1.47.1";
+import { generateUpgrade, getUpgradeJob, jobUnavailable, startUpgradeJob, stepUpgradeJob } from "../../lib/upgrade.js?v=1.47.1";
+import { clearStoredJob, loadStoredJob, runJobLoop, saveStoredJob, stepLabelKey } from "../../lib/upgrade-job.js?v=1.47.1";
 import {
   barPercent,
   errorKey,
   errorReason,
   progressLine,
   runUpgradeSteps,
-} from "../../lib/upgrade-progress.js?v=1.47.0";
-import { openPublish } from "./publish.js?v=1.47.0";
-import { sharePage } from "../../lib/share.js?v=1.47.0";
-import { badgeAlt, badgeLine } from "./badge.js?v=1.47.0";
-import { speedChip } from "./speed.js?v=1.47.0";
-import { sharePost, shareSubject } from "./share-text.js?v=1.47.0";
-import { copyText, flashCopied, mailtoUrl, publicResultUrl, whatsappUrl } from "./share.js?v=1.47.0";
-import { saveCheck } from "./mine-store.js?v=1.47.0";
-import { accountRpc, getSession } from "./auth.js?v=1.47.0";
+} from "../../lib/upgrade-progress.js?v=1.47.1";
+import { openPublish } from "./publish.js?v=1.47.1";
+import { sharePage } from "../../lib/share.js?v=1.47.1";
+import { badgeAlt, badgeLine } from "./badge.js?v=1.47.1";
+import { speedChip } from "./speed.js?v=1.47.1";
+import { sharePost, shareSubject } from "./share-text.js?v=1.47.1";
+import { copyText, flashCopied, mailtoUrl, publicResultUrl, whatsappUrl } from "./share.js?v=1.47.1";
+import { saveCheck } from "./mine-store.js?v=1.47.1";
+import { accountRpc, getSession } from "./auth.js?v=1.47.1";
 import { canUse, normalizePlan, researchChecklist, researchLinks, remaining, usageLine } from "./plans.js?v=1.0.0";
-import { initPageView, recordEvent } from "./stats.js?v=1.47.0";
-import { initSettings } from "./settings.js?v=1.47.0";
+import { initPageView, recordEvent } from "./stats.js?v=1.47.1";
+import { initSettings } from "./settings.js?v=1.47.1";
 import {
   changeText,
   findingText,
@@ -48,7 +48,7 @@ import {
   severityLabels,
   summaryText,
   t,
-} from "./i18n.js?v=1.47.0";
+} from "./i18n.js?v=1.47.1";
 
 const els = {
   loading: document.querySelector("[data-loading]"),
@@ -111,6 +111,7 @@ const els = {
   upgradeErrorMsg: document.querySelector("[data-upgrade-error-msg]"),
   upgradeGo: document.querySelector("[data-upgrade-go]"),
   upgradeRetry: document.querySelector("[data-upgrade-retry]"),
+  upgradeOld: document.querySelector("[data-upgrade-old]"),
   upgradeResult: document.querySelector("[data-upgrade-result]"),
   upgradeBeforeFrame: document.querySelector("[data-upgrade-before-frame]"),
   upgradeAfterFrame: document.querySelector("[data-upgrade-frame]"),
@@ -965,7 +966,7 @@ function renderUpgrade(data, { save = true } = {}) {
 
 let jobResumed = false;
 
-async function startUpgrade(answers) {
+async function startUpgrade(answers, { old = false } = {}) {
   if (upgrade.loading) return;
   if (answers && typeof answers.preventDefault === "function") answers = undefined;
   if (state.planUsage && state.planUsage.limit !== null && Number(state.planUsage.used) >= Number(state.planUsage.limit)) {
@@ -979,6 +980,7 @@ async function startUpgrade(answers) {
   writeSavedAnswers(chosen);
   upgrade.loading = true;
   if (els.upgradeRetry) els.upgradeRetry.hidden = false;
+  if (els.upgradeOld) els.upgradeOld.hidden = true;
   upgradeView("progress");
   progressStart();
   announce(t("upgrade.building"));
@@ -1003,11 +1005,13 @@ async function startUpgrade(answers) {
   const timeout = window.setTimeout(() => controller.abort("timeout"), 900000);
   try {
     let job = null;
-    try {
-      job = await startUpgradeJob({ url: state.url, style: upgrade.style, answers: chosen, signal: controller.signal });
-    } catch (error) {
-      if (!jobUnavailable(error)) throw error;
-      job = null;
+    if (!old) {
+      try {
+        job = await startUpgradeJob({ url: state.url, style: upgrade.style, answers: chosen, signal: controller.signal });
+      } catch (error) {
+        if (!jobUnavailable(error)) throw error;
+        job = null;
+      }
     }
     if (job) {
       saveStoredJob(sessionStorage, { id: job.id, url: state.url, style: upgrade.style, answers: chosen });
@@ -1111,6 +1115,8 @@ async function finishJob(job, craft) {
   if (els.upgradeErrorMsg) els.upgradeErrorMsg.textContent = message;
   if (els.upgradeLast) els.upgradeLast.hidden = !lastGood();
   if (els.upgradeRetry) els.upgradeRetry.hidden = capped;
+  // A write that keeps failing gets the old one call path as a way through.
+  if (els.upgradeOld) els.upgradeOld.hidden = capped || step !== "write";
   upgradeView("error");
   announce(message);
   craft.fail();
@@ -1651,6 +1657,7 @@ els.upgradeForm?.addEventListener("submit", (event) => {
 });
 els.upgradeSkip?.addEventListener("click", () => startUpgrade(null));
 els.upgradeRetry?.addEventListener("click", retryUpgrade);
+els.upgradeOld?.addEventListener("click", () => void startUpgrade(upgrade.answers, { old: true }));
 els.upgradeLast?.addEventListener("click", downloadLastGood);
 els.downloadOriginal?.addEventListener("click", downloadOriginal);
 els.restoreOriginal?.addEventListener("click", restoreOriginal);

@@ -10,10 +10,15 @@
 //
 // No local imports: this file must deploy on its own.
 
-const VERSION = "1.47.0";
+const VERSION = "1.47.1";
 const TABLE = "upl_upgrade_jobs";
 const STEP_ORDER = ["read", "write"];
-const STEP_LIMIT_MS = 95_000;
+// The page writer gets 130 s. The read step has its own 12 s, so the two
+// steps never add up inside one call.
+export const WRITE_BUDGET_MS = 130_000;
+const STEP_LIMIT_MS = WRITE_BUDGET_MS;
+// The model needs the structure and the words, not the scripts or the blobs.
+export const TRIM_LIMIT = 60_000;
 const JOB_CAP_MS = 15 * 60 * 1000;
 const LEASE_MS = 120_000;
 const FETCH_TIMEOUT_MS = 12_000;
@@ -152,6 +157,48 @@ export function isPrivateHost(host) {
   return false;
 }
 
+/* ------------------------------------------------------------------ trim */
+
+/** Keep the head, the text, the class names and the order. Drop the weight. */
+export function trimHtml(html, limit = TRIM_LIMIT) {
+  let out = String(html || "");
+  out = out.replace(/<!--[\s\S]*?-->/g, " ");
+  out = out.replace(/<script\b[\s\S]*?<\/script>/gi, " ");
+  out = out.replace(/<style\b[\s\S]*?<\/style>/gi, " ");
+  out = out.replace(/<svg\b[\s\S]*?<\/svg>/gi, " ");
+  out = out.replace(/<noscript\b[\s\S]*?<\/noscript>/gi, " ");
+  out = out.replace(/<template\b[\s\S]*?<\/template>/gi, " ");
+  out = out.replace(/<link\b[^>]*>/gi, " ");
+  out = out.replace(/<meta\b[^>]*>/gi, " ");
+  out = out.replace(/data:[\w/+.-]+;base64,[A-Za-z0-9+/=]+/g, " ");
+  out = out.replace(/\s[\w:.-]+=("[^"]{300,}"|'[^']{300,}')/g, " ");
+  out = out.replace(/\s+/g, " ");
+  out = out.replace(/>\s+</g, "><");
+  if (out.length > limit) out = cutHtml(out, limit);
+  return out;
+}
+
+/** A hard cut keeps the head and stops at a tag end, so the HTML still parses. */
+export function cutHtml(html, limit) {
+  const headEnd = html.search(/<\/head>/i);
+  const head = headEnd > 0 && headEnd + 7 < limit ? html.slice(0, headEnd + 7) : "";
+  const rest = head ? html.slice(head.length) : html;
+  const room = limit - head.length;
+  if (room <= 0) return head.slice(0, limit);
+  let body = rest.slice(0, room);
+  const last = body.lastIndexOf(">");
+  if (last > room * 0.8) body = body.slice(0, last + 1);
+  return head + body;
+}
+
+/** The write step uses the saved copy. A retry never trims the page again. */
+export function prepareWriteHtml(row, limit = TRIM_LIMIT) {
+  const saved = String(row?.html || "");
+  if (!saved) return { html: "", trimmed: false };
+  if (saved.length <= limit) return { html: saved, trimmed: false };
+  return { html: trimHtml(saved, limit), trimmed: true };
+}
+
 /* --------------------------------------------------------------- database */
 
 function dbHeaders(extra = {}) {
@@ -269,12 +316,15 @@ async function fetchPage(target) {
 
 async function runRead(row) {
   const page = await fetchPage(row.url);
-  return { patch: { html: page.html }, steps: applyStepResult(row.steps, "read", true) };
+  // Save the trimmed copy once. The write step and every retry use it.
+  return { patch: { html: trimHtml(page.html) }, steps: applyStepResult(row.steps, "read", true) };
 }
 
 async function runWrite(row) {
   const base = supabaseUrl();
   if (!base) throw new Error("The upgrade service is not configured.");
+  const prepared = prepareWriteHtml(row);
+  if (!prepared.html) throw new Error("The page was not saved, so there is nothing to write.");
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), STEP_LIMIT_MS);
   let response;
@@ -284,7 +334,7 @@ async function runWrite(row) {
       signal: controller.signal,
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
-        html: row.html,
+        html: prepared.html,
         url: row.url,
         style: row.style,
         answers: row.answers || undefined,
@@ -292,7 +342,7 @@ async function runWrite(row) {
     });
   } catch (error) {
     if (error?.name === "AbortError") {
-      throw new Error("The page writer needed more than 95 seconds. The read page is kept, so the next try starts at the writing step.");
+      throw new Error("The page writer needed more than 130 seconds. The read page is kept, so the next try starts at the writing step.");
     }
     throw new Error("The page writer is not reachable just now.");
   } finally {
@@ -307,7 +357,10 @@ async function runWrite(row) {
   if (!response.ok || !payload?.ok || typeof payload.html !== "string" || !payload.html) {
     throw new Error(payload?.error?.message || `The page writer answered ${response.status}.`);
   }
-  return { patch: { result: payload }, steps: applyStepResult(row.steps, "write", true) };
+  return {
+    patch: prepared.trimmed ? { result: payload, html: prepared.html } : { result: payload },
+    steps: applyStepResult(row.steps, "write", true),
+  };
 }
 
 const RUNNERS = { read: runRead, write: runWrite };
