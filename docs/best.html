@@ -15,21 +15,23 @@
     <meta name="theme-color" content="#08090b" />
     <meta name="color-scheme" content="dark light" />
     <link rel="icon" href="/assets/img/favicon.svg">
-    <link rel="stylesheet" href="/assets/css/uplift.css?v=1.43.0" />
-    <link rel="stylesheet" href="/assets/css/best.css?v=1.43.0" />
+    <link rel="stylesheet" href="/assets/css/uplift.css?v=1.44.0" />
+    <link rel="stylesheet" href="/assets/css/best.css?v=1.44.0" />
     <script>
       try {
         var saved = localStorage.getItem("uplift:theme");
         if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+        var font = localStorage.getItem("uplift:font");
+        if (["fraunces", "instrument", "space", "unbounded"].indexOf(font) > -1) document.documentElement.dataset.font = font;
         var lang = new URLSearchParams(location.search).get("lang") || localStorage.getItem("uplift:lang");
         if (lang === "de" || lang === "en") document.documentElement.lang = lang;
       } catch (e) {}
       document.documentElement.classList.add("js");
     </script>
-    <script type="module" src="/assets/js/app.js?v=1.43.0"></script>
-    <script type="module" src="/assets/js/signin.js?v=1.43.0"></script>
-    <script type="module" src="/assets/js/best.js?v=1.43.0"></script>
-  <script type="module" src="assets/js/nav.js?v=1.43.0"></script>
+    <script type="module" src="/assets/js/app.js?v=1.44.0"></script>
+    <script type="module" src="/assets/js/signin.js?v=1.44.0"></script>
+    <script type="module" src="/assets/js/best.js?v=1.44.0"></script>
+  <script type="module" src="assets/js/nav.js?v=1.44.0"></script>
 </head>
   <body class="best-page">
     <a class="skip-link" href="#main" data-i18n="a11y.skip">Skip to content</a>
@@ -286,7 +288,7 @@
             </div>
           </nav>
           <div class="site-footer__legal">
-            <span>© 2026 Uplift · Version <span data-version>1.43.0</span></span>
+            <span>© 2026 Uplift · Version <span data-version>1.44.0</span></span>
             <a class="foot-status" href="/status" data-i18n="foot.statusLink">Status</a>
             <span class="site-footer__what">What it checks: title, description, language, headings, alt text, form labels, contrast, tap targets, page weight.</span>
           </div>

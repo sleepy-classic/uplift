@@ -9,20 +9,22 @@
 <meta name="theme-color" content="#08090b">
 <meta name="color-scheme" content="dark light">
 <link rel="icon" href="/assets/img/favicon.svg">
-<link rel="stylesheet" href="/assets/css/uplift.css?v=1.43.0">
-<link rel="stylesheet" href="/assets/css/keep.css?v=1.43.0">
+<link rel="stylesheet" href="/assets/css/uplift.css?v=1.44.0">
+<link rel="stylesheet" href="/assets/css/keep.css?v=1.44.0">
 <link rel="manifest" href="/manifest.webmanifest">
 <script>
   try {
     var saved = localStorage.getItem("uplift:theme");
     if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+    var font = localStorage.getItem("uplift:font");
+    if (["fraunces", "instrument", "space", "unbounded"].indexOf(font) > -1) document.documentElement.dataset.font = font;
     var lang = new URLSearchParams(location.search).get("lang") || localStorage.getItem("uplift:lang");
     if (["en", "de", "es", "fr", "tr"].includes(lang)) document.documentElement.lang = lang;
   } catch (e) {}
   document.documentElement.classList.add("js");
 </script>
-<script type="module" src="/assets/js/edit.js?v=1.43.0"></script>
-<script type="module" src="assets/js/nav.js?v=1.43.0"></script>
+<script type="module" src="/assets/js/edit.js?v=1.44.0"></script>
+<script type="module" src="assets/js/nav.js?v=1.44.0"></script>
 </head>
 <body>
 <a class="skip-link" href="#main" data-i18n="a11y.skip">Skip to content</a>
@@ -96,7 +98,7 @@
   <footer class="keep-foot">
     <div class="wrap keep-foot__inner">
       <a href="/" data-i18n="for.back">Back to Uplift</a>
-      <span><span data-i18n="foot.version">Version</span> <span data-version>1.43.0</span></span>
+      <span><span data-i18n="foot.version">Version</span> <span data-version>1.44.0</span></span>
     </div>
   </footer>
 </div>

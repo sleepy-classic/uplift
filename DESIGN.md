@@ -51,15 +51,41 @@ on the result screen, as a 6 px dot and a small label, never as a filled block.
 
 ## Type
 
-System font stack (SF Pro on iPhone, Segoe on Windows, Roboto on Android),
-with a serif display face for the hero headline only. No webfont files: the
-first paint stays light, and iOS gives us optical sizing for free.
+Six faces, all self-hosted from `docs/assets/fonts` as latin woff2 with
+`font-display: swap`. No Google Fonts and no CDN at run time. Only the face a
+page uses is downloaded. Each file is 21–62 KB.
 
-```
---font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "Helvetica Neue", Arial, sans-serif;
---font-display: ui-serif, "New York", "Iowan Old Style", Georgia, "Times New Roman", serif;
---font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-```
+| Token | Default stack | File | Licence |
+| --- | --- | --- | --- |
+| `--font-display` | `"Fraunces"` | `fraunces-latin.woff2` (variable, optical size 9–144, weight 300–800) | OFL 1.1 |
+| `--font-sans` | `"Manrope"`, then system UI | `manrope-latin.woff2` (variable 400–800) | OFL 1.1 |
+| `--font-serif` | `"Fraunces"`, then system serif | `fraunces-latin.woff2` | OFL 1.1 |
+| `--font-pixel` | `"Silkscreen"` | `silkscreen-400/700.woff2` | OFL 1.1 |
+| `--font-mono` | system mono stack | none | — |
+
+Font choices, set with `data-font` on `<html>` and stored in
+`localStorage` under `uplift:font` (the control is one row in the home footer):
+
+| `data-font` | Display face | Text face | File | Licence |
+| --- | --- | --- | --- | --- |
+| *(none — default)* | Fraunces (serif, optical size 9–144) | Manrope | `fraunces-latin.woff2`, `manrope-latin.woff2` | OFL 1.1 |
+| `bricolage` | Bricolage Grotesque | system UI | `bricolage-latin.woff2` | OFL 1.1 |
+| `fraunces` | Fraunces (same as the default) | Manrope | `fraunces-latin.woff2`, `manrope-latin.woff2` | OFL 1.1 |
+| `instrument` | Instrument Serif (400 only) | Manrope | `instrument-serif-latin.woff2`, `manrope-latin.woff2` | OFL 1.1 |
+| `space` | Space Grotesk | Space Grotesk | `space-grotesk-latin.woff2` | OFL 1.1 |
+| `unbounded` | Unbounded | Manrope | `unbounded-latin.woff2`, `manrope-latin.woff2` | OFL 1.1 |
+
+All families are free under the SIL Open Font License 1.1: they may be used,
+changed and shipped with a page, but not sold on their own.
+Files come from the Google Fonts release, latin subset, downloaded once and kept
+in the repo. Fraunces keeps its optical-size and weight axes; Unbounded keeps
+200–900; Space Grotesk keeps 300–700; Manrope keeps 400–800. Fraunces is
+subset to Latin, digits and punctuation to stay near 60 KB.
+Unbounded is a wide face, so its hero size is smaller (one rule in `uplift.css`).
+Instrument Serif has one weight, so the heading weight is set to 400 for it.
+The chooser sets `data-font` before first paint from an inline script, so a
+stored choice never flashes the wrong face. It preloads only the default pair;
+other faces download when a page or the chooser uses them.
 
 Scale. Fluid, clamped, mobile first:
 

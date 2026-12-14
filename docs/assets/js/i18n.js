@@ -1,13 +1,13 @@
 // Uplift — one dictionary for every word in the interface.
 
-import { HOME_EXTRA } from "./i18n-home.js?v=1.43.0";
-import { MORE_A } from "./i18n-more-a.js?v=1.43.0";
-import { MORE_B } from "./i18n-more-b.js?v=1.43.0";
-import { MORE_C } from "./i18n-more-c.js?v=1.43.0";
-import { UI_EXTRA } from "./i18n-ui.js?v=1.43.0";
-import { BUILD_EXTRA } from "./i18n-build-extra.js?v=1.43.0";
-import { AI_EXTRA } from "./i18n-ai.js?v=1.43.0";
-import { CHANGES_MORE, FINDINGS_MORE, SUMMARIES_MORE } from "./i18n-findings.js?v=1.43.0";
+import { HOME_EXTRA } from "./i18n-home.js?v=1.44.0";
+import { MORE_A } from "./i18n-more-a.js?v=1.44.0";
+import { MORE_B } from "./i18n-more-b.js?v=1.44.0";
+import { MORE_C } from "./i18n-more-c.js?v=1.44.0";
+import { UI_EXTRA } from "./i18n-ui.js?v=1.44.0";
+import { BUILD_EXTRA } from "./i18n-build-extra.js?v=1.44.0";
+import { AI_EXTRA } from "./i18n-ai.js?v=1.44.0";
+import { CHANGES_MORE, FINDINGS_MORE, SUMMARIES_MORE } from "./i18n-findings.js?v=1.44.0";
 
 export const LANGS = ["en", "de", "es", "fr", "tr"];
 export const HOME_LANGS = LANGS;
@@ -18,6 +18,7 @@ const DICT = {
     "meta.description": "Uplift checks your site against 12 rules and rebuilds it with your words and a new design. Free to look during the beta.",
     "a11y.skip": "Skip to content",
     "a11y.home": "Uplift, home",
+    "font.label": "Font",
     "theme.light": "Use the light theme",
     "theme.dark": "Use the dark theme",
     "theme.lightTitle": "Light theme",
@@ -799,6 +800,7 @@ const DICT = {
     "meta.description": "Uplift prüft Ihre Website mit 12 Regeln und baut sie mit Ihren Worten und neuem Design neu. In der Beta kostenlos ansehen.",
     "a11y.skip": "Zum Inhalt springen",
     "a11y.home": "Uplift, Startseite",
+    "font.label": "Schrift",
     "theme.light": "Helles Design verwenden",
     "theme.dark": "Dunkles Design verwenden",
     "theme.lightTitle": "Helles Design",

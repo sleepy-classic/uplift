@@ -22,6 +22,49 @@
   font-display: swap;
 }
 
+/* The five display faces. Latin only, self-hosted, variable where the family
+   allows it. A face downloads only when a page or a chooser uses it. */
+@font-face {
+  font-family: "Fraunces";
+  src: url("/assets/fonts/fraunces-latin.woff2") format("woff2");
+  font-weight: 300 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2013-2014, U+2018-201D, U+2026, U+20AC, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("/assets/fonts/instrument-serif-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2013-2014, U+2018-201D, U+2026, U+20AC, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("/assets/fonts/space-grotesk-latin.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2013-2014, U+2018-201D, U+2026, U+20AC, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Unbounded";
+  src: url("/assets/fonts/unbounded-latin.woff2") format("woff2");
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2013-2014, U+2018-201D, U+2026, U+20AC, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Manrope";
+  src: url("/assets/fonts/manrope-latin.woff2") format("woff2");
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2013-2014, U+2018-201D, U+2026, U+20AC, U+FEFF, U+FFFD;
+}
+
 :root {
 color-scheme: dark;
 
@@ -48,10 +91,10 @@ color-scheme: dark;
 --scrim: rgba(4, 5, 7, 0.62);
 --card-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
 
---font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "Helvetica Neue", Arial, sans-serif;
---font-display: "Bricolage Grotesque", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+--font-sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "Helvetica Neue", Arial, sans-serif;
+--font-display: "Fraunces", "Bricolage Grotesque", Georgia, ui-serif, serif;
 --font-pixel: "Silkscreen", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
---font-serif: ui-serif, "New York", "Iowan Old Style", Georgia, "Times New Roman", serif;
+--font-serif: "Fraunces", ui-serif, "New York", "Iowan Old Style", Georgia, "Times New Roman", serif;
 --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
 --t-display: clamp(2.7rem, 12.2vw, 5.2rem);
@@ -87,6 +130,42 @@ color-scheme: dark;
 --dur-2: 220ms;
 --dur-3: 420ms;
 }
+
+/* Font choices. Fraunces with Manrope is the default: warm editorial display
+   over a quiet text face. Each option swaps the display face and, where it
+   fits, the text face. Set on <html data-font>. */
+:root[data-font="bricolage"] {
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
+}
+:root[data-font="bricolage"] .hero h1 { letter-spacing: -0.028em; }
+:root[data-font="fraunces"] {
+  --font-display: "Fraunces", "Bricolage Grotesque", Georgia, serif;
+  --font-serif: "Fraunces", Georgia, serif;
+  --font-sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+:root[data-font="instrument"] {
+  --font-display: "Instrument Serif", "Fraunces", Georgia, serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+/* Instrument Serif has one weight. Ask for it, so nothing is faked. */
+:root[data-font="instrument"] .hero h1,
+:root[data-font="instrument"] .h2,
+:root[data-font="instrument"] .h3,
+:root[data-font="instrument"] .pricing-title,
+:root[data-font="instrument"] .account-title { font-weight: 400; letter-spacing: -0.012em; }
+:root[data-font="space"] {
+  --font-display: "Space Grotesk", "Bricolage Grotesque", system-ui, sans-serif;
+  --font-sans: "Space Grotesk", system-ui, sans-serif;
+}
+:root[data-font="unbounded"] {
+  --font-display: "Unbounded", "Bricolage Grotesque", system-ui, sans-serif;
+  --font-sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+:root[data-font="unbounded"] .hero h1 { font-size: clamp(1.55rem, 6.6vw, 3.2rem); letter-spacing: -0.02em; line-height: 1.08; }
+:root[data-font="unbounded"] .hero h1 em { margin-inline: 0.08em; }
 
 @media (prefers-color-scheme: light) {
 :root:not([data-theme="dark"]) {
@@ -472,7 +551,7 @@ font-family: var(--font-display);
 font-size: var(--t-display);
 font-weight: 400;
 line-height: 0.98;
-letter-spacing: -0.028em;
+letter-spacing: -0.02em;
 text-wrap: balance;
 }
 .hero h1 em { font-style: italic; color: var(--accent); }
@@ -682,6 +761,33 @@ text-decoration: none;
 }
 .site-footer nav a:active { color: var(--text); }
 .site-footer__legal { display: grid; gap: 4px; max-width: 40ch; }
+
+/* The font chooser: one quiet row in the footer, names set in their own face. */
+.font-picker { display: flex; flex-wrap: wrap; gap: 2px; width: fit-content; max-width: 100%; margin-bottom: 6px; padding: 3px; border: 1px solid var(--line); border-radius: 14px; background: var(--glass); }
+.font-picker__label { align-self: center; padding: 0 8px 0 10px; color: var(--text-3); font-size: 0.625rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.font-picker button {
+position: relative;
+min-height: 44px;
+padding: 0 11px;
+border: 0;
+border-radius: 11px;
+background: transparent;
+color: var(--text-3);
+font-size: 0.8125rem;
+line-height: 1;
+letter-spacing: -0.01em;
+cursor: pointer;
+transition: color var(--dur-2) var(--ease-out), background var(--dur-2) var(--ease-out);
+}
+.font-picker button[aria-pressed="true"] { background: var(--glass-hi); color: var(--text); }
+.font-picker button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* Each name is set in its own face, but only once the row is near the screen,
+   so the other families do not download on first paint. */
+.font-picker.is-ready [data-font-option="bricolage"] { font-family: "Bricolage Grotesque", system-ui, sans-serif; font-weight: 600; }
+.font-picker.is-ready [data-font-option="fraunces"] { font-family: "Fraunces", Georgia, serif; font-weight: 600; }
+.font-picker.is-ready [data-font-option="instrument"] { font-family: "Instrument Serif", Georgia, serif; font-size: 0.9375rem; }
+.font-picker.is-ready [data-font-option="space"] { font-family: "Space Grotesk", system-ui, sans-serif; font-weight: 500; }
+.font-picker.is-ready [data-font-option="unbounded"] { font-family: "Unbounded", system-ui, sans-serif; font-size: 0.6875rem; font-weight: 500; }
 
 .reveal { opacity: 1; transform: none; }
 .js .reveal {
