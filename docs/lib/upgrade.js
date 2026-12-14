@@ -1,9 +1,63 @@
 // Uplift — the browser side of the upgrade. The model key lives only in the
 // Supabase function. This file sends a page address and a style seed, and gets
 // back a real page written by the model, with its proof of kept facts.
-import { UPGRADE_ENDPOINT, VERSION } from "../assets/js/config.js?v=1.46.0";
+import { UPGRADE_ENDPOINT, UPGRADE_JOB_ENDPOINT, VERSION } from "../assets/js/config.js?v=1.47.0";
 
 export class UpgradeError extends Error {}
+
+/** The job function is not deployed yet, or it does not know this call. */
+export class JobUnavailable extends Error {}
+
+export function jobUnavailable(error) {
+  return error instanceof JobUnavailable;
+}
+
+async function jobCall(body, signal) {
+  let response;
+  try {
+    response = await fetch(UPGRADE_JOB_ENDPOINT, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+      signal,
+      credentials: "omit",
+    });
+  } catch (error) {
+    if (error?.name === "AbortError") throw error;
+    throw new JobUnavailable("The job service is not reachable.");
+  }
+  let payload = null;
+  try {
+    payload = await response.json();
+  } catch {
+    payload = null;
+  }
+  if (response.status === 404 || response.status === 405 || response.status === 501) {
+    throw new JobUnavailable("The job service is not here yet.");
+  }
+  if (payload?.error?.code === "UNKNOWN_ACTION") {
+    throw new JobUnavailable("The job service does not know this call yet.");
+  }
+  if (!response.ok || !payload?.ok || !payload?.job) {
+    throw new UpgradeError(payload?.error?.message || "The upgrade job did not answer.");
+  }
+  return payload.job;
+}
+
+/** Start a job. The read step runs before this answers. */
+export function startUpgradeJob({ url = "", style = "brand", answers = null, signal } = {}) {
+  return jobCall({ action: "start", url, style, answers: answers || undefined }, signal);
+}
+
+/** Run the next step of a job and get its status back. */
+export function stepUpgradeJob(jobId, { signal } = {}) {
+  return jobCall({ action: "step", jobId }, signal);
+}
+
+/** Read a job without running a step. */
+export function getUpgradeJob(jobId, { signal } = {}) {
+  return jobCall({ action: "status", jobId }, signal);
+}
 
 /**
  * Build a better version of a page.

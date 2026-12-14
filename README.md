@@ -152,6 +152,7 @@ After any change to `shared/`:
 npm run bundle
 npx supabase functions deploy upl-analyze --project-ref lwxtgbleoysggleccprd --no-verify-jwt
 npx supabase functions deploy upl-upgrade --project-ref lwxtgbleoysggleccprd --no-verify-jwt
+npx supabase functions deploy upl-upgrade-job --project-ref lwxtgbleoysggleccprd --no-verify-jwt
 npx supabase functions deploy upl-assistant --project-ref lwxtgbleoysggleccprd --no-verify-jwt
 npx supabase functions deploy upl-waitlist --project-ref lwxtgbleoysggleccprd --no-verify-jwt
 npx supabase functions deploy upl-share --project-ref lwxtgbleoysggleccprd --no-verify-jwt

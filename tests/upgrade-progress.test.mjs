@@ -1,4 +1,4 @@
-// Uplift 1.46.0 — the upgrade shows real steps and keeps finished work.
+// Uplift 1.47.0 — the upgrade shows real steps and keeps finished work.
 // The browser writes the page, then saves it. A failed step can start again
 // from where it stopped, and the bar and the line always tell the truth about
 // the step and the time.
@@ -149,7 +149,9 @@ test("the page shows the bar, the step line and a resume button", async () => {
 
   const js = await readFile(path.join(root, "docs/assets/js/result.js"), "utf8");
   assert.match(js, /runUpgradeSteps/);
-  assert.match(js, /upgrade\.step\.\$\{stepId\}/);
+  assert.match(js, /stepLabelKey\(stepId\)/);
+  assert.match(js, /startUpgradeJob/);
+  assert.match(js, /runJobLoop/);
   assert.match(js, /progressLine/);
   assert.doesNotMatch(js, /t\("upgrade\.timeout"\)/, "the generic timeout sentence is gone");
 

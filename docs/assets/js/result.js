@@ -1,9 +1,9 @@
 // Uplift — result screen. Reads the address from the URL hash, calls the
 // audit function, renders the score and the findings. No keys, no model.
-import { ANALYZE_ENDPOINT, VERSION } from "./config.js?v=1.46.0";
-import { startCraft } from "./craft.js?v=1.46.0";
-import { categoryFromSearch, categoryStyle, withCategory } from "./categories.js?v=1.46.0";
-import "./support.js?v=1.46.0";
+import { ANALYZE_ENDPOINT, VERSION } from "./config.js?v=1.47.0";
+import { startCraft } from "./craft.js?v=1.47.0";
+import { categoryFromSearch, categoryStyle, withCategory } from "./categories.js?v=1.47.0";
+import "./support.js?v=1.47.0";
 import {
   initTheme,
   initReveal,
@@ -17,28 +17,29 @@ import {
   formatBytes,
   formatDate,
   formatNumber,
-} from "./ui.js?v=1.46.0";
-import { fitCompare, initAllCompare } from "./slider.js?v=1.46.0";
-import { initCountUp, initPageLife } from "./live.js?v=1.46.0";
-import { generateUpgrade } from "../../lib/upgrade.js?v=1.46.0";
+} from "./ui.js?v=1.47.0";
+import { fitCompare, initAllCompare } from "./slider.js?v=1.47.0";
+import { initCountUp, initPageLife } from "./live.js?v=1.47.0";
+import { generateUpgrade, getUpgradeJob, jobUnavailable, startUpgradeJob, stepUpgradeJob } from "../../lib/upgrade.js?v=1.47.0";
+import { clearStoredJob, loadStoredJob, runJobLoop, saveStoredJob, stepLabelKey } from "../../lib/upgrade-job.js?v=1.47.0";
 import {
   barPercent,
   errorKey,
   errorReason,
   progressLine,
   runUpgradeSteps,
-} from "../../lib/upgrade-progress.js?v=1.46.0";
-import { openPublish } from "./publish.js?v=1.46.0";
-import { sharePage } from "../../lib/share.js?v=1.46.0";
-import { badgeAlt, badgeLine } from "./badge.js?v=1.46.0";
-import { speedChip } from "./speed.js?v=1.46.0";
-import { sharePost, shareSubject } from "./share-text.js?v=1.46.0";
-import { copyText, flashCopied, mailtoUrl, publicResultUrl, whatsappUrl } from "./share.js?v=1.46.0";
-import { saveCheck } from "./mine-store.js?v=1.46.0";
-import { accountRpc, getSession } from "./auth.js?v=1.46.0";
+} from "../../lib/upgrade-progress.js?v=1.47.0";
+import { openPublish } from "./publish.js?v=1.47.0";
+import { sharePage } from "../../lib/share.js?v=1.47.0";
+import { badgeAlt, badgeLine } from "./badge.js?v=1.47.0";
+import { speedChip } from "./speed.js?v=1.47.0";
+import { sharePost, shareSubject } from "./share-text.js?v=1.47.0";
+import { copyText, flashCopied, mailtoUrl, publicResultUrl, whatsappUrl } from "./share.js?v=1.47.0";
+import { saveCheck } from "./mine-store.js?v=1.47.0";
+import { accountRpc, getSession } from "./auth.js?v=1.47.0";
 import { canUse, normalizePlan, researchChecklist, researchLinks, remaining, usageLine } from "./plans.js?v=1.0.0";
-import { initPageView, recordEvent } from "./stats.js?v=1.46.0";
-import { initSettings } from "./settings.js?v=1.46.0";
+import { initPageView, recordEvent } from "./stats.js?v=1.47.0";
+import { initSettings } from "./settings.js?v=1.47.0";
 import {
   changeText,
   findingText,
@@ -47,7 +48,7 @@ import {
   severityLabels,
   summaryText,
   t,
-} from "./i18n.js?v=1.46.0";
+} from "./i18n.js?v=1.47.0";
 
 const els = {
   loading: document.querySelector("[data-loading]"),
@@ -962,6 +963,8 @@ function renderUpgrade(data, { save = true } = {}) {
   return saving;
 }
 
+let jobResumed = false;
+
 async function startUpgrade(answers) {
   if (upgrade.loading) return;
   if (answers && typeof answers.preventDefault === "function") answers = undefined;
@@ -975,6 +978,7 @@ async function startUpgrade(answers) {
   upgrade.answers = chosen;
   writeSavedAnswers(chosen);
   upgrade.loading = true;
+  if (els.upgradeRetry) els.upgradeRetry.hidden = false;
   upgradeView("progress");
   progressStart();
   announce(t("upgrade.building"));
@@ -984,31 +988,52 @@ async function startUpgrade(answers) {
   const controller = new AbortController();
   upgrade.controller = controller;
   const startedAt = Date.now();
-  let stepId = "write";
-  const paint = () => {
-    const elapsed = Date.now() - startedAt;
-    if (els.upgradeStep) els.upgradeStep.textContent = progressLine(t(`upgrade.step.${stepId}`), elapsed);
+  let stepId = "read";
+  let serverElapsed = 0;
+  const paint = (job) => {
+    if (job?.step) stepId = job.step;
+    if (job && Number.isFinite(job.elapsedMs)) serverElapsed = job.elapsedMs;
+    const elapsed = Math.max(serverElapsed, Date.now() - startedAt);
+    if (els.upgradeStep) els.upgradeStep.textContent = progressLine(t(stepLabelKey(stepId)), elapsed);
     if (els.upgradeBar) els.upgradeBar.style.width = `${barPercent(elapsed)}%`;
   };
   paint();
-  const ticker = window.setInterval(paint, 1000);
-  // The function stops at about 140 s; this cap waits a little longer.
-  const timeout = window.setTimeout(() => controller.abort("timeout"), 150000);
-  const steps = [
-    {
-      id: "write",
-      run: () => generateUpgrade({ url: state.url, style: upgrade.style, answers: chosen, signal: controller.signal }),
-    },
-    {
-      id: "save",
-      run: async (data) => {
-        renderUpgrade(data, { save: false });
-        return afterUpgrade(data);
-      },
-    },
-  ];
-
+  const ticker = window.setInterval(() => paint(), 1000);
+  // The job stops itself at fifteen minutes; this cap waits a little longer.
+  const timeout = window.setTimeout(() => controller.abort("timeout"), 900000);
   try {
+    let job = null;
+    try {
+      job = await startUpgradeJob({ url: state.url, style: upgrade.style, answers: chosen, signal: controller.signal });
+    } catch (error) {
+      if (!jobUnavailable(error)) throw error;
+      job = null;
+    }
+    if (job) {
+      saveStoredJob(sessionStorage, { id: job.id, url: state.url, style: upgrade.style, answers: chosen });
+      const final = await runJobLoop({
+        start: async () => job,
+        step: (id) => stepUpgradeJob(id, { signal: controller.signal }),
+        wait: (ms) => new Promise((resolve) => window.setTimeout(resolve, ms)),
+        onJob: (next) => paint(next),
+      });
+      await finishJob(final, craft);
+      return;
+    }
+    // The job function is not deployed yet: the old one call path, same screen.
+    const steps = [
+      {
+        id: "write",
+        run: () => generateUpgrade({ url: state.url, style: upgrade.style, answers: chosen, signal: controller.signal }),
+      },
+      {
+        id: "save",
+        run: async (data) => {
+          renderUpgrade(data, { save: false });
+          return afterUpgrade(data);
+        },
+      },
+    ];
     const outcome = await runUpgradeSteps(steps, {
       onStep: ({ id, running }) => {
         if (!running) return;
@@ -1041,12 +1066,114 @@ async function startUpgrade(answers) {
     announce(message);
     craft.fail();
     progressStop();
+  } catch (error) {
+    const reason = errorReason(error);
+    const detail = reason === "timeout" ? "" : String(error?.message || "").trim();
+    const message = [t(errorKey("write", reason)), detail].filter(Boolean).join(" ");
+    if (els.upgradeErrorMsg) els.upgradeErrorMsg.textContent = message;
+    if (els.upgradeLast) els.upgradeLast.hidden = !lastGood();
+    upgradeView("error");
+    announce(message);
+    craft.fail();
+    progressStop();
   } finally {
     window.clearInterval(ticker);
     window.clearTimeout(timeout);
     if (upgrade.controller === controller) upgrade.controller = null;
     upgrade.loading = false;
   }
+}
+
+/** The job stopped. Show the step and the reason, and keep the audit. */
+async function finishJob(job, craft) {
+  if (job?.status === "done" && job.result) {
+    clearStoredJob(sessionStorage);
+    renderUpgrade(job.result, { save: false });
+    craft.done();
+    progressStop();
+    try {
+      await afterUpgrade(job.result);
+    } catch {
+      if (els.upgradeSaveNote) {
+        els.upgradeSaveNote.textContent = t("upgrade.step.save.failed");
+        els.upgradeSaveNote.hidden = false;
+      }
+    }
+    return;
+  }
+  const capped = job?.status === "too_large";
+  if (capped) clearStoredJob(sessionStorage);
+  const step = job?.error?.step || job?.step || "write";
+  const detail = String(job?.error?.message || "").trim();
+  const message = capped
+    ? t("upgrade.job.tooLarge")
+    : [t(stepLabelKey(step)), detail].filter(Boolean).join(": ");
+  if (els.upgradeErrorMsg) els.upgradeErrorMsg.textContent = message;
+  if (els.upgradeLast) els.upgradeLast.hidden = !lastGood();
+  if (els.upgradeRetry) els.upgradeRetry.hidden = capped;
+  upgradeView("error");
+  announce(message);
+  craft.fail();
+  progressStop();
+}
+
+/** Pick a saved job up again, or run its failed step once more. */
+async function driveStoredJob(retry) {
+  const stored = loadStoredJob(sessionStorage, state.url);
+  if (!stored || upgrade.loading) return;
+  upgrade.loading = true;
+  upgradeView("progress");
+  progressStart();
+  announce(t("upgrade.building"));
+  const craft = startCraft(els.upgradeCraft, [t("upgrade.before"), t("upgrade.building"), t("upgrade.after")]);
+  const startedAt = Date.now();
+  let stepId = "read";
+  let serverElapsed = 0;
+  const paint = (job) => {
+    if (job?.step) stepId = job.step;
+    if (job && Number.isFinite(job.elapsedMs)) serverElapsed = job.elapsedMs;
+    const elapsed = Math.max(serverElapsed, Date.now() - startedAt);
+    if (els.upgradeStep) els.upgradeStep.textContent = progressLine(t(stepLabelKey(stepId)), elapsed);
+    if (els.upgradeBar) els.upgradeBar.style.width = `${barPercent(elapsed)}%`;
+  };
+  paint();
+  const ticker = window.setInterval(() => paint(), 1000);
+  try {
+    let job = retry ? await stepUpgradeJob(stored.id) : await getUpgradeJob(stored.id);
+    paint(job);
+    if (job.status === "running") {
+      job = await runJobLoop({
+        start: async () => job,
+        step: (id) => stepUpgradeJob(id),
+        wait: (ms) => new Promise((resolve) => window.setTimeout(resolve, ms)),
+        onJob: (next) => paint(next),
+      });
+    }
+    await finishJob(job, craft);
+  } catch (error) {
+    clearStoredJob(sessionStorage);
+    const message = [t(stepLabelKey("read")), String(error?.message || "").trim()].filter(Boolean).join(": ");
+    if (els.upgradeErrorMsg) els.upgradeErrorMsg.textContent = message;
+    upgradeView("error");
+    announce(message);
+    craft.fail();
+    progressStop();
+  } finally {
+    window.clearInterval(ticker);
+    upgrade.loading = false;
+  }
+}
+
+function resumeUpgradeJob() {
+  void driveStoredJob(false);
+}
+
+function retryUpgrade() {
+  if (loadStoredJob(sessionStorage, state.url)) {
+    void driveStoredJob(true);
+    return;
+  }
+  void startUpgrade(upgrade.answers);
 }
 
 async function downloadUpgrade() {
@@ -1385,6 +1512,10 @@ function render(data, cached = false) {
   progressStop();
   document.title = `${data.host || hostOf(data.url)} — ${score}/100 · Uplift`;
   onceInView(els.ring, () => drawRing(score));
+  if (!jobResumed) {
+    jobResumed = true;
+    resumeUpgradeJob();
+  }
 }
 
 /** Text that depends on the language, repainted in place. */
@@ -1519,7 +1650,7 @@ els.upgradeForm?.addEventListener("submit", (event) => {
   startUpgrade();
 });
 els.upgradeSkip?.addEventListener("click", () => startUpgrade(null));
-els.upgradeRetry?.addEventListener("click", startUpgrade);
+els.upgradeRetry?.addEventListener("click", retryUpgrade);
 els.upgradeLast?.addEventListener("click", downloadLastGood);
 els.downloadOriginal?.addEventListener("click", downloadOriginal);
 els.restoreOriginal?.addEventListener("click", restoreOriginal);

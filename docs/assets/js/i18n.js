@@ -1,13 +1,13 @@
 // Uplift — one dictionary for every word in the interface.
 
-import { HOME_EXTRA } from "./i18n-home.js?v=1.46.0";
-import { MORE_A } from "./i18n-more-a.js?v=1.46.0";
-import { MORE_B } from "./i18n-more-b.js?v=1.46.0";
-import { MORE_C } from "./i18n-more-c.js?v=1.46.0";
-import { UI_EXTRA } from "./i18n-ui.js?v=1.46.0";
-import { BUILD_EXTRA } from "./i18n-build-extra.js?v=1.46.0";
-import { AI_EXTRA } from "./i18n-ai.js?v=1.46.0";
-import { CHANGES_MORE, FINDINGS_MORE, SUMMARIES_MORE } from "./i18n-findings.js?v=1.46.0";
+import { HOME_EXTRA } from "./i18n-home.js?v=1.47.0";
+import { MORE_A } from "./i18n-more-a.js?v=1.47.0";
+import { MORE_B } from "./i18n-more-b.js?v=1.47.0";
+import { MORE_C } from "./i18n-more-c.js?v=1.47.0";
+import { UI_EXTRA } from "./i18n-ui.js?v=1.47.0";
+import { BUILD_EXTRA } from "./i18n-build-extra.js?v=1.47.0";
+import { AI_EXTRA } from "./i18n-ai.js?v=1.47.0";
+import { CHANGES_MORE, FINDINGS_MORE, SUMMARIES_MORE } from "./i18n-findings.js?v=1.47.0";
 
 export const LANGS = ["en", "de", "es", "fr", "tr"];
 export const HOME_LANGS = LANGS;
@@ -776,7 +776,9 @@ const DICT = {
     "preview.inert": "This link is inert in the preview. Use Open the full site below.",
     "preview.shareReady": "Opened a real address. The link expires in 24 hours.",
     "preview.shareFallback": "Sharing is unavailable. Showing the full-page preview here instead.",
+    "upgrade.step.read": "Reading your page",
     "upgrade.step.write": "Writing the new page",
+    "upgrade.job.tooLarge": "This page is too big for now. The steps that finished are kept.",
     "upgrade.step.save": "Saving your page",
     "upgrade.step.write.tooLong": "Writing the new page took too long. Your audit and answers are kept.",
     "upgrade.step.write.failed": "Writing the new page stopped.",
@@ -1561,7 +1563,9 @@ const DICT = {
     "preview.inert": "Dieser Link ist in der Vorschau inaktiv. Nutzen Sie unten „Die ganze Seite öffnen“.",
     "preview.shareReady": "Eine echte Adresse ist offen. Der Link gilt 24 Stunden.",
     "preview.shareFallback": "Teilen ist gerade nicht möglich. Die ganze Seite wird hier in der Vorschau geöffnet.",
+    "upgrade.step.read": "Seite wird gelesen",
     "upgrade.step.write": "Neue Seite wird geschrieben",
+    "upgrade.job.tooLarge": "Diese Seite ist zu groß für jetzt. Die fertigen Schritte sind gespeichert.",
     "upgrade.step.save": "Seite wird gespeichert",
     "upgrade.step.write.tooLong": "Das Schreiben der neuen Seite hat zu lange gedauert. Ihre Prüfung und Ihre Antworten sind gespeichert.",
     "upgrade.step.write.failed": "Das Schreiben der neuen Seite wurde gestoppt.",

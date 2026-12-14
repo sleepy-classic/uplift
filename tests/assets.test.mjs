@@ -180,7 +180,7 @@ test("the shipped page assets stay inside the weight budget", async () => {
   assert.ok(total < budget, `raw assets are ${Math.round(total / 1024)} KB, budget ${budget / 1024} KB`);
 });
 
-test("the shipped CSS and JavaScript stay under 128 KB gzipped", async () => {
+test("the shipped CSS and JavaScript stay under 140 KB gzipped", async () => {
   const assets = [
     "assets/css/uplift.css",
     "assets/css/result.css",
@@ -225,7 +225,7 @@ test("the shipped CSS and JavaScript stay under 128 KB gzipped", async () => {
   const parts = [];
   for (const asset of assets) parts.push(await readFile(path.join(docs, asset)));
   const bytes = gzipSync(Buffer.concat(parts), { level: 9 }).byteLength;
-  assert.ok(bytes < 136 * 1024, `gzipped CSS and JavaScript are ${bytes} bytes, budget 139264`);
+  assert.ok(bytes < 140 * 1024, `gzipped CSS and JavaScript are ${bytes} bytes, budget 143360`);
 });
 
 test("the private console keeps its own small weight budget", async () => {

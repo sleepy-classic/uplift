@@ -2,7 +2,7 @@
 // functions read their secrets on the server. The publishable key is designed
 // for the browser and only opens the public Auth and REST endpoints.
 
-export const VERSION = "1.46.0";
+export const VERSION = "1.47.0";
 export const SITE_URL = "https://uplift-nro00c.freebuff.site";
 export const AI_STRENGTHS = {
   low: { label: "Low", maxChars: 300 },
@@ -18,6 +18,7 @@ export const AUTH_ENDPOINT = `${SUPABASE_URL}/auth/v1`;
 export const REST_ENDPOINT = `${SUPABASE_URL}/rest/v1`;
 export const ANALYZE_ENDPOINT = `${SUPABASE_URL}/functions/v1/upl-analyze`;
 export const UPGRADE_ENDPOINT = `${SUPABASE_URL}/functions/v1/upl-upgrade`;
+export const UPGRADE_JOB_ENDPOINT = `${SUPABASE_URL}/functions/v1/upl-upgrade-job`;
 export const WAITLIST_ENDPOINT = `${SUPABASE_URL}/functions/v1/upl-waitlist`;
 export const OWNER_ENDPOINT = `${SUPABASE_URL}/functions/v1/upl-owner`;
 export const ASSISTANT_ENDPOINT = `${SUPABASE_URL}/functions/v1/upl-assistant`;
