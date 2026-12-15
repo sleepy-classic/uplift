@@ -3,7 +3,7 @@
   "version": "1.40.0",
   "private": true,
   "type": "module",
-  "description": "Uplift — paste your site, get a better one.",
+  "description": "Uplift \u2014 paste your site, get a better one.",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
     "bundle": "node scripts/build-mail-templates.mjs && node scripts/bundle-functions.mjs",
@@ -13,7 +13,8 @@
     "serve": "python3 -m http.server 3000 --directory docs",
     "minify:css": "for f in docs/assets/css/*.css; do case \"$f\" in *.min.css) continue;; esac; npx esbuild \"$f\" --minify --outfile=\"${f%.css}.min.css\" --log-level=error; done",
     "i18n": "node scripts/split-i18n.mjs --split-home",
-    "og": "node scripts/make-og.mjs"
+    "og": "node scripts/make-og.mjs",
+    "sitemap": "node scripts/make-sitemap.mjs"
   },
   "devDependencies": {
     "@resvg/resvg-js": "^2.6.2",
