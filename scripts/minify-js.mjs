@@ -122,3 +122,11 @@ for (const file of pages) {
   console.log(`${rel}: ${sources.length} modules → pages/${slug}.min.js`);
 }
 console.log("pages:", Object.keys(manifest).length);
+
+// The two extra blocks on the result page are their own file, loaded late.
+execFileSync(
+  "npx",
+  ["--yes", "esbuild", "docs/assets/js/checks-block.js", "--bundle", "--minify", "--format=esm", "--platform=browser", "--target=es2022", "--outfile=docs/assets/js/checks-block.min.js", "--log-level=error"],
+  { stdio: "inherit" },
+);
+console.log("late blocks → assets/js/checks-block.min.js");

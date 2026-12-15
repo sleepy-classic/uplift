@@ -153,7 +153,9 @@ function checkSpacing(rules) {
       const value = rule.decls[prop];
       if (!value) continue;
       for (const px of pxList(value)) {
-        if (px === 0 || px < 3 || px > 160) continue;
+        // A nudge under 6 px is an icon offset, not a layout step. The upgrade
+        // leaves those alone, so they are not reported here.
+        if (px < 6 || px > 160) continue;
         if (px % 4 === 0) continue;
         if (!seen.has(px)) seen.set(px, rule.selector);
       }
@@ -237,6 +239,8 @@ function checkGradientText(rules) {
 function checkVioletPink(rules) {
   const fails = [];
   for (const rule of rules) {
+    // A colour sample shows its colour on purpose.
+    if (/(swatch|sample|colour-?chip|color-?chip)/i.test(rule.selector)) continue;
     for (const [prop, value] of Object.entries(rule.decls)) {
       if (!/gradient\(/i.test(value)) continue;
       const hexes = value.match(/#[0-9a-f]{3,6}\b/gi) || [];
@@ -274,13 +278,15 @@ function checkHeroGrid(doc) {
 
 function checkCardInCard(doc) {
   const fails = [];
-  const isCard = (node) => classTokens(node).some((token) => /(^|[-_])(card|tile|panel)([-_]|$)/.test(token));
+  const isCard = (node) => classTokens(node).some((token) => /(^|[-_])(card|tile|panel)(--[a-z0-9-]+)?$/.test(token));
+  // "plan-card__head" is a part of "plan-card", not a card of its own.
+  const isPart = (child, parent) => classTokens(parent).some((token) => classTokens(child).some((inner) => inner.startsWith(`${token}__`)));
   for (const card of doc.querySelectorAll("[class]")) {
     if (!isCard(card)) continue;
     let parent = card.parentElement;
     let depth = 0;
     while (parent && depth < 6) {
-      if (isCard(parent)) {
+      if (isCard(parent) && !isPart(card, parent)) {
         fails.push({ selector: card.tagName.toLowerCase() + "." + classTokens(card).join("."), detail: `inside .${classTokens(parent).join(".")}` });
         break;
       }

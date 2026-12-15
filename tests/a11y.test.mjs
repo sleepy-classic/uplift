@@ -113,3 +113,24 @@ test("the contrast maths matches the WCAG numbers", () => {
   assert.equal(Number(contrastRatio(black, white).toFixed(0)), 21);
   assert.equal(Number(contrastRatio(black, black).toFixed(0)), 1);
 });
+
+test("a hidden file field needs no label of its own", () => {
+  const html = CLEAN.replace('<input id="email" name="email" type="email">', '<input type="file" name="avatar" hidden>');
+  const results = checkAccessibility({ html });
+  assert.equal(byId(results, "label").passed, true);
+});
+
+test("a colour from a custom property is not judged", () => {
+  const html = CLEAN.replace(".muted { color: #556070", ".muted { color: var(--text-2)");
+  const results = checkAccessibility({ html });
+  assert.equal(byId(results, "contrast").passed, true);
+});
+
+test("a container whose text sits in children is not a contrast fail", () => {
+  const html = CLEAN.replace(
+    '<p class="muted">Monday to Friday, nine to six.</p>',
+    '<div class="muted"><span class="own">Monday to Friday.</span></div>',
+  );
+  const results = checkAccessibility({ html });
+  assert.equal(byId(results, "contrast").passed, true);
+});

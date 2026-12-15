@@ -1,4 +1,4 @@
-// Uplift — the page budget. These are the gzip sizes from 1.48.6, the night the
+// Uplift — the page budget. These are the gzip sizes from 1.48.7, the night the
 // site got faster. A change that makes a page heavier fails here, not on a
 // phone in the field.
 import test from "node:test";
@@ -17,7 +17,7 @@ const BUDGET = {
   "index.html": { js: 42491, total: 97400 },
   "pricing.html": { js: 20653, total: 50360 },
   "account.html": { js: 31130, total: 67260 },
-  "result.html": { js: 61970, total: 95913 },
+  "result.html": { js: 55480, total: 89423 },
 };
 
 async function moduleFiles(files, seen = new Set()) {

@@ -1,7 +1,7 @@
 // Uplift — shared UI: theme, reveal, waitlist, small format helpers.
-import { WAITLIST_ENDPOINT } from "./config.js?v=1.48.6";
-import { dateLocale, numberLocale, t } from "./i18n.js?v=1.48.6";
-import { initStars } from "./stars.js?v=1.48.6";
+import { WAITLIST_ENDPOINT } from "./config.js?v=1.48.7";
+import { dateLocale, numberLocale, t } from "./i18n.js?v=1.48.7";
+import { initStars } from "./stars.js?v=1.48.7";
 
 const THEME_KEY = "uplift:theme";
 
@@ -52,7 +52,7 @@ const FONT_NAMES = ["bricolage", "fraunces", "instrument", "space", "unbounded"]
 /** The font chooser in the footer. Fraunces is the default and sets no
  *  attribute. The choice is stored like the theme, and a small inline script
  *  in each page reads it before first paint. */
-import { paintFirst } from "./paint.js?v=1.48.6";
+import { paintFirst } from "./paint.js?v=1.48.7";
 
 export function initFont() {
   const root = document.documentElement;
@@ -626,7 +626,7 @@ export function initWaitlist() {
 export function registerServiceWorker() {
   if (!("serviceWorker" in navigator)) return;
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=1.48.6", { updateViaCache: "none" }).then((registration) => {
+    navigator.serviceWorker.register("sw.js?v=1.48.7", { updateViaCache: "none" }).then((registration) => {
       // Ask for a new worker now, and again when the tab comes back. A deploy
       // then reaches the phone without a manual cache clear.
       registration.update().catch(() => {});

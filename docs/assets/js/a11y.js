@@ -104,6 +104,9 @@ function parseColor(value) {
 /** The first colour in a value, so "background: #fff url(x)" still counts. */
 function firstColor(value) {
   if (!value) return null;
+  // A colour that comes from a custom property is resolved at run time; the
+  // page's own CSS cannot tell us the value, so the pair is not judged.
+  if (/var\(/i.test(value)) return null;
   const token = /#[0-9a-f]{3,8}|rgba?\([^)]+\)|\b(?:black|white|gray|grey|red|blue|green)\b/i.exec(value);
   return parseColor(token ? token[0] : value.split(/\s+/)[0]);
 }
@@ -178,7 +181,12 @@ function checkContrast(doc) {
     for (const node of nodes) {
       if (!node || seen.has(node)) continue;
       if (!TEXT_RULES.includes(node.tagName.toLowerCase())) continue;
-      const direct = (node.textContent || "").trim();
+      // Only text this element owns. A child with its own colour is not this rule.
+      const direct = [...node.childNodes]
+        .filter((child) => child.nodeType === 3)
+        .map((child) => child.textContent || "")
+        .join("")
+        .trim();
       if (!direct) continue;
       const ratio = contrastRatio(flatten(pair.front, pair.back), pair.back);
       if (ratio === null || ratio >= 4.5) continue;
@@ -217,6 +225,8 @@ function checkLabels(doc) {
   for (const field of doc.querySelectorAll(selector)) {
     const type = (field.getAttribute("type") || "").toLowerCase();
     if (["hidden", "submit", "button", "reset", "image"].includes(type)) continue;
+    // A field the page hides needs no label; its button carries the name.
+    if (field.hasAttribute("hidden") || field.getAttribute("aria-hidden") === "true") continue;
     if (labelOf(field)) continue;
     fails.push({ element: snippet(field), detail: field.getAttribute("name") || type || "field" });
   }

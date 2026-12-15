@@ -138,3 +138,18 @@ test("an empty page fails nothing", () => {
   const results = checkTemplate({ html: "" });
   for (const entry of results) assert.equal(entry.passed, true, `${entry.id} on an empty page`);
 });
+
+test("a part of a card is not a card inside a card", () => {
+  const html = withBody('<div class="plan-card"><div class="plan-card__head"><h2>Pro</h2></div></div>');
+  assert.equal(byId(checkTemplate({ html }), "cardInCard").passed, true);
+});
+
+test("a colour swatch is not a template tell", () => {
+  const html = withHead(".style-chip__swatch { background: linear-gradient(#7c3aed, #ec4899); }");
+  assert.equal(byId(checkTemplate({ html }), "violetPink").passed, true);
+});
+
+test("an icon nudge under 6 px is not a spacing step", () => {
+  const html = withHead(".note svg { margin-top: 3px; } .dot::before { margin-top: 5px; } .tag { padding: 2px 9px; }");
+  assert.equal(byId(checkTemplate({ html }), "spacing").passed, true);
+});
