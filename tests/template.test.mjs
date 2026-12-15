@@ -153,3 +153,21 @@ test("an icon nudge under 6 px is not a spacing step", () => {
   const html = withHead(".note svg { margin-top: 3px; } .dot::before { margin-top: 5px; } .tag { padding: 2px 9px; }");
   assert.equal(byId(checkTemplate({ html }), "spacing").passed, true);
 });
+
+test("Spanish, French and Turkish carry their own words", () => {
+  const langs = ["de", "es", "fr", "tr"];
+  const english = checkTemplate({ html: CLEAN, lang: "en" });
+  for (const lang of langs) {
+    const results = checkTemplate({ html: CLEAN, lang });
+    for (const entry of results) {
+      const same = english.find((e) => e.id === entry.id);
+      assert.notEqual(entry.title, same.title, `${lang} ${entry.id} title must be translated`);
+      assert.notEqual(entry.fix, same.fix, `${lang} ${entry.id} fix must be translated`);
+    }
+  }
+});
+
+test("the German fail label is a full sentence, not a fragment", async () => {
+  const { templateWords } = await import("../docs/assets/js/template.js");
+  assert.equal(templateWords("de").fail, "So beheben Sie das:");
+});

@@ -794,3 +794,13 @@ body:has(.preview.is-expanded) { overflow: hidden; }
 @media (max-width: 560px) {
   .upgrade-form__features { grid-template-columns: 1fr 1fr; }
 }
+
+/* Card groups that are always below the first screen: the browser may skip
+   their layout until they are near the viewport. No dropdown, tooltip or
+   popover lives here, so nothing is clipped. The score card, the findings and
+   the upgrade form stay out. */
+.a11y-block,
+.changes {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 800px;
+}

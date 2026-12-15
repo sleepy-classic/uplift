@@ -1,7 +1,7 @@
 // Uplift — the two extra blocks on the result page: accessibility and the
 // template look. Loaded on its own after the answer is painted.
-import { ACCESSIBILITY_NOT_RUN, accessibilityWords, checkAccessibility } from "./a11y.js?v=1.48.7";
-import { checkTemplate, templateWords } from "./template.js?v=1.48.7";
+import { ACCESSIBILITY_NOT_RUN, accessibilityWords, checkAccessibility } from "./a11y.js?v=1.48.8";
+import { checkTemplate, templateWords } from "./template.js?v=1.48.8";
 
 /** One card per check, in the finding style. Shared by both extra blocks. */
 function renderChecks(box, { heading, lede, results, w, note }) {

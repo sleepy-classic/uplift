@@ -134,3 +134,22 @@ test("a container whose text sits in children is not a contrast fail", () => {
   const results = checkAccessibility({ html });
   assert.equal(byId(results, "contrast").passed, true);
 });
+
+test("Spanish, French and Turkish carry their own words", async () => {
+  const { accessibilityWords } = await import("../docs/assets/js/a11y.js");
+  const english = accessibilityWords("en");
+  for (const lang of ["de", "es", "fr", "tr"]) {
+    const words = accessibilityWords(lang);
+    assert.notEqual(words.heading, english.heading, `${lang} heading`);
+    assert.notEqual(words.fixes.contrast, english.fixes.contrast, `${lang} fix`);
+    assert.notEqual(words.fail, english.fail, `${lang} fail label`);
+    for (const id of ["contrast", "alt", "label", "drag", "repeat"]) {
+      assert.ok(words.rules[id] && words.rules[id] !== english.rules[id], `${lang} rule ${id}`);
+    }
+  }
+});
+
+test("the German fail label reads as a sentence", async () => {
+  const { accessibilityWords } = await import("../docs/assets/js/a11y.js");
+  assert.equal(accessibilityWords("de").fail, "So beheben Sie das:");
+});
