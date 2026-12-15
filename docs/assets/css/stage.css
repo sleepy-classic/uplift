@@ -142,6 +142,53 @@
 }
 .intake__msg { color: #ffb4a0; }
 
+/* What free includes, right under the form, and one worked example from a
+   real page. Both sit in the flow inside the hero copy, so they never cover
+   the form or the photo, and they read at 360 px. */
+.intake__free {
+  max-width: 640px;
+  margin: 0;
+  color: #eef1f4;
+  font-size: 0.9rem;
+  font-weight: 550;
+  line-height: 1.45;
+}
+.worked {
+  max-width: 640px;
+  margin: 0;
+  padding: 10px 14px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-left: 3px solid var(--accent);
+  border-radius: 14px;
+  background: rgba(9, 10, 13, 0.6);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.worked__label {
+  margin: 0 0 6px;
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.worked__list { display: grid; gap: 7px; margin: 0; }
+.worked__row { display: grid; gap: 0; }
+.worked__row dt {
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #aab3bc;
+}
+.worked__row dd {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: #f3f5f7;
+  overflow-wrap: anywhere;
+}
+
 .hero__note { color: #c7cdd3; font-size: 0.8125rem; }
 .hero__signin { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 2px; }
 .hero__signin .text-link {
