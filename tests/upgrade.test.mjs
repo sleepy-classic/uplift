@@ -161,7 +161,7 @@ test("the plan validator refuses junk from a model", () => {
   assert.equal(isValidPlan({ h1: "Fine", intro: "Some intro", sections: [{ heading: "A", paragraphs: ["b"] }] }), true);
 });
 
-test("a model plan becomes the page copy, structure still comes from us", () => {
+test("a model plan cannot replace the owner's headline; its sections still come through", () => {
   const report = buildUpgradeReport({
     html: MESSY_PAGE,
     url: "https://baeckerei-sommer.de/",
@@ -173,7 +173,9 @@ test("a model plan becomes the page copy, structure still comes from us", () => 
     },
   });
   const modelH1 = (report.html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || [])[1] || "";
-  assert.equal(modelH1.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim(), "Frisches Brot jeden Morgen");
+  // The hard rule: the headline is the owner's own text, never the model's words.
+  assert.equal(modelH1.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim(), "Herzlich Willkommen");
+  assert.doesNotMatch(report.html, /Frisches Brot jeden Morgen/);
   assert.match(report.html, /Unser Laden/);
   assert.equal(count(report.html, /<h1\b/gi), 1);
   assert.ok(report.changes.some((change) => /language model/i.test(change.what)));

@@ -5,6 +5,7 @@
 //
 // Runs in Deno (edge function) and Node (tests). No dependencies.
 
+import { guardPlan } from "./copy-guard.js";
 import { analyzeHtml, decodeEntities, parseAttributes, stripTags } from "./audit.js";
 import { renderPage } from "./page.js";
 import { normalizeAnswers } from "./answers.js";
@@ -1090,7 +1091,8 @@ export function buildUpgradeReport({ html, url = "", finalUrl = "", plan = null,
   const page = extractPage(html, url, finalUrl);
   const merged = normalizeAnswers({ ...(page.savedAnswers || {}), ...(answers || {}) }, page);
   const rulesPlan = buildRulesPlan(page);
-  const usedPlan = plan ? planFromModel(plan, page) : rulesPlan;
+  // The words: headline built from the owner's own text, filler and unsupported claims dropped.
+  const usedPlan = guardPlan(plan ? planFromModel(plan, page) : rulesPlan, page);
   const ownerBrand = extractBrand(html, page);
   const brand = merged.colours === "new"
     ? { ...newBrand(page), logo: merged.visuals === "new" ? null : ownerBrand.logo }
