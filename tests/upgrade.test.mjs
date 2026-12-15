@@ -39,7 +39,7 @@ test("the builder returns a complete, valid page", () => {
   const html = report.html;
 
   assert.match(html, /^<!doctype html>/i);
-  assert.match(html, /<html lang="de" data-style="brand" class="js">/);
+  assert.match(html, /<html lang="de" data-style="brand" data-eyebrow="[a-z]+" data-nav="(?:one|two)" data-foot="(?:two|three)" class="js">/);
   assert.match(html, /<meta charset="utf-8">/);
   assert.match(html, /<meta name="viewport" content="width=device-width, initial-scale=1/);
 
@@ -147,7 +147,7 @@ test("a page without a language gets one, never none", () => {
   const report = buildUpgradeReport({
     html: `<html><head><title>No language here at all</title></head><body><h1>Hello</h1><p>Some words for the page body, long enough to keep.</p></body></html>`,
   });
-  assert.match(report.html, /<html lang="[a-z]{2}" data-style="brand" class="js">/);
+  assert.match(report.html, /<html lang="[a-z]{2}" data-style="brand" data-eyebrow="[a-z]+" data-nav="(?:one|two)" data-foot="(?:two|three)" class="js">/);
   assert.equal(report.after.metrics.lang.length >= 2, true);
   assert.ok(report.changes.some((change) => /language/i.test(change.what)));
 });

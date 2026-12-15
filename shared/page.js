@@ -139,18 +139,24 @@ function pAddress(paras) {
   const street = /(?:[A-ZÄÖÜ][\p{L}.'’\- ]{1,32}(?:straße|strasse|str\.|weg|platz|gasse|ring|allee|ufer)\s*\d+[a-z]?(?:\s*,\s*\d{5}\s+[\p{L}\- ]+)?)/u;
   const postal = /(?:[A-ZÄÖÜ][\p{L}.'’\- ]{1,24}\s+\d{1,4}[a-z]?\s*,\s*\d{5}\s+[\p{L}\- ]+)/u;
   const city = /^([\p{L}.'’\- ]{2,30}),\s*([\p{L}.'’\- ]{2,32}\s+\d{1,4}[a-z]?)(?:\s*[·|].*)?$/u;
+  const postcode = /\b[A-Z]{1,2}\d{1,2}[A-Z]?\s?\d[A-Z]{2}\b/;
+  const streetWord = /\b(?:street|st\.|road|rd\.?|avenue|ave\.?|lane|drive|way|place|high street|broadway|square|close|court|terrace)\b/i;
   for (const text of paras) {
     const value = pClean(text);
     const match = value.match(street) || value.match(postal) || value.match(city);
     if (match) return pClean(match[0]);
+    if (value.length <= 140 && postcode.test(value) && streetWord.test(value)) return value;
   }
   return "";
 }
 
 const DAY = "(?:mo|di|mi|do|fr|sa|so|mon|tue|wed|thu|fri|sat|sun|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)";
 const DAY_LINE = new RegExp(`^${DAY}(?:\\s*(?:bis|–|-|to)\\s*${DAY})?$`, "i");
-const TIME_ONLY = /^\d{1,2}[:.]\d{2}\s*(?:-|–|bis|to)\s*\d{1,2}[:.]\d{2}$/i;
+const TIME_ONLY = /^\d{1,2}(?:[:.]\d{2})?\s*(?:am|pm)?\s*(?:-|–|bis|to)\s*\d{1,2}(?:[:.]\d{2})?\s*(?:am|pm)?$/i;
 const CLOSED_ONLY = /^(?:geschlossen|closed)$/i;
+const DAY_TIME = new RegExp(`^${DAY}(?:\\s*(?:bis|–|-|to)\\s*${DAY})?\\s*[:：]?\\s*\\d{1,2}(?:[:.]\\d{2})?\\s*(?:am|pm)?\\s*(?:-|–|bis|to)\\s*\\d{1,2}(?:[:.]\\d{2})?\\s*(?:am|pm)?$`, "i");
+const HOURS_WORD = /\b(?:open|opening|geöffnet|geoeffnet|täglich|taeglich|daily|every day|mo|di|mi|do|fr|sa|so|mon|tue|wed|thu|fri|sat|sun|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)\b/i;
+const HOURS_TIME = /\d{1,2}(?:[:.]\d{2})?\s*(?:am|pm|uhr|h)?\s*(?:-|–|to|bis|from|ab)\s*\d{1,2}|\d{1,2}\s*(?:am|pm|uhr)|\bclosed\b|\bgeschlossen\b/i;
 
 function pIsTimeLine(text) {
   return TIME_ONLY.test(pClean(text)) || CLOSED_ONLY.test(pClean(text));
@@ -164,14 +170,17 @@ function pIsDetailText(text) {
 function pHours(paras) {
   const lines = [];
   for (let i = 0; i < paras.length; i += 1) {
-    const text = pClean(paras[i]);
-    if (DAY_LINE.test(text)) {
+    const text = pClean(paras[i]).replace(/[:：]\s*$/, "");
+    if (DAY_TIME.test(text)) {
+      lines.push(text);
+    } else if (DAY_LINE.test(text)) {
       const next = pClean(paras[i + 1] || "");
       if (next && pIsTimeLine(next)) {
         lines.push(`${text} ${next}`);
         i += 1;
       } else if (/bis|–|-|to/i.test(text)) lines.push(text);
     } else if (TIME_ONLY.test(text)) lines.push(text);
+    else if (text.length <= 120 && HOURS_WORD.test(text) && HOURS_TIME.test(text)) lines.push(text);
   }
   return pUnique(lines);
 }
@@ -411,8 +420,8 @@ export function renderPage(plan, page, options = {}) {
     ...(plan.sections || []).flatMap((section) => section.paragraphs || []),
   ]);
   const intro = pClean(plan.intro) || pClean(page.description) || pClean(allParas[0]) || pTypeLine(page, s);
-  const address = pAddress([intro, ...allParas]);
-  const hours = pHours(allParas);
+  const address = pAddress([intro, ...allParas, ...(page.addressLines || [])]);
+  const hours = pHours([...allParas, ...(page.hoursLines || [])]);
   const fieldPrices = (page.fields || []).flatMap((field) => (field.options || []).map((option) => pClean(option.text || option.value)));
   const prices = pUnique([...allParas.filter(pIsPrice), ...fieldPrices.filter(pIsPrice)]).filter((text) => !hours.includes(text));
   const labelOnly = /^(?:unsere geschichte|unser angebot|unser sortiment|das angebot|die preise|kontakt|anfahrt|öffnungszeiten|oeffnungszeiten|so finden sie uns|find us|about us)$/i;
@@ -520,6 +529,7 @@ export function renderPage(plan, page, options = {}) {
   const action = pHeroAction(page, s);
   const secondary = navSections.find((section) => section.id === "offer" || section.id === "prices") || navSections[0];
   const primaryText = action.text || s.call;
+  const chrome = pChrome(page, brandName);
   const logoMark = logo?.src
     ? `<img class="brand-logo" src="${pEscape(logo.src)}" alt="${pEscape(logo.alt || `${brandName} logo`)}"${logo.width ? ` width="${Math.round(Number(logo.width) || 0)}"` : ""}${logo.height ? ` height="${Math.round(Number(logo.height) || 0)}"` : ""} decoding="async">`
     : `<span class="mark" aria-hidden="true">${pEscape(pInitial(brandName))}</span>`;
@@ -592,6 +602,13 @@ button:active{transform:scale(.97)}
 .hero-art::before{content:"";position:absolute;width:76%;aspect-ratio:1;border-radius:50%;right:-18%;bottom:-30%;border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);box-shadow:0 0 0 26px color-mix(in srgb,var(--accent) 7%,transparent),0 0 0 54px color-mix(in srgb,var(--accent) 4%,transparent)}
 .hero-art::after{content:"";position:absolute;width:44%;aspect-ratio:1;border-radius:50%;left:12%;top:15%;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--accent-text) 55%,white),transparent 65%);opacity:.55;filter:blur(2px)}
 .hero-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%;animation:hero-drift 28s var(--ease) infinite alternate;will-change:transform}
+.hero-art--wide img{object-fit:contain;object-position:center;animation:none;background:color-mix(in srgb,var(--surface) 72%,transparent)}
+[data-eyebrow=rule] .eyebrow{display:inline-flex;align-items:center;gap:10px}
+[data-eyebrow=rule] .eyebrow::before{content:"";width:26px;height:1px;background:currentColor;opacity:.7}
+[data-eyebrow=pill] .eyebrow{display:inline-block;padding:5px 11px;border:1px solid var(--glass-line);border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,transparent);letter-spacing:.12em}
+@media (max-width:759px){.hero-art{min-height:clamp(210px,58vw,320px)}.hero-art--wide{min-height:0;aspect-ratio:16/9}}
+@media (max-width:560px){.top-row{grid-template-columns:1fr}.style-pick{grid-row:3;justify-self:start}.nav{grid-row:2}.brand span{white-space:nowrap}}
+@media (min-width:760px){[data-nav=two] .top-row{flex-wrap:wrap;padding-bottom:6px}[data-nav=two] .nav{order:4;flex-basis:100%;justify-content:flex-start;border-top:1px solid var(--line);padding-top:6px}[data-foot=two] .foot-grid{grid-template-columns:1.6fr 1fr}}
 @keyframes hero-drift{from{transform:scale(1.025) translate3d(0,0,0)}to{transform:scale(1.07) translate3d(1.4%,-1.2%,0)}}
 .hero-art.is-missing img{display:none}
 .offer-strip{border-block:1px solid var(--line);background:color-mix(in srgb,var(--surface) 55%,transparent);overflow:hidden}
@@ -861,8 +878,10 @@ var contactForm=document.querySelector("[data-contact-form]");if(contactForm&&!c
     return `<section class="sec" id="${section.id}"${attrs} data-reveal aria-labelledby="${section.id}-title"><div class="wrap">${head.replace("<h2>", `<h2 id="${section.id}-title">`)}${body}</div></section>`;
   }).join("");
 
+  // A wide banner often has the owner's logo baked into one side. Show all of it.
+  const wideHero = Boolean(image && image.width && image.height && image.width / image.height > 1.55);
   const heroMedia = image
-    ? `<div class="hero-art hero-art--photo" data-hero-art><img src="${pEscape(image.src)}" alt="${pEscape(image.alt)}" ${pImageAttrs(image, { hero: true, aspect: 3 / 2 })} data-hero-img><span class="hero-tag">${pEscape(pHost(page) || brandName)}</span></div>`
+    ? `<div class="hero-art hero-art--photo${wideHero ? " hero-art--wide" : ""}" data-hero-art><img src="${pEscape(image.src)}" alt="${pEscape(image.alt)}" ${pImageAttrs(image, { hero: true, aspect: 3 / 2 })} data-hero-img><span class="hero-tag">${pEscape(pHost(page) || brandName)}</span></div>`
     : `<div class="hero-art" data-hero-art aria-hidden="true"><span class="hero-tag">${pEscape(brandName)}</span><span class="hero-mono">${pEscape(pInitial(brandName))}</span></div>`;
   const tickerTitles = (offerList.length ? offerList.map((item) => item.title) : offers).slice(0, 3);
   const tickerItem = (title) => `<span class="ticker__item"><span aria-hidden="true">✦</span>${pEscape(title)}</span>`;
@@ -871,7 +890,7 @@ var contactForm=document.querySelector("[data-contact-form]");if(contactForm&&!c
     : "";
 
   const html = `<!doctype html>
-<html lang="${pEscape(lang)}" data-style="${style}" class="js">
+<html lang="${pEscape(lang)}" data-style="${style}" data-eyebrow="${chrome.eyebrow}" data-nav="${chrome.nav}" data-foot="${chrome.foot}" class="js">
 <head>
 <meta charset="utf-8">
 <title>${pEscape(title)}</title>
@@ -913,6 +932,17 @@ ${blocks}
 </body>
 </html>`;
   return { html, title, description, engine: options.engine || "rules", brand: { ...brand, name: brandName } };
+}
+
+// The chrome varies a little per site, so two rebuilds do not look the same.
+// The structure stays: headline, one picture, one button, readable text.
+function pChrome(page, brandName) {
+  const seed = [...String(page.host || brandName || "site")].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 9973, 7);
+  return {
+    eyebrow: ["plain", "rule", "pill"][seed % 3],
+    nav: seed % 2 ? "two" : "one",
+    foot: (seed >> 1) % 2 ? "two" : "three",
+  };
 }
 
 function pHeroAction(page, s) {

@@ -1,0 +1,11 @@
+import { DOMParser } from "linkedom";
+globalThis.DOMParser = DOMParser;
+const { extractPage, buildRulesPlan } = await import("../shared/upgrade.js");
+const html = await (await fetch("https://advancedplumbingca.com/", { headers: { "user-agent": "Mozilla/5.0 Chrome/120" } })).text();
+const page = extractPage(html, "https://advancedplumbingca.com/", "https://advancedplumbingca.com/");
+const plan = buildRulesPlan(page);
+const all = [...(plan.paragraphs || []), ...(plan.sections || []).flatMap((s) => s.paragraphs || [])];
+console.log("paras", all.length);
+all.filter((t) => /mon|7:00|am\b|pm\b/i.test(t)).slice(0, 8).forEach((t) => console.log("  *", t.slice(0, 120)));
+console.log("--- all short lines");
+all.filter((t) => t.length < 40).slice(0, 20).forEach((t) => console.log("  -", t));

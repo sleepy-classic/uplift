@@ -358,6 +358,27 @@ export function extractPage(html, url = "", finalUrl = "") {
     }
   }
 
+  // Hours and addresses often sit in spans and divs, not in paragraphs. Read the raw lines too.
+  const rawLines = cleaned
+    .replace(/<[^>]+>/g, "\n")
+    .split("\n")
+    .map((line) => cleanText(line))
+    .filter((line) => line && line.length < 90);
+  const dayWord = /\b(?:mon|tue|wed|thu|fri|sat|sun|mo|di|mi|do|fr|sa|so|daily|every day|open|geöffnet)\b/i;
+  const timeRange = /\d{1,2}(?:[:.]\d{2})?\s*(?:am|pm)?\s*(?:-|–|to|bis)\s*\d{1,2}/i;
+  const hoursLines = [];
+  for (let index = 0; index < rawLines.length && hoursLines.length < 8; index += 1) {
+    const line = rawLines[index];
+    if (dayWord.test(line) && timeRange.test(line)) hoursLines.push(line);
+    else if (dayWord.test(line) && rawLines[index + 1] && timeRange.test(rawLines[index + 1]) && rawLines[index + 1].length < 40) {
+      hoursLines.push(`${line} ${rawLines[index + 1]}`);
+      index += 1;
+    }
+  }
+  const addressLines = rawLines
+    .filter((line) => /\b[A-Z]{1,2}\d{1,2}[A-Z]?\s?\d[A-Z]{2}\b/.test(line) || /\b\d{1,5}\s+[A-Z][\p{L}.'’\- ]{2,30}\b(?:street|st|road|rd|avenue|ave|lane|drive|way|place|boulevard|blvd)\b/iu.test(line))
+    .slice(0, 6);
+
   const media = [];
   for (const match of source.matchAll(/<(audio|video)\b[^>]*>([\s\S]*?)<\/\1>/gi)) {
     const open = match[0].match(/^<[^>]+>/)?.[0] || "";
@@ -389,6 +410,8 @@ export function extractPage(html, url = "", finalUrl = "") {
     scriptTags,
     media,
     embeds,
+    hoursLines,
+    addressLines,
     savedAnswers: readSavedAnswers(source),
     url: base,
   };
@@ -531,11 +554,17 @@ function readable(accent, bg, lighten) {
 function colorCandidates(html) {
   const css = [...String(html).matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]).join(" ");
   const inline = [...String(html).matchAll(/\sstyle\s*=\s*"([^"]*)"/gi)].map((m) => m[1]).join(" ");
-  const raw = `${readMeta(html, "theme-color")} ${css} ${inline}`;
+  const raw = `${css} ${inline}`;
   const found = [];
-  for (const token of raw.match(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)/gi) || []) {
-    const c = hexOf(token);
-    if (c && c.a > 0.5) found.push(c);
+  const theme = hexOf(readMeta(html, "theme-color"));
+  if (theme && theme.a > 0.5) found.push({ c: theme, weight: 8 });
+  for (const match of raw.matchAll(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)/gi)) {
+    const c = hexOf(match[0]);
+    if (!c || c.a <= 0.5) continue;
+    // A colour used on a button, a link or a brand variable is the owner's accent.
+    const before = raw.slice(Math.max(0, match.index - 70), match.index).toLowerCase();
+    const weight = /background|btn|button|accent|primary|brand|link|hover|--[a-z-]*(?:primary|brand|accent)/.test(before) ? 3 : 1;
+    found.push({ c, weight });
   }
   return found;
 }
@@ -549,15 +578,22 @@ function hashHue(text) {
 /** A palette from the customer's own colours. Never Uplift gold and ink. */
 export function extractBrand(html, page) {
   const candidates = colorCandidates(html);
+  const tally = new Map();
+  for (const { c, weight } of candidates) {
+    const key = `${Math.round(c.r)},${Math.round(c.g)},${Math.round(c.b)}`;
+    const entry = tally.get(key) || { c, weight: 0 };
+    entry.weight += weight;
+    tally.set(key, entry);
+  }
   let best = null;
   let bestScore = -1;
-  for (const c of candidates) {
+  for (const { c, weight } of tally.values()) {
     const hsl = rgbToHsl(c);
     if (c.r > 248 && c.g > 248 && c.b > 248) continue;
     if (c.r < 8 && c.g < 8 && c.b < 8) continue;
     if (hsl.s < 0.2 || hsl.l < 0.12 || hsl.l > 0.86) continue;
     if (hsl.h > 28 && hsl.h < 58 && hsl.s < 0.45) continue;
-    const score = hsl.s * 1.5 + (1 - Math.abs(hsl.l - 0.5)) * 0.5;
+    const score = weight * (0.45 + hsl.s) * (1 - Math.abs(hsl.l - 0.5) * 0.5);
     if (score > bestScore) { bestScore = score; best = c; }
   }
   const fallbackHue = hashHue(page.host || page.title || "site");
