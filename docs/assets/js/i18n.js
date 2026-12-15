@@ -204,6 +204,11 @@ const FINDINGS_DE = {
     why: "Die Datei bremst den ersten Aufbau auf dem Telefon.",
     fix: "Inhalte teilen und Bilder komprimieren.",
   },
+  "phone-not-linked": {
+    title: "Die Telefonnummer ist nicht antippbar",
+    why: "Die meisten Besucher sehen die erste Bildschirmseite auf dem Telefon. Eine Nummer als reiner Text müssen sie abschreiben oder sie geben auf.",
+    fix: "Machen Sie die Nummer zu einem tel:-Link, damit ein Telefon sie mit einem Tipp anruft.",
+  },
 };
 
 const CHANGES_DE = {

@@ -55,6 +55,20 @@ export function countWords(text) {
   return words ? words.length : 0;
 }
 
+/** Find the first phone number in plain text, without times, prices or dates. */
+export function findPhoneNumber(text) {
+  const clean = decodeEntities(String(text ?? "")).replace(/[\u00a0\u202f]/g, " ");
+  for (const match of clean.matchAll(/(?:\+|00)?\d(?:[\d \t().\/-]{5,}\d)/g)) {
+    const value = match[0].replace(/\s+/g, " ").trim();
+    const digits = value.replace(/\D+/g, "");
+    if (digits.length < 7 || digits.length > 18) continue;
+    if (/^\d{4}[-/.]\d{1,2}[-/.]\d{1,2}$/.test(value) || /^\d{4}[-/]\d{4}$/.test(value)) continue;
+    if (/(?:€|eur|chf|\$|£)/i.test(value)) continue;
+    return value;
+  }
+  return "";
+}
+
 function metaTags(html) {
   return String(html).match(/<meta\b[^>]*>/gi) || [];
 }
@@ -312,6 +326,21 @@ export function analyzeHtml(html, options = {}) {
     });
   }
 
+  // Phone tap-to-call
+  const anchorTags = source.match(/<a\b[^>]*>/gi) || [];
+  const hasTelLink = anchorTags.some((tag) => /^tel:/i.test(parseAttributes(tag).href || ""));
+  const phoneText = findPhoneNumber(decodeEntities(stripTags(bodyHtml)));
+  if (phoneText && !hasTelLink) {
+    score -= deduction(findings, {
+      id: "phone-not-linked",
+      severity: "medium",
+      title: "The phone number is not tappable",
+      why: "Most visitors see the first screen on a phone. A number in plain text makes them copy it by hand or give up.",
+      fix: "Make the number a tel: link so a phone can dial it with one tap.",
+      points: 5,
+    });
+  }
+
   // Forms
   const inputs = source.match(/<(input|select|textarea)\b[^>]*>/gi) || [];
   const labelTags = source.match(/<label\b[^>]*>[\s\S]*?<\/label>/gi) || [];
@@ -392,6 +421,8 @@ export function analyzeHtml(html, options = {}) {
       javaScriptRequired: !jsFree.works,
       javascriptHint: jsFree.hint,
       scriptTags: jsFree.scripts,
+      phoneInText: Boolean(phoneText),
+      hasTelLink,
     },
   };
 }

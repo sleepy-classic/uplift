@@ -35,6 +35,17 @@ const P = {
     faqNote: "Some answers are a starting point from the business type. Check them before you publish.",
     typeLine: "A {type} with a clear, friendly page. The details below come from the original page; anything we could not read is marked as a starting point.",
     askPrice: "Ask for the price", thanks: "Thank you. We will reply soon.",
+    next: "What happens next",
+    nextCall: "You call {phone}.",
+    nextEmail: "You write to {email}.",
+    nextForm: "You send the form.",
+    nextContact: "You use the contact details on this page.",
+    nextNeed: "We talk about what you need.",
+    nextPrice: "You ask about the price.",
+    nextTime: "You choose a time.",
+    nextVisit: "You visit us: {address}.",
+    nextHours: "You come by during the opening hours.",
+    nextAgree: "We agree on the next step.",
   },
   de: {
     about: "Über uns", offers: "Unser Angebot", prices: "Preise", details: "Öffnungszeiten & Anfahrt",
@@ -64,13 +75,68 @@ const P = {
     faqNote: "Einige Antworten sind ein Ausgangspunkt aus der Branche. Prüfen Sie sie vor dem Veröffentlichen.",
     typeLine: "Eine {type} mit einer klaren, freundlichen Seite. Die Angaben unten stammen von der Originalseite; was wir nicht lesen konnten, ist als Ausgangspunkt markiert.",
     askPrice: "Preis auf Anfrage", thanks: "Danke. Wir antworten bald.",
+    next: "Wie es weitergeht",
+    nextCall: "Sie rufen {phone} an.",
+    nextEmail: "Sie schreiben an {email}.",
+    nextForm: "Sie senden das Formular.",
+    nextContact: "Sie nutzen die Kontaktdaten auf dieser Seite.",
+    nextNeed: "Wir sprechen über Ihr Anliegen.",
+    nextPrice: "Sie fragen nach dem Preis.",
+    nextTime: "Sie wählen einen Termin.",
+    nextVisit: "Sie besuchen uns: {address}.",
+    nextHours: "Sie kommen während der Öffnungszeiten vorbei.",
+    nextAgree: "Wir stimmen den nächsten Schritt ab.",
+  },
+  es: {
+    call: "Llamar",
+    next: "Qué pasa después",
+    nextCall: "Usted llama al {phone}.",
+    nextEmail: "Usted escribe a {email}.",
+    nextForm: "Usted envía el formulario.",
+    nextContact: "Usted usa los datos de contacto de esta página.",
+    nextNeed: "Hablamos de lo que necesita.",
+    nextPrice: "Usted pregunta por el precio.",
+    nextTime: "Usted elige una hora.",
+    nextVisit: "Usted nos visita: {address}.",
+    nextHours: "Usted viene durante el horario de apertura.",
+    nextAgree: "Acordamos el siguiente paso.",
+  },
+  fr: {
+    call: "Appeler",
+    next: "Ce qui se passe ensuite",
+    nextCall: "Vous appelez le {phone}.",
+    nextEmail: "Vous écrivez à {email}.",
+    nextForm: "Vous envoyez le formulaire.",
+    nextContact: "Vous utilisez les coordonnées de cette page.",
+    nextNeed: "Nous parlons de ce dont vous avez besoin.",
+    nextPrice: "Vous demandez le prix.",
+    nextTime: "Vous choisissez un horaire.",
+    nextVisit: "Vous nous rendez visite : {address}.",
+    nextHours: "Vous passez pendant les heures d'ouverture.",
+    nextAgree: "Nous convenons de la prochaine étape.",
+  },
+  tr: {
+    call: "Ara",
+    next: "Sonrasında ne olur",
+    nextCall: "{phone} numarasını ararsınız.",
+    nextEmail: "{email} adresine yazarsınız.",
+    nextForm: "Formu gönderirsiniz.",
+    nextContact: "Bu sayfadaki iletişim bilgilerini kullanırsınız.",
+    nextNeed: "Ne ihtiyacınız olduğunu konuşuruz.",
+    nextPrice: "Fiyatı sorarsınız.",
+    nextTime: "Bir zaman seçersiniz.",
+    nextVisit: "Bizi ziyaret edin: {address}.",
+    nextHours: "Açılış saatlerinde uğrarsınız.",
+    nextAgree: "Sonraki adımı birlikte belirleriz.",
   },
 };
 
 const STYLE_NAMES = ["brand", "aurora", "neon", "space", "solar", "chrome", "hologram", "liquidaurora", "prism", "neonliquid", "obsidian", "velvet", "linen"];
 
 function pStrings(lang) {
-  return P[String(lang || "en").slice(0, 2).toLowerCase()] || P.en;
+  const code = String(lang || "en").slice(0, 2).toLowerCase();
+  if (code === "en") return P.en;
+  return { ...P.en, ...(P[code] || {}) };
 }
 
 function pEscape(value) {
@@ -286,6 +352,53 @@ function pContactLinks(links) {
   return links.filter((link) => /^(tel|mailto):/i.test(link.href));
 }
 
+function pPhone(page) {
+  const text = pClean(page.phone || "");
+  const digits = text.replace(/\D+/g, "");
+  if (digits.length >= 7 && digits.length <= 18) {
+    const rawHref = pClean(page.phoneHref || "");
+    const href = /^tel:/i.test(rawHref) ? rawHref : (text.startsWith("+") ? `tel:+${digits}` : digits.startsWith("00") ? `tel:+${digits.slice(2)}` : `tel:${digits}`);
+    return { text, href };
+  }
+  const link = (page.links || []).find((item) => /^tel:/i.test(item.href));
+  if (!link) return null;
+  let label = pClean(link.text);
+  if (!/\d/.test(label)) label = pClean(link.href.replace(/^tel:/i, ""));
+  return /\d/.test(label) ? { text: label, href: link.href } : null;
+}
+
+function pProof(page) {
+  const proof = page.proof;
+  if (!proof) return null;
+  if (typeof proof === "string") return pClean(proof) ? { text: pClean(proof), name: "" } : null;
+  const text = pClean(proof.text || "");
+  return text ? { text, name: pClean(proof.name || "") } : null;
+}
+
+function pNextSteps(page, s, { phone, address, hours, prices, offerTitles, bookings }) {
+  // Three plain steps from the page facts only. No time or price promise.
+  const steps = [];
+  const email = (page.links || []).find((link) => /^mailto:/i.test(link.href));
+  if (phone) steps.push(String(s.nextCall || "").replace("{phone}", phone.text));
+  else if (email) steps.push(String(s.nextEmail || "").replace("{email}", pClean(email.text || email.href.replace(/^mailto:/i, ""))));
+  else if (page.form?.action) steps.push(s.nextForm || "");
+  else steps.push(s.nextContact || "");
+  const allText = [
+    page.title,
+    page.description,
+    page.h1,
+    ...(page.paragraphs || []),
+    ...(page.sections || []).flatMap((section) => [section.heading, ...(section.paragraphs || [])]),
+  ].filter(Boolean).join(" ");
+  const priceTalk = prices.length > 0 || /\b(?:preis|preise|price|prices|kost|kosten|quote|angebot|offer|tarif|pausch)\w*/i.test(allText);
+  steps.push(priceTalk ? s.nextPrice || "" : s.nextNeed || "");
+  if (address) steps.push(String(s.nextVisit || "").replace("{address}", address));
+  else if (bookings) steps.push(s.nextTime || "");
+  else if (hours.length) steps.push(s.nextHours || "");
+  else steps.push(s.nextAgree || "");
+  return steps.slice(0, 3);
+}
+
 function pLegalLinks(links) {
   return links.filter((link) => /impressum|imprint|datenschutz|privacy|legal|agb|terms|rechtliches/i.test(`${link.href} ${link.text}`));
 }
@@ -374,7 +487,7 @@ function pMediaHtml(page, s) {
 }
 
 function pFaq(page, s, answers, has, address, hours, offerTitles) {
-  const phone = (page.links || []).find((link) => /^tel:/i.test(link.href));
+  const phone = pPhone(page);
   const mail = (page.links || []).find((link) => /^mailto:/i.test(link.href));
   const contact = phone?.text || mail?.text || "";
   // Only promise a reply when the form can really send one.
@@ -415,8 +528,13 @@ export function renderPage(plan, page, options = {}) {
   const logo = keepVisuals ? brand.logo || null : null;
   const image = chooseHeroImage(images, keepVisuals ? page.ogImage : null, logo);
   const galleryImages = images.filter((item) => item.src !== image?.src && !pImageIsLogo(item));
-  const contactLinks = pContactLinks(links);
+  const phone = pPhone(page);
+  const directContacts = pContactLinks(links);
+  const contactLinks = phone && !directContacts.some((link) => /^tel:/i.test(link.href))
+    ? [{ href: phone.href, text: phone.text }, ...directContacts]
+    : directContacts;
   const legalLinks = pLegalLinks(links);
+  const proof = pProof(page);
   const allParas = pUnique([
     ...(plan.paragraphs || []),
     ...(plan.sections || []).flatMap((section) => section.paragraphs || []),
@@ -466,6 +584,7 @@ export function renderPage(plan, page, options = {}) {
   const tabs = has("tabs") || detected.some((item) => item.kind === "tabs");
   const filter = has("filters") || has("search") || detected.some((item) => item.kind === "filters" || item.kind === "search");
   const faq = pFaq(page, s, answers, has, address, hours, offerTitles);
+  const nextSteps = pNextSteps(page, s, { phone, address, hours, prices, offerTitles, bookings });
   const quickFacts = [
     address ? `<span>${pEscape(address)}</span>` : "",
     hours.length ? `<span>${pEscape(hours[0])}</span>` : "",
@@ -529,7 +648,7 @@ export function renderPage(plan, page, options = {}) {
   const style = STYLE_NAMES.includes(options.style) ? options.style : "brand";
   const heroWords = headline.split(/\s+/).map((word, index) =>
     `<span class="w" style="--i:${index}">${pEscape(word)}</span>`).join(" ");
-  const action = pHeroAction(page, s);
+  const action = pHeroAction(page, s, phone);
   const secondary = navSections.find((section) => section.id === "offer" || section.id === "prices") || navSections[0];
   const primaryText = action.text || s.call;
   const chrome = pChrome(page, brandName);
@@ -537,7 +656,13 @@ export function renderPage(plan, page, options = {}) {
     ? `<img class="brand-logo" src="${pEscape(logo.src)}" alt="${pEscape(logo.alt || `${brandName} logo`)}"${logo.width ? ` width="${Math.round(Number(logo.width) || 0)}"` : ""}${logo.height ? ` height="${Math.round(Number(logo.height) || 0)}"` : ""} decoding="async">`
     : `<span class="mark" aria-hidden="true">${pEscape(pInitial(brandName))}</span>`;
 
-  const root = `:root{--bg:${brand.bg || "#0d1117"};--surface:${brand.surface || "#161b22"};--ink:${brand.ink || "#f6f8fa"};--muted:${brand.muted || "#b8c0c8"};--accent:${brand.accent || "#6aa9ff"};--accent-ink:${brand.accentInk || "#08101b"};--accent-text:${brand.accentText || "#9dc7ff"};--line:${brand.line || "rgba(255,255,255,.16)"};--display:${brand.serif ? 'ui-serif, "Iowan Old Style", Georgia, serif' : 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'};--display-weight:${brand.serif ? 500 : 760};--btn-r:14px;--card-r:22px;--glass:${brand.dark === false ? "rgba(255,255,255,.64)" : "rgba(255,255,255,.075)"};--glass-line:${brand.dark === false ? "rgba(20,24,30,.16)" : "rgba(255,255,255,.2)"};--glow:${brand.accentText || "#9dc7ff"};--scene:${brand.scene || "radial-gradient(60% 48% at 82% 0%, rgba(120,160,255,.16), transparent 70%)"};--blur:14px;--ease:cubic-bezier(.2,.7,.2,1);--shadow:0 24px 60px rgba(0,0,0,.28);--grain:.045}`;
+  const root = `:root{--bg:${brand.bg || "#0d1117"};--surface:${brand.surface || "#161b22"};--ink:${brand.ink || "#f6f8fa"};--muted:${brand.muted || "#b8c0c8"};--accent:${brand.accent || "#6aa9ff"};--accent-ink:${brand.accentInk || "#08101b"};--accent-text:${brand.accentText || "#9dc7ff"};--line:${brand.line || "rgba(255,255,255,.16)"};--display:${brand.serif ? 'ui-serif, "Iowan Old Style", Georgia, serif' : 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'};--display-weight:${brand.serif ? 500 : 760};--btn-r:14px;--card-r:22px;--glass:${brand.dark === false ? "rgba(255,255,255,.64)" : "rgba(255,255,255,.075)"};--glass-line:${brand.dark === false ? "rgba(20,24,30,.16)" : "rgba(255,255,255,.2)"};--glow:${brand.accentText || "#9dc7ff"};--scene:${brand.scene || "radial-gradient(60% 48% at 82% 0%, rgba(120,160,255,.16), transparent 70%)"};--blur:14px;--ease:cubic-bezier(.2,.7,.2,1);--shadow:0 24px 60px rgba(0,0,0,.28)}`;
+
+  const phoneCss = phone
+    ? ".head-call{min-height:44px;padding:0 10px;font-size:.82rem;white-space:nowrap}.call-bar{display:none}@media (max-width:640px){.call-bar{display:inline-flex;position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;min-height:44px;padding:9px 14px;border-radius:999px;font-size:.86rem}body{padding-bottom:calc(58px + env(safe-area-inset-bottom))}}@media print{.call-bar{display:none!important}}"
+    : "";
+  const proofCss = proof ? ".hero-proof{flex:1 1 200px;margin:0;padding-left:12px;border-left:2px solid var(--accent);color:var(--muted);font-size:.9rem}.hero-proof b{color:var(--accent-text)}" : "";
+  const nextCss = nextSteps.length ? ".next{margin-top:18px;padding:14px 16px}.next h2{font-size:1rem;margin-bottom:8px}.next ol{display:grid;gap:6px}.next li{display:flex;gap:8px;color:var(--muted);font-size:.88rem}.next b{color:var(--accent-text)}" : "";
 
   const styleCss = `
 html[data-style=aurora]{--bg:#061a20;--surface:#0c2a31;--ink:#f2fbfa;--muted:#c3ddd9;--accent:#7ff0d0;--accent-ink:#06231d;--accent-text:#a5f7e3;--line:rgba(210,255,246,.22);--display:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--display-weight:680;--btn-r:999px;--card-r:26px;--glass:rgba(127,240,208,.08);--glass-line:rgba(190,255,246,.24);--glow:#7ff0d0;--scene:radial-gradient(60% 50% at 80% 0%,rgba(127,240,208,.24),transparent 70%),radial-gradient(50% 40% at 10% 90%,rgba(120,160,255,.18),transparent 72%)}
@@ -559,7 +684,6 @@ html[data-style=linen]{--bg:#fbf4e8;--surface:#fffaf2;--ink:#241a12;--muted:#6b5
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:clip;scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:clamp(1rem,.96rem + .16vw,1.08rem);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:clip;transition:background-color .3s var(--ease),color .3s var(--ease)}
 body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:var(--scene);background-size:cover}
-body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:var(--grain);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");background-size:150px 150px}
 .wash{position:fixed;inset:-20% -10%;z-index:-1;pointer-events:none;opacity:.9;transform:translate3d(0,0,0);will-change:transform;background:radial-gradient(52% 52% at var(--wx,50%) var(--wy,42%),color-mix(in srgb,var(--glow) 20%,transparent),transparent 70%);transition:background .28s var(--ease)}
 .wash span{position:absolute;border-radius:50%;filter:blur(16px);opacity:.5}
 .wash span:first-child{width:55vmax;height:55vmax;left:-18vmax;top:-18vmax;background:radial-gradient(circle,var(--glow),transparent 68%)}
@@ -575,12 +699,11 @@ button,input,select,textarea{font:inherit;color:inherit}
 .skip:focus{left:12px}
 .top{position:sticky;top:0;z-index:40;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(var(--blur)) saturate(1.1);backdrop-filter:blur(var(--blur)) saturate(1.1);transition:box-shadow .3s var(--ease),background-color .3s var(--ease)}
 .top.is-scrolled{box-shadow:0 12px 34px rgba(0,0,0,.16)}
-.top{transition:box-shadow .3s var(--ease),background-color .3s var(--ease),min-height .3s var(--ease)}
 .top.is-scrolled .top-row{min-height:52px;padding-block:4px}
 .top.is-scrolled .brand img{height:27px}
 .progress{position:fixed;inset:0 0 auto;height:2px;z-index:80;pointer-events:none;background:transparent}
 .progress span{display:block;height:100%;width:var(--progress,0%);background:var(--accent);transform-origin:0 50%;box-shadow:0 0 12px color-mix(in srgb,var(--accent) 60%,transparent)}
-.top-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 14px;min-height:66px;padding-block:7px}
+.top-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px 10px;min-height:66px;padding-block:7px}
 .brand{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--ink);text-decoration:none;font-weight:800;letter-spacing:-.02em;font-size:1.08rem;min-width:0}
 .brand img{height:34px;width:auto;max-width:150px;object-fit:contain;padding:3px 5px;border-radius:7px;background:color-mix(in srgb,var(--surface) 82%,transparent);border:1px solid var(--line)}
 .mark{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:.9rem;font-weight:800;box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 18%,transparent)}
@@ -604,8 +727,6 @@ h1{font-family:var(--display);font-weight:var(--display-weight);font-size:clamp(
 button:active{transform:scale(.97)}
 .btn-quiet{background:var(--glass);color:var(--ink);border-color:var(--glass-line);-webkit-backdrop-filter:blur(var(--blur));backdrop-filter:blur(var(--blur))}
 .hero-art{position:relative;min-height:clamp(260px,52vw,470px);overflow:hidden;border:1px solid var(--glass-line);border-radius:var(--card-r);background:radial-gradient(80% 70% at 20% 12%,color-mix(in srgb,var(--accent) 35%,transparent),transparent 64%),linear-gradient(150deg,var(--surface),var(--bg));box-shadow:var(--shadow);isolation:isolate}
-.hero-art::before{content:"";position:absolute;width:76%;aspect-ratio:1;border-radius:50%;right:-18%;bottom:-30%;border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);box-shadow:0 0 0 26px color-mix(in srgb,var(--accent) 7%,transparent),0 0 0 54px color-mix(in srgb,var(--accent) 4%,transparent)}
-.hero-art::after{content:"";position:absolute;width:44%;aspect-ratio:1;border-radius:50%;left:12%;top:15%;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--accent-text) 55%,white),transparent 65%);opacity:.55;filter:blur(2px)}
 .hero-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%;animation:hero-drift 28s var(--ease) infinite alternate;will-change:transform}
 .hero-art--wide img{object-fit:contain;object-position:center;animation:none;background:color-mix(in srgb,var(--surface) 72%,transparent)}
 [data-eyebrow=rule] .eyebrow{display:inline-flex;align-items:center;gap:10px}
@@ -613,7 +734,7 @@ button:active{transform:scale(.97)}
 [data-eyebrow=pill] .eyebrow{display:inline-block;padding:5px 11px;border:1px solid var(--glass-line);border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,transparent);letter-spacing:.12em}
 @media (max-width:759px){.hero-art{min-height:clamp(210px,58vw,320px)}.hero-art--wide{min-height:0;aspect-ratio:16/9}}
 @media (max-width:640px){.top .menu-toggle{display:inline-flex}.nav{display:none;grid-column:1/-1;grid-row:2;flex-direction:column;align-items:flex-start;padding:6px 0 4px;border-top:1px solid var(--line)}.nav[data-open],.nav.is-open{display:flex}.nav a{width:100%;min-height:44px}}
-@media (max-width:560px){.top-row{grid-template-columns:minmax(0,1fr) auto}.brand span{white-space:nowrap}}
+@media (max-width:560px){.brand span{white-space:nowrap}}
 @media (min-width:760px){[data-nav=two] .top-row{flex-wrap:wrap;padding-bottom:6px}[data-nav=two] .nav{order:4;flex-basis:100%;justify-content:flex-start;border-top:1px solid var(--line);padding-top:6px}[data-foot=two] .foot-grid{grid-template-columns:1.6fr 1fr}}
 @keyframes hero-drift{from{transform:scale(1.025) translate3d(0,0,0)}to{transform:scale(1.07) translate3d(1.4%,-1.2%,0)}}
 .hero-art.is-missing img{display:none}
@@ -638,10 +759,8 @@ h2{font-family:var(--display);font-size:clamp(1.8rem,4.3vw,3.2rem);font-weight:v
 .glass{background:linear-gradient(180deg,var(--glass),color-mix(in srgb,var(--glass) 55%,transparent));border:1px solid var(--glass-line);border-radius:var(--card-r);box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 0 28px color-mix(in srgb,var(--glow) 12%,transparent),var(--shadow);-webkit-backdrop-filter:blur(var(--blur)) saturate(1.1);backdrop-filter:blur(var(--blur)) saturate(1.1)}
 .offer-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
 .offer-link{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:64px;padding:16px 18px;text-decoration:none;color:var(--ink);font-weight:650;transition:transform .25s var(--ease),border-color .25s var(--ease)}
-.offer-link:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--accent) 55%,var(--glass-line))}
 .offer-link span:last-child{color:var(--accent-text);font-size:1.2rem}
-.offer-card{padding:22px;display:grid;gap:7px;align-content:start;transform-style:preserve-3d;touch-action:pan-y;transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .45s cubic-bezier(.2,1.12,.3,1),border-color .25s var(--ease)}
-.offer-card:hover{border-color:color-mix(in srgb,var(--accent) 50%,var(--glass-line))}
+.offer-card{padding:22px;display:grid;gap:7px;align-content:start;transition:border-color .25s var(--ease)}
 .offer-card h3{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-text)}
 .offer-card p{color:var(--muted);font-size:.95rem}
 .offer-card .offer-price{color:var(--ink);font-size:1.05rem;font-weight:750;margin-top:3px}
@@ -661,7 +780,6 @@ h2{font-family:var(--display);font-size:clamp(1.8rem,4.3vw,3.2rem);font-weight:v
 .gallery-nav button{min-width:44px;min-height:44px;border:1px solid var(--glass-line);border-radius:999px;background:var(--glass);color:var(--ink);font-size:1.1rem;cursor:pointer}
 @media (min-width:760px){.gallery figure{flex-basis:calc((100% - 24px)/3)}}
 .gallery img{width:100%;aspect-ratio:4/3;object-fit:cover;transition:transform .45s var(--ease),filter .45s var(--ease)}
-.gallery figure:hover img{transform:scale(1.025);filter:brightness(1.06) saturate(1.04)}
 .gallery figure.is-missing img{display:none}
 .gallery figure.is-missing{min-height:160px;background:radial-gradient(90% 80% at 20% 10%,color-mix(in srgb,var(--accent) 32%,transparent),transparent 68%),linear-gradient(145deg,var(--surface),var(--bg))}
 .gallery figcaption{padding:10px 12px 12px;font-size:.76rem;color:var(--muted)}
@@ -748,7 +866,7 @@ body[data-tone=premium] .sec{padding-block:clamp(64px,10vw,120px)}
 @media (min-width:760px){.top-row{display:flex;min-height:72px}.nav{order:2;flex:1;justify-content:center;margin:0}.hero-grid{grid-template-columns:minmax(0,1.03fr) minmax(0,.97fr)}.foot-grid{grid-template-columns:1.4fr 1fr 1fr;align-items:start}.contact-grid{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:start}}
 @media (min-width:980px){.sec:not(.hero) .sec-head{max-width:68ch}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.w,.wash span,.hero-art img,.ticker__track{animation:none!important}.js [data-reveal],.js [data-reveal] .sec-head h2{opacity:1!important;transform:none!important}.btn,button,.offer-link,.offer-card,.gallery figure,.gallery img,.top,.top-row{transition:none!important}.wash{transform:none!important}.progress{display:none}.offer-card,.gallery figure{transform:none!important}}
-@media print{html,body{background:#fff!important;color:#111!important}.top,.wash,.hero-art,.hero-art::before,.hero-art::after,.skip,.site-foot .foot-links,form{display:none!important}.wrap{max-width:none;padding:0}.sec{padding:20px 0;border-color:#bbb;break-inside:avoid}.glass,.quote,.fact{box-shadow:none;background:#fff;border-color:#bbb}.hero{padding:0 0 20px}h1,h2,.quote blockquote{color:#111;page-break-after:avoid}.sec-body p,.site-foot p,.site-foot a,.fact p,.fact li{color:#333}a{color:#111;text-decoration:underline}.hero-grid,.foot-grid,.contact-grid{grid-template-columns:1fr!important}}`;
+${phoneCss}${proofCss}${nextCss}@media print{html,body{background:#fff!important;color:#111!important}.top,.wash,.hero-art,.skip,.site-foot .foot-links,form{display:none!important}.wrap{max-width:none;padding:0}.sec{padding:20px 0;border-color:#bbb;break-inside:avoid}.glass,.quote,.fact{box-shadow:none;background:#fff;border-color:#bbb}.hero{padding:0 0 20px}h1,h2,.quote blockquote{color:#111;page-break-after:avoid}.sec-body p,.site-foot p,.site-foot a,.fact p,.fact li{color:#333}a{color:#111;text-decoration:underline}.hero-grid,.foot-grid,.contact-grid{grid-template-columns:1fr!important}}`;
 
   const script = `
 (function(){var h=document.documentElement;
@@ -898,6 +1016,12 @@ var contactForm=document.querySelector("[data-contact-form]");if(contactForm&&!c
   const ticker = tickerTitles.length
     ? `<div class="offer-strip" aria-label="${pEscape(s.offers)}"><div class="ticker"><div class="ticker__track">${tickerTitles.map(tickerItem).join("")}${tickerTitles.map(tickerItem).join("")}</div></div></div>`
     : "";
+  const proofHtml = proof
+    ? `<p class="hero-proof" data-proof>${pEscape(proof.text)}${proof.name && !proof.text.includes(proof.name) ? ` — <b>${pEscape(proof.name)}</b>` : ""}</p>`
+    : "";
+  const nextBlock = nextSteps.length
+    ? `<div class="next glass" data-next><h2>${pEscape(s.next)}</h2><ol>${nextSteps.map((step, index) => `<li><b aria-hidden="true">${index + 1}.</b><span>${pEscape(step)}</span></li>`).join("")}</ol></div>`
+    : "";
 
   const html = `<!doctype html>
 <html lang="${pEscape(lang)}" data-style="${style}" data-eyebrow="${chrome.eyebrow}" data-nav="${chrome.nav}" data-foot="${chrome.foot}" class="js">
@@ -910,7 +1034,7 @@ var contactForm=document.querySelector("[data-contact-form]");if(contactForm&&!c
 <meta name="generator" content="Uplift ${pEscape(options.version || "1.40.0")}">
 <meta name="uplift:answers" content="${pEscape(JSON.stringify(answers))}">
 <meta name="uplift:features" content="${pEscape(JSON.stringify(detected.map((item) => item.kind)))}">
-<style>${root}${DESIGN_SYSTEM_CSS}${styleCss}${css}</style>
+<style>${`${root}${DESIGN_SYSTEM_CSS}${styleCss}${css}`.replace(/\n+/g, "")}</style>
 <noscript><style>.js [data-reveal],.w{opacity:1!important;transform:none!important}</style></noscript>
 </head>
 <body data-tone="${pEscape(answers.tone)}">
@@ -919,6 +1043,7 @@ var contactForm=document.querySelector("[data-contact-form]");if(contactForm&&!c
 <div class="progress" data-progress aria-hidden="true"><span data-progress-bar></span></div>
 <header class="top"><div class="wrap top-row">
 <a class="brand" href="#main">${logoMark}<span>${pEscape(brandName)}</span></a>
+${phone ? `<a class="btn btn-quiet head-call" href="${pEscape(phone.href)}" aria-label="${pEscape(`${s.call} ${phone.text}`)}">${pEscape(phone.text)}</a>` : ""}
 <button class="menu-toggle btn btn-quiet" type="button" data-menu-toggle aria-expanded="false" aria-controls="site-nav">${pEscape(s.navToggle || s.nav)}</button>
 <nav class="nav" id="site-nav" data-nav aria-label="${pEscape(s.nav)}">${nav}</nav>
 </div></header>
@@ -927,7 +1052,8 @@ var contactForm=document.querySelector("[data-contact-form]");if(contactForm&&!c
 <p class="eyebrow">${pEscape(brandName)}</p>
 <h1 id="hero-title">${heroWords}</h1>
 <p class="hero-lede">${pEscape(intro)}</p>
-<div class="actions"><a class="btn" href="${pEscape(pAbsolute(action.href))}">${pEscape(primaryText)}</a>${secondary ? `<a class="btn btn-quiet" href="#${secondary.id}">${pEscape(s.see)}</a>` : ""}</div>
+<div class="actions"><a class="btn" href="${pEscape(pAbsolute(action.href))}">${pEscape(primaryText)}</a>${secondary ? `<a class="btn btn-quiet" href="#${secondary.id}">${pEscape(s.see)}</a>` : ""}${proofHtml}</div>
+${nextBlock}
 ${quickFacts ? `<div class="quick-facts">${quickFacts}</div>` : ""}
 </div>${heroMedia}</div>${heroFoot}</div></section>
 ${ticker}
@@ -938,6 +1064,7 @@ ${blocks}
 <div><p class="foot-title">${pEscape(s.contact)}</p><div class="foot-links">${contactLinks.map((link) => `<a href="${pEscape(link.href)}">${pEscape(link.text)}</a>`).join("")}${address ? `<p>${pEscape(address)}</p>` : ""}${hours.length ? `<p>${hours.map(pEscape).join(" · ")}</p>` : ""}</div></div>
 <div><p class="foot-title">${pEscape(s.nav)}</p><div class="foot-links">${legalLinks.length ? legalLinks.map((link) => `<a href="${pEscape(pAbsolute(link.href))}">${pEscape(link.text)}</a>`).join("") : `<a href="${pEscape(page.url || "#main")}">${pEscape(s.original)}</a>`}</div></div>
 </div><p class="small">${pEscape(s.footer)} · ${pEscape(s.built)}</p></div></footer>
+${phone ? `<a class="btn call-bar" href="${pEscape(phone.href)}" data-call-bar aria-label="${pEscape(`${s.call} ${phone.text}`)}">${pEscape(s.call)}</a>` : ""}
 <script>${script}</script>
 </body>
 </html>`;
@@ -955,7 +1082,8 @@ function pChrome(page, brandName) {
   };
 }
 
-function pHeroAction(page, s) {
+function pHeroAction(page, s, phone = null) {
+  if (phone) return { href: phone.href, text: s.call };
   const links = page.links || [];
   if (page.fields?.length) return { href: "#find", text: s.call };
   const preferred = links.find((link) => /kontakt|contact|termin|buchen|book|anfrage|request|preis|price|leistung|service|shop|menu|karte/i.test(link.text));

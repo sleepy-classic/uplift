@@ -6,7 +6,7 @@
 // Runs in Deno (edge function) and Node (tests). No dependencies.
 
 import { guardPlan } from "./copy-guard.js";
-import { analyzeHtml, decodeEntities, parseAttributes, stripTags } from "./audit.js";
+import { analyzeHtml, decodeEntities, findPhoneNumber, parseAttributes, stripTags } from "./audit.js";
 import { renderPage } from "./page.js";
 import { normalizeAnswers } from "./answers.js";
 import { detectFeatures, verifyFeatures } from "./features.js";
@@ -114,6 +114,103 @@ function absoluteUrl(href, base) {
 
 function humanize(value) {
   return cleanText(String(value || "").replace(/\.[a-z0-9]{2,4}$/i, "").replace(/[-_]+/g, " "));
+}
+
+function dialHref(value) {
+  const text = cleanText(value);
+  const digits = text.replace(/\D+/g, "");
+  if (digits.length < 7 || digits.length > 18) return "";
+  if (text.startsWith("+")) return `tel:+${digits}`;
+  if (digits.startsWith("00")) return `tel:+${digits.slice(2)}`;
+  return `tel:${digits}`;
+}
+
+function findPhone(source, cleaned) {
+  const seen = new Set();
+  const list = [];
+  const add = (text, href = "") => {
+    const display = cleanText(text);
+    const digits = display.replace(/\D+/g, "");
+    if (digits.length < 7 || digits.length > 18) return;
+    if (seen.has(digits)) return;
+    seen.add(digits);
+    const dial = href && /^tel:/i.test(href) ? href : dialHref(display);
+    if (!dial) return;
+    list.push({ text: display, href: dial });
+  };
+  for (const match of String(source).matchAll(/<a\b[^>]*\bhref\s*=\s*(["'])(tel:[^"']+)\1[^>]*>([\s\S]*?)<\/a>/gi)) {
+    const href = decodeEntities(match[2]).replace(/\s+/g, "");
+    const label = cleanText(stripTags(match[3]));
+    let number = /\d/.test(label) ? label : cleanText(href.slice(4));
+    try {
+      number = cleanText(decodeURIComponent(number));
+    } catch {
+      /* keep the raw text */
+    }
+    add(number, href);
+  }
+  const text = findPhoneNumber(decodeEntities(stripTags(cleaned)));
+  if (text) add(text);
+  return list;
+}
+
+function findReviewProof(source, cleaned, blocks, paragraphs, rawLines) {
+  const ratingRe = /(?:\b\d(?:[.,]\d)?\s*(?:\/\s*5|von\s*5|out of\s*5|stars?|sterne?)\b|(?:bewertung|rating|sterne|stars)\D{0,12}\d[.,]\d|\b\d(?:[.,]\d)?\s*[★⭐]|[★⭐]{3,})/i;
+  const reviewRe = /\b(?:bewertung|bewertungen|rezension|review|reviews|testimonial|kundenstimme|rating|sterne|stars|trustpilot)\b/i;
+  const attributionRe = /(?:[-–—]\s*[\p{L}][\p{L}.'’\- ]{1,40}|\b(?:von|by)\s+[\p{L}][\p{L}.'’\- ]{1,40})\s*$/u;
+  const quoteRe = /[„“”"«»]/;
+  const candidates = [];
+  const seen = new Set();
+  const add = (text, name = "", short = false) => {
+    const clean = cleanText(text).replace(/^[•·*\-–—]\s*/, "").trim();
+    const cleanName = cleanText(name).replace(/^[–—]\s*/, "").trim();
+    const min = short && /\d/.test(clean) ? 3 : 6;
+    if (clean.length < min || clean.length > 240 || !(/\p{L}/u.test(clean) || /\d/.test(clean))) return;
+    const key = clean.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    candidates.push({ text: clean, name: cleanName });
+  };
+  const src = String(source || "");
+  for (const match of src.matchAll(/<blockquote\b[^>]*>([\s\S]*?)<\/blockquote>(?:\s*<cite\b[^>]*>([\s\S]*?)<\/cite>)?/gi)) {
+    const text = cleanText(stripTags(match[1]));
+    const name = cleanText(stripTags(match[2] || ""));
+    const open = match[0].slice(0, match[0].indexOf(">") + 1);
+    const marked = /class\s*=\s*["'][^"']*(?:review|testimonial|rating|stars?|sterne|bewertung|kundenstimme)[^"']*["']/i.test(open);
+    if (text && (name || marked || ratingRe.test(text) || reviewRe.test(text) || quoteRe.test(text) || attributionRe.test(text))) add(text, name);
+  }
+  for (const match of src.matchAll(/<([a-z0-9]+)\b([^>]*\b(?:class|id)\s*=\s*["'][^"']*(?:review|testimonial|rating|stars?|sterne|bewertung|kundenstimme|feedback)[^"']*["'][^>]*)>([\s\S]*?)<\/\1>/gi)) {
+    const inner = match[3];
+    const cite = inner.match(/<cite\b[^>]*>([\s\S]*?)<\/cite>/i);
+    const name = cite ? cleanText(stripTags(cite[1])) : "";
+    const text = cleanText(stripTags(inner.replace(/<cite\b[^>]*>[\s\S]*?<\/cite>/gi, " ")));
+    if (!text || text.length > 220) continue;
+    const headingOnly = /^(?:bewertungen?|reviews?|kundenstimmen|testimonials?|rating|sterne|stars|feedback)$/i.test(text);
+    if (headingOnly) continue;
+    const ratingMarked = /\b(?:class|id)\s*=\s*["'][^"']*(?:rating|stars?|sterne|bewertung)[^"']*["']/i.test(match[2]);
+    const looks = ratingRe.test(text) || quoteRe.test(text) || name || (reviewRe.test(text) && /[.!?]/.test(text) && text.length >= 15) || text.length >= 6;
+    if (looks) add(text, name, ratingRe.test(text) || (ratingMarked && /^\s*\d(?:[.,]\d)?(?:\s*\/\s*5)?\s*$/.test(text)));
+  }
+  const lines = [
+    ...(blocks || []).map((block) => block.text),
+    ...(paragraphs || []),
+    ...(rawLines || []),
+    ...String(cleaned || "")
+      .replace(/<\/(?:p|div|section|article|li|blockquote|figcaption|h[1-6])>/gi, "\n")
+      .replace(/<br\s*\/?>/gi, "\n")
+      .split("\n")
+      .map((line) => cleanText(stripTags(line))),
+  ];
+  for (const line of lines) {
+    if (!line || line.length < 6 || line.length > 240) continue;
+    const isRating = ratingRe.test(line);
+    const isReview = reviewRe.test(line) && (/[.!?]/.test(line) || quoteRe.test(line) || attributionRe.test(line)) && line.length >= 15;
+    const isQuote = quoteRe.test(line) && (attributionRe.test(line) || /[.!?]/.test(line));
+    const namedQuote = /[.!?]/.test(line) && attributionRe.test(line) && line.length <= 180;
+    if (isRating || isReview || isQuote || namedQuote) add(line);
+  }
+  candidates.sort((a, b) => (Number(Boolean(b.name)) - Number(Boolean(a.name))) || (Number(quoteRe.test(b.text)) - Number(quoteRe.test(a.text))));
+  return candidates[0] || null;
 }
 
 function srcsetCandidates(value, base) {
@@ -379,6 +476,8 @@ export function extractPage(html, url = "", finalUrl = "") {
   const addressLines = rawLines
     .filter((line) => /\b[A-Z]{1,2}\d{1,2}[A-Z]?\s?\d[A-Z]{2}\b/.test(line) || /\b\d{1,5}\s+[A-Z][\p{L}.'’\- ]{2,30}\b(?:street|st|road|rd|avenue|ave|lane|drive|way|place|boulevard|blvd)\b/iu.test(line))
     .slice(0, 6);
+  const phones = findPhone(source, cleaned);
+  const proof = findReviewProof(source, cleaned, blocks, paragraphs, rawLines);
 
   const media = [];
   for (const match of source.matchAll(/<(audio|video)\b[^>]*>([\s\S]*?)<\/\1>/gi)) {
@@ -413,6 +512,10 @@ export function extractPage(html, url = "", finalUrl = "") {
     embeds,
     hoursLines,
     addressLines,
+    phone: phones[0]?.text || "",
+    phoneHref: phones[0]?.href || "",
+    phones,
+    proof,
     savedAnswers: readSavedAnswers(source),
     url: base,
   };

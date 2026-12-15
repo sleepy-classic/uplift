@@ -44,6 +44,21 @@ test("findings, changes and summaries speak all five languages", () => {
   }
 });
 
+test("the phone tap-to-call check speaks all five languages", () => {
+  for (const lang of ["en", "de", "es", "fr", "tr"]) {
+    setLang(lang);
+    const finding = findingText({
+      id: "phone-not-linked",
+      title: "The phone number is not tappable",
+      why: "Most visitors see the first screen on a phone. A number in plain text makes them copy it by hand or give up.",
+      fix: "Make the number a tel: link so a phone can dial it with one tap.",
+    });
+    assert.ok(finding.title.length > 8, `${lang}: ${finding.title}`);
+    assert.match(finding.fix, /tel:/, `${lang}: ${finding.fix}`);
+    if (lang !== "en") assert.notEqual(finding.title, "The phone number is not tappable", lang);
+  }
+});
+
 test("the five languages keep their own date and number locale", async () => {
   const { dateLocale, numberLocale } = await import("../docs/assets/js/i18n.js");
   assert.equal(dateLocale("es"), "es-ES");

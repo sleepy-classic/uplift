@@ -154,6 +154,39 @@ test("score stays inside 0..100 and is a number", () => {
   }
 });
 
+test("phone number in visible text with no tel link is flagged as medium", () => {
+  const page = `<html lang="de"><head><title>Bäckerei Sommer in Leipzig</title>
+    <meta name="description" content="Frische Brötchen, Kuchen und Brot aus der eigenen Backstube in Leipzig für jeden Tag.">
+    <meta name="viewport" content="width=device-width, initial-scale=1"></head>
+    <body><h1>Bäckerei Sommer</h1><p>${"Wir backen jeden Morgen frisches Brot und Brötchen in Leipzig. ".repeat(16)}</p>
+    <p>Rufen Sie uns an: 0341 555 1234.</p><a href="/kontakt">Kontakt</a></body></html>`;
+  const report = analyzeHtml(page);
+  const finding = report.findings.find((item) => item.id === "phone-not-linked");
+  assert.ok(finding, report.findings.map((item) => item.id).join(","));
+  assert.equal(finding.severity, "medium");
+  assert.equal(finding.fix, "Make the number a tel: link so a phone can dial it with one tap.");
+});
+
+test("phone number with a tel link passes the phone check", () => {
+  const page = `<html lang="de"><head><title>Bäckerei Sommer in Leipzig</title>
+    <meta name="description" content="Frische Brötchen, Kuchen und Brot aus der eigenen Backstube in Leipzig für jeden Tag.">
+    <meta name="viewport" content="width=device-width, initial-scale=1"></head>
+    <body><h1>Bäckerei Sommer</h1><p>${"Wir backen jeden Morgen frisches Brot und Brötchen in Leipzig. ".repeat(16)}</p>
+    <p>Rufen Sie uns an: <a href="tel:+493415551234">0341 555 1234</a>.</p><a href="/kontakt">Kontakt</a></body></html>`;
+  const report = analyzeHtml(page);
+  assert.ok(!report.findings.some((item) => item.id === "phone-not-linked"));
+});
+
+test("page with no phone number never gets the phone check", () => {
+  const page = `<html lang="de"><head><title>Bäckerei Sommer in Leipzig</title>
+    <meta name="description" content="Frische Brötchen, Kuchen und Brot aus der eigenen Backstube in Leipzig für jeden Tag.">
+    <meta name="viewport" content="width=device-width, initial-scale=1"></head>
+    <body><h1>Bäckerei Sommer</h1><p>${"Wir backen jeden Morgen frisches Brot und Brötchen in Leipzig. ".repeat(16)}</p>
+    <p>Lindenstraße 14, 04105 Leipzig. Seit 1987, Mo–Fr 9:00–18:00, Brot 4,50 €.</p><a href="/kontakt">Kontakt</a></body></html>`;
+  const report = analyzeHtml(page);
+  assert.ok(!report.findings.some((item) => item.id === "phone-not-linked"));
+});
+
 test("helpers handle entities, attributes and word counts", () => {
   assert.equal(decodeEntities("Tom &amp; Jerry &#8212; 5 &euro;"), "Tom & Jerry — 5 €");
   assert.equal(parseAttributes('<meta name="viewport" content="width=device-width, initial-scale=1">').content, "width=device-width, initial-scale=1");
