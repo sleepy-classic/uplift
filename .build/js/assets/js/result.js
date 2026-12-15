@@ -6,6 +6,7 @@ import { paintFirst } from "./paint.js";
 import { sharePage } from "../../lib/share.js";
 import { shareLine, sharePost, shareSubject } from "./share-text.js";
 import { copyText, flashCopied, mailtoUrl, publicResultUrl, whatsappUrl } from "./share.js";
+import { rankOf } from "./rank.js";
 import { categoryFromSearch, categoryStyle, withCategory } from "./categories.js";
 import "./support.js";
 import {
@@ -70,6 +71,7 @@ const els = {
   findings: document.querySelector("[data-findings]"),
   a11y: document.querySelector("[data-a11y]"),
   template: document.querySelector("[data-template]"),
+  phone: document.querySelector("[data-phone]"),
   scoreCard: document.querySelector("[data-score-card]"),
   badgeBox: document.querySelector("[data-badge-box]"),
   badgeImg: document.querySelector("[data-badge-img]"),
@@ -175,6 +177,7 @@ const state = {
   plan: "free",
   planUsage: null,
   share: { post: "", link: "", subject: "" },
+  best: null,
 };
 // The audit words load for the language in use only: Spanish, French or
 // Turkish. English comes from the audit itself, German sits in i18n.js.
@@ -450,7 +453,13 @@ function renderChecksSoon(data) {
         const url = new URL(`./checks-block.min.js?v=${VERSION}`, import.meta.url).href;
         checksModule = await import(url);
       }
-      checksModule.render(checksWanted, { lang: getLang(), a11y: els.a11y, template: els.template });
+      await checksModule.render(checksWanted, {
+        lang: getLang(),
+        a11y: els.a11y,
+        template: els.template,
+        phone: els.phone,
+        onChecks,
+      });
     } catch {
       // A block that cannot load leaves the page as it was, with no error.
     }
@@ -1409,6 +1418,35 @@ async function copyBadge() {
 
 // The share row uses the same public result link as the badge. The post is
 // shown in full, so the copied text and the visible text cannot drift apart.
+/**
+ * The biggest problem is the one that costs a visitor most, not the first one
+ * the audit lists. A later, worse finding replaces an earlier, milder one.
+ */
+function offerFinding(id, text) {
+  if (!text) return false;
+  if (state.best && rankOf(state.best.id) <= rankOf(id)) return false;
+  state.best = { id, text };
+  return true;
+}
+
+function refreshShare() {
+  if (!state.data) return;
+  updateShare({
+    host: state.data.host || hostOf(state.data.url),
+    score: state.data.score,
+    finding: state.best?.text || "",
+  });
+}
+
+/** The extra blocks report their own findings once they have run. */
+function onChecks(list) {
+  let changed = false;
+  for (const item of Array.isArray(list) ? list : []) {
+    if (offerFinding(item.id, item.text)) changed = true;
+  }
+  if (changed) refreshShare();
+}
+
 function updateShare({ host, score, finding = "" }) {
   if (!els.shareRow) return;
   const value = Number(score);
@@ -1568,8 +1606,11 @@ function render(data, cached = false) {
     before: Number(data.score) || 0,
     after: null,
   });
-  const topFinding = Array.isArray(data.findings) && data.findings.length ? findingText(data.findings[0]).title : "";
-  updateShare({ host: data.host || hostOf(data.url), score, finding: topFinding });
+  state.best = null;
+  for (const finding of Array.isArray(data.findings) ? data.findings : []) {
+    offerFinding(finding.id, findingText(finding).title);
+  }
+  refreshShare();
   show("result");
   renderPlan();
   renderResearch();
@@ -1641,7 +1682,11 @@ async function relocalize() {
     renderMeta(state.data);
     renderFindings(state.data.findings);
     renderChecksSoon(state.data);
-    updateShare({ host: state.data.host || hostOf(state.data.url), score: state.data.score });
+    state.best = null;
+    for (const finding of Array.isArray(state.data.findings) ? state.data.findings : []) {
+      offerFinding(finding.id, findingText(finding).title);
+    }
+    refreshShare();
     if (state.saved !== null) updateSaveLine(state.saved);
   }
   if (upgrade.data) {

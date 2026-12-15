@@ -20,7 +20,7 @@ async function walk(dir) {
   return files;
 }
 
-const SAMPLES = /^docs[\\/](demo|demos|example|preview|showcase)[\\/]/;
+const SAMPLES = /^docs[\\/](demo|demos|example|preview|showcase|p1[0-9])[\\/]/;
 // Each page loads one bundle. The manifest says which modules went in.
 const manifest = JSON.parse(await readFile(path.join(docs, "assets/js/pages/manifest.json"), "utf8"));
 

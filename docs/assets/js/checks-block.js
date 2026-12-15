@@ -2,9 +2,11 @@
 // template look. Loaded on its own after the answer is painted.
 import { ACCESSIBILITY_NOT_RUN, accessibilityWords, checkAccessibility } from "./a11y.js?v=1.48.8";
 import { checkTemplate, templateWords } from "./template.js?v=1.48.8";
+import { checkPhone, judgeImages, measureImage, phoneFindingText, phoneWords } from "./phone.js?v=1.48.8";
+import { statsSource } from "./study-stats.js?v=1.48.8";
 
-/** One card per check, in the finding style. Shared by both extra blocks. */
-function renderChecks(box, { heading, lede, results, w, note }) {
+/** One card per check, in the finding style. Shared by the extra blocks. */
+export function renderChecks(box, { heading, lede, results, w, note, source }) {
   const failed = results.filter((entry) => !entry.passed).length;
 
   const head = document.createElement("h3");
@@ -67,6 +69,14 @@ function renderChecks(box, { heading, lede, results, w, note }) {
       fix.append(bold, document.createTextNode(entry.fix));
       card.append(fix);
     }
+    // One real number from a published study, or nothing at all.
+    if (entry.stat) {
+      const stat = document.createElement("p");
+      stat.className = "finding__why";
+      stat.dataset.stat = entry.id;
+      stat.textContent = entry.stat;
+      card.append(stat);
+    }
     cards.append(card);
   }
 
@@ -76,6 +86,13 @@ function renderChecks(box, { heading, lede, results, w, note }) {
     rest.className = "finding__why";
     rest.textContent = note;
     children.push(rest);
+  }
+  if (source) {
+    const line = document.createElement("p");
+    line.className = "finding__why small";
+    line.dataset.statsSource = "";
+    line.textContent = source;
+    children.push(line);
   }
   box.replaceChildren(...children);
   box.hidden = false;
@@ -87,17 +104,48 @@ function renderAccessibility(data) {
   const box = els.a11y;
   if (!box || !data?.html) {
     if (box) box.hidden = true;
-    return;
+    return [];
   }
   const w = accessibilityWords(getLang());
   const note = ACCESSIBILITY_NOT_RUN.map((id) => `${w.rules[id]} — ${w.notRun[id]}`).join(" ");
+  const results = checkAccessibility({ html: data.html, url: data.finalUrl || data.url, lang: getLang() });
+  renderChecks(box, { heading: w.heading, lede: w.lede, note, w, results, source: statsSource(getLang()) });
+  return results;
+}
+
+/** The phone block: six checks on the page's own HTML and CSS. */
+async function renderPhone(data, box, lang = "en") {
+  if (!box || !data?.html) {
+    if (box) box.hidden = true;
+    return [];
+  }
+  const w = phoneWords(lang);
+  const url = data.finalUrl || data.url || "";
+  const { results, unjudged, images } = checkPhone({ html: data.html, url, lang });
+
+  // The image check needs a real size. Measure, never estimate.
+  const imagesResult = results.find((entry) => entry.id === "images");
+  if (imagesResult && images.length) {
+    const sizes = await Promise.all(images.map((image) => measureImage(image.src, url)));
+    const judged = judgeImages(images, sizes, w);
+    imagesResult.passed = judged.passed;
+    imagesResult.items = judged.items;
+    if (judged.unknown) unjudged.images = true;
+  }
+
+  const notRun = [];
+  for (const id of ["tap", "header", "inputs", "images"]) {
+    if (unjudged[id] && w.notRun[id]) notRun.push(`${w.rules[id]} — ${w.notRun[id]}`);
+  }
   renderChecks(box, {
     heading: w.heading,
     lede: w.lede,
-    note,
+    note: notRun.join(" "),
     w,
-    results: checkAccessibility({ html: data.html, url: data.finalUrl || data.url, lang: getLang() }),
+    results,
+    source: statsSource(lang),
   });
+  return results;
 }
 
 /** The template look block: nine signs, all from the page's own HTML and CSS. */
@@ -117,17 +165,29 @@ function renderTemplate(data) {
 }
 
 
-/** Render both blocks. Missing slots are skipped. */
-export function render(data, { lang = "en", a11y = null, template = null } = {}) {
+/** Render the blocks. Missing slots are skipped. */
+export async function render(data, { lang = "en", a11y = null, template = null, phone = null, onChecks = null } = {}) {
   if (!data?.html) return;
   const url = data.finalUrl || data.url;
+  const found = [];
   if (a11y) {
     const w = accessibilityWords(lang);
     const note = ACCESSIBILITY_NOT_RUN.map((id) => `${w.rules[id]} — ${w.notRun[id]}`).join(" ");
-    renderChecks(a11y, { heading: w.heading, lede: w.lede, note, w, results: checkAccessibility({ html: data.html, url, lang }) });
+    const results = checkAccessibility({ html: data.html, url, lang });
+    renderChecks(a11y, { heading: w.heading, lede: w.lede, note, w, results, source: statsSource(lang) });
+    for (const entry of results) {
+      if (!entry.passed) found.push({ id: entry.id, text: entry.title.replace(/\s*\([^)]*\)\s*$/, "") });
+    }
   }
   if (template) {
     const w = templateWords(lang);
     renderChecks(template, { heading: w.heading, lede: w.lede, w, results: checkTemplate({ html: data.html, url, lang }) });
   }
+  if (phone) {
+    const results = await renderPhone(data, phone, lang);
+    for (const entry of results) {
+      if (!entry.passed) found.push({ id: entry.id, text: phoneFindingText(entry, lang) });
+    }
+  }
+  if (onChecks) onChecks(found);
 }

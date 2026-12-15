@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proof — the phone block on a page that fails it</title>
+<meta property="og:image" content="https://uplift-nro00c.freebuff.site/assets/og/home.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Uplift checks a page and shows what to fix first">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../assets/css/uplift.min.css?v=1.48.8">
+<link rel="stylesheet" href="../assets/css/result.min.css?v=1.48.8">
+</head>
+<body>
+<main class="wrap" style="padding:40px 0 80px">
+  <section class="a11y-block" data-phone hidden></section>
+</main>
+<script type="module">
+  // Proof only: the same block, on the same CSS, with a page that fails it.
+  const html = await (await fetch("./phone-fail.html")).text();
+  const mod = await import(`../assets/js/checks-block.min.js?v=1.48.8&x=${Date.now()}`);
+  await mod.render(
+    { html, url: new URL("./phone-fail.html", location.href).href },
+    { lang: "en", phone: document.querySelector("[data-phone]") },
+  );
+</script>
+</body>
+</html>
