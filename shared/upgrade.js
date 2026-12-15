@@ -316,12 +316,11 @@ export function extractPage(html, url = "", finalUrl = "") {
         .replace(/<br\s*\/?>/gi, "\n")
         .replace(/<[^>]+>/g, " "),
     );
-    const sentences = flat.split(/(?<=[.!?])\s+/).filter((sentence) => sentence.length > 40);
-    const chunks = [];
-    for (let index = 0; index < sentences.length; index += 2) {
-      chunks.push(sentences.slice(index, index + 2).join(" "));
-    }
-    for (const chunk of chunks.slice(0, 8)) {
+    const junk = (sentence) => /©|all rights reserved|\bcookie/i.test(sentence) || sentence.length > 320;
+    const sentences = flat
+      .split(/(?<=[.!?])\s+/)
+      .filter((sentence) => sentence.length > 40 && !junk(sentence));
+    for (const chunk of sentences.slice(0, 8)) {
       const key = chunk.toLowerCase();
       if (!seenText.has(key) && ![...seenText].some((seen) => seen.includes(key))) {
         seenText.add(key);

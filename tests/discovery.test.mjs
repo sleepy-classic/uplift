@@ -125,3 +125,11 @@ test("llms.txt sits at the site root with three plain lines", async () => {
     assert.equal(text.toLowerCase().includes(banned), false, `llms.txt must not sell: ${banned}`);
   }
 });
+
+test("robots.txt allows every page and names the sitemap", async () => {
+  const text = await read("robots.txt");
+  assert.match(text, /User-agent:\s*\*/i);
+  assert.match(text, /Allow:\s*\/\s*$/m);
+  assert.equal(/^Disallow:\s*\/\S/m.test(text), false, "no path is blocked");
+  assert.match(text, /Sitemap:\s*https:\/\/uplift-nro00c\.freebuff\.site\/sitemap\.xml/);
+});

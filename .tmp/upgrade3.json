@@ -1,0 +1,156 @@
+[
+ {
+  "slug": "plain",
+  "url": "https://stonehousebakery.co.uk/",
+  "beforeStatus": 200,
+  "beforeBytes": 102437,
+  "afterBytes": 49630,
+  "beforeGzip": 21570,
+  "afterGzip": 12906,
+  "scoreBefore": 90,
+  "scoreAfter": 100,
+  "a11yBefore": [],
+  "a11yAfter": [],
+  "tplBefore": [
+   "spacing"
+  ],
+  "tplAfter": [
+   "spacing"
+  ],
+  "changes": [
+   {
+    "id": "headings",
+    "what": "Headings in a clean order",
+    "why": "Screen readers can follow the outline without jumps."
+   },
+   {
+    "id": "labels",
+    "what": "Labels on 0 form fields",
+    "why": "Everyone can tell what to type, with a screen reader or by voice."
+   },
+   {
+    "id": "scripts",
+    "what": "No third-party scripts and no trackers",
+    "why": "The new page is one HTML file with inline CSS and a little inline motion. It sends nothing to another service."
+   },
+   {
+    "id": "kept",
+    "what": "Your words, 12 links and 8 images kept",
+    "why": "Uplift changes the design. It does not invent offers, prices or opening hours."
+   },
+   {
+    "id": "contrast",
+    "what": "Readable contrast and 44 px tap targets",
+    "why": "Text is easy to read in daylight, and every link and button is easy to hit with a thumb."
+   },
+   {
+    "id": "features",
+    "what": "7 of 8 old functions kept",
+    "why": "Every working part from the old page is checked on the new page, not silently dropped."
+   },
+   {
+    "id": "full",
+    "what": "A full page, not a quarter",
+    "why": "The first screen fills the phone, and every section has real content or a clear starting point."
+   }
+  ],
+  "title": "Stonehouse Bakery"
+ },
+ {
+  "slug": "template",
+  "url": "https://advancedplumbingca.com/",
+  "beforeStatus": 200,
+  "beforeBytes": 179801,
+  "afterBytes": 54084,
+  "beforeGzip": 30803,
+  "afterGzip": 14260,
+  "scoreBefore": 94,
+  "scoreAfter": 100,
+  "a11yBefore": [
+   "label"
+  ],
+  "a11yAfter": [],
+  "tplBefore": [],
+  "tplAfter": [
+   "spacing"
+  ],
+  "changes": [
+   {
+    "id": "labels",
+    "what": "Labels on 6 form fields",
+    "why": "Everyone can tell what to type, with a screen reader or by voice."
+   },
+   {
+    "id": "scripts",
+    "what": "No third-party scripts and no trackers",
+    "why": "The new page is one HTML file with inline CSS and a little inline motion. It sends nothing to another service."
+   },
+   {
+    "id": "kept",
+    "what": "Your words, 12 links and 7 images kept",
+    "why": "Uplift changes the design. It does not invent offers, prices or opening hours."
+   },
+   {
+    "id": "contrast",
+    "what": "Readable contrast and 44 px tap targets",
+    "why": "Text is easy to read in daylight, and every link and button is easy to hit with a thumb."
+   },
+   {
+    "id": "features",
+    "what": "10 of 10 old functions kept",
+    "why": "Every working part from the old page is checked on the new page, not silently dropped."
+   },
+   {
+    "id": "full",
+    "what": "A full page, not a quarter",
+    "why": "The first screen fills the phone, and every section has real content or a clear starting point."
+   }
+  ],
+  "title": "Plumber in Ventura, CA | Advanced Plumbing"
+ },
+ {
+  "slug": "good",
+  "url": "https://bakeryonthewater.co.uk/",
+  "beforeStatus": 200,
+  "beforeBytes": 179311,
+  "afterBytes": 70749,
+  "beforeGzip": 20036,
+  "afterGzip": 14747,
+  "scoreBefore": 100,
+  "scoreAfter": 100,
+  "a11yBefore": [],
+  "a11yAfter": [],
+  "tplBefore": [],
+  "tplAfter": [
+   "spacing"
+  ],
+  "changes": [
+   {
+    "id": "scripts",
+    "what": "No third-party scripts and no trackers",
+    "why": "The new page is one HTML file with inline CSS and a little inline motion. It sends nothing to another service."
+   },
+   {
+    "id": "kept",
+    "what": "Your words, 12 links and 8 images kept",
+    "why": "Uplift changes the design. It does not invent offers, prices or opening hours."
+   },
+   {
+    "id": "contrast",
+    "what": "Readable contrast and 44 px tap targets",
+    "why": "Text is easy to read in daylight, and every link and button is easy to hit with a thumb."
+   },
+   {
+    "id": "features",
+    "what": "10 of 11 old functions kept",
+    "why": "Every working part from the old page is checked on the new page, not silently dropped."
+   },
+   {
+    "id": "full",
+    "what": "A full page, not a quarter",
+    "why": "The first screen fills the phone, and every section has real content or a clear starting point."
+   }
+  ],
+  "title": "Bakery on the Water | Artisan Bakery in Bourton-on-the-Water"
+ }
+]

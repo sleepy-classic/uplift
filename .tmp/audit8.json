@@ -1,0 +1,207 @@
+[
+ {
+  "name": "home",
+  "a11yFails": [
+   {
+    "id": "contrast",
+    "items": [
+     {
+      "element": "<a class=\"for-chip\" href=\"/for/gastronomie\" data-i18n=\"for.chip.gastronomie\">Gastronomy</a",
+      "detail": "1.91 to 1"
+     },
+     {
+      "element": "<a class=\"for-chip\" href=\"/for/handwerk\" data-i18n=\"for.chip.handwerk\">Trades</a>",
+      "detail": "1.91 to 1"
+     },
+     {
+      "element": "<a class=\"for-chip\" href=\"/for/friseur\" data-i18n=\"for.chip.friseur\">Hairdressers</a>",
+      "detail": "1.91 to 1"
+     }
+    ],
+    "more": 0
+   }
+  ],
+  "tplFails": [
+   {
+    "id": "spacing",
+    "items": [
+     {
+      "selector": ".font-picker",
+      "detail": "3px"
+     },
+     {
+      "selector": ".check-item__num",
+      "detail": "5px"
+     },
+     {
+      "selector": ".lang-switch button",
+      "detail": "6px"
+     }
+    ],
+    "more": 0
+   }
+  ]
+ },
+ {
+  "name": "pricing",
+  "a11yFails": [],
+  "tplFails": [
+   {
+    "id": "spacing",
+    "items": [
+     {
+      "selector": ".font-picker",
+      "detail": "3px"
+     },
+     {
+      "selector": ".check-item__num",
+      "detail": "5px"
+     },
+     {
+      "selector": ".lang-switch button",
+      "detail": "6px"
+     }
+    ],
+    "more": 0
+   }
+  ]
+ },
+ {
+  "name": "bot",
+  "a11yFails": [],
+  "tplFails": [
+   {
+    "id": "spacing",
+    "items": [
+     {
+      "selector": ".font-picker",
+      "detail": "3px"
+     },
+     {
+      "selector": ".check-item__num",
+      "detail": "5px"
+     },
+     {
+      "selector": ".lang-switch button",
+      "detail": "6px"
+     }
+    ],
+    "more": 0
+   }
+  ]
+ },
+ {
+  "name": "account",
+  "a11yFails": [],
+  "tplFails": [
+   {
+    "id": "spacing",
+    "items": [
+     {
+      "selector": ".font-picker",
+      "detail": "3px"
+     },
+     {
+      "selector": ".check-item__num",
+      "detail": "5px"
+     },
+     {
+      "selector": ".lang-switch button",
+      "detail": "6px"
+     }
+    ],
+    "more": 0
+   },
+   {
+    "id": "cardInCard",
+    "items": [
+     {
+      "selector": "div.referral-card.glass",
+      "detail": "inside .account-panel"
+     },
+     {
+      "selector": "div.referral-card.glass",
+      "detail": "inside .account-panel"
+     },
+     {
+      "selector": "form.settings-card.glass",
+      "detail": "inside .account-panel"
+     }
+    ],
+    "more": 0
+   }
+  ]
+ },
+ {
+  "name": "build",
+  "a11yFails": [],
+  "tplFails": [
+   {
+    "id": "spacing",
+    "items": [
+     {
+      "selector": ".font-picker",
+      "detail": "3px"
+     },
+     {
+      "selector": ".check-item__num",
+      "detail": "5px"
+     },
+     {
+      "selector": ".lang-switch button",
+      "detail": "6px"
+     }
+    ],
+    "more": 0
+   }
+  ]
+ },
+ {
+  "name": "result",
+  "a11yFails": [],
+  "tplFails": [
+   {
+    "id": "spacing",
+    "items": [
+     {
+      "selector": ".font-picker",
+      "detail": "3px"
+     },
+     {
+      "selector": ".check-item__num",
+      "detail": "5px"
+     },
+     {
+      "selector": ".lang-switch button",
+      "detail": "6px"
+     }
+    ],
+    "more": 0
+   }
+  ]
+ },
+ {
+  "name": "for/shop",
+  "a11yFails": [],
+  "tplFails": [
+   {
+    "id": "spacing",
+    "items": [
+     {
+      "selector": ".font-picker",
+      "detail": "3px"
+     },
+     {
+      "selector": ".check-item__num",
+      "detail": "5px"
+     },
+     {
+      "selector": ".lang-switch button",
+      "detail": "6px"
+     }
+    ],
+    "more": 0
+   }
+  ]
+ }
+]

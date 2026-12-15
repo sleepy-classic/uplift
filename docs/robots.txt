@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://uplift-nro00c.freebuff.site/sitemap.xml

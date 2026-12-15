@@ -1,0 +1,363 @@
+[
+ {
+  "name": "home",
+  "a11yFails": [
+   {
+    "id": "contrast",
+    "items": [
+     {
+      "element": "<div class=\"hero__panel glass\"> <div class=\"hero__inner\"> <div class=\"hero__copy\"> <p clas",
+      "detail": "2.31 to 1"
+     },
+     {
+      "element": "<div class=\"intake__shell\"> <label class=\"sr-only\" for=\"site-url\" data-i18n=\"hero.urlLabel",
+      "detail": "2.61 to 1"
+     },
+     {
+      "element": "<a class=\"for-chip\" href=\"/for/gastronomie\" data-i18n=\"for.chip.gastronomie\">Gastronomy</a",
+      "detail": "1.91 to 1"
+     }
+    ],
+    "more": 11
+   }
+  ],
+  "tplFails": [
+   {
+    "id": "spacing",
+    "items": [
+     {
+      "selector": ".hero__note svg",
+      "detail": "3px"
+     },
+     {
+      "selector": ".eyebrow:before",
+      "detail": "5px"
+     },
+     {
+      "selector": ".font-picker",
+      "detail": "6px"
+     }
+    ],
+    "more": 0
+   },
+   {
+    "id": "smallText",
+    "items": [
+     {
+      "selector": ".craft__steps li",
+      "detail": "line-height: 1.1"
+     }
+    ],
+    "more": 0
+   },
+   {
+    "id": "cardInCard",
+    "items": [
+     {
+      "selector": "span.design-card__preview.design-card__preview--quiet",
+      "detail": "inside .design-card.reveal"
+     },
+     {
+      "selector": "span.design-card__aa",
+      "detail": "inside .design-card__preview.design-card__preview--quiet"
+     },
+     {
+      "selector": "span.design-card__lines",
+      "detail": "inside .design-card__preview.design-card__preview--quiet"
+     }
+    ],
+    "more": 0
+   }
+  ]
+ },
+ {
+  "name": "pricing",
+  "a11yFails": [
+   {
+    "id": "contrast",
+    "items": [
+     {
+      "element": "<div class=\"compare-scroll\"> <table class=\"compare-table\" data-compare-table=\"\" data-activ",
+      "detail": "1.00 to 1"
+     }
+    ],
+    "more": 0
+   }
+  ],
+  "tplFails": [
+   {
+    "id": "spacing",
+    "items": [
+     {
+      "selector": ".hero__note svg",
+      "detail": "3px"
+     },
+     {
+      "selector": ".eyebrow:before",
+      "detail": "5px"
+     },
+     {
+      "selector": ".font-picker",
+      "detail": "6px"
+     }
+    ],
+    "more": 0
+   },
+   {
+    "id": "smallText",
+    "items": [
+     {
+      "selector": ".craft__steps li",
+      "detail": "line-height: 1.1"
+     }
+    ],
+    "more": 0
+   },
+   {
+    "id": "cardInCard",
+    "items": [
+     {
+      "selector": "div.plan-card__head",
+      "detail": "inside .plan-card.glass"
+     },
+     {
+      "selector": "h2.plan-card__name",
+      "detail": "inside .plan-card__head"
+     },
+     {
+      "selector": "p.plan-card__for",
+      "detail": "inside .plan-card__head"
+     }
+    ],
+    "more": 0
+   }
+  ]
+ },
+ {
+  "name": "bot",
+  "a11yFails": [],
+  "tplFails": [
+   {
+    "id": "spacing",
+    "items": [
+     {
+      "selector": ".hero__note svg",
+      "detail": "3px"
+     },
+     {
+      "selector": ".eyebrow:before",
+      "detail": "5px"
+     },
+     {
+      "selector": ".font-picker",
+      "detail": "6px"
+     }
+    ],
+    "more": 0
+   },
+   {
+    "id": "smallText",
+    "items": [
+     {
+      "selector": ".craft__steps li",
+      "detail": "line-height: 1.1"
+     }
+    ],
+    "more": 0
+   }
+  ]
+ },
+ {
+  "name": "account",
+  "a11yFails": [
+   {
+    "id": "label",
+    "items": [
+     {
+      "element": "<input type=\"file\" accept=\"image/jpeg,image/png,image/webp\" data-avatar-file=\"\" hidden>",
+      "detail": "file"
+     }
+    ],
+    "more": 0
+   }
+  ],
+  "tplFails": [
+   {
+    "id": "spacing",
+    "items": [
+     {
+      "selector": ".hero__note svg",
+      "detail": "3px"
+     },
+     {
+      "selector": ".eyebrow:before",
+      "detail": "5px"
+     },
+     {
+      "selector": ".font-picker",
+      "detail": "6px"
+     }
+    ],
+    "more": 0
+   },
+   {
+    "id": "smallText",
+    "items": [
+     {
+      "selector": ".craft__steps li",
+      "detail": "line-height: 1.1"
+     }
+    ],
+    "more": 0
+   },
+   {
+    "id": "cardInCard",
+    "items": [
+     {
+      "selector": "div.panel-head",
+      "detail": "inside .account-panel"
+     },
+     {
+      "selector": "div.panel-head",
+      "detail": "inside .account-panel"
+     },
+     {
+      "selector": "div.panel-head",
+      "detail": "inside .account-panel"
+     }
+    ],
+    "more": 0
+   }
+  ]
+ },
+ {
+  "name": "build",
+  "a11yFails": [],
+  "tplFails": [
+   {
+    "id": "spacing",
+    "items": [
+     {
+      "selector": ".hero__note svg",
+      "detail": "3px"
+     },
+     {
+      "selector": ".eyebrow:before",
+      "detail": "5px"
+     },
+     {
+      "selector": ".font-picker",
+      "detail": "6px"
+     }
+    ],
+    "more": 0
+   },
+   {
+    "id": "smallText",
+    "items": [
+     {
+      "selector": ".craft__steps li",
+      "detail": "line-height: 1.1"
+     }
+    ],
+    "more": 0
+   },
+   {
+    "id": "violetPink",
+    "items": [
+     {
+      "selector": ".style-chip__swatch--hologram",
+      "detail": "background with a violet and a pink stop"
+     },
+     {
+      "selector": ".style-chip__swatch--prism",
+      "detail": "background with a violet and a pink stop"
+     }
+    ],
+    "more": 0
+   }
+  ]
+ },
+ {
+  "name": "result",
+  "a11yFails": [],
+  "tplFails": [
+   {
+    "id": "spacing",
+    "items": [
+     {
+      "selector": ".hero__note svg",
+      "detail": "3px"
+     },
+     {
+      "selector": ".eyebrow:before",
+      "detail": "5px"
+     },
+     {
+      "selector": ".font-picker",
+      "detail": "6px"
+     }
+    ],
+    "more": 0
+   },
+   {
+    "id": "smallText",
+    "items": [
+     {
+      "selector": ".craft__steps li",
+      "detail": "line-height: 1.1"
+     }
+    ],
+    "more": 0
+   },
+   {
+    "id": "violetPink",
+    "items": [
+     {
+      "selector": "span.preview-swatch__dot",
+      "detail": "background with a violet and a pink stop"
+     },
+     {
+      "selector": "span.preview-swatch__dot",
+      "detail": "background with a violet and a pink stop"
+     }
+    ],
+    "more": 0
+   }
+  ]
+ },
+ {
+  "name": "for/shop",
+  "a11yFails": [],
+  "tplFails": [
+   {
+    "id": "spacing",
+    "items": [
+     {
+      "selector": ".hero__note svg",
+      "detail": "3px"
+     },
+     {
+      "selector": ".eyebrow:before",
+      "detail": "5px"
+     },
+     {
+      "selector": ".font-picker",
+      "detail": "6px"
+     }
+    ],
+    "more": 0
+   },
+   {
+    "id": "smallText",
+    "items": [
+     {
+      "selector": ".craft__steps li",
+      "detail": "line-height: 1.1"
+     }
+    ],
+    "more": 0
+   }
+  ]
+ }
+]

@@ -416,13 +416,15 @@ export function renderPage(plan, page, options = {}) {
   const fieldPrices = (page.fields || []).flatMap((field) => (field.options || []).map((option) => pClean(option.text || option.value)));
   const prices = pUnique([...allParas.filter(pIsPrice), ...fieldPrices.filter(pIsPrice)]).filter((text) => !hours.includes(text));
   const labelOnly = /^(?:unsere geschichte|unser angebot|unser sortiment|das angebot|die preise|kontakt|anfahrt|öffnungszeiten|oeffnungszeiten|so finden sie uns|find us|about us)$/i;
-  const story = allParas.filter((text) => !pIsDetailText(text) && !labelOnly.test(pClean(text)));
+  // A page flattened by its own markup can leave one wall of nav and footer text. Drop it.
+  const blob = (text) => text.length > 600 || /©|\[email protected\]/.test(text);
+  const story = allParas.filter((text) => !pIsDetailText(text) && !labelOnly.test(pClean(text)) && !blob(pClean(text)));
   const quote = story.filter((text) => text.length >= 70).sort((a, b) => b.length - a.length)[0] || (story.length > 1 ? story[0] : "");
   const rest = story.filter((text) => text !== quote);
-  const aboutPlan = pUnique(plan.paragraphs || []).filter((text) => !pIsDetailText(text)).slice(0, 3);
+  const aboutPlan = pUnique(plan.paragraphs || []).filter((text) => !pIsDetailText(text) && !blob(pClean(text))).slice(0, 3);
   const about = aboutPlan.length ? aboutPlan : rest.slice(0, 3);
   if (!about.length) about.push(intro || description);
-  const genericHeading = /^(?:heute|unser|unsere|angebot|sortiment|öffnungs|oeffnungs|zeiten|preise|reserv|bestell|brot reserv|geschichte|kontakt|anfahrt|find|location|hours|prices|menu|speisekarte)/i;
+  const genericHeading = /^(?:heute|unser|unsere|angebot|sortiment|öffnungs|oeffnungs|zeiten|preise|reserv|bestell|brot reserv|geschichte|kontakt|anfahrt|find|location|hours|prices|menu|speisekarte|links?|social|follow)/i;
   const offerItems = [];
   for (const section of plan.sections || []) {
     const heading = pClean(section.heading);
@@ -796,8 +798,10 @@ var contactForm=document.querySelector("[data-contact-form]");if(contactForm&&!c
       const booking = section.bookings
         ? `<div class="booking-card glass" data-book><div><h3>${pEscape(s.book)}</h3><p>${pEscape(s.bookLine)}</p></div><a class="btn" href="${pEscape(section.contactLinks[0]?.href || "#find")}">${pEscape(s.book)}</a></div>`
         : "";
-      const linksGrid = !section.items.length && !section.shop
-        ? `<div class="offer-grid">${links.slice(0, 8).map((link) => `<a class="offer-link glass" href="${pEscape(pAbsolute(link.href))}"><span>${pEscape(link.text)}</span><span aria-hidden="true">→</span></a>`).join("")}</div>`
+      const navWord = /^(?:home|start|about|about us|contact|contact us|our products|our locations|menu|links|skip to content|email protected|\[email protected\])$/i;
+      const offerLinks = links.filter((link) => !navWord.test(pClean(link.text)));
+      const linksGrid = !section.items.length && !section.shop && offerLinks.length
+        ? `<div class="offer-grid">${offerLinks.slice(0, 8).map((link) => `<a class="offer-link glass" href="${pEscape(pAbsolute(link.href))}"><span>${pEscape(link.text)}</span><span aria-hidden="true">→</span></a>`).join("")}</div>`
         : "";
       if (section.tabs) {
         const hoursList = `<ul class="hours-list">${(section.hours.length ? section.hours : [s.faqWhenFallback]).map((text) => `<li>${pEscape(text)}</li>`).join("")}</ul>`;
