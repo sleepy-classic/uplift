@@ -73,3 +73,34 @@ test("a wide banner picture is shown whole, so a baked-in logo is not cut", () =
   assert.match(report.html, /hero-art--wide/);
   assert.match(report.html, /\.hero-art--wide img\{object-fit:contain/);
 });
+
+test("no Uplift control appears on the customer's page", () => {
+  const report = build(page({ body: "<h1>Fresh bread</h1><p>We bake every morning for the village and the farms.</p>" }));
+  assert.equal(/data-style-switch|style-pick/.test(report.html), false);
+});
+
+test("no promise of a reply when the page has no contact form that can send", () => {
+  const report = build(page({ body: "<h1>Fresh bread</h1><p>We bake every morning for the village and the farms.</p>" }));
+  assert.equal(/Use the contact form on this page and we will reply/.test(report.html), false);
+});
+
+test("the contact sentence stays when the page has a real form action", () => {
+  const report = build(page({
+    head: "",
+    body: `<h1>Fresh bread</h1><p>We bake every morning for the village and the farms.</p>
+      <form action="/send" method="post"><label for="n">Name</label><input id="n" name="n" type="text"></form>`,
+  }));
+  assert.match(report.html, /Use the contact form on this page and we will reply/);
+});
+
+test("the phone nav wraps instead of clipping", () => {
+  const report = build(page({ body: "<h1>Fresh bread</h1><p>We bake every morning for the village and the farms.</p>" }));
+  assert.match(report.html, /\.nav\{[^}]*flex-wrap:wrap/);
+  assert.equal(/\.nav\{[^}]*overflow-x:auto/.test(report.html), false);
+});
+
+test("the host tag fits inside the picture and is not cut", () => {
+  const report = build(page({ body: "<h1>Fresh bread</h1><p>We bake every morning for the village and the farms.</p>" }));
+  assert.match(report.html, /\.hero-tag\{[^}]*max-width:calc\(100% - 36px\)/);
+  assert.match(report.html, /\.hero-tag\{[^}]*text-overflow:ellipsis/);
+});

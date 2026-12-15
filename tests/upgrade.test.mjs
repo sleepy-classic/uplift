@@ -50,7 +50,7 @@ test("the builder returns a complete, valid page", () => {
   assert.ok(!/<link\b[^>]*stylesheet/i.test(html), "no external stylesheet");
   assert.ok(!/@import|url\(\s*["']?https?:/i.test(html), "no external CSS");
   assert.match(html, /<nav[^>]*data-nav/, "the page has section navigation");
-  assert.match(html, /data-style-switch/, "the page has a style switch");
+  assert.equal(/data-style-switch|style-pick/.test(html), false, "no Uplift control on the customer's page");
   assert.match(html, /prefers-reduced-motion/, "reduced motion is respected");
   assert.match(html, /@media print/, "the page has a print stylesheet");
 
@@ -229,7 +229,7 @@ test("the generated site has a real nav, four to six sections and all eleven pal
   assert.ok(ids.length >= 4 && ids.length <= 6, `sections: ${ids.join(", ")}`);
   const nav = (report.html.match(/<nav class="nav"[\s\S]*?<\/nav>/) || [""])[0];
   for (const id of ids) assert.match(nav, new RegExp(`href="#${id}"`));
-  assert.match(report.html, /data-style-switch/);
+  assert.equal(/data-style-switch|style-pick/.test(report.html), false, "no Uplift control on the customer's page");
   for (const style of ["aurora", "neon", "space", "solar", "chrome", "hologram", "liquidaurora", "prism", "neonliquid", "obsidian"]) {
     assert.match(report.html, new RegExp(`html\\[data-style=${style}\\]`));
   }
@@ -248,7 +248,7 @@ test("all eleven styles change the palette, glass and button shape", () => {
   assert.ok(accents.size >= 6, "each style carries its own accent");
   assert.ok(buttons.size >= 4, "the button shape changes with the style");
   assert.ok(weights.size >= 4, "the display weight changes with the style");
-  assert.match(report.html, /data-style-switch/);
+  assert.equal(/data-style-switch|style-pick/.test(report.html), false, "no Uplift control on the customer's page");
 });
 
 test("the generated site makes no external requests and respects reduced motion", () => {

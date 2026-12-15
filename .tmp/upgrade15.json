@@ -1,0 +1,99 @@
+[
+ {
+  "slug": "plain",
+  "url": "https://stonehousebakery.co.uk/",
+  "accent": "#b16e3b",
+  "dark": false,
+  "logo": "https://stonehousebakery.co.uk/wp-content/uploads/2024/03/stonehouse-bakery-web-logo-blue.png",
+  "eyebrow": "rule",
+  "nav": "one",
+  "foot": "two",
+  "heroFoot": " | | Opening hours | | The opening hours are on the original page. Call before you visit. | | | | Address | | The address is on the original page. Call or write and we will send directions. | ",
+  "scoreBefore": 90,
+  "scoreAfter": 100,
+  "a11yBefore": [],
+  "a11yAfter": [],
+  "tplBefore": [
+   "spacing"
+  ],
+  "tplAfter": [
+   "spacing"
+  ],
+  "beforeBytes": 102437,
+  "afterBytes": 49097,
+  "beforeGzip": 21570,
+  "afterGzip": 12768,
+  "changes": [
+   "Headings in a clean order",
+   "Labels on 0 form fields",
+   "No third-party scripts and no trackers",
+   "Your words, 12 links and 8 images kept",
+   "Readable contrast and 44 px tap targets",
+   "7 of 8 old functions kept",
+   "A full page, not a quarter"
+  ]
+ },
+ {
+  "slug": "template",
+  "url": "https://advancedplumbingca.com/",
+  "accent": "#1459b9",
+  "dark": false,
+  "logo": "https://advancedplumbingca.com/wp-content/uploads/2022/04/Logo_SVG.svg",
+  "eyebrow": "pill",
+  "nav": "two",
+  "foot": "two",
+  "heroFoot": " | | Opening hours | | Mon - Fri: 7:00am - 7:00pm | | | | Address | | The address is on the original page. Call or write and we will send directions. | | | | Contact | | (805) 273-8396 | ",
+  "scoreBefore": 94,
+  "scoreAfter": 100,
+  "a11yBefore": [
+   "label"
+  ],
+  "a11yAfter": [],
+  "tplBefore": [],
+  "tplAfter": [
+   "spacing"
+  ],
+  "beforeBytes": 179801,
+  "afterBytes": 53762,
+  "beforeGzip": 30803,
+  "afterGzip": 14167,
+  "changes": [
+   "Labels on 6 form fields",
+   "No third-party scripts and no trackers",
+   "Your words, 12 links and 7 images kept",
+   "Readable contrast and 44 px tap targets",
+   "10 of 10 old functions kept",
+   "A full page, not a quarter"
+  ]
+ },
+ {
+  "slug": "good",
+  "url": "https://bakeryonthewater.co.uk/",
+  "accent": "#45ccd3",
+  "dark": true,
+  "logo": "https://bakeryonthewater.co.uk/_next/image?url=%2Flogos%2Fwater-white.png&w=3840&q=75&dpl=dpl_8QC3ZsHwPYC3mt56QTk7fs9quYPT",
+  "eyebrow": "rule",
+  "nav": "two",
+  "foot": "three",
+  "heroFoot": " | | Opening hours | | Open every day from 8am | | | | Address | | 1 Sherborne Street, Bourton-on-the-Water GL54 2BY | | | | Contact | | 01451 822748 | ",
+  "scoreBefore": 100,
+  "scoreAfter": 100,
+  "a11yBefore": [],
+  "a11yAfter": [],
+  "tplBefore": [],
+  "tplAfter": [
+   "spacing"
+  ],
+  "beforeBytes": 179311,
+  "afterBytes": 70898,
+  "beforeGzip": 20036,
+  "afterGzip": 14695,
+  "changes": [
+   "No third-party scripts and no trackers",
+   "Your words, 12 links and 8 images kept",
+   "Readable contrast and 44 px tap targets",
+   "10 of 11 old functions kept",
+   "A full page, not a quarter"
+  ]
+ }
+]
