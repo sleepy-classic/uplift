@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Plans and prices — Uplift</title>
-<meta name="description" content="Free to look. Premium 24.99 € a month with five upgraded sites and the code. Max 49.99 € a month with no limit. The code for one site is 19 € once.">
+<meta name="description" content="Free to look. Premium 24.99 € a month with 5 sites a month and the code. Max 49.99 € a month with unlimited sites. The code for one site is 19 € once.">
 <meta name="theme-color" content="#08090b">
 <meta name="color-scheme" content="dark light">
 <link rel="icon" href="/assets/img/favicon.svg">
 <link rel="stylesheet" href="assets/css/uplift.min.css?v=1.49.0">
-<link rel="stylesheet" href="assets/css/pricing.min.css?v=1.0.1">
+<link rel="stylesheet" href="assets/css/pricing.min.css?v=1.0.2">
 <link rel="stylesheet" href="assets/css/stage.min.css?v=1.49.0">
 <link rel="manifest" href="/manifest.webmanifest">
 <script>
@@ -20,7 +20,7 @@
     if (["fraunces", "instrument", "space", "unbounded"].indexOf(font) > -1) document.documentElement.dataset.font = font;
     else document.documentElement.dataset.theme = "dark";
     var lang = new URLSearchParams(location.search).get("lang") || localStorage.getItem("uplift:lang");
-    if (lang === "de" || lang === "en") document.documentElement.lang = lang;
+    if (["en", "de", "es", "fr", "tr"].indexOf(lang) > -1) document.documentElement.lang = lang;
   } catch (e) {}
   document.documentElement.classList.add("js");
 </script>
@@ -70,9 +70,12 @@
         <a class="header-ai header-ai--build" href="/build" data-copy="nav.build">Build a new site</a>
         <a class="header-ai" href="/wall" data-copy="nav.wall">Wall</a>
         <a class="header-ai" href="/account" data-copy="nav.account">Account</a>
-        <div class="lang-switch" role="group" aria-label="Language">
-          <button type="button" data-lang-switch="en" aria-pressed="true" aria-label="English">EN</button>
-          <button type="button" data-lang-switch="de" aria-pressed="false" aria-label="German">DE</button>
+        <div class="lang-switch" role="group" aria-label="Language" data-copy-attr="lang.label:aria-label">
+          <button type="button" data-lang-switch="en" aria-pressed="true" aria-label="English" data-copy-attr="lang.en:aria-label">EN</button>
+          <button type="button" data-lang-switch="de" aria-pressed="false" aria-label="German" data-copy-attr="lang.de:aria-label">DE</button>
+          <button type="button" data-lang-switch="es" aria-pressed="false" aria-label="Spanish" data-copy-attr="lang.es:aria-label">ES</button>
+          <button type="button" data-lang-switch="fr" aria-pressed="false" aria-label="French" data-copy-attr="lang.fr:aria-label">FR</button>
+          <button type="button" data-lang-switch="tr" aria-pressed="false" aria-label="Turkish" data-copy-attr="lang.tr:aria-label">TR</button>
         </div>
         <button class="icon-btn" type="button" data-theme-toggle aria-label="Use the light theme" aria-pressed="false">
           <svg class="icon-btn__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
@@ -88,6 +91,7 @@
       <h1 class="pricing-title" data-copy-html="hero.title">Free to look.<br><em>19 EUR to keep the code.</em></h1>
       <p class="lede pricing-lede" data-copy="hero.lede">Check your page for free. Pay only when you want the new page, the code, or more than one upgrade a month.</p>
       <p class="pricing-note small" data-copy="hero.note">Prices in euro. Billed monthly. Cancel anytime. No card is asked for on this page. Stop when you like; you keep the code you already have.</p>
+      <p class="pricing-address" data-copy="address.line">A free site lives on our own address at uplift-nro00c.freebuff.site/s/your-name. No plan adds a custom domain today.</p>
     </section>
 
     <section class="wrap plan-grid" aria-label="Plans">
@@ -98,6 +102,7 @@
           <p class="plan-card__for" data-copy="plan.free.for">For one page you want to look at first.</p>
         </div>
         <p class="plan-card__price"><span data-copy="plan.free.price">0 €</span><span class="plan-card__cadence" data-copy="plan.free.cadence">forever</span></p>
+        <p class="plan-card__limit" data-copy="plan.free.limit">1 site a month</p>
         <a class="btn btn--quiet btn--wide" href="/build" data-copy="plan.free.button">Start free</a>
         <p class="plan-card__under" data-copy="plan.free.under">Free forever, no card. The badge stays; the code comes with Premium.</p>
         <ul class="plan-list">
@@ -116,8 +121,10 @@
           <p class="plan-card__for" data-copy="plan.premium.for">For a shop that changes its page every week.</p>
         </div>
         <p class="plan-card__price"><span data-copy="plan.premium.price">24.99 €</span><span class="plan-card__cadence" data-copy="plan.premium.cadence">a month</span></p>
+        <p class="plan-card__limit" data-copy="plan.premium.limit">5 sites a month</p>
         <button class="btn btn--gold btn--wide" type="button" data-open-plan="premium" data-copy="plan.premium.button">Get Premium</button>
         <p class="plan-card__under" data-copy="plan.premium.under">Billed monthly, cancel anytime, the code is yours at once.</p>
+        <p class="plan-card__keep" data-copy="plan.premium.keep">You keep the code. The finished page is yours, as HTML and CSS you can host anywhere.</p>
         <ul class="plan-list">
           <li data-copy="plan.premium.1">5 upgraded sites a month</li>
           <li data-copy="plan.premium.2">No “Made with Uplift” badge</li>
@@ -134,14 +141,16 @@
           <p class="plan-card__for" data-copy="plan.max.for">For a team with many pages and no time to watch them.</p>
         </div>
         <p class="plan-card__price"><span data-copy="plan.max.price">49.99 €</span><span class="plan-card__cadence" data-copy="plan.max.cadence">a month</span></p>
+        <p class="plan-card__limit" data-copy="plan.max.limit">Unlimited sites a month</p>
         <button class="btn btn--quiet btn--wide" type="button" data-open-plan="max" data-copy="plan.max.button">Get Max</button>
         <p class="plan-card__under" data-copy="plan.max.under">Billed monthly, cancel anytime, the code is yours at once.</p>
+        <p class="plan-card__keep" data-copy="plan.max.keep">You keep the code. The finished page is yours, as HTML and CSS you can host anywhere.</p>
         <ul class="plan-list">
           <li data-copy="plan.max.1">No monthly limit</li>
           <li data-copy="plan.max.2">A research report before every build</li>
           <li data-copy="plan.max.3">Every saved site rebuilt once a month</li>
           <li data-copy="plan.max.4">First to new features</li>
-          <li data-copy="plan.max.5">Three team seats and custom domain help</li>
+          <li data-copy="plan.max.5">Three team seats</li>
         </ul>
       </article>
     </section>
@@ -177,14 +186,14 @@
           </thead>
           <tbody>
             <tr><th scope="row" data-copy="compare.price">Price</th><td data-plan-col="free" data-copy="compare.price.free">0 €</td><td data-plan-col="premium" data-copy="compare.price.premium">24.99 € / month</td><td data-plan-col="max" data-copy="compare.price.max">49.99 € / month</td></tr>
-            <tr><th scope="row" data-copy="compare.upgrades">Upgraded sites</th><td data-plan-col="free" data-copy="compare.upgrades.free">1 a month</td><td data-plan-col="premium" data-copy="compare.upgrades.premium">5 a month</td><td data-plan-col="max" data-copy="compare.upgrades.max">No limit</td></tr>
+            <tr><th scope="row" data-copy="compare.upgrades">Sites a month</th><td data-plan-col="free" data-copy="compare.upgrades.free">1 site a month</td><td data-plan-col="premium" data-copy="compare.upgrades.premium">5 sites a month</td><td data-plan-col="max" data-copy="compare.upgrades.max">Unlimited sites</td></tr>
             <tr><th scope="row" data-copy="compare.code">Code download</th><td data-plan-col="free" data-copy="compare.no">No</td><td data-plan-col="premium" data-copy="compare.yes">Yes</td><td data-plan-col="max" data-copy="compare.yes">Yes</td></tr>
             <tr><th scope="row" data-copy="compare.badge">Uplift badge</th><td data-plan-col="free" data-copy="compare.yes">Yes</td><td data-plan-col="premium" data-copy="compare.no">No</td><td data-plan-col="max" data-copy="compare.no">No</td></tr>
             <tr><th scope="row" data-copy="compare.builder">All builder features</th><td data-plan-col="free" data-copy="compare.no">No</td><td data-plan-col="premium" data-copy="compare.yes">Yes</td><td data-plan-col="max" data-copy="compare.yes">Yes</td></tr>
             <tr><th scope="row" data-copy="compare.research">Research report</th><td data-plan-col="free" data-copy="compare.no">No</td><td data-plan-col="premium" data-copy="compare.no">No</td><td data-plan-col="max" data-copy="compare.yes">Yes</td></tr>
             <tr><th scope="row" data-copy="compare.rebuild">Monthly auto-rebuild</th><td data-plan-col="free" data-copy="compare.no">No</td><td data-plan-col="premium" data-copy="compare.no">No</td><td data-plan-col="max" data-copy="compare.yes">Yes</td></tr>
             <tr><th scope="row" data-copy="compare.seats">Team seats</th><td data-plan-col="free" data-copy="compare.seats.free">1</td><td data-plan-col="premium" data-copy="compare.seats.premium">1</td><td data-plan-col="max" data-copy="compare.seats.max">3</td></tr>
-            <tr><th scope="row" data-copy="compare.domain">Custom domain help</th><td data-plan-col="free" data-copy="compare.no">No</td><td data-plan-col="premium" data-copy="compare.no">No</td><td data-plan-col="max" data-copy="compare.yes">Yes</td></tr>
+            <tr><th scope="row" data-copy="compare.domain">Custom domain</th><td data-plan-col="free" data-copy="compare.no">No</td><td data-plan-col="premium" data-copy="compare.no">No</td><td data-plan-col="max" data-copy="compare.no">No</td></tr>
           </tbody>
         </table>
       </div>
@@ -201,9 +210,9 @@
         <details><summary data-copy="faq.site.q">What counts as a site?</summary><p data-copy="faq.site.a">One website address. A rebuilt page for that address counts once, even if you try several styles. A new address counts as another site.</p></details>
         <details><summary data-copy="faq.code.q">Do I own the code?</summary><p data-copy="faq.code.a">Yes. On Premium and Max you download the HTML file and keep it. On the 19 € one-time plan you own that one file too. Free pages stay on Uplift and carry the badge.</p></details>
         <details><summary data-copy="faq.hosting.q">Is hosting included?</summary><p data-copy="faq.hosting.a">Publishing on Uplift is included. If you want the page on your own server or host, download the code and upload it there. We do not sell server space.</p></details>
-        <details><summary data-copy="faq.domain.q">Can I keep my domain?</summary><p data-copy="faq.domain.a">Yes. Keep the domain you already have and point it at the page. Max includes help with the DNS records.</p></details>
+        <details><summary data-copy="faq.domain.q">Can I use my own domain?</summary><p data-copy="faq.domain.a">Not yet. Every site published on Uplift uses our own address at uplift-nro00c.freebuff.site/s/your-name. Custom domains are not built yet.</p></details>
         <details><summary data-copy="faq.limit.q">What happens when I reach the limit?</summary><p data-copy="faq.limit.a">The next upgrade waits until the month turns, or you move up a plan. Your account shows one line with the count and the way up. Nothing is deleted.</p></details>
-        <details><summary data-copy="faq.month.q">What do I get every month?</summary><p data-copy="faq.month.a">Premium: five upgraded sites, the code, no badge and all builder features. Max: no limit, a research report before each build, and every saved site rebuilt once a month.</p></details>
+        <details><summary data-copy="faq.month.q">What do I get every month?</summary><p data-copy="faq.month.a">Premium: five sites a month, the code, no badge and all builder features. Max: unlimited sites, a research report before each build, and every saved site rebuilt once a month.</p></details>
       </div>
     </section>
   </main>

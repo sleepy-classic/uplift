@@ -38,6 +38,15 @@
   color: var(--text-3);
 }
 
+.pricing-address {
+  max-width: 68ch;
+  margin: var(--s-2) 0 0;
+  color: var(--text-2);
+  font-size: var(--t-small);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
 /* ------------------------------------------------------------------ plans */
 .plan-grid {
   display: grid;
@@ -127,6 +136,38 @@
   color: var(--text-3);
   font-size: 0.78rem;
   line-height: 1.45;
+}
+
+.plan-card__limit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -8px 0 0;
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.plan-card__limit::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.plan-card__keep {
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+  color: var(--text);
+  font-size: 0.88rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .plan-list {
@@ -438,22 +479,33 @@
 }
 
 @media (max-width: 640px) {
-  /* Keep the header on one line: the page has its own plan buttons. */
+  /* Keep the plans and language buttons visible without a sideways scroll. */
   .pricing-page .site-header__inner {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     gap: var(--s-2);
   }
 
-  .pricing-page .header-actions {
-    flex: 0 1 auto;
-    flex-wrap: nowrap;
-    justify-content: flex-end;
+  .pricing-page .site-header .header-actions {
+    display: flex;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    justify-content: flex-start;
     gap: 6px;
+    overflow: visible;
   }
 
   .pricing-page .header-ai--build,
   .pricing-page .header-ai[href="/wall"] {
     display: none;
+  }
+
+  .pricing-page .lang-switch {
+    margin-left: auto;
+  }
+
+  .pricing-page .lang-switch button {
+    min-width: 34px;
+    padding-inline: 4px;
   }
 
   /* The three plan cards run edge to edge on a phone. */
