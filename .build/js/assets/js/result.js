@@ -448,11 +448,11 @@ let checksWanted = null;
 function renderChecksSoon(data) {
   checksWanted = data;
   const run = async () => {
+    // The page bundle lives in assets/js/pages/, the block lives in assets/js/.
+    // A path from the site root works in both the source and the bundle.
+    const url = new URL(`/assets/js/checks-block.min.js?v=${VERSION}`, import.meta.url).href;
     try {
-      if (!checksModule) {
-        const url = new URL(`./checks-block.min.js?v=${VERSION}`, import.meta.url).href;
-        checksModule = await import(url);
-      }
+      if (!checksModule) checksModule = await import(url);
       await checksModule.render(checksWanted, {
         lang: getLang(),
         a11y: els.a11y,
@@ -460,8 +460,9 @@ function renderChecksSoon(data) {
         phone: els.phone,
         onChecks,
       });
-    } catch {
-      // A block that cannot load leaves the page as it was, with no error.
+    } catch (error) {
+      // A broken block must leave a sign in the console, not vanish in silence.
+      console.warn(`Uplift: the checks block did not load from ${url}`, error);
     }
   };
   const start = () => (window.requestIdleCallback ? window.requestIdleCallback(run, { timeout: 1200 }) : setTimeout(run, 120));

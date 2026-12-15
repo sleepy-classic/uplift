@@ -17,7 +17,7 @@ const BUDGET = {
   "index.html": { js: 42709, total: 97400 },
   "pricing.html": { js: 20653, total: 50445 },
   "account.html": { js: 31143, total: 67327 },
-  "result.html": { js: 56229, total: 89776 },
+  "result.html": { js: 56265, total: 89812 },
 };
 
 async function moduleFiles(files, seen = new Set()) {

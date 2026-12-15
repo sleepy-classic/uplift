@@ -269,6 +269,25 @@ test("the result page has a real phone and desktop preview with inert links", as
   assert.match(js, /data-preview-device/);
 });
 
+test("the result page's late checks block URL points at a built file", async () => {
+  const bundlePath = path.join(docs, "assets/js/pages/result.min.js");
+  const bundle = await readFile(bundlePath, "utf8");
+  const block = "checks-block.min.js";
+  const at = bundle.indexOf(block);
+  assert.ok(at > -1, "the result bundle must ask for checks-block.min.js");
+  // Take the URL text the bundle gives to new URL(..., import.meta.url).
+  const quote = Math.max(bundle.lastIndexOf("`", at), bundle.lastIndexOf('"', at), bundle.lastIndexOf("'", at));
+  assert.ok(quote > -1, "the block URL must be a string in the bundle");
+  const spec = bundle.slice(quote + 1, at + block.length);
+  const bundleUrl = new URL("assets/js/pages/result.min.js", "https://uplift-nro00c.freebuff.site/");
+  const blockUrl = new URL(spec, bundleUrl);
+  const file = path.join(docs, decodeURIComponent(blockUrl.pathname).replace(/^\/+/, ""));
+  const built = await readFile(file).catch(() => null);
+  assert.ok(built && built.length > 0, `${spec} resolves to ${blockUrl.pathname}, which is not a built file`);
+  const source = await readFile(path.join(docs, "assets/js/result.js"), "utf8");
+  assert.match(source, /catch\s*\([^)]*\)\s*\{[\s\S]{0,240}?console\.warn\(/, "a failed block load must log a warning with the URL and error");
+});
+
 test("every page script points at a file that exists", async () => {
   const docs = path.join(root, "docs");
   const pages = [];
