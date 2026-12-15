@@ -12,6 +12,11 @@
     "build:search": "node scripts/build-search-index.mjs",
     "serve": "python3 -m http.server 3000 --directory docs",
     "minify:css": "for f in docs/assets/css/*.css; do case \"$f\" in *.min.css) continue;; esac; npx esbuild \"$f\" --minify --outfile=\"${f%.css}.min.css\" --log-level=error; done",
-    "i18n": "node scripts/split-i18n.mjs --split-home"
+    "i18n": "node scripts/split-i18n.mjs --split-home",
+    "og": "node scripts/make-og.mjs"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "satori": "^0.65.0"
   }
 }
