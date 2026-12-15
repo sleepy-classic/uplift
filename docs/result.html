@@ -405,6 +405,13 @@
             <h3 class="h3" data-i18n="upgrade.changed">What changed</h3>
             <ul class="changes" data-upgrade-changes></ul>
 
+            <div class="ready-card glass" data-ready-card hidden aria-labelledby="ready-title">
+              <h3 class="h3 ready-card__title" id="ready-title" data-ready-title>Ready to go live?</h3>
+              <p class="ready-card__status" data-ready-status role="status" aria-live="polite">Everything passes. This page is ready to go live.</p>
+              <ul class="ready-card__list" data-ready-list hidden></ul>
+              <button class="btn btn--quiet" type="button" data-publish-anyway hidden>Publish anyway</button>
+            </div>
+
             <div class="upgrade-actions">
               <button class="btn" type="button" data-keep-upgrade data-i18n="upgrade.freeKeep">Keep this page free</button>
               <button class="btn" type="button" data-publish-upgrade>Put it online</button>

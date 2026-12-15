@@ -35,6 +35,7 @@ import {
   runUpgradeSteps,
 } from "../../lib/upgrade-progress.js?v=1.49.0";
 import { openPublish } from "./publish.js?v=1.49.0";
+import { readyReport } from "./ready-check.js?v=1.49.0";
 import { badgeAlt, badgeLine } from "./badge.js?v=1.49.0";
 import { speedChip } from "./speed.js?v=1.49.0";
 import { saveCheck } from "./mine-store.js?v=1.49.0";
@@ -131,6 +132,11 @@ const els = {
   upgradeAfter: document.querySelector("[data-upgrade-after]"),
   upgradeEngine: document.querySelector("[data-upgrade-engine]"),
   upgradeChanges: document.querySelector("[data-upgrade-changes]"),
+  readyCard: document.querySelector("[data-ready-card]"),
+  readyTitle: document.querySelector("[data-ready-title]"),
+  readyStatus: document.querySelector("[data-ready-status]"),
+  readyList: document.querySelector("[data-ready-list]"),
+  publishAnyway: document.querySelector("[data-publish-anyway]"),
   upgradeCopied: document.querySelector("[data-upgrade-copied]"),
   upgradeNote: document.querySelector("[data-upgrade-note]"),
   qualityKept: document.querySelector("[data-quality-kept]"),
@@ -1069,6 +1075,40 @@ function renderChanges(changes) {
   els.upgradeChanges.replaceChildren(...items);
 }
 
+/** One calm local check on the page we built, before anyone publishes it. */
+function renderReady(html) {
+  if (!els.readyCard) return;
+  if (!html) {
+    els.readyCard.hidden = true;
+    return;
+  }
+  const report = readyReport(html, getLang());
+  if (els.readyTitle) els.readyTitle.textContent = report.title;
+  if (els.readyStatus) els.readyStatus.textContent = report.status;
+  if (els.readyList) {
+    const items = report.lines.map((row) => {
+      const item = document.createElement("li");
+      item.className = row.pass ? "is-pass" : "is-fail";
+      item.dataset.readyRule = row.key;
+      const dot = document.createElement("span");
+      dot.className = "ready-card__dot";
+      dot.setAttribute("aria-hidden", "true");
+      const text = document.createElement("span");
+      text.textContent = row.text;
+      item.append(dot, text);
+      return item;
+    });
+    els.readyList.replaceChildren(...items);
+    els.readyList.hidden = items.length === 0;
+  }
+  if (els.publishAnyway) {
+    els.publishAnyway.textContent = report.anyway;
+    els.publishAnyway.hidden = report.ready;
+  }
+  els.readyCard.dataset.state = report.ready ? "ready" : "not-ready";
+  els.readyCard.hidden = false;
+}
+
 function answersKey() {
   return `${ANSWERS_KEY}:${pageHost() || "page"}`;
 }
@@ -1233,6 +1273,7 @@ function renderUpgrade(data, { save = true } = {}) {
   if (styleGroup) styleGroup.hidden = data.mode === "ai";
 
   renderChanges(data.changes);
+  renderReady(data.html);
   upgradeView("result");
   if (els.upgradeSaveNote) els.upgradeSaveNote.hidden = true;
   const saving = save ? afterUpgrade(data) : Promise.resolve(null);
@@ -1959,6 +2000,7 @@ async function relocalize() {
   }
   if (upgrade.data) {
     renderChanges(upgrade.data.changes);
+    renderReady(upgrade.data.html);
     if (els.upgradeEngine) els.upgradeEngine.textContent = engineLine(upgrade.data);
   }
   renderPlan();
@@ -2082,6 +2124,7 @@ els.publishUpgrade?.addEventListener("click", () => {
     host: hostOf(state.url),
   });
 });
+els.publishAnyway?.addEventListener("click", () => els.publishUpgrade?.click());
 els.previewRegenerate?.addEventListener("click", startUpgrade);
 els.previewDownload?.addEventListener("click", downloadUpgrade);
 els.previewCopy?.addEventListener("click", copyUpgrade);

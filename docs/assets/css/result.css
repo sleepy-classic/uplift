@@ -507,6 +507,23 @@ body:has(.preview.is-expanded) { overflow: hidden; }
   .offers { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); }
 }
 
+/* The ready-to-go-live card: one calm local check before publishing. */
+.ready-card {
+  display: grid;
+  gap: 10px;
+  padding: 18px 20px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+}
+.ready-card__title { margin: 0; font-size: 1.05rem; }
+.ready-card__status { margin: 0; font-size: var(--t-small); line-height: 1.5; color: var(--text-2); }
+.ready-card__list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.ready-card__list li { display: flex; align-items: flex-start; gap: 9px; font-size: var(--t-small); line-height: 1.45; color: var(--muted); }
+.ready-card__dot { width: 7px; height: 7px; margin-top: 6px; border-radius: 50%; background: var(--accent); flex: none; }
+.ready-card__list li.is-fail .ready-card__dot { background: var(--high, #ff8a7a); }
+.ready-card__list li.is-fail { color: var(--text-2); }
+.ready-card [data-publish-anyway] { justify-self: start; }
+
 /* The quality bar, shown as facts, not promises. */
 .quality {
   display: grid;
