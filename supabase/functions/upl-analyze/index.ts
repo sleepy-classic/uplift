@@ -929,6 +929,8 @@ async function handle(request: Request) {
     checkedAt: new Date().toISOString(),
     cached: false,
     features: detectFeatures(page.html, page.finalUrl),
+    // The page as read, so the browser runs the accessibility check itself.
+    html: page.html.slice(0, 400_000),
     ...report,
   };
 

@@ -1,4 +1,4 @@
-// Uplift 1.48.4 — the upgrade shows real steps and keeps finished work.
+// Uplift 1.48.5 — the upgrade shows real steps and keeps finished work.
 // The browser writes the page, then saves it. A failed step can start again
 // from where it stopped, and the bar and the line always tell the truth about
 // the step and the time.

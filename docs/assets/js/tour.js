@@ -2,7 +2,7 @@
 // It never covers the page, and it is done for this browser once it is
 // finished, skipped or closed with Escape.
 
-import { t } from "./i18n.js?v=1.48.4";
+import { t } from "./i18n.js?v=1.48.5";
 
 export const TOUR_KEY = "uplift:tour:done";
 export const CARD_TEXT = {

@@ -1,7 +1,7 @@
 // Uplift — the invite page. Three ways to pass it on, one picture, no account.
-import { getLang, initLanguage, t } from "./i18n.js?v=1.48.4";
-import { initAura, initTheme, registerServiceWorker } from "./ui.js?v=1.48.4";
-import { copyText, flashCopied, inviteUrl, mailtoUrl, whatsappUrl } from "./share.js?v=1.48.4";
+import { getLang, initLanguage, t } from "./i18n.js?v=1.48.5";
+import { initAura, initTheme, registerServiceWorker } from "./ui.js?v=1.48.5";
+import { copyText, flashCopied, inviteUrl, mailtoUrl, whatsappUrl } from "./share.js?v=1.48.5";
 
 const els = {
   picture: document.querySelector("[data-invite-picture]"),
