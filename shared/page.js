@@ -13,12 +13,12 @@ const P = {
     see: "See what we offer", call: "Call", email: "Email", directions: "Find us",
     from: "From the original page", address: "Address", hours: "Opening hours",
     pricesLabel: "Prices", legal: "Legal", original: "Original page", style: "Style",
-    nav: "Sections", skip: "Skip to content", send: "Send", menu: "See the menu",
+    nav: "Sections", skip: "Skip to content", send: "Send", menu: "See the menu", navToggle: "Menu",
     phone: "Phone", mail: "Email", footer: "All words, links and pictures come from the original page.",
     built: "Rebuilt with Uplift", close: "Close", noAddress: "Address on the original page",
     quoteNote: "From the page, in the owner's words.", glass: "Glass", brand: "Brand",
     aurora: "Aurora", neon: "Neon", space: "Space", solar: "Solar", chrome: "Chrome", hologram: "Hologram",
-    liquidaurora: "Liquid Aurora", prism: "Prism", neonliquid: "Neon Liquid", obsidian: "Obsidian Gold",
+    liquidaurora: "Liquid Aurora", prism: "Prism", neonliquid: "Neon Liquid", obsidian: "Obsidian Gold", velvet: "Velvet Noir", linen: "Warm Linen",
     faq: "Questions people ask", reviews: "What people say", news: "Latest from us",
     shop: "Shop", book: "Book a time", bookLine: "Choose a time that suits you. We confirm by phone or email.",
     addToCart: "Add to cart", cart: "Cart", cartItems: "items", cartTotal: "Total", cartClear: "Clear", cartCheckout: "Checkout",
@@ -42,12 +42,12 @@ const P = {
     see: "Das Angebot ansehen", call: "Anrufen", email: "E-Mail", directions: "Route",
     from: "Von der ursprünglichen Seite", address: "Adresse", hours: "Öffnungszeiten",
     pricesLabel: "Preise", legal: "Rechtliches", original: "Originalseite", style: "Stil",
-    nav: "Bereiche", skip: "Zum Inhalt springen", send: "Senden", menu: "Zur Speisekarte",
+    nav: "Bereiche", skip: "Zum Inhalt springen", send: "Senden", menu: "Zur Speisekarte", navToggle: "Menü",
     phone: "Telefon", mail: "E-Mail", footer: "Alle Texte, Links und Bilder stammen von der ursprünglichen Seite.",
     built: "Mit Uplift neu gebaut", close: "Schließen", noAddress: "Adresse auf der Originalseite",
     quoteNote: "Von der Seite, in den Worten des Inhabers.", glass: "Glas", brand: "Marke",
     aurora: "Polarlicht", neon: "Neon", space: "Weltraum", solar: "Sonne", chrome: "Chrom", hologram: "Hologramm",
-    liquidaurora: "Liquid Aurora", prism: "Prisma", neonliquid: "Neon flüssig", obsidian: "Obsidian-Gold",
+    liquidaurora: "Liquid Aurora", prism: "Prisma", neonliquid: "Neon flüssig", obsidian: "Obsidian-Gold", velvet: "Velvet Noir", linen: "Warmer Leinen",
     faq: "Fragen, die oft kommen", reviews: "Das sagen andere", news: "Neues von uns",
     shop: "Shop", book: "Termin buchen", bookLine: "Wählen Sie eine Zeit, die passt. Wir bestätigen per Telefon oder E-Mail.",
     addToCart: "In den Warenkorb", cart: "Warenkorb", cartItems: "Artikel", cartTotal: "Summe", cartClear: "Leeren", cartCheckout: "Zur Kasse",
@@ -67,7 +67,7 @@ const P = {
   },
 };
 
-const STYLE_NAMES = ["brand", "aurora", "neon", "space", "solar", "chrome", "hologram", "liquidaurora", "prism", "neonliquid", "obsidian"];
+const STYLE_NAMES = ["brand", "aurora", "neon", "space", "solar", "chrome", "hologram", "liquidaurora", "prism", "neonliquid", "obsidian", "velvet", "linen"];
 
 function pStrings(lang) {
   return P[String(lang || "en").slice(0, 2).toLowerCase()] || P.en;
@@ -550,6 +550,8 @@ html[data-style=liquidaurora]{--bg:#04141a;--surface:#08262f;--ink:#effffb;--mut
 html[data-style=prism]{--bg:#0d0718;--surface:#1a0f2d;--ink:#fff8ff;--muted:#d5c7e8;--accent:#ffd166;--accent-ink:#1b0b00;--accent-text:#ffe7a3;--line:rgba(255,255,255,.3);--display:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--display-weight:700;--btn-r:6px;--card-r:20px;--glass:rgba(255,255,255,.14);--glass-line:rgba(255,255,255,.4);--glow:#ff9ff3;--blur:18px;--shadow:0 24px 64px rgba(20,4,38,.5);--scene:conic-gradient(from 140deg at 82% 4%,rgba(255,107,157,.24),rgba(255,209,102,.18),rgba(103,247,255,.2),rgba(171,130,255,.22),rgba(255,107,157,.24)),linear-gradient(150deg,#0d0718,#1a0f2d)}
 html[data-style=neonliquid]{--bg:#05060a;--surface:#0b1011;--ink:#f5ffe0;--muted:#c5d6bd;--accent:#b6ff3c;--accent-ink:#0b1400;--accent-text:#d9ff9e;--line:rgba(182,255,60,.3);--display:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--display-weight:760;--btn-r:18px;--card-r:28px;--glass:rgba(182,255,60,.13);--glass-line:rgba(217,255,158,.38);--glow:#b6ff3c;--blur:26px;--shadow:0 28px 74px rgba(0,0,0,.58);--scene:radial-gradient(58% 48% at 82% 0%,rgba(182,255,60,.26),transparent 68%),radial-gradient(44% 42% at 8% 94%,rgba(255,79,216,.2),transparent 70%),linear-gradient(150deg,#05060a,#0a1410)}
 html[data-style=obsidian]{--bg:#080706;--surface:#14100c;--ink:#fbf3e2;--muted:#cbbea9;--accent:#e8c37a;--accent-ink:#1a1000;--accent-text:#f0d9a6;--line:rgba(232,195,122,.28);--display:ui-serif,"Iowan Old Style",Georgia,serif;--display-weight:420;--btn-r:2px;--card-r:8px;--glass:rgba(232,195,122,.055);--glass-line:rgba(232,195,122,.3);--glow:#e8c37a;--blur:10px;--shadow:0 32px 90px rgba(0,0,0,.66);--scene:radial-gradient(58% 46% at 80% -8%,rgba(232,195,122,.22),transparent 66%),radial-gradient(38% 34% at 8% 92%,rgba(116,74,28,.2),transparent 72%),linear-gradient(160deg,#080706,#12100c)}
+html[data-style=velvet]{--bg:#060507;--surface:#120e14;--ink:#fbf4ee;--muted:#c9b8b0;--accent:#e7b48c;--accent-ink:#1c0e06;--accent-text:#f4c7a4;--line:#f0c4a442;--display:serif;--display-weight:430;--btn-r:6px;--card-r:18px;--glass:#e7b48c12;--glass-line:#f0c4a44d;--glow:#e7b48c;--blur:18px;--shadow:0 26px 76px #000a;--scene:radial-gradient(60% 48% at 80% 0,#e7b48c38,transparent 68%),linear-gradient(160deg,#060507,#120e14)}
+html[data-style=linen]{--bg:#fbf4e8;--surface:#fffaf2;--ink:#241a12;--muted:#6b5747;--accent:#a3542c;--accent-ink:#fffaf4;--accent-text:#964922;--line:#5a3c2829;--display:serif;--display-weight:560;--btn-r:16px;--card-r:26px;--glass:#fffaf2b8;--glass-line:#78503233;--glow:#e8a06b;--blur:16px;--shadow:0 22px 60px #50321429;--scene:radial-gradient(60% 48% at 82% 0,#e8a06b38,transparent 68%),linear-gradient(160deg,#fbf4e8,#f4e7d6)}
 `;
 
   const css = `
@@ -587,6 +589,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .nav::-webkit-scrollbar{display:none}
 .nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:999px;color:var(--muted);text-decoration:none;font-size:.84rem;white-space:nowrap;transition:color .2s var(--ease),background-color .2s var(--ease)}
 .nav a[aria-current=true]{background:var(--accent);color:var(--accent-ink);font-weight:700}
+.top .menu-toggle{display:none;min-height:44px;padding:8px 14px;font-size:.82rem;font-weight:650}
+.top .menu-toggle[aria-expanded=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .hero{padding-block:clamp(38px,8vw,90px) clamp(42px,8vw,88px);position:relative}
 .hero-grid{display:grid;gap:clamp(28px,5vw,54px);align-items:center}
 .eyebrow{margin:0 0 14px;font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;color:var(--accent-text);font-weight:750}
@@ -608,7 +612,8 @@ button:active{transform:scale(.97)}
 [data-eyebrow=rule] .eyebrow::before{content:"";width:26px;height:1px;background:currentColor;opacity:.7}
 [data-eyebrow=pill] .eyebrow{display:inline-block;padding:5px 11px;border:1px solid var(--glass-line);border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,transparent);letter-spacing:.12em}
 @media (max-width:759px){.hero-art{min-height:clamp(210px,58vw,320px)}.hero-art--wide{min-height:0;aspect-ratio:16/9}}
-@media (max-width:560px){.top-row{grid-template-columns:1fr}.nav{grid-row:2}.brand span{white-space:nowrap}}
+@media (max-width:640px){.top .menu-toggle{display:inline-flex}.nav{display:none;grid-column:1/-1;grid-row:2;flex-direction:column;align-items:flex-start;padding:6px 0 4px;border-top:1px solid var(--line)}.nav[data-open],.nav.is-open{display:flex}.nav a{width:100%;min-height:44px}}
+@media (max-width:560px){.top-row{grid-template-columns:minmax(0,1fr) auto}.brand span{white-space:nowrap}}
 @media (min-width:760px){[data-nav=two] .top-row{flex-wrap:wrap;padding-bottom:6px}[data-nav=two] .nav{order:4;flex-basis:100%;justify-content:flex-start;border-top:1px solid var(--line);padding-top:6px}[data-foot=two] .foot-grid{grid-template-columns:1.6fr 1fr}}
 @keyframes hero-drift{from{transform:scale(1.025) translate3d(0,0,0)}to{transform:scale(1.07) translate3d(1.4%,-1.2%,0)}}
 .hero-art.is-missing img{display:none}
@@ -753,6 +758,7 @@ var counters=[].slice.call(document.querySelectorAll("[data-count]"));
 function number(el,target){el.textContent=String(target).padStart(2,"0")}
 function count(el){var target=Number(el.getAttribute("data-count"))||0;if(reduce||!window.requestAnimationFrame){number(el,target);return}var start=performance.now();function frame(now){var p=Math.min(1,(now-start)/620);var n=Math.round(target*(1-Math.pow(1-p,3)));number(el,n);if(p<1)requestAnimationFrame(frame)}requestAnimationFrame(frame)}
 if(reduce||!("IntersectionObserver" in window)){reveal.forEach(function(el){el.classList.add("is-in")});counters.forEach(function(el){number(el,Number(el.getAttribute("data-count"))||0)})}else{var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("is-in");io.unobserve(e.target)}})},{rootMargin:"0px 0px -8% 0px",threshold:.08});reveal.forEach(function(el){io.observe(el)});var cio=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){count(e.target);cio.unobserve(e.target)}})},{threshold:.6});counters.forEach(function(el){cio.observe(el)})}
+var mb=document.querySelector("[data-menu-toggle]"),mn=document.getElementById("site-nav");function sm(o){if(!mb||!mn)return;mb.setAttribute("aria-expanded",o?"true":"false");mn.toggleAttribute("data-open",o)}if(mb&&mn){mb.addEventListener("click",function(){sm(mb.getAttribute("aria-expanded")!=="true")});mn.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("a"))sm(false)});document.addEventListener("keydown",function(e){if(e.key==="Escape")sm(false)})}
 var nav=[].slice.call(document.querySelectorAll("[data-nav] a")),secs=nav.map(function(a){return document.querySelector(a.getAttribute("href"))}).filter(Boolean);
 function active(id){nav.forEach(function(a){if(a.getAttribute("href")==="#"+id){a.setAttribute("aria-current","true");try{a.scrollIntoView({inline:"center",block:"nearest"})}catch(e){}}else{a.removeAttribute("aria-current")}})}
 if("IntersectionObserver" in window&&secs.length){var nio=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){active(e.target.id)}})},{rootMargin:"-42% 0px -52% 0px"});secs.forEach(function(el){nio.observe(el)})}
@@ -913,7 +919,8 @@ var contactForm=document.querySelector("[data-contact-form]");if(contactForm&&!c
 <div class="progress" data-progress aria-hidden="true"><span data-progress-bar></span></div>
 <header class="top"><div class="wrap top-row">
 <a class="brand" href="#main">${logoMark}<span>${pEscape(brandName)}</span></a>
-<nav class="nav" data-nav aria-label="${pEscape(s.nav)}">${nav}</nav>
+<button class="menu-toggle btn btn-quiet" type="button" data-menu-toggle aria-expanded="false" aria-controls="site-nav">${pEscape(s.navToggle || s.nav)}</button>
+<nav class="nav" id="site-nav" data-nav aria-label="${pEscape(s.nav)}">${nav}</nav>
 </div></header>
 <main id="main">
 <section class="hero" aria-labelledby="hero-title"><div class="wrap"><div class="hero-grid"><div data-reveal>

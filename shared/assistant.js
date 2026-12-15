@@ -49,6 +49,8 @@ export const STYLES = [
   "Prism",
   "Neon Liquid",
   "Obsidian Gold",
+  "Velvet Noir",
+  "Warm Linen",
 ];
 
 export const PRICE_LINE = "Free to look. 19 EUR to keep the code.";
@@ -61,7 +63,7 @@ Uplift facts:
 - Price, exactly: "Free to look. 19 EUR to keep the code." During the beta the download is free. Never invent another price, discount, deadline or promise.
 - The waitlist is an email list. People leave an email to hear when the next piece is ready. There is no account and no card.
 - The three demos: Bäckerei Sommer (bakery), Elektro Meyer (electrician), and Nora Feld (illustrator).
-- The styles: brand, aurora, neon, space, solar, chrome, hologram, Liquid Aurora, Prism, Neon Liquid, Obsidian Gold. Each one changes the colours, glass, glow, type weight and button shape.
+- The styles: brand, aurora, neon, space, solar, chrome, hologram, Liquid Aurora, Prism, Neon Liquid, Obsidian Gold, Velvet Noir, Warm Linen. Each one changes the colours, glass, glow, type weight and button shape.
 - The customer page is one HTML file, no build, no outside fonts or scripts. The style switch works on the generated page, and the chosen style stays in the downloaded file.
 `;
 
@@ -114,7 +116,7 @@ const FALLBACKS = {
     help: "I can help with the audit, the upgrade, the price, the styles or the waitlist. Ask a short question and I will point you to the next step.",
     price: `The audit is free to look at. The price to keep the code is exactly: ${PRICE_LINE} During the beta, the download stays free. There is no checkout yet and no hidden subscription.`,
     check: "Paste your public page address on the home page. Uplift reads one page, checks twelve practical things and gives you a score from 0 to 100 with the fixes in plain words. No account and no card.",
-    styles: "There are eleven styles: brand, aurora, neon, space, solar, chrome, hologram, Liquid Aurora, Prism, Neon Liquid and Obsidian Gold. Each changes the colours, glass, glow, type weight and button shape. You can try them in the live preview before you download.",
+    styles: "There are thirteen styles: brand, aurora, neon, space, solar, chrome, hologram, Liquid Aurora, Prism, Neon Liquid, Obsidian Gold, Velvet Noir and Warm Linen. Each changes the colours, glass, glow, type weight and button shape. You can try them in the live preview before you download.",
     demos: "The three demos are Bäckerei Sommer, Elektro Meyer and Nora Feld. Open a demo to see a real customer page before and after the upgrade, then compare them side by side.",
     waitlist: "The waitlist is a simple email list. Leave your email and Uplift writes when the next piece is ready. No account, no card, and no promise of a launch date.",
     score: "The score runs from 0 to 100. It starts at 100 and loses points for real problems: a missing or poor title, description, viewport or language, heading gaps, images without alt text, unlabelled fields, thin content, missing links and a heavy page. 100 means the page passes every rule.",
@@ -129,7 +131,7 @@ const FALLBACKS = {
     help: "Ich helfe beim Audit, beim Upgrade, beim Preis, bei den Stilen oder bei der Warteliste. Stellen Sie eine kurze Frage, dann zeige ich den nächsten Schritt.",
     price: `Das Audit ist kostenlos. Der Preis für den Code lautet genau: ${PRICE_LINE} Während der Beta ist der Download kostenlos. Es gibt noch keinen Checkout und kein Abo.`,
     check: "Fügen Sie auf der Startseite die Adresse Ihrer öffentlichen Seite ein. Uplift liest eine Seite, prüft zwölf praktische Punkte und gibt einen Wert von 0 bis 100 mit den Korrekturen in klarer Sprache. Kein Konto, keine Karte.",
-    styles: "Es gibt elf Stile: Marke, Polarlicht, Neon, Weltraum, Sonne, Chrom, Hologramm, Liquid Aurora, Prism, Neon Liquid und Obsidian Gold. Jeder ändert Farben, Glas, Leuchten, Schriftsärke und Knopf-Form. Sie können alle in der Live-Vorschau testen.",
+    styles: "Es gibt dreizehn Stile: Marke, Polarlicht, Neon, Weltraum, Sonne, Chrom, Hologramm, Liquid Aurora, Prism, Neon Liquid, Obsidian Gold, Velvet Noir und Warm Linen. Jeder ändert Farben, Glas, Leuchten, Schriftsärke und Knopf-Form. Sie können alle in der Live-Vorschau testen.",
     demos: "Die drei Demos sind Bäckerei Sommer, Elektro Meyer und Nora Feld. Öffnen Sie eine Demo und sehen Sie eine echte Kundenseite vor und nach dem Upgrade.",
     waitlist: "Die Warteliste ist eine einfache E-Mail-Liste. Tragen Sie Ihre E-Mail ein, dann schreibt Uplift, wenn das nächste Stück fertig ist. Kein Konto, keine Karte und kein Versprechen für ein Datum.",
     score: "Der Wert geht von 0 bis 100. Er startet bei 100 und verliert Punkte für echte Probleme: fehlender oder schwacher Titel, Beschreibung, Viewport oder Sprache, Lücken in den Überschriften, Bilder ohne Alt-Text, Felder ohne Label, wenig Text, fehlende Links und eine schwere Seite. 100 heißt: alle Regeln bestanden.",
@@ -400,7 +402,7 @@ export function fallbackAnswer(question, lang = "en", mode = "support") {
   if (/(?:human|mensch|contact|kontakt|support)/i.test(q)) return fallbackText("human", lang);
   if (/(?:waitlist|warteliste|wait list|email list)/i.test(q)) return fallbackText("waitlist", lang);
   if (/(?:price|preis|cost|kostet|19|euro|eur|pay|bezahlen)/i.test(q)) return fallbackText("price", lang);
-  if (/(?:style|stil|design|look|aurora|prism|neon|obsidian)/i.test(q)) return fallbackText("styles", lang);
+  if (/(?:style|stil|design|look|aurora|prism|neon|obsidian|velvet|linen)/i.test(q)) return fallbackText("styles", lang);
   if (/(?:demo|example|beispiel|sommer|meyer|feld)/i.test(q)) return fallbackText("demos", lang);
   if (/(?:score|wert|points|punkte|audit|check|prüf|test)/i.test(q)) return fallbackText("check", lang);
   if (/(?:upgrade|rebuild|neu bauen|html file|download)/i.test(q)) return fallbackText("upgrade", lang);
@@ -425,7 +427,7 @@ export function chooseNext(question, answer, lang = "en", mode = "support") {
   const text = `${question} ${answer}`.toLowerCase();
   let key = "check";
   if (/(?:waitlist|warteliste|human|mensch|contact|kontakt)/i.test(text)) key = "waitlist";
-  else if (/(?:style|stil|design|aurora|prism|neon liquid|obsidian)/i.test(text)) key = "styles";
+  else if (/(?:style|stil|design|aurora|prism|neon liquid|obsidian|velvet|linen)/i.test(text)) key = "styles";
   else if (/(?:demo|example|beispiel|sommer|meyer|feld)/i.test(text)) key = "demos";
   else if (/(?:ai chat|general|allgemein|anything)/i.test(text)) key = "ai";
   else if (/(?:price|preis|kostet|19 eur|pay|bezahlen)/i.test(text)) key = "check";

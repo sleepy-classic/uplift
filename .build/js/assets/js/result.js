@@ -42,6 +42,7 @@ import { accountRpc, getSession } from "./auth.js";
 import { canUse, normalizePlan, researchChecklist, researchLinks, remaining, usageLine } from "./plans.js";
 import { initPageView, recordEvent } from "./stats.js";
 import { initSettings } from "./settings.js";
+import { enrichPreview, isThinAudit, PREVIEW_INTERACTIVE_CSS } from "./preview-demo.js";
 import {
   changeText,
   findingText,
@@ -526,27 +527,173 @@ function showPreviewHint(message = t("preview.inert")) {
   }, 5200);
 }
 
+function previewReducedMotion() {
+  try {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  } catch {
+    return false;
+  }
+}
+
+function pressPreviewElement(win, el) {
+  if (!el) return;
+  el.classList.add("is-uplift-pressed");
+  win?.setTimeout(() => el.classList.remove("is-uplift-pressed"), 180);
+}
+
+function previewMenuTarget(doc, control) {
+  if (!control) return null;
+  const ref = control.getAttribute("aria-controls") || control.getAttribute("data-menu") || control.getAttribute("data-target") || "";
+  if (ref) {
+    const byId = doc.getElementById(ref.replace(/^#/, ""));
+    if (byId) return byId;
+    try {
+      const bySelector = doc.querySelector(ref);
+      if (bySelector) return bySelector;
+    } catch {
+      // A bad selector must not stop the click handler.
+    }
+  }
+  if (control.hasAttribute("data-menu-toggle") || control.hasAttribute("data-nav-toggle") || /menu|nav/i.test(String(control.className || ""))) {
+    return doc.getElementById("site-nav") || control.closest("header, .top, .site-head")?.querySelector("nav, [data-nav], .menu, .mobile-menu");
+  }
+  return null;
+}
+
+function setPreviewMenu(doc, control, target, open) {
+  control?.setAttribute("aria-expanded", open ? "true" : "false");
+  if (!target) return;
+  if (target.hasAttribute("hidden")) target.toggleAttribute("hidden", !open);
+  if (open) {
+    target.setAttribute("data-open", "true");
+    target.classList.add("is-open");
+  } else {
+    target.removeAttribute("data-open");
+    target.classList.remove("is-open");
+  }
+  doc.documentElement.classList.toggle("preview-menu-open", open);
+}
+
+function previewMenuControl(el) {
+  const direct = el?.closest?.("[data-menu-toggle], [data-nav-toggle]");
+  if (direct) return direct;
+  const toggle = el?.closest?.("[aria-expanded][aria-controls]");
+  if (!toggle || toggle.tagName?.toLowerCase() !== "button") return null;
+  if (/menu|nav|burger|drawer/i.test(`${toggle.className || ""} ${toggle.id || ""} ${toggle.textContent || ""}`)) return toggle;
+  return null;
+}
+
+function closePreviewMenus(doc) {
+  doc.querySelectorAll('[aria-expanded="true"]').forEach((control) => {
+    if (previewMenuControl(control)) setPreviewMenu(doc, control, previewMenuTarget(doc, control), false);
+  });
+}
+
+function handlePreviewTab(doc, tab) {
+  const box = tab.closest("[role=tablist], [data-tabs]") || doc;
+  const tabs = [...box.querySelectorAll('[role="tab"]')];
+  const panels = [...box.querySelectorAll('[role="tabpanel"]')];
+  const index = tabs.indexOf(tab);
+  if (index < 0 || !panels.length) return false;
+  tabs.forEach((item, i) => {
+    const on = i === index;
+    item.setAttribute("aria-selected", on ? "true" : "false");
+    item.tabIndex = on ? 0 : -1;
+  });
+  const wanted = tab.getAttribute("aria-controls");
+  panels.forEach((panel, i) => {
+    panel.hidden = wanted ? panel.id !== wanted : i !== index;
+  });
+  return true;
+}
+
+function handlePreviewGallery(doc, button) {
+  const slider = button.closest("[data-gallery-slider]");
+  const track = slider?.querySelector("[data-gallery-track]");
+  if (!track) return false;
+  const dir = button.hasAttribute("data-gallery-next") ? 1 : button.hasAttribute("data-gallery-prev") ? -1 : 0;
+  if (!dir) return false;
+  const step = Math.max(1, Math.round(track.clientWidth * 0.85)) * dir;
+  if (typeof track.scrollBy === "function") track.scrollBy({ left: step, behavior: previewReducedMotion() ? "auto" : "smooth" });
+  else track.scrollLeft += step;
+  return true;
+}
+
 function bindPreview() {
   const doc = els.previewIframe?.contentDocument;
   if (!doc || doc.__upliftPreviewBound) return;
   doc.__upliftPreviewBound = true;
+  const win = doc.defaultView;
+  const style = doc.createElement("style");
+  style.setAttribute("data-uplift-preview-style", "");
+  style.textContent = PREVIEW_INTERACTIVE_CSS;
+  (doc.head || doc.documentElement)?.append(style);
+  doc.querySelectorAll("[data-reveal]").forEach((item) => item.classList.add("is-in"));
   doc.addEventListener(
     "click",
     (event) => {
-      const link = event.target.closest?.("a[href]");
-      if (!link) return;
-      const href = link.getAttribute("href") || "";
-      if (href.startsWith("#")) {
-        const target = doc.getElementById(href.slice(1));
-        if (target) {
+      const target = event.target;
+      const control = previewMenuControl(target);
+      if (control) {
+        const menu = previewMenuTarget(doc, control);
+        if (menu) {
           event.preventDefault();
-          target.scrollIntoView({ behavior: "smooth", block: "start" });
+          setPreviewMenu(doc, control, menu, control.getAttribute("aria-expanded") !== "true");
+          pressPreviewElement(win, control);
+          return;
+        }
+      }
+      const tab = target.closest?.('[role="tab"]');
+      if (tab && handlePreviewTab(doc, tab)) {
+        event.preventDefault();
+        pressPreviewElement(win, tab);
+        return;
+      }
+      const setting = target.closest?.("[data-setting]");
+      if (setting) {
+        event.preventDefault();
+        const key = setting.getAttribute("data-setting");
+        if (key && doc.documentElement.classList) {
+          const on = doc.documentElement.classList.toggle(key);
+          setting.setAttribute("aria-pressed", on ? "true" : "false");
+        }
+        pressPreviewElement(win, setting);
+        return;
+      }
+      const galleryButton = target.closest?.("[data-gallery-prev], [data-gallery-next]");
+      if (galleryButton && handlePreviewGallery(doc, galleryButton)) {
+        event.preventDefault();
+        pressPreviewElement(win, galleryButton);
+        return;
+      }
+      const link = target.closest?.("a[href]");
+      if (link) {
+        event.preventDefault();
+        const raw = (link.getAttribute("href") || "").trim();
+        if (raw.startsWith("#")) {
+          const id = raw.slice(1);
+          let el = null;
+          try {
+            el = id ? doc.getElementById(decodeURIComponent(id)) || doc.getElementsByName(id)[0] : null;
+          } catch {
+            el = doc.getElementById(id);
+          }
+          closePreviewMenus(doc);
+          if (el) el.scrollIntoView({ behavior: previewReducedMotion() ? "auto" : "smooth", block: "start" });
+          else if (!id || id === "top") win?.scrollTo({ top: 0, behavior: previewReducedMotion() ? "auto" : "smooth" });
+        } else {
+          showPreviewHint();
         }
         return;
       }
-      if (/^(https?:|mailto:|tel:)/i.test(href)) {
-        event.preventDefault();
-        showPreviewHint();
+      const button = target.closest?.('button, [role="button"], .btn, input[type="submit"], input[type="button"]');
+      if (button) {
+        pressPreviewElement(win, button);
+        const type = (button.getAttribute("type") || (button.tagName === "BUTTON" ? "submit" : "")).toLowerCase();
+        if (type === "submit" && button.closest("form")) {
+          event.preventDefault();
+          showPreviewHint();
+        }
       }
     },
     true,
@@ -555,10 +702,74 @@ function bindPreview() {
     "submit",
     (event) => {
       event.preventDefault();
+      const submitter = event.submitter || event.target?.querySelector?.('button[type="submit"], button:not([type]), input[type="submit"]');
+      pressPreviewElement(win, submitter);
       showPreviewHint();
     },
     true,
   );
+  doc.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closePreviewMenus(doc);
+  });
+  doc.addEventListener(
+    "pointermove",
+    (event) => {
+      if (previewReducedMotion()) return;
+      const wash = doc.querySelector("[data-wash]");
+      if (wash) {
+        wash.style.setProperty("--wx", `${((event.clientX / Math.max(1, win?.innerWidth || 1)) * 100).toFixed(1)}%`);
+        wash.style.setProperty("--wy", `${((event.clientY / Math.max(1, win?.innerHeight || 1)) * 100).toFixed(1)}%`);
+      }
+      const card = event.target?.closest?.("[data-tilt]");
+      if (card) {
+        const rect = card.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
+        const y = (event.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
+        card.style.setProperty("--ry", `${(x * 6).toFixed(2)}deg`);
+        card.style.setProperty("--rx", `${(-y * 6).toFixed(2)}deg`);
+      }
+    },
+    { passive: true },
+  );
+  doc.addEventListener(
+    "pointerout",
+    (event) => {
+      const card = event.target?.closest?.("[data-tilt]");
+      if (card && !card.contains(event.relatedTarget)) {
+        card.style.setProperty("--rx", "0deg");
+        card.style.setProperty("--ry", "0deg");
+      }
+    },
+    true,
+  );
+  let scrollTick = false;
+  const updateChrome = () => {
+    scrollTick = false;
+    const root = doc.documentElement;
+    const y = win?.scrollY ?? root.scrollTop ?? 0;
+    const max = Math.max(1, root.scrollHeight - (win?.innerHeight || 0));
+    const bar = doc.querySelector("[data-progress-bar]");
+    if (bar?.parentElement && !previewReducedMotion()) bar.parentElement.style.setProperty("--progress", `${(Math.min(1, y / max) * 100).toFixed(2)}%`);
+    doc.querySelector(".top")?.classList.toggle("is-scrolled", y > 8);
+    const wash = doc.querySelector("[data-wash]");
+    if (wash && !previewReducedMotion()) wash.style.transform = `translate3d(0,${(y * 0.035).toFixed(2)}px,0)`;
+  };
+  win?.addEventListener(
+    "scroll",
+    () => {
+      if (scrollTick) return;
+      scrollTick = true;
+      if (win.requestAnimationFrame) win.requestAnimationFrame(updateChrome);
+      else window.setTimeout(updateChrome, 16);
+    },
+    { passive: true },
+  );
+  updateChrome();
+}
+
+function previewHtmlFor(data) {
+  const thin = isThinAudit(data) || isThinAudit(state.data);
+  return enrichPreview(data?.html || "", { thin, lang: getLang() });
 }
 
 function setPreviewDevice(device) {
@@ -990,7 +1201,7 @@ function renderUpgrade(data, { save = true } = {}) {
   applyStyle(upgrade.style, true);
   if (els.upgradeBeforeFrame) els.upgradeBeforeFrame.srcdoc = data.beforeHtml || "";
   if (els.upgradeAfterFrame) els.upgradeAfterFrame.srcdoc = data.html;
-  if (els.previewIframe) els.previewIframe.srcdoc = data.html;
+  if (els.previewIframe) els.previewIframe.srcdoc = previewHtmlFor(data);
   if (els.previewScore) els.previewScore.textContent = t("preview.score").replace("%s", String(data.scoreAfter));
   if (els.upgradeBefore) els.upgradeBefore.textContent = String(data.scoreBefore);
   if (els.upgradeAfter) els.upgradeAfter.textContent = String(data.scoreAfter);

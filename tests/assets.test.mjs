@@ -5,6 +5,9 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { gzipSync } from "node:zlib";
+import { DEMO_WORDS, enrichPreview, isThinAudit } from "../docs/assets/js/preview-demo.js";
+import { buildUpgradeReport } from "../shared/upgrade.js";
+import { analyzeHtml } from "../shared/audit.js";
 
 const root = process.cwd();
 const docs = path.join(root, "docs");
@@ -252,12 +255,16 @@ test("the private console keeps its own small weight budget", async () => {
   assert.ok(bytes < 16 * 1024, `console gzip is ${bytes} bytes, budget 16384`);
 });
 
-test("the result page has a real phone and desktop preview with inert links", async () => {
+test("the result page has a real phone and desktop preview with working links and menus", async () => {
   const html = await readFile(path.join(docs, "result.html"), "utf8");
   const js = await readFile(path.join(docs, "assets/js/result.js"), "utf8");
   assert.match(html, /data-preview-iframe/);
-  assert.match(html, /sandbox="allow-same-origin allow-scripts"/);
-  assert.equal((html.match(/data-preview-style=/g) || []).length, 11);
+  const frame = html.match(/<iframe\b[^>]*data-preview-iframe[^>]*>/)?.[0] || "";
+  assert.match(frame, /sandbox="allow-same-origin"/);
+  assert.doesNotMatch(frame, /allow-scripts/, "the preview frame never runs the audited site's scripts");
+  assert.equal((html.match(/data-preview-style=/g) || []).length, 13);
+  assert.match(html, /data-preview-style="velvet"/);
+  assert.match(html, /data-preview-style="linen"/);
   assert.match(html, /data-preview-device="phone"/);
   assert.match(html, /data-preview-device="desktop"/);
   assert.match(html, /data-preview-open/);
@@ -267,6 +274,78 @@ test("the result page has a real phone and desktop preview with inert links", as
   assert.match(js, /preventDefault/);
   assert.match(js, /showPreviewHint/);
   assert.match(js, /data-preview-device/);
+  assert.match(js, /scrollIntoView/);
+  assert.match(js, /data-menu-toggle/);
+  assert.match(js, /aria-expanded/);
+  assert.match(js, /is-uplift-pressed/);
+  assert.match(js, /enrichPreview/);
+  assert.match(js, /isThinAudit/);
+});
+
+test("the built result bundle carries the preview click and menu handling", async () => {
+  const html = await readFile(path.join(docs, "result.html"), "utf8");
+  const built = await readFile(path.join(docs, "assets/js/pages/result.min.js"), "utf8");
+  const frame = html.match(/<iframe\b[^>]*data-preview-iframe[^>]*>/)?.[0] || "";
+  assert.match(frame, /sandbox="allow-same-origin"/);
+  assert.doesNotMatch(frame, /allow-scripts/);
+  assert.match(built, /data-menu-toggle/);
+  assert.match(built, /aria-expanded/);
+  assert.match(built, /scrollIntoView/);
+  assert.match(built, /data-uplift-preview-style/);
+  assert.match(built, /data-uplift-demo/);
+  assert.match(built, /is-uplift-pressed/);
+});
+
+test("thin audited pages get labelled example sections only in the preview", () => {
+  const thin = `<html lang="en"><head><title>Example Domain</title></head><body><h1>Example Domain</h1><p>This domain is for use in illustrative examples in documents. You may use this domain in literature without prior coordination or asking for permission.</p><p><a href="https://www.iana.org/domains/example">More information...</a></p></body></html>`;
+  const audit = analyzeHtml(thin, { url: "https://example.com/" });
+  assert.equal(isThinAudit(audit), true);
+  assert.ok(audit.metrics.words < 120);
+  const report = buildUpgradeReport({ html: thin, url: "https://example.com/" });
+  assert.ok(report.scoreAfter > report.scoreBefore);
+  assert.equal(report.html.includes("data-uplift-demo"), false, "the real upgraded HTML stays clean");
+  const enriched = enrichPreview(report.html, { thin: true, lang: "en" });
+  assert.match(enriched, /data-uplift-demo="example"/);
+  assert.match(enriched, /Example content/);
+  assert.equal((enriched.match(/class="uplift-demo__card"/g) || []).length, 3);
+  assert.match(enriched, /uplift-demo__about/);
+  assert.match(enriched, /uplift-demo__facts/);
+  assert.match(enriched, /Example prices/);
+  assert.match(enriched, /Example opening hours/);
+  assert.match(enriched, /<h1\b/);
+  assert.match(enriched, /<footer\b/);
+  assert.equal(enrichPreview(report.html, { thin: false, lang: "en" }), report.html);
+  for (const [lang, words] of Object.entries(DEMO_WORDS)) {
+    assert.ok(enrichPreview(report.html, { thin: true, lang }).includes(words.tag), `${lang} has its own demo label`);
+  }
+  const demoWords = JSON.stringify(DEMO_WORDS);
+  assert.doesNotMatch(demoWords, /church|mosque|jesus|christ|islam|muslim|halal|ramadan|cross|kreuz|[✝✞✟☩☦†]/i);
+});
+
+test("demo filler never appears in real findings, changes or scores", async () => {
+  const thin = `<html lang="en"><head><title>Example Domain</title></head><body><h1>Example Domain</h1><p>This domain is for use in illustrative examples in documents.</p><a href="https://www.iana.org/domains/example">More information...</a></body></html>`;
+  const audit = analyzeHtml(thin, { url: "https://example.com/" });
+  const report = buildUpgradeReport({ html: thin, url: "https://example.com/" });
+  const after = analyzeHtml(report.html, { url: "https://example.com/" });
+  assert.equal(report.scoreAfter, report.after.score);
+  assert.equal(report.scoreBefore, audit.score);
+  assert.equal(after.score, report.after.score);
+  const realText = [
+    JSON.stringify(audit.findings),
+    JSON.stringify(after.findings),
+    JSON.stringify(report.changes),
+    JSON.stringify(report.kept),
+    JSON.stringify(report.brand),
+  ].join("\n");
+  for (const marker of ["Example content", "Example service one", "Example service two", "Example service three", "Example prices", "Example opening hours", "Example footer"]) {
+    assert.ok(!realText.includes(marker), `${marker} stays out of the real result words`);
+  }
+  assert.ok(!JSON.stringify(report.after).includes("Example content"));
+  assert.ok(!JSON.stringify(report.before).includes("Example content"));
+  const js = await readFile(path.join(docs, "assets/js/result.js"), "utf8");
+  assert.match(js, /els\.previewIframe\.srcdoc = previewHtmlFor\(data\)/);
+  assert.match(js, /function previewHtmlFor\(data\)[\s\S]{0,300}enrichPreview\(data\?\.html/);
+  assert.doesNotMatch(js, /upgradeAfterFrame\.srcdoc = previewHtmlFor/);
 });
 
 test("the result page's late checks block URL points at a built file", async () => {

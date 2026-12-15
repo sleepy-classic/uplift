@@ -225,24 +225,30 @@ test("a content-rich page reaches 100 and keeps every paragraph", () => {
   assert.equal((report.html.match(/<h1\b/g) || []).length, 1);
 });
 
-test("the generated site has a real nav, four to six sections and all eleven palettes", () => {
+test("the generated site has a real nav, a mobile menu, four to six sections and all thirteen palettes", () => {
   const report = buildUpgradeReport({ html: MESSY_PAGE, url: "https://baeckerei-sommer.de/" });
   const ids = [...report.html.matchAll(/<section class="sec" id="([^"]+)"/g)].map((match) => match[1]);
   assert.ok(ids.length >= 4 && ids.length <= 6, `sections: ${ids.join(", ")}`);
   const nav = (report.html.match(/<nav class="nav"[\s\S]*?<\/nav>/) || [""])[0];
   for (const id of ids) assert.match(nav, new RegExp(`href="#${id}"`));
+  assert.match(report.html, /data-menu-toggle/);
+  assert.match(report.html, /id="site-nav"/);
+  assert.match(report.html, /aria-expanded/);
   assert.equal(/data-style-switch|style-pick/.test(report.html), false, "no Uplift control on the customer's page");
-  for (const style of ["aurora", "neon", "space", "solar", "chrome", "hologram", "liquidaurora", "prism", "neonliquid", "obsidian"]) {
+  for (const style of ["aurora", "neon", "space", "solar", "chrome", "hologram", "liquidaurora", "prism", "neonliquid", "obsidian", "velvet", "linen"]) {
     assert.match(report.html, new RegExp(`html\\[data-style=${style}\\]`));
   }
   assert.ok(new TextEncoder().encode(report.html).length < 45 * 1024, "the page stays under 45 KB");
 });
 
-test("all eleven styles change the palette, glass and button shape", () => {
+test("all thirteen styles change the palette, glass and button shape", () => {
   const report = buildUpgradeReport({ html: MESSY_PAGE, url: "https://baeckerei-sommer.de/" });
   const brand = report.html.match(/:root\{([^}]*)\}/)?.[1] || "";
   const blocks = [...report.html.matchAll(/html\[data-style=([a-z]+)\]\{([^}]*)\}/g)].map((m) => m[2]);
-  assert.equal(blocks.length, 10);
+  assert.equal(blocks.length, 12);
+  assert.match(report.html, /html\[data-style=velvet\]\{[^}]*--bg:#060507[^}]*--accent:#e7b48c/);
+  assert.match(report.html, /html\[data-style=linen\]\{[^}]*--bg:#fbf4e8[^}]*--accent:#a3542c/);
+  assert.match(report.html, /:root\{[^}]*--accent:/, "the owner's palette stays in the page");
   const values = (source, key) => (source.match(new RegExp(`${key}:([^;}]+)`)) || [])[1]?.trim();
   const accents = new Set([values(brand, "--accent"), ...blocks.map((block) => values(block, "--accent"))]);
   const buttons = new Set([values(brand, "--btn-r"), ...blocks.map((block) => values(block, "--btn-r"))]);

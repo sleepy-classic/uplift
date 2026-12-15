@@ -26,7 +26,7 @@ const MAX_HTML_BYTES = 2 * 1024 * 1024;
 const MAX_REDIRECTS = 3;
 const STYLES = [
   "brand", "aurora", "neon", "space", "solar", "chrome", "hologram",
-  "liquidaurora", "prism", "neonliquid", "obsidian",
+  "liquidaurora", "prism", "neonliquid", "obsidian", "velvet", "linen",
 ];
 
 const CORS = {

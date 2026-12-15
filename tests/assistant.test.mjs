@@ -98,7 +98,7 @@ test("the prompt carries the price, demos, styles, score, waitlist and upgrade k
   assert.match(SYSTEM_SUPPORT, /waitlist/i);
   assert.match(SYSTEM_SUPPORT, /upgrade/i);
   for (const style of STYLES) assert.match(SYSTEM_SUPPORT, new RegExp(style, "i"));
-  assert.equal(STYLES.length, 11);
+  assert.equal(STYLES.length, 13);
   assert.equal(DEMOS.length, 3);
   assert.equal(PRICE_LINE, "Free to look. 19 EUR to keep the code.");
 });

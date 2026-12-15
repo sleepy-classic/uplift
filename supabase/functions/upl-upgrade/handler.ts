@@ -17,7 +17,7 @@ const TOTAL_BUDGET_MS = 140_000;
 const VERSION = "1.38.0";
 const STYLES = [
   "brand", "aurora", "neon", "space", "solar", "chrome", "hologram",
-  "liquidaurora", "prism", "neonliquid", "obsidian",
+  "liquidaurora", "prism", "neonliquid", "obsidian", "velvet", "linen",
 ];
 
 const CORS = {

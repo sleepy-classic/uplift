@@ -52,6 +52,8 @@ export const STYLE_SEEDS = {
   prism: { name: "Prism", note: "Dark plum, one rainbow edge." },
   neonliquid: { name: "Neon Liquid", note: "Black, acid lime and pink glow." },
   obsidian: { name: "Obsidian Gold", note: "Near black, warm gold, quiet luxury." },
+  velvet: { name: "Velvet Noir", note: "Near black plum, warm apricot light, deep glass and soft serif type." },
+  linen: { name: "Warm Linen", note: "Oat cream, toasted terracotta, soft paper glass and gentle serif type." },
 };
 
 const DAY_WORDS = {
