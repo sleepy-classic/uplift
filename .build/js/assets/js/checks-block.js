@@ -6,6 +6,22 @@ import { checkPhone, judgeImages, measureImage, phoneFindingText, phoneWords } f
 import { statsSource } from "./study-stats.js";
 import { cssNotes } from "./css-read.js";
 
+// Shown in a block's own text when the audit answer cut the page at 400,000
+// characters. A cut page hides problems near its end, so the block says so.
+const CUT_NOTE = {
+  en: "The page is larger than 400,000 characters. Uplift cut it and read only the first 400,000, so some problems near the end of the page may not show here.",
+  de: "Die Seite ist länger als 400.000 Zeichen. Uplift hat sie gekürzt und nur die ersten 400.000 gelesen, deshalb fehlen hier vielleicht Probleme am Seitenende.",
+  es: "La página tiene más de 400.000 caracteres. Uplift la cortó y leyó solo los primeros 400.000, así que puede que falten problemas del final de la página.",
+  fr: "La page dépasse 400 000 caractères. Uplift l'a coupée et n'a lu que les 400 000 premiers, donc certains problèmes en fin de page peuvent manquer ici.",
+  tr: "Sayfa 400.000 karakterden uzun. Uplift sayfayı kesti ve yalnızca ilk 400.000 karakteri okudu; bu yüzden sayfanın sonundaki bazı sorunlar burada görünmeyebilir.",
+};
+
+/** The cut-page sentence for one block, or an empty string for a whole page. */
+function cutNote(data, lang = "en") {
+  if (!data || data.htmlTruncated !== true) return "";
+  return CUT_NOTE[lang] || CUT_NOTE.en;
+}
+
 /** One card per check, in the finding style. Shared by the extra blocks. */
 export function renderChecks(box, { heading, lede, results, w, note, source }) {
   const failed = results.filter((entry) => !entry.passed).length;
@@ -124,6 +140,17 @@ async function renderPhone(data, box, lang = "en") {
   const url = data.finalUrl || data.url || "";
   const { results, unjudged, images, cssNote } = checkPhone({ html: data.html, url, lang, styles: data.styles || null });
 
+  // A cut page cannot be measured by its own length. The audit measured the
+  // full page, so the HTML size check uses its real byte count.
+  const htmlResult = results.find((entry) => entry.id === "html");
+  const realBytes = Number(data.metrics?.htmlBytes);
+  if (htmlResult && data.htmlTruncated && Number.isFinite(realBytes)) {
+    const over = realBytes > 500 * 1024;
+    htmlResult.passed = !over;
+    htmlResult.items = over ? [{ selector: "<html>", detail: `${Math.round(realBytes / 1024)} KB of HTML before images.` }] : [];
+    htmlResult.more = 0;
+  }
+
   // The image check needs a real size. Measure, never estimate.
   const imagesResult = results.find((entry) => entry.id === "images");
   if (imagesResult && images.length) {
@@ -141,7 +168,7 @@ async function renderPhone(data, box, lang = "en") {
   renderChecks(box, {
     heading: w.heading,
     lede: w.lede,
-    note: [notRun.join(" "), cssNote].filter(Boolean).join(" "),
+    note: [notRun.join(" "), cssNote, cutNote(data, lang)].filter(Boolean).join(" "),
     w,
     results,
     source: statsSource(lang),
@@ -175,8 +202,9 @@ export async function render(data, { lang = "en", a11y = null, template = null, 
     const w = accessibilityWords(lang);
     const note = ACCESSIBILITY_NOT_RUN.map((id) => `${w.rules[id]} — ${w.notRun[id]}`).join(" ");
     const css = cssNotes(data.styles);
+    const cut = cutNote(data, lang);
     const results = checkAccessibility({ html: data.html, url, lang, styles: data.styles || null });
-    renderChecks(a11y, { heading: w.heading, lede: w.lede, note: [note, css].filter(Boolean).join(" "), w, results, source: statsSource(lang) });
+    renderChecks(a11y, { heading: w.heading, lede: w.lede, note: [note, css, cut].filter(Boolean).join(" "), w, results, source: statsSource(lang) });
     for (const entry of results) {
       if (!entry.passed) found.push({ id: entry.id, text: entry.title.replace(/\s*\([^)]*\)\s*$/, "") });
     }
@@ -188,7 +216,7 @@ export async function render(data, { lang = "en", a11y = null, template = null, 
       heading: w.heading,
       lede: w.lede,
       w,
-      note: tCss,
+      note: [tCss, cutNote(data, lang)].filter(Boolean).join(" "),
       results: checkTemplate({ html: data.html, url, lang, styles: data.styles || null }),
     });
   }

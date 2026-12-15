@@ -961,6 +961,9 @@ function verifyFeatures(features, html) {
 
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const CACHE_MAX_ENTRIES = 120;
+// The result page reads the page's own HTML for the checks. A huge page must
+// not make the answer unusable, so the answer keeps the first 400,000 chars.
+const MAX_HTML_CHARS = 400_000;
 
 const CORS = {
   "access-control-allow-origin": "*",
@@ -1062,6 +1065,9 @@ async function handle(request: Request) {
   }
 
   const report = analyzeHtml(page.html, { url: checked.url, finalUrl: page.finalUrl, bytes: page.bytes });
+  // The same string the audit used, never fetched again. Cut at the cap.
+  const htmlTruncated = page.html.length > MAX_HTML_CHARS;
+  const html = htmlTruncated ? page.html.slice(0, MAX_HTML_CHARS) : page.html;
   const payload = {
     ok: true,
     url: checked.url,
@@ -1071,6 +1077,8 @@ async function handle(request: Request) {
     cached: false,
     features: detectFeatures(page.html, page.finalUrl),
     styles,
+    html,
+    htmlTruncated,
     ...report,
   };
 
