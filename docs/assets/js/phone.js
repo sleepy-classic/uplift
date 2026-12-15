@@ -8,8 +8,8 @@
 // HEAD request after the list is on screen, and says "not measured" when the
 // server gives no size. It never estimates.
 
-import { statFor } from "./study-stats.js?v=1.48.8";
-import { cssNotes, externalCss, parseCss, rulesForPhone } from "./css-read.js?v=1.48.8";
+import { statFor } from "./study-stats.js?v=1.49.0";
+import { cssNotes, externalCss, parseCss, rulesForPhone } from "./css-read.js?v=1.49.0";
 
 const WORDING = {
   en: {

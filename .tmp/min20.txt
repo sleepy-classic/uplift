@@ -1,0 +1,32 @@
+404: 2 modules → pages/404.min.js
+account: 3 modules → pages/account.min.js
+ai/index: 2 modules → pages/ai.min.js
+best: 4 modules → pages/best.min.js
+best.template: 3 modules → pages/best.template.min.js
+bot: 3 modules → pages/bot.min.js
+build: 3 modules → pages/build.min.js
+datenschutz: 2 modules → pages/datenschutz.min.js
+demos/feld/index: 1 modules → pages/demos-feld.min.js
+demos/meyer/index: 1 modules → pages/demos-meyer.min.js
+demos/sommer/index: 1 modules → pages/demos-sommer.min.js
+edit: 2 modules → pages/edit.min.js
+for/friseur/index: 2 modules → pages/for-friseur.min.js
+for/gastronomie/index: 2 modules → pages/for-gastronomie.min.js
+for/handwerk/index: 2 modules → pages/for-handwerk.min.js
+for/praxis/index: 2 modules → pages/for-praxis.min.js
+for/shop/index: 2 modules → pages/for-shop.min.js
+impressum: 2 modules → pages/impressum.min.js
+index: 5 modules → pages/home.min.js
+invite: 2 modules → pages/invite.min.js
+keep: 2 modules → pages/keep.min.js
+mine: 2 modules → pages/mine.min.js
+numbers: 1 modules → pages/numbers.min.js
+owner: 1 modules → pages/owner.min.js
+pricing: 3 modules → pages/pricing.min.js
+reset: 2 modules → pages/reset.min.js
+result: 3 modules → pages/result.min.js
+search: 3 modules → pages/search.min.js
+status: 2 modules → pages/status.min.js
+wall: 3 modules → pages/wall.min.js
+pages: 30
+late blocks → assets/js/checks-block.min.js

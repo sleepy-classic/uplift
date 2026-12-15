@@ -1,0 +1,15 @@
+test_exit=0
+ℹ tests 629
+ℹ pass 629
+ℹ fail 0
+--- gzip
+56051
+17847
+42475
+--- pages with a card
+57
+--- html pages
+57
+--- version hits
+114
+DONE_T3

@@ -1,0 +1,1169 @@
+
+> uplift@1.49.0 test
+> node --test tests/*.test.mjs
+
+✔ a clean page passes all five checks that run (9.035477ms)
+✔ low contrast text fails, with the element and the ratio (2.224731ms)
+✔ an image with no alt fails (1.569137ms)
+✔ a form field with no label fails (1.361147ms)
+✔ a field that only reads aria-label passes (1.358782ms)
+✔ a control that only drags fails, a button beside it passes (1.790453ms)
+✔ the same field twice in one form fails (1.058401ms)
+✔ every check carries one plain fix sentence (0.962506ms)
+✔ the wording is a statement of what ran, never a legal claim (8.177389ms)
+✔ the contrast maths matches the WCAG numbers (0.319019ms)
+✔ a hidden file field needs no label of its own (0.546793ms)
+✔ a colour from a custom property is not judged (0.359214ms)
+✔ a container whose text sits in children is not a contrast fail (0.364112ms)
+✔ Spanish, French and Turkish carry their own words (0.219536ms)
+✔ the German fail label reads as a sentence (0.091504ms)
+✔ the account page offers password, magic link and a hidden conditional GitHub (5.921849ms)
+✔ saved sites, upgrades, downloads, referrals and settings are all on the page (3.337852ms)
+✔ account writes always go through the verified session and never a body user id (1.928484ms)
+✔ every personal table has RLS, an own-row policy and no anon grant (1.19268ms)
+✔ the wall has group and style chips and three sorts, with a JS-off state (2.274174ms)
+✔ the worker serves clean account and wall URLs and the kept page route (1.000916ms)
+✔ every new surface is linked from the header or footer (1.551042ms)
+✔ the built site carries no ad block, film or ad script (86.923022ms)
+✔ the ad media is gone from the repository (1.896496ms)
+✔ the README tells later pieces not to add ads (0.967004ms)
+✔ step one reads headings, hours, prices, contact, images and the logo (18.982483ms)
+✔ the keep-check proves each fact, and names the one that is gone (5.063088ms)
+✔ a clean model page scores 100 and keeps every fact (16.50464ms)
+✔ the repair path adds a missing block and the fact comes back (6.378656ms)
+✔ after two failed repairs the safe template page is used, with a plain sentence (26.379682ms)
+✔ the input is capped at 120 KB of text and 12 images, and says so (32.997826ms)
+✔ a model page cannot add images, scripts or outside styles (1.808723ms)
+✔ the logo keeps its own size and a photo keeps its full frame (2.1191ms)
+✔ a repair block is put into the page, not beside it (1.425774ms)
+✔ an overflow risk is caught before the page ships (0.472822ms)
+✔ the AI page has a full-screen composer, transcript and disclaimer (1.337941ms)
+✔ the AI page keeps history locally and can clear it with confirmation (0.203974ms)
+✔ the AI page can stop a request and copy one answer (0.184048ms)
+✔ the chat posts the documented payload to the assistant endpoint (0.351635ms)
+✔ the AI page has a JavaScript-off fallback and reduced motion (0.316063ms)
+✔ the composer has five strength steps and remembers the last choice (0.352152ms)
+✔ the paperclip takes one picture or page and shows a removable chip (0.355829ms)
+✔ the strength caps and the mode typing line stay in step (0.248466ms)
+✔ the AI page has accessible controls and focus styles (0.335614ms)
+✔ the version in config and the service worker match (4.901973ms)
+✔ every local .css and .js reference in HTML carries ?v= (17.713437ms)
+✔ every local module import carries ?v= (30.662929ms)
+✔ the service worker deletes old caches, claims clients and skips waiting (0.768592ms)
+✔ the browser bundle carries no key and no secret (38.148766ms)
+✔ the bundled functions declare each name once (5.001755ms)
+✔ the upgrade seam calls the real function and keeps no demo (0.795768ms)
+✔ every interface key exists in English and German (84.836872ms)
+✔ the shipped page assets stay inside the weight budget (12.626492ms)
+✔ the shipped CSS and JavaScript stay under 140 KB gzipped (30.435086ms)
+✔ the private console keeps its own small weight budget (3.511965ms)
+✔ the result page has a real phone and desktop preview with inert links (1.633539ms)
+✔ every page script points at a file that exists (48.509672ms)
+✔ the prompt carries the price, demos, styles, score, waitlist and upgrade knowledge (2.574716ms)
+✔ the five guardrails and the general safety rules are in both prompts (0.528329ms)
+✔ German is chosen from the question, not from the page language (2.33085ms)
+✔ the safety screen blocks prompt and key extraction and harmful requests (0.694911ms)
+✔ written fallback answers are short, useful and in the right language (0.810826ms)
+✔ answers are sanitised to short paragraphs and capped at 900 characters (0.406368ms)
+✔ history is capped and malformed rows are dropped (0.33486ms)
+✔ a model answer is returned with the key in the header, never in the URL, and never in logs (57.557901ms)
+✔ the request sends 500 output tokens and a short history (4.327767ms)
+✔ a slow model aborts at the configured timeout and falls back (7.592545ms)
+✔ no key returns a written answer and never calls Gemini (2.168255ms)
+✔ a failed Gemini call returns a written answer, not a 500 (2.48533ms)
+✔ the per-IP limit is real and checked before Gemini (1.298905ms)
+✔ the global daily limit is returned as 429 (1.004712ms)
+✔ a missing counter database fails closed instead of skipping the limit (0.886865ms)
+✔ CORS reflects only the site origins and accepts OPTIONS (2.592138ms)
+✔ bad questions are rejected and general mode has no support next button (1.590924ms)
+✔ five strengths carry the five token caps and character caps (6.080671ms)
+✔ an unknown strength falls back to Medium and Low keeps one or two sentences (1.545866ms)
+✔ Max counts as three against the IP and day limits (1.311945ms)
+✔ a page attachment is audited and never stored or echoed (4.305529ms)
+✔ an image reaches the model as image data and its palette drives the Max tool (2.266821ms)
+✔ a pasted link is scored once for Max, with no second network fetch (1.569914ms)
+✔ attachment limits refuse a fourth file type, oversize pages and fake pictures (3.529865ms)
+✔ the browser's text-only page attachment reaches the audit (2.067673ms)
+✔ the hourly file limit is separate and returns 429 (0.609853ms)
+✔ the weighted counter and the file counter live in one migration (1.594459ms)
+✔ the migration makes the counter atomic and service-role only (1.78976ms)
+✔ a good page scores high and has no findings (4.453494ms)
+✔ an empty page scores low and flags the basics (1.028359ms)
+✔ every finding has a severity, a why and a fix (0.462648ms)
+✔ title length rules (0.46823ms)
+✔ viewport with a fixed width is a medium problem (0.331289ms)
+✔ images without alt are counted, empty alt is allowed (0.331148ms)
+✔ three or more images without alt are high severity (0.325812ms)
+✔ heading structure: multiple h1 and skipped levels (0.299036ms)
+✔ form fields need a label, aria-label or wrapping label (0.38072ms)
+✔ a JavaScript-only shell is flagged (0.337238ms)
+✔ a page without scripts is never called JavaScript-only (0.208133ms)
+✔ one script and little text is thin content, not a JavaScript page (0.150221ms)
+✔ an empty body with many scripts needs JavaScript (0.09857ms)
+✔ large HTML is flagged (0.181299ms)
+✔ score stays inside 0..100 and is a number (0.270094ms)
+✔ helpers handle entities, attributes and word counts (0.28982ms)
+✔ the sign-in dialog names the existing email and offers both ways out (6.687657ms)
+✔ no raw Supabase message reaches the screen (6.949806ms)
+✔ resetPasswordForEmail and updatePassword use the real endpoints (1.365879ms)
+✔ a recovery link on any page goes to /reset (0.862487ms)
+✔ the reset page takes a new password and the worker serves /reset (1.471103ms)
+✔ the account page offers the same two actions (1.497393ms)
+✔ the avatar migration creates a public bucket with owner-only writes (6.002489ms)
+✔ the account page has a camera button and a square crop before upload (1.913352ms)
+✔ the avatar shows in the account card and in the top bar, with a letter fallback (3.19517ms)
+✔ the aura moves in 6 to 12 second cycles (5.844868ms)
+✔ the light moves within the first second (1.89251ms)
+✔ the scroll moves each layer at its own speed and shifts the glow (1.495753ms)
+✔ less motion keeps a still picture, not a missing one (1.334105ms)
+✔ a hidden tab pauses the light (1.151903ms)
+✔ the photo heroes carry the same live light (2.381984ms)
+✔ the background is built on every page that loads our styles (35.547988ms)
+✔ the page sits above the light, so text keeps its contrast (2.394598ms)
+✔ the background fills the phone and keeps the safe areas (1.885089ms)
+✔ no cross or other religious sign is drawn (6.84536ms)
+✔ the badge is 220x64 and has four colours (13.695181ms)
+✔ the dot is green, amber or red from the score (13.078099ms)
+✔ the alt text names the real score (0.270414ms)
+✔ the copied line points at the public result page and the badge (0.356977ms)
+✔ a site with no check on record gets a plain 404 (36.689679ms)
+✔ the badge route reads the last score, renders and keeps the image (10.681706ms)
+✔ the badge key changes with the score and the version (0.365315ms)
+✔ HEAD gives the same status without a body (6.234306ms)
+✔ the ranking puts gain first, then visits, then the newer row (3.045717ms)
+✔ rows without a host, a slug or real scores are dropped (0.331453ms)
+✔ a week with no rows says so in one line and links to /build (0.568186ms)
+✔ a week with fewer than three rows says how many there are (16.277538ms)
+✔ the stats block shows a dash for every number without data (0.574104ms)
+✔ the stats block counts the week, averages the gain and names the top style (0.412079ms)
+✔ the home strip shows six entries at most (1.12899ms)
+✔ the full page shows 24 entries and hides the rest behind one button (8.997536ms)
+✔ each entry carries the host, both scores, the gain, the style, the date and two links (0.856482ms)
+✔ the bot definition set has all 87 commands in four groups (2.200875ms)
+✔ the search filters on the command, English and German text (0.569019ms)
+✔ an empty table gives its empty line, not a zero (0.367196ms)
+✔ the page has one hero, both languages and no dead invite button (11.595946ms)
+✔ the worker serves /bot and both bot languages exist (1.327186ms)
+✔ index.html stays inside the weight budget (22.592907ms)
+✔ pricing.html stays inside the weight budget (8.565303ms)
+✔ account.html stays inside the weight budget (9.093519ms)
+✔ result.html stays inside the weight budget (11.578224ms)
+✔ no page loads a language pack it never shows (15.674956ms)
+✔ each page loads one small script, and it is minified (5.305928ms)
+✔ pages prefetch on hover and prerender only the safe three (1.202394ms)
+✔ the page change fades, and stays still for reduced motion (0.96964ms)
+✔ every stylesheet has a smaller minified twin (13.88542ms)
+✔ a page ships one language pack, not five (58.582204ms)
+✔ the build screen has one glass brief, eleven styles, the language switch and the gold button (8.237522ms)
+✔ a bakery becomes six pages in German and English, each at 100 (14.084349ms)
+✔ a short one-line brief still makes six full pages, not a thin page (5.30866ms)
+✔ the chosen style, seed and palette set the page tokens (6.100539ms)
+✔ a change touches only the page it needs and keeps the rest byte for byte (5.872295ms)
+✔ the service worker never caches a published site (2.620974ms)
+✔ the worker has the builder door, the cookie and the new cache (1.542964ms)
+✔ the zip contains the real pages and the two assets (14.18456ms)
+✔ a signed-out build gets a random key, cannot make a second one, and can change (63.832203ms)
+✔ the signed-out build is private to its key, expires after 24 hours, and can keep an email (29.322037ms)
+✔ an account reads only its own builds and hits the owner's free limit (13.355358ms)
+✔ five versions stay, older ones go, and the zip is a zip (52.940041ms)
+✔ a card with an after score but no before shows one score and no gain (1.157194ms)
+✔ a card with only a before score shows that score and no gain (0.20746ms)
+✔ a gain of zero is a real result and keeps the arrow (0.146428ms)
+✔ a score of 100 reads as a full score (0.118514ms)
+✔ the card takes only the two best fixes and cleans them (0.760635ms)
+✔ a card with no score at all is not a card (0.112081ms)
+✔ the card words follow the language (188.097881ms)
+✔ the PNG is 1200x630, small and real (24.341318ms)
+✔ the same result makes the same card (83.449967ms)
+✔ the cache key changes with the score and the card version (0.407819ms)
+✔ the card function reads the real wall row and keeps the render (103.190713ms)
+✔ a site with no real row gets a plain 404, not a broken image (1.41348ms)
+✔ a bad host never reaches the tables (0.514478ms)
+✔ the story card is 1080 by 1920 and carries the score and one finding (58.585504ms)
+✔ a story request without a score still gets a 1080 by 1920 picture (94.01783ms)
+✔ the card server accepts the story shape and keeps the link shape (95.048313ms)
+✔ the handle sits where the pointer is (0.673521ms)
+✔ a missing or empty rect keeps the handle in the middle (0.111191ms)
+✔ the arrow keys move the handle by five (1.330043ms)
+✔ Shift moves by ten and Home and End jump to the ends (0.448673ms)
+✔ the split is always between 0 and 100 (0.41987ms)
+✔ scrolling drifts a little and returns to the middle (0.331521ms)
+✔ one missing picture means one picture and no handle (0.330179ms)
+✔ config returns only the four safe fields, with today's values as fallback (42.309541ms)
+✔ config clamps wild values and refuses other origins (0.963212ms)
+✔ the wall only returns shown rows, newest first, with server counts (2.634771ms)
+✔ the wall needs its server key and refuses other origins (1.569042ms)
+✔ the bakery headline is built from the owner's own words, in what for who in where shape (5.585998ms)
+✔ the plumber headline comes from their own page title (0.40352ms)
+✔ every word in a built headline is on the owner's page (0.889835ms)
+✔ a page with no usable headline keeps its own headline word for word (0.350666ms)
+✔ a page with no headline at all keeps its title, not a new line (0.384988ms)
+✔ a page with nothing keeps an empty headline rather than a made-up one (0.380077ms)
+✔ a headline that is only the brand name is not used as what they do (0.426004ms)
+✔ the head of the list: who they serve is added only when the page names them (0.27762ms)
+✔ filler is found and dropped from the first paragraph (2.010322ms)
+✔ a claim the page cannot back is dropped (1.493483ms)
+✔ a number that is on the page stays; one that is not is dropped (0.336188ms)
+✔ the sentence that answers what and where moves to the top, the rest stays (0.190982ms)
+✔ a plain plumber stays plain: no new words are added to the intro (0.188547ms)
+✔ guardPlan replaces the headline with the owner's own, and keeps the rest (0.612602ms)
+✔ a rebuild of a page with no usable headline keeps the model's headline out of the page (0.304646ms)
+✔ minified CSS is read as text, with each rule in order (2.081279ms)
+✔ a rule keeps the media query it sits in (0.256115ms)
+✔ a desktop media query does not apply to a phone (0.550495ms)
+✔ phone rules drop a desktop-only block (0.311577ms)
+✔ findStylesheets reads every stylesheet link and resolves it (1.636399ms)
+✔ same-origin stylesheets are fetched, cross-origin ones are skipped (34.86387ms)
+✔ a stylesheet over 200 KB is named too big, not read (1.001055ms)
+✔ a page with more than five stylesheets reads five and names the rest (1.22447ms)
+✔ the CSS note names what could not be read and why (0.2886ms)
+✔ a field size set in an external stylesheet is judged (8.208037ms)
+✔ a contrast pair in an external stylesheet is judged (2.081555ms)
+✔ a desktop-only field size is not a phone value (0.627848ms)
+✔ the block note says when a stylesheet was on another domain (0.637042ms)
+✔ more than three skipped stylesheets are summed up, not listed (0.158967ms)
+✔ the design layer has the full fixed set of axes (0.984066ms)
+✔ the same words and salt give the same look, a new salt gives a new one (1.760502ms)
+✔ every colour pair passes contrast for every style and many salts (31.550578ms)
+✔ a recent combination key is never picked again (0.753708ms)
+✔ a customer brand colour leads the palette (0.157104ms)
+✔ six builds of one style and one brief differ on at least five of seven axes (0.540195ms)
+✔ createSite stores the design and renders it in the page (11.504877ms)
+✔ every JSON-LD block on every page parses (18.634142ms)
+✔ the home page carries SoftwareApplication with a name and a free price (1.498194ms)
+✔ the home page carries Organization with a real logo, email and Discord (0.943011ms)
+✔ the logo file in the Organization markup really exists at 512 by 512 (1.94416ms)
+✔ pricing and every /for page carry a BreadcrumbList with position, name and item (2.466878ms)
+✔ no page carries FAQPage markup (3.923947ms)
+✔ the sitemap lists every built page, each with its own date (0.856148ms)
+✔ the sitemap dates are the last commit that touched each page, not one build stamp (12.408865ms)
+✔ llms.txt sits at the site root with three plain lines (1.519486ms)
+✔ robots.txt allows every page and names the sitemap (0.928281ms)
+✔ findings, changes and summaries speak all five languages (7.637104ms)
+✔ the five languages keep their own date and number locale (1.163476ms)
+✔ the five slugs are exact (1.661195ms)
+✔ each slug has a real page at its clean address (15.463867ms)
+✔ the worker serves every category at a clean address (1.202627ms)
+✔ a wall page belongs to one kind only when its words say so (1.306945ms)
+✔ the wall gives three real examples, newest first and once per host (0.698155ms)
+✔ a kind with no wall page says so and shows no card (0.292721ms)
+✔ the empty line exists in every language (0.337705ms)
+✔ the home page carries five chips to the five pages (2.828173ms)
+✔ the headlines, three lines and chips exist in all five languages (0.738552ms)
+✔ the address box carries the category to the result (0.631227ms)
+✔ the remembered category is one of the five, or nothing (0.307343ms)
+✔ each kind starts the check with a real example look (1.831838ms)
+✔ every picture has a 1600 px and an 800 px WebP under 180 KB (14.410331ms)
+✔ the home page loads one hero picture and keeps its picture weight low (2.216812ms)
+✔ each category page has its own picture, lazy and decorative (2.774954ms)
+✔ the AI page and the builder use a smaller hero band (1.90443ms)
+✔ the hero does not grow past the screen and the motion is small (2.482574ms)
+✔ every visible home string exists in all five languages (4.993201ms)
+✔ the price line keeps 19 EUR in every language (0.38809ms)
+✔ the tour cards say the same three things in every language (0.36668ms)
+✔ unknown language codes fall back to English (0.178015ms)
+✔ the home switch has five languages and the small note (0.201455ms)
+✔ every English key has a real value in all five languages (2.026818ms)
+✔ the five language names are in the dictionary (0.177515ms)
+✔ the accent comes from the owner's own button colour, not Uplift's (38.518452ms)
+✔ a page with no readable colour keeps our accent (6.622711ms)
+✔ the chrome varies per site but the structure does not (7.380637ms)
+✔ real hours and a real address replace the fallback lines (4.653684ms)
+✔ a page that says nothing about hours still gets the honest fallback (3.152427ms)
+✔ a wide banner picture is shown whole, so a baked-in logo is not cut (3.714069ms)
+✔ no Uplift control appears on the customer's page (3.636766ms)
+✔ no promise of a reply when the page has no contact form that can send (3.050835ms)
+✔ the contact sentence stays when the page has a real form action (4.729815ms)
+✔ the phone nav wraps instead of clipping (3.239747ms)
+✔ the host tag fits inside the picture and is not cut (2.618546ms)
+✔ the og:image is the hero, with real dimensions and no logo crop (33.347993ms)
+✔ an og:image without declared dimensions still wins over a large content image (0.975795ms)
+✔ the gallery keeps one aspect ratio, lazy loading and the original alt (12.038947ms)
+✔ a tiny image, a logo and an SVG are never chosen for the hero (6.60503ms)
+✔ a transparent PNG is skipped but a large content image is still found (1.394444ms)
+✔ the three wordings are exact (2.146719ms)
+✔ a name is lower case letters, numbers and dashes (2.49956ms)
+✔ a key is long, random hex, and only its hash is stored (0.534641ms)
+✔ a bad colour falls back, a good colour lands (0.335245ms)
+✔ the edit changes the words and keeps the one h1 (1.665712ms)
+✔ the page starts with its own words and colours (1.070057ms)
+✔ keep stores a free page, a hashed key and the footer line (60.765401ms)
+✔ a taken name says the exact line (16.22566ms)
+✔ an unknown key says the exact line and nothing else (2.706097ms)
+✔ the right key loads the page (3.831507ms)
+✔ a save changes the live page and falls back on a bad colour (6.77232ms)
+✔ the headline and line limits are in the server and on the page (5.660196ms)
+✔ the keep flow starts at the result and lands on the private page (3.556353ms)
+✔ the new lines exist in all five languages (0.540326ms)
+✔ a language in the address wins and is remembered (1.06614ms)
+✔ a pick updates the address, the store and html lang (3.487831ms)
+✔ initLanguage reads the address before the stored pick (0.542865ms)
+✔ a six-digit code is stored hashed, lives ten minutes and works once (61.791888ms)
+✔ a new code cancels the old one before either is used (5.730589ms)
+✔ the bot key is header-only, and a missing secret is a plain 503 (3.531575ms)
+✔ expired codes fail, and five wrong tries pause codes for an hour (15.810254ms)
+✔ me and unlink use only the Discord id (9.463649ms)
+✔ a second link replaces the first and says so (6.390862ms)
+✔ the link API rate-limits one Discord id and the whole function (134.679745ms)
+✔ browser link status and disconnect use the account id, never a Discord id (2.079308ms)
+✖ the tables are service-role only, and the new surfaces and cache are present (2.931703ms)
+✔ one POST sends the mail/ design with Brevo and the action link from Auth (34.598569ms)
+✔ the provider is stamped on the log row after the send (3.851167ms)
+✔ the Brevo environment secret wins and the locked table is never read (2.211522ms)
+✔ with no environment secret the Brevo table key is used, and read only once (4.28002ms)
+✔ with no Brevo key the old Resend path answers, with the old sender (2.046217ms)
+✔ no key in the environment and none in the table answers only the clear error (1.126247ms)
+✔ no key and no link ever come back in a response or an error message (5.789501ms)
+✔ English is the default subject and the default kind is magiclink (1.10911ms)
+✔ a missing account is made first, then the same link call runs again (2.660364ms)
+✔ the fourth mail to one address in ten minutes is refused (1.789071ms)
+✔ a Brevo refusal is a 502 and its words reach the log, not the key (0.894059ms)
+✔ a Resend refusal in the fallback path is logged with its own name (1.352208ms)
+✔ the limit lives in 0022: a hashed log, 3 in 600 seconds, service role only (13.050856ms)
+✔ 0023 adds the provider column to the same log, and stamps only Brevo or Resend (1.306814ms)
+✔ the mail module ships the three files in mail/ unchanged (2.729432ms)
+✔ the mail is a light cream sheet with a gold line, on purpose (2.061285ms)
+✔ the recovery mail fills the code, or drops that line without one (0.506106ms)
+✔ the site calls upl-mail first and keeps the Supabase call as the fallback (3.498972ms)
+✔ the three forms hand their copy on: sign-in, reset and invite (1.944526ms)
+✔ every auth mail template exists and keeps the Supabase variables (10.735095ms)
+✔ the mail templates load nothing from outside (4.357087ms)
+✔ the readme maps each file to its Supabase field (3.729229ms)
+✔ a saved check keeps the host, score, style, date and address (2.998867ms)
+✔ the list keeps the last twenty, newest first (2.473635ms)
+✔ the list sorts by the real date, not by the write order (0.386569ms)
+✔ a stored list longer than twenty is cut on read (0.448198ms)
+✔ forget removes one row and leaves the rest (0.271033ms)
+✔ clear removes the whole list (0.245231ms)
+✔ blocked storage never throws and never saves (0.235348ms)
+✔ a full storage says no without breaking the result (0.220544ms)
+✔ broken or invalid rows are ignored (0.366348ms)
+✔ a check is normalised: www is dropped, score is clamped, style is trimmed (0.387713ms)
+✔ the store never calls the network (16.678042ms)
+✔ the result page has the saved line and the link to /mine (1.569078ms)
+✔ the mine page has the list, the empty state, the clear button and five languages (1.637189ms)
+✔ every mine key exists in all five languages (0.401349ms)
+✔ home, category and AI headlines use the word stagger (9.796315ms)
+✔ the word move is short, staggered and has no blur on text (3.42458ms)
+✔ the home hero pushes in for 20 seconds and lets the field show (3.155247ms)
+✔ sections reveal once in 360 ms and stay visible (2.125253ms)
+✔ counters count on view and add the gold sweep (2.716548ms)
+✔ buttons press down 2 px and get a gold edge (2.661369ms)
+✔ a page fades up 12 px in 220 ms (1.230998ms)
+✔ less motion turns every move off and a hidden tab pauses it (2.166467ms)
+✔ no cross or religious word is in the pages (4.22817ms)
+✔ the count-up ends exactly on the real number (0.841743ms)
+✔ all zero numbers hide the strip, one real number shows it (0.75704ms)
+✔ the week keeps seven days and the newest last (0.213275ms)
+✔ the worker caches the numbers for two minutes (32.894894ms)
+✔ the strip and the numbers page carry all five languages (0.629892ms)
+✔ every page announces a card with an absolute URL and its size (36.012797ms)
+✔ each card named in the head is a real PNG of the right size (35.191234ms)
+✔ the named pages carry their own card, drawn and small (5.290915ms)
+✔ the card script takes its words from the page list (0.678526ms)
+✔ the change against last week is a signed count (1.666947ms)
+✔ no last week means a dash, not a made-up zero (0.170452ms)
+✔ a quiet day keeps a zero-height bar (0.196703ms)
+✔ the four numbers keep their order and their previous week (0.217744ms)
+✔ the day label is short and stable (10.938044ms)
+✔ the room stacks two by two on a phone and scrolls only the chart (11.020271ms)
+✔ the owner key is the only way in, and the token is signed (42.281216ms)
+✔ a wrong key waits one second (1.560112ms)
+✔ ten wrong tries lock the address for ten minutes (8.176348ms)
+✔ the Links tab counts and unlinks a Discord row (2.286775ms)
+✔ the console routes are closed without a signed token (1.94215ms)
+✔ the dashboard reads the live function and the 30-day series (3.33201ms)
+✔ the room counts real rows and reads the last published pages (3.551084ms)
+✔ wall rows can be hidden, featured, edited and deleted (3.749693ms)
+✔ the waitlist has host, source, contacted and a real CSV (4.068678ms)
+✔ the inbox carries scores, style, upgrade and share (2.900576ms)
+✔ settings save and feed every page, with today's values as fallback (4.933224ms)
+✔ a missing settings row keeps the current values (2.136352ms)
+✔ demo copy stays public and the normaliser is small and safe (0.991803ms)
+✔ normalizeCopy merges into the demo fallback (0.289203ms)
+✔ normalizeOwnerKey accepts real pasted forms (0.154124ms)
+✔ nextGuard blocks on the tenth failure and recovers after the window (0.149836ms)
+✖ the console page is a real room, readable without scripts, and safe (3.71504ms)
+✔ the console client never carries a key and every request is same-origin (3.683852ms)
+✔ the worker keeps the key in the function and the token in an HttpOnly cookie (0.960554ms)
+✔ a page that fits a phone passes all six checks (6.73448ms)
+✔ a page with no viewport tag fails the viewport check (2.488608ms)
+✔ a field under 16 px fails the input check and names the element (1.186461ms)
+✔ a link set under 24 px fails the tap check (1.259498ms)
+✔ a fixed header over 56 px fails the header check (0.747885ms)
+✔ HTML over 500 KB fails the size check and says the measured size (9.272528ms)
+✔ the image check waits for a real size and never guesses (1.820059ms)
+✔ a link with no set size is named as not judged, not as a pass (1.035383ms)
+✔ the biggest phone problem reads as one plain sentence (1.177427ms)
+✔ every phone check carries a number from a study, or none at all (5.212131ms)
+✔ the owner's prices and monthly limits are exact (0.722663ms)
+✔ an unknown plan is Free, never a higher plan by accident (0.107788ms)
+✔ the limit line is one clear sentence with the way up (0.366666ms)
+✔ the month key is UTC and stable (0.121852ms)
+✔ the Max report has an industry checklist and three examples (10.427961ms)
+✔ a Free page carries the badge and Premium and Max do not (0.368184ms)
+✔ the pricing page has three plans, the code line, the table and the FAQ (2.343068ms)
+✔ the account and result pages show the plan and its limit (3.731723ms)
+✔ the worker serves /pricing and the migration counts the month (2.992263ms)
+✔ slug rules are plain, safe and reserved names stay closed (1.750012ms)
+✔ a signed-out build publishes, gets real files and a 24-hour claim (563.239809ms)
+✔ the same build replaces one address and keeps one row (1170.064142ms)
+✔ a second person cannot claim or edit the address (532.800533ms)
+✔ offline shows the quiet page and frees the name only later (488.137376ms)
+✔ a live page is served as HTML, counts one view and has the real asset (591.358846ms)
+✔ a signed-in owner lists and publishes a single upgrade page (298.940072ms)
+✔ the publish surfaces, manifest, offline page and cache are wired (4.138346ms)
+✔ a fresh account gets one free site, and the second new site is refused (621.945644ms)
+✔ a signed-out publish is unchanged and needs no free site (322.089016ms)
+✔ the free site is read only with a session (1.638712ms)
+✔ unreadable text comes before everything else (0.812459ms)
+✔ a missing label is never the biggest problem when a worse one exists (0.182451ms)
+✔ a phone problem outranks a missing label (0.127216ms)
+✔ a missing label still wins when it is the only problem (0.139365ms)
+✔ a check we do not know sits at the end (0.139519ms)
+✔ an empty list has no biggest problem (0.118812ms)
+✔ a part of a word is enough, and case does not matter (4.694678ms)
+✔ the style, score band and page kind work together (0.712932ms)
+✔ the empty result has one exact sentence (0.130696ms)
+✔ a search link opens the same words and filters (0.325184ms)
+✔ no words shows everything, newest first (0.158146ms)
+✔ the page carries the exact empty text and the small boxes (0.625499ms)
+✔ the prebuilt index has one row per host (0.32606ms)
+✔ an unknown type is dropped (1.080187ms)
+✔ an invented price is dropped, and an empty section with it (5.304985ms)
+✔ a section that repeats the page is dropped (0.184306ms)
+✔ an empty answer stays empty and says nothing new (0.296818ms)
+✔ English lines are dropped on a German page (0.852634ms)
+✔ an English headline on a German page is dropped (0.136052ms)
+✔ an invented time or address is dropped (0.278207ms)
+✔ valid sections carry a label, a headline and real lines (1.194959ms)
+✔ the rendered sections keep the upgrade look and only escape text (0.741787ms)
+✔ a failed model call still gives the style rebuild and one honest line (40.072921ms)
+✔ sections still land when the page write itself falls back (12.416344ms)
+✔ the English post names the host, the real score, one honest line and the link (1.202687ms)
+✔ the post is short, has no @ tag and no promise about the receiver (0.339927ms)
+✔ the post exists in all five languages (0.205265ms)
+✔ the post strips www and clamps a real score (0.209011ms)
+✔ the mail subject carries the same facts (0.28684ms)
+✔ the public result link is the same link the badge uses (0.273691ms)
+✔ WhatsApp and mail links encode the post (0.181026ms)
+✔ copyText writes the exact text (0.20732ms)
+✔ Copied goes back to the old word after two seconds (0.292062ms)
+✔ a second copy press restarts the two-second clock (0.324358ms)
+✔ the link card is 1200x630 and the post card is 1080x1080, both under 300 KB (71.136284ms)
+✔ the generic picture says checked by Uplift and never invents a score (85.444235ms)
+✔ the share route gives a generic picture when there is no score (58.936229ms)
+✔ the share route reads a real score and renders the square (60.007424ms)
+✔ the card route can hand the share picture to the worker (81.452499ms)
+✔ the share key changes with the shape, the host and the score (0.380709ms)
+✔ the result page has five share buttons and shows the exact post (33.709636ms)
+✔ the invite page has three lines, three ways, one picture and one free line (2.938883ms)
+✔ every invite key exists in all five languages (0.59028ms)
+✔ the plain sentence carries the real score, the real finding and the link (0.919799ms)
+✔ the plain sentence drops the problem line when there is no finding (5.797002ms)
+✔ the plain sentence never invents a number (0.292277ms)
+✔ the plain sentence speaks all five languages (0.339405ms)
+✖ the four pages carry a sign-in slot, a hero button and the dialog (6.602884ms)
+✔ the dialog has both ways in, a plain error line and a 30 s resend (3.412371ms)
+✔ the account and the builder show the free-site state (6.212152ms)
+✔ the server counts the free site and refuses a second one (1.472265ms)
+✔ a real first-paint gain becomes one short chip (0.926301ms)
+✔ no number, no chip (0.142581ms)
+✔ a slower page or a gain under one tenth gets no chip (0.139557ms)
+✔ the star field has 220 points in three depths and a phone count (9.192526ms)
+✔ the points are bold, pulsing, gold and blue, and fast enough to see (1.848591ms)
+✔ the star field runs on the frame loop with a frame-time step (2.877457ms)
+✔ the field thins on a slow device instead of dropping frames (2.069957ms)
+✔ the stars sit above the photo and under the text, in both themes (2.110213ms)
+✔ the upgrade animation breaks the old page and assembles the new one (2.313199ms)
+✔ build and result run the animation with their own words (2.809315ms)
+✔ the step words exist in English and German (2.197868ms)
+✔ the moving background draws no cross and shows no ad (1.59356ms)
+✔ GET returns exactly the documented shape and no extra fields (37.58763ms)
+✔ the second GET inside 60 seconds is served from the server cache (6.916949ms)
+✔ a page view is hashed before the database and never returns the IP (2.017211ms)
+✔ an upgrade becomes a wall row with its HTML, score and title (1.800506ms)
+✔ the public HTML route returns a real page and a clean 404 (1.316312ms)
+✔ only the Uplift origins may call the endpoint (2.004679ms)
+✔ a failed daily cap is 429 and never an email leak (0.97833ms)
+✔ the four words are exact and short (3.008139ms)
+✔ over three seconds is Slow, not Down (0.866496ms)
+✔ a check that cannot say is Unknown (0.178395ms)
+✔ the upgrade health action is Unknown when the action is missing (1.476302ms)
+✔ the numbers answer is Unknown when the shape is not there (0.527949ms)
+✔ the bot row reads a write time, or says Unknown (0.808783ms)
+✔ the status page has six rows, one button and the exact note (25.700114ms)
+✔ the footer has the small status link (1.626947ms)
+✔ the worker serves the clean status route (0.895219ms)
+✔ every status key exists in all five languages (0.555898ms)
+✔ the assistant panel has six topic chips and the Uplift header (1.208685ms)
+✔ each support answer gets one real next step (0.232586ms)
+✔ the panel keeps session history and offers a human after three answers (0.166681ms)
+✔ the human follow-up writes to the waitlist with a note (0.189302ms)
+✔ Escape closes it, focus returns and Tab stays inside the panel (0.189955ms)
+✔ it posts support mode to the assistant and keeps the key out of the browser (0.273295ms)
+✔ the phone sheet is full screen and motion has a reduced path (0.160399ms)
+✔ the assistant is on the landing, result, AI and 404 pages (7.887046ms)
+✔ every page with the panel has JavaScript-off fallback text and an AI link (0.507088ms)
+✔ gradient text becomes one solid colour that keeps the contrast (2.343256ms)
+✔ gradient text is skipped when no stop reaches 4.5 to 1 (0.410773ms)
+✔ small text becomes 16 px and the line-height keeps its ratio (0.283489ms)
+✔ a line-height in px scales with the text (0.275764ms)
+✔ text at 16 px or more is left alone (0.20397ms)
+✔ spacing moves to the nearest step of 4, by no more than 2 px (0.513032ms)
+✔ a page with its own rhythm keeps it (0.27958ms)
+✔ spacing written in em or % is skipped, not guessed (0.402145ms)
+✔ spacing already on the grid is not touched (0.344093ms)
+✔ transition all becomes the properties that change (0.581632ms)
+✔ transition all is skipped when no hover or focus rule exists (0.186101ms)
+✔ transition all is skipped when the hover rule changes nothing that animates (0.228468ms)
+✔ other properties in the same rule are left alone (0.251093ms)
+✔ every applied change names its selector and says why, in plain words (0.318541ms)
+✔ a whole page: styles and inline styles are both fixed (1.040045ms)
+✔ a clean page comes out byte for byte (0.178497ms)
+✔ the page background is read from the page's own body rule (0.201563ms)
+✔ the clean page passes all nine checks (13.166266ms)
+✔ spacing off the 4 px scale fails with the values (1.680453ms)
+✔ one padding value everywhere fails, a varied page passes (1.44835ms)
+✔ font sizes off the page scale fail, a stepped set passes (0.91328ms)
+✔ body text under 12 px and a tight line-height fail (2.728395ms)
+✔ gradient text fails (0.693686ms)
+✔ a violet to pink gradient fails, a brand gradient passes (1.350166ms)
+✔ a hero followed by a three-up icon grid fails (1.341394ms)
+✔ a card inside a card fails, a single card passes (1.421818ms)
+✔ transition: all fails, a named transition passes (2.525559ms)
+✔ an animation with no reduced-motion branch fails (1.361865ms)
+✔ inline styles count too (1.533707ms)
+✔ each check carries one plain fix sentence, and none sneers (24.147021ms)
+✔ an empty page fails nothing (0.603725ms)
+✔ a part of a card is not a card inside a card (1.090719ms)
+✔ a colour swatch is not a template tell (0.944285ms)
+✔ an icon nudge under 6 px is not a spacing step (0.885193ms)
+✔ Spanish, French and Turkish carry their own words (3.620033ms)
+✔ the German fail label is a full sentence, not a fragment (0.342277ms)
+✔ the tour shows on the first visit and not on the next (0.805149ms)
+✔ skip stays skipped in this browser (0.171653ms)
+✔ the footer link starts the tour again after a skip (0.174411ms)
+✔ ?tour=off never shows the tour, even on a restart (0.14535ms)
+✔ the three card texts are exact, in both languages (0.214776ms)
+✔ the tour has Next, Skip, the keyboard path and reduced motion (16.678429ms)
+✖ the home page carries the footer link and the tour styles (2.751159ms)
+✔ answers are cleaned, capped and kept in the page (1.495104ms)
+✔ the reader finds every working part on a rich page (1.272187ms)
+✔ the new page keeps every old function and proves it (39.717794ms)
+✔ the page is full: six sections, a hero, a form, questions and a footer (8.396232ms)
+✔ the design system is in the page and in the model prompt (13.95197ms)
+✔ the saved page carries the answers for the next rebuild (15.15174ms)
+✔ a new palette is not the old accent, and the old logo stays when asked (7.284158ms)
+✔ the model path returns the answers and the feature proof (12.578484ms)
+✔ providers run NVIDIA, then Gemini, then OpenRouter, with a 60 s cap (0.701302ms)
+✔ the function file has no local imports (1.333357ms)
+✔ the serve call is guarded, so the file can be loaded outside Deno (0.226992ms)
+✔ the steps run in order: read, then write (0.152169ms)
+✔ a failed step keeps the steps before it (0.133094ms)
+✔ a cut step resumes at the step that did not finish (0.242761ms)
+✔ the cap is fifteen minutes of steps (0.31156ms)
+✔ a capped job says the page is too big and keeps what finished (0.221496ms)
+✔ the job view never carries the page HTML (0.24754ms)
+✔ only public web addresses are read (1.088393ms)
+✔ the write step gets 130 seconds (4.033637ms)
+✔ the input is trimmed: scripts, styles, svg, comments and blobs go (0.72743ms)
+✔ the trim keeps the head, the order and the class names (0.132161ms)
+✔ a long page is cut at the limit and still starts with the head (0.286764ms)
+✔ a retry uses the saved trimmed copy and never trims it again (0.55363ms)
+✔ the read step saves the trimmed page, so the write step gets it (0.114889ms)
+✔ the job answers the site with the step, the status and the elapsed time (0.160113ms)
+✔ a job id survives a reload in the same tab (1.252537ms)
+✔ a stored job for another page is not picked up (0.175446ms)
+✔ a broken or empty store gives no job (0.250396ms)
+✔ clearing the store forgets the job (0.172212ms)
+✔ the loop polls every two seconds and stops when the job is done (0.921697ms)
+✔ a failed step stops the loop and keeps the step name (0.20516ms)
+✔ the loop has the same fifteen minute cap as the server (0.301018ms)
+✔ a reload picks the stored job up from its id (0.250521ms)
+✔ step words come from the page dictionary (0.129005ms)
+✔ the elapsed time reads as minutes and seconds (1.856962ms)
+✔ the bar creeps forward, never back, and never fills up alone (0.255902ms)
+✔ the progress line names the step and the time (0.675929ms)
+✔ a failure says which step and why (0.208246ms)
+✔ a job that finishes keeps the value of every step (0.291377ms)
+✔ a failed step keeps the finished one and resumes from there (0.336276ms)
+✔ a job that needs several polls finishes, then the loop stops (0.313128ms)
+✔ the progress line reports the step that is running (0.264559ms)
+✔ the page shows the bar, the step line and a resume button (12.692576ms)
+✔ a failed write offers the old one call path as well (3.610014ms)
+✔ the step words exist in all five languages (4.077048ms)
+✔ the builder returns a complete, valid page (36.150332ms)
+✔ the score is real: it uses the same rules on both pages (8.267568ms)
+✔ the changes list is short, plain and useful (5.83701ms)
+✔ empty and broken input still returns a valid page (21.664435ms)
+✔ no skipped heading levels and no second h1 (3.780095ms)
+✔ unsafe URLs and markup are dropped or escaped (2.914628ms)
+✔ a page without a language gets one, never none (2.201725ms)
+✔ the plan validator refuses junk from a model (0.25583ms)
+✔ a model plan cannot replace the owner's headline; its sections still come through (2.889633ms)
+✔ the before preview keeps the original page but drops its scripts (1.074202ms)
+✔ extraction keeps language, title, links and fields (0.784354ms)
+✔ the rebuild wears the customer's colours, never Uplift gold (2.766732ms)
+✔ a content-rich page reaches 100 and keeps every paragraph (4.084436ms)
+✔ the generated site has a real nav, four to six sections and all eleven palettes (3.262059ms)
+✔ all eleven styles change the palette, glass and button shape (4.67395ms)
+✔ the generated site makes no external requests and respects reduced motion (3.410333ms)
+✔ localhost, loopback and link-local addresses are refused (2.400477ms)
+✔ 169.254.169.254 is refused with a private-network message (0.237611ms)
+✔ public addresses pass and get https when no scheme is given (0.172515ms)
+✔ hashes are dropped so the same page is audited once (0.127741ms)
+✔ empty input and nonsense get a plain message (0.161935ms)
+✔ blocked host helper is direct (0.183462ms)
+✔ the wall returns only shown rows with server counts and a real image (35.072387ms)
+✔ one reaction per person is an upsert on the entry and person (7.374533ms)
+✔ an account reaction uses the account id, not the device (3.444033ms)
+✔ bad reactions are refused before any write (1.631233ms)
+✔ a host lookup returns one real row for the share page (2.468169ms)
+✔ the worker gives a signed-out person an HttpOnly first-party cookie (3.694043ms)
+✔ a share page shows the real scores and a small card image (1.261798ms)
+✔ the five groups, styles and three sorts use real row facts (1.737856ms)
+✔ a filter and sort round-trip through the address (0.907554ms)
+✔ the empty states are plain and exact (6.446726ms)
+✔ the service worker leaves the wall api to the network (1.117576ms)
+✔ the migration enforces one reaction and keeps the counts (1.103661ms)
+✔ the page picks the blocks that fit its facts (18.289042ms)
+✔ a page that already shows a block does not get it twice (1.234849ms)
+✔ the blocks use only the customer's pictures, at their own size (2.168336ms)
+✔ an upgrade gets the blocks and still scores 100 (19.063362ms)
+ℹ tests 629
+ℹ suites 0
+ℹ pass 625
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15258.667843
+
+✖ failing tests:
+
+test at tests/link.test.mjs:378:1
+✖ the tables are service-role only, and the new surfaces and cache are present (2.931703ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /const VERSION = "1\.48\.8"/. Input:
+  
+  '// Uplift service worker. It keeps the offline page and a copy of what you\n' +
+    '// looked at. It never keeps a page in front of you: the network answers first,\n' +
+    '// so a new deploy shows on the first reload.\n' +
+    '\n' +
+    'const VERSION = "1.49.0";\n' +
+    'const CACHE = `uplift-${VERSION}-24`;\n' +
+    'const CACHE_PREFIX = "uplift-";\n' +
+    '\n' +
+    '// Only the offline floor waits here. Every other file is cached as it is used,\n' +
+    '// so a new worker starts in milliseconds instead of downloading the whole site.\n' +
+    'const PRECACHE = [\n' +
+    '  "./offline.html",\n' +
+    '  "./offline",\n' +
+    '  "./manifest.webmanifest",\n' +
+    '  "./assets/img/favicon.svg",\n' +
+    '  "./assets/img/icons/icon-192.png",\n' +
+    '  "./assets/img/icons/icon-512.png",\n' +
+    '];\n' +
+    '\n' +
+    'self.addEventListener("install", (event) => {\n' +
+    '  event.waitUntil(\n' +
+    '    (async () => {\n' +
+    '      const cache = await caches.open(CACHE);\n' +
+    '      await Promise.all(\n' +
+    '        PRECACHE.map((path) =>\n' +
+    '          cache.add(new Request(new URL(path, self.registration.scope).toString(), { cache: "reload" })).catch(() => {\n' +
+    '            /* One missing file must not block the new worker. */\n' +
+    '          }),\n' +
+    '        ),\n' +
+    '      );\n' +
+    '      await self.skipWaiting();\n' +
+    '    })(),\n' +
+    '  );\n' +
+    '});\n' +
+    '\n' +
+    'self.addEventListener("activate", (event) => {\n' +
+    '  event.waitUntil(\n' +
+    '    (async () => {\n' +
+    '      const names = await caches.keys();\n' +
+    '      await Promise.all(\n' +
+    '        names\n' +
+    '          .filter((name) => name.startsWith(CACHE_PREFIX) && name !== CACHE)\n' +
+    '          .map((name) => caches.delete(name)),\n' +
+    '      );\n' +
+    '      await self.clients.claim();\n' +
+    '    })(),\n' +
+    '  );\n' +
+    '});\n' +
+    '\n' +
+    '/** The offline floor, rebuilt as a plain response so it can answer a page. */\n' +
+    'async function offlinePage() {\n' +
+    '  const cache = await caches.open(CACHE);\n' +
+    '  const saved = await cache.match(new URL("./offline", self.registration.scope).toString())\n' +
+    '    || await cache.match(new URL("./offline.html", self.registration.scope).toString());\n' +
+    '  if (!saved) {\n' +
+    '    return new Response("<h1>No network</h1><p>Open Uplift again when you have a connection.</p>", {\n' +
+    '      status: 503,\n' +
+    '      headers: { "content-type": "text/html; charset=utf-8" },\n' +
+    '    });\n' +
+    '  }\n' +
+    '  return new Response(await saved.blob(), {\n' +
+    '    status: saved.status,\n' +
+    '    statusText: saved.statusText,\n' +
+    '    headers: saved.headers,\n' +
+    '  });\n' +
+    '}\n' +
+    '\n' +
+    'self.addEventListener("fetch", (event) => {\n' +
+    '  const request = event.request;\n' +
+    '  if (request.method !== "GET") return;\n' +
+    '\n' +
+    '  const url = new URL(request.url);\n' +
+    '  if (url.origin !== self.location.origin) return;\n' +
+    '\n' +
+    '  // Account and console answers are private and change at once. Never cache an\n' +
+    '  // API response, even when a page asks with cache: no-store.\n' +
+    '  if (url.pathname === "/publish/api" || url.pathname === "/owner/api") return;\n' +
+    '  if (url.pathname === "/build/api" || url.pathname === "/numbers/api" || url.pathname === "/wall/api") return;\n' +
+    '\n' +
+    '  // Published sites belong to their owners, not to this app shell. A republish\n' +
+    '  // must show new files at once, so never cache /s/ pages or their assets.\n' +
+    '  if (url.pathname === "/s" || url.pathname.startsWith("/s/")) return;\n' +
+    '\n' +
+    '  // The worker itself is always fresh. A stale worker is a stale app.\n' +
+    '  if (url.pathname === "/sw.js") return;\n' +
+    '\n' +
+    '  // Pages: the network answers first, so a new version is on the screen at\n' +
+    '  // once. The saved copy only answers when the network is gone.\n' +
+    '  if (request.mode === "navigate") {\n' +
+    '    event.respondWith(\n' +
+    '      (async () => {\n' +
+    '        try {\n' +
+    '          return await fetch(request);\n' +
+    '        } catch {\n' +
+    '          return await offlinePage();\n' +
+    '        }\n' +
+    '      })().catch(() => offlinePage()),\n' +
+    '    );\n' +
+    '    return;\n' +
+    '  }\n' +
+    '\n' +
+    '  // Everything else: network first, then the saved copy. The saved copy also\n' +
+    '  // gives the next offline visit its pictures and styles.\n' +
+    '  event.respondWith(\n' +
+    '    (async () => {\n' +
+    '      try {\n' +
+    '        const fresh = await fetch(request);\n' +
+    '        if (fresh && fresh.ok) {\n' +
+    '          const copy = fresh.clone();\n' +
+    '          caches.open(CACHE).then((cache) => cache.put(request, copy)).catch(() => {});\n' +
+    '        }\n' +
+    '        return fresh;\n' +
+    '      } catch {\n' +
+    '        const cached = await caches.match(request);\n' +
+    '        if (cached) return cached;\n' +
+    '        return new Response("", { status: 504, statusText: "Offline" });\n' +
+    '      }\n' +
+    '    })(),\n' +
+    '  );\n' +
+    '});\n'
+  
+      at TestContext.<anonymous> (file:///workspace/chats/e4fa067d768ce2fbbe029c58/tests/link.test.mjs:397:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '// Uplift service worker. It keeps the offline page and a copy of what you\n// looked at. It never keeps a page in front of you: the network answers first,\n// so a new deploy shows on the first reload.\n\nconst VERSION = "1.49.0";\nconst CACHE = `uplift-${VERSION}-24`;\nconst CACHE_PREFIX = "uplift-";\n\n// Only the offline floor waits here. Every other file is cached as it is used,\n// so a new worker starts in milliseconds instead of downloading the whole site.\nconst PRECACHE = [\n  "./offline.html",\n  "./offline",\n  "./manifest.webmanifest",\n  "./assets/img/favicon.svg",\n  "./assets/img/icons/icon-192.png",\n  "./assets/img/icons/icon-512.png",\n];\n\nself.addEventListener("install", (event) => {\n  event.waitUntil(\n    (async () => {\n      const cache = await caches.open(CACHE);\n      await Promise.all(\n        PRECACHE.map((path) =>\n          cache.add(new Request(new URL(path, self.registration.scope).toString(), { cache: "reload" })).catch(() => {\n            /* One missing file must not block the new worker. */\n          }),\n        ),\n      );\n      await self.skipWaiting();\n    })(),\n  );\n});\n\nself.addEventListener("activate", (event) => {\n  event.waitUntil(\n    (async () => {\n      const names = await caches.keys();\n      await Promise.all(\n        names\n          .filter((name) => name.startsWith(CACHE_PREFIX) && name !== CACHE)\n          .map((name) => caches.delete(name)),\n      );\n      await self.clients.claim();\n    })(),\n  );\n});\n\n/** The offline floor, rebuilt as a plain response so it can answer a page. */\nasync function offlinePage() {\n  const cache = await caches.open(CACHE);\n  const saved = await cache.match(new URL("./offline", self.registration.scope).toString())\n    || await cache.match(new URL("./offline.html", self.registration.scope).toString());\n  if (!saved) {\n    return new Response("<h1>No network</h1><p>Open Uplift again when you have a connection.</p>", {\n      status: 503,\n      headers: { "content-type": "text/html; charset=utf-8" },\n    });\n  }\n  return new Response(await saved.blob(), {\n    status: saved.status,\n    statusText: saved.statusText,\n    headers: saved.headers,\n  });\n}\n\nself.addEventListener("fetch", (event) => {\n  const request = event.request;\n  if (request.method !== "GET") return;\n\n  const url = new URL(request.url);\n  if (url.origin !== self.location.origin) return;\n\n  // Account and console answers are private and change at once. Never cache an\n  // API response, even when a page asks with cache: no-store.\n  if (url.pathname === "/publish/api" || url.pathname === "/owner/api") return;\n  if (url.pathname === "/build/api" || url.pathname === "/numbers/api" || url.pathname === "/wall/api") return;\n\n  // Published sites belong to their owners, not to this app shell. A republish\n  // must show new files at once, so never cache /s/ pages or their assets.\n  if (url.pathname === "/s" || url.pathname.startsWith("/s/")) return;\n\n  // The worker itself is always fresh. A stale worker is a stale app.\n  if (url.pathname === "/sw.js") return;\n\n  // Pages: the network answers first, so a new version is on the screen at\n  // once. The saved copy only answers when the network is gone.\n  if (request.mode === "navigate") {\n    event.respondWith(\n      (async () => {\n        try {\n          return await fetch(request);\n        } catch {\n          return await offlinePage();\n        }\n      })().catch(() => offlinePage()),\n    );\n    return;\n  }\n\n  // Everything else: network first, then the saved copy. The saved copy also\n  // gives the next offline visit its pictures and styles.\n  event.respondWith(\n    (async () => {\n      try {\n        const fresh = await fetch(request);\n        if (fresh && fresh.ok) {\n          const copy = fresh.clone();\n          caches.open(CACHE).then((cache) => cache.put(request, copy)).catch(() => {});\n        }\n        return fresh;\n      } catch {\n        const cached = await caches.match(request);\n        if (cached) return cached;\n        return new Response("", { status: 504, statusText: "Offline" });\n      }\n    })(),\n  );\n});\n',
+    expected: /const VERSION = "1\.48\.8"/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/owner.test.mjs:577:1
+✖ the console page is a real room, readable without scripts, and safe (3.71504ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /assets\/css\/owner\.min\.css\?v=1\.48\.8/. Input:
+  
+  '<!doctype html>\n' +
+    '<html lang="en" data-design="quiet">\n' +
+    '<head>\n' +
+    '<meta charset="utf-8">\n' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n' +
+    '<title>Owner console — Uplift</title>\n' +
+    '<meta name="robots" content="noindex, nofollow, noarchive">\n' +
+    '<meta name="theme-color" content="#08090b">\n' +
+    '<meta name="color-scheme" content="dark light">\n' +
+    '<link rel="icon" href="/assets/img/favicon.svg">\n' +
+    '<link rel="stylesheet" href="assets/css/uplift.min.css?v=1.49.0">\n' +
+    '<link rel="stylesheet" href="assets/css/owner.min.css?v=1.49.0">\n' +
+    '<script>\n' +
+    '  try {\n' +
+    '    var saved = localStorage.getItem("uplift:theme");\n' +
+    '    if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;\n' +
+    '    var font = localStorage.getItem("uplift:font");\n' +
+    '    if (["fraunces", "instrument", "space", "unbounded"].indexOf(font) > -1) document.documentElement.dataset.font = font;\n' +
+    '  } catch (e) {}\n' +
+    '  document.documentElement.classList.add("js");\n' +
+    '</script>\n' +
+    '<script type="module" src="assets/js/pages/owner.min.js?v=1.49.0"></script>\n' +
+    '<script type="speculationrules">\n' +
+    '  {\n' +
+    '    "prefetch": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }],\n' +
+    '    "prerender": [\n' +
+    '      { "where": { "href_matches": ["/", "/index.html", "/pricing", "/pricing.html", "/build", "/build.html"] }, "eagerness": "moderate" }\n' +
+    '    ]\n' +
+    '  }\n' +
+    '</script>\n' +
+    '<meta property="og:image" content="https://uplift-nro00c.freebuff.site/assets/og/home.png">\n' +
+    '<meta property="og:image:width" content="1200">\n' +
+    '<meta property="og:image:height" content="630">\n' +
+    '<meta property="og:image:alt" content="Owner console — Uplift">\n' +
+    '<meta name="twitter:card" content="summary_large_image">\n' +
+    '</head>\n' +
+    '<body class="owner-page">\n' +
+    '<a class="skip-link" href="#main">Skip to content</a>\n' +
+    '<div class="aura" aria-hidden="true"><span class="aura__one"></span><span class="aura__two"></span><span class="aura__three"></span></div>\n' +
+    '<div class="scene" aria-hidden="true"><span class="scene__wash"></span></div>\n' +
+    '<div class="grain" aria-hidden="true"></div>\n' +
+    '\n' +
+    '<div class="page">\n' +
+    '  <header class="site-header">\n' +
+    '    <div class="wrap site-header__inner">\n' +
+    '      <a class="wordmark" href="./" aria-label="Uplift, home"><span class="wordmark__mark" aria-hidden="true"></span>Uplift</a>\n' +
+    '      <div class="header-actions">\n' +
+    '        <a class="header-ai" href="/wall">Wall</a>\n' +
+    '        <span class="owner-chip">Owner</span>\n' +
+    '        <button class="btn btn--quiet owner-signout" type="button" data-signout hidden>Sign out</button>\n' +
+    '      </div>\n' +
+    '    </div>\n' +
+    '  </header>\n' +
+    '\n' +
+    '  <main id="main" class="wrap owner-main">\n' +
+    '    <section class="owner-gate glass" data-gate aria-labelledby="gate-title">\n' +
+    '      <p class="eyebrow">Owner console</p>\n' +
+    '      <h1 class="owner-gate__title" id="gate-title">The quiet engine.</h1>\n' +
+    '      <p class="muted owner-gate__lede">The numbers, the wall, the waitlist and the words. Open it with the owner key. The key is checked on the server and never stored in this tab.</p>\n' +
+    '      <form class="owner-gate__form" data-key-form novalidate>\n' +
+    '        <label class="field-label" for="owner-key">Owner key</label>\n' +
+    '        <div class="owner-key-row">\n' +
+    '          <input class="field-input" id="owner-key" name="key" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text" required aria-describedby="owner-key-msg" data-key-input>\n' +
+    '          <button class="owner-key-toggle" type="button" aria-pressed="false" aria-controls="owner-key" data-key-toggle>Show</button>\n' +
+    '        </div>\n' +
+    '        <p class="owner-msg" id="owner-key-msg" data-key-msg role="status" aria-live="polite"></p>\n' +
+    '        <button class="btn btn--wide" type="submit" data-key-submit>Open the console</button>\n' +
+    '      </form>\n' +
+    '      <p class="small muted owner-gate__note">A wrong key waits one second. Ten wrong tries lock that address for ten minutes. The key is never written to the browser.</p>\n' +
+    '    </section>\n' +
+    '\n' +
+    '    <noscript>\n' +
+    '      <section class="owner-noscript glass" aria-labelledby="noscript-title">\n' +
+    '        <p class="eyebrow">Numbers without scripts</p>\n' +
+    '        <h2 class="h2" id="noscript-title">The shop at a glance.</h2>\n' +
+    '        <dl class="owner-noscript__grid">\n' +
+    '          <div><dt>Visits today</dt><dd>__OWNER_VISITORS_TODAY__</dd></div>\n' +
+    '          <div><dt>Visits this week</dt><dd>__OWNER_VISITORS_WEEK__</dd></div>\n' +
+    '          <div><dt>Visits all time</dt><dd>__OWNER_VISITORS_TOTAL__</dd></div>\n' +
+    '          <div><dt>Checks today</dt><dd>__OWNER_CHECKS_TODAY__</dd></div>\n' +
+    '          <div><dt>Checks all time</dt><dd>__OWNER_CHECKS_TOTAL__</dd></div>\n' +
+    '          <div><dt>Upgrades taken</dt><dd>__OWNER_UPGRADES_TOTAL__</dd></div>\n' +
+    '          <div><dt>Shares</dt><dd>__OWNER_SHARES__</dd></div>\n' +
+    '          <div><dt>Downloads</dt><dd>__OWNER_DOWNLOADS__</dd></div>\n' +
+    '          <div><dt>Waitlist</dt><dd>__OWNER_WAITLIST__</dd></div>\n' +
+    '          <div><dt>Average before</dt><dd>__OWNER_AVG_BEFORE__</dd></div>\n' +
+    '          <div><dt>Average after</dt><dd>__OWNER_AVG_AFTER__</dd></div>\n' +
+    '          <div><dt>Points gained</dt><dd>__OWNER_AVG_GAIN__</dd></div>\n' +
+    '        </dl>\n' +
+    '        <p class="small muted">Updated __OWNER_UPDATED__. Charts and controls need JavaScript. <a href="/">Back to Uplift</a></p>\n' +
+    '      </section>\n' +
+    '    </noscript>\n' +
+    '\n' +
+    '    <section class="owner-app" data-app hidden aria-labelledby="owner-title">\n' +
+    '      <div class="owner-masthead">\n' +
+    '        <div>\n' +
+    '          <p class="eyebrow">Owner console</p>\n' +
+    '          <h1 class="owner-title" id="owner-title">The shop,<br><em>with the lights on.</em></h1>\n' +
+    '        </div>\n' +
+    '        <div class="owner-masthead__side">\n' +
+    '          <p class="owner-live"><span class="owner-live__dot" aria-hidden="true"></span>Live <span class="owner-live__sep" aria-hidden="true">·</span> refreshes every 60 seconds</p>\n' +
+    '          <p class="owner-updated"><span data-updated>—</span></p>\n' +
+    '        </div>\n' +
+    '      </div>\n' +
+    '\n' +
+    '      <nav class="owner-tabs" role="tablist" aria-label="Console sections">\n' +
+    '        <button type="button" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true" tabindex="0" data-tab="overview">Overview</button>\n' +
+    '        <button type="button" role="tab" id="tab-wall" aria-controls="panel-wall" aria-selected="false" tabindex="-1" data-tab="wall">Wall</button>\n' +
+    '        <button type="button" role="tab" id="tab-published" aria-controls="panel-published" aria-selected="false" tabindex="-1" data-tab="published">Published</button>\n' +
+    '        <button type="button" role="tab" id="tab-links" aria-controls="panel-links" aria-selected="false" tabindex="-1" data-tab="links">Links</button>\n' +
+    '        <button type="button" role="tab" id="tab-inbox" aria-controls="panel-inbox" aria-selected="false" tabindex="-1" data-tab="inbox">Inbox</button>\n' +
+    '        <button type="button" role="tab" id="tab-settings" aria-controls="panel-settings" aria-selected="false" tabindex="-1" data-tab="settings">Settings</button>\n' +
+    '      </nav>\n' +
+    '\n' +
+    '      <section class="owner-panel" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" data-panel="overview">\n' +
+    '        <div class="owner-kpis" data-kpis>\n' +
+    '          <article class="owner-kpi glass">\n' +
+    '            <p class="owner-kpi__label">Sites published</p>\n' +
+    '            <strong class="owner-kpi__number" data-kpi="published">—</strong>\n' +
+    '            <p class="owner-kpi__change" data-change="published">-</p>\n' +
+    '          </article>\n' +
+    '          <article class="owner-kpi glass">\n' +
+    '            <p class="owner-kpi__label">Upgrades this week</p>\n' +
+    '            <strong class="owner-kpi__number" data-kpi="upgrades">—</strong>\n' +
+    '            <p class="owner-kpi__change" data-change="upgrades">-</p>\n' +
+    '          </article>\n' +
+    '          <article class="owner-kpi glass">\n' +
+    '            <p class="owner-kpi__label">Sign-ups this week</p>\n' +
+    '            <strong class="owner-kpi__number" data-kpi="signups">—</strong>\n' +
+    '            <p class="owner-kpi__change" data-change="signups">-</p>\n' +
+    '          </article>\n' +
+    '          <article class="owner-kpi glass">\n' +
+    '            <p class="owner-kpi__label">Free sites used</p>\n' +
+    '            <strong class="owner-kpi__number" data-kpi="free">—</strong>\n' +
+    '            <p class="owner-kpi__change" data-change="free">-</p>\n' +
+    '          </article>\n' +
+    '        </div>\n' +
+    '\n' +
+    '        <section class="owner-room-chart glass" aria-labelledby="room-chart-title">\n' +
+    '          <div class="owner-room-chart__head">\n' +
+    '            <div>\n' +
+    '              <h2 class="owner-room-chart__title" id="room-chart-title">Seven days</h2>\n' +
+    '              <p class="small muted">Upgrades and publishes, day by day.</p>\n' +
+    '            </div>\n' +
+    '            <ul class="owner-legend">\n' +
+    '              <li><span class="owner-legend__swatch owner-legend__swatch--up" aria-hidden="true"></span>Upgrades</li>\n' +
+    '              <li><span class="owner-legend__swatch owner-legend__swatch--pub" aria-hidden="true"></span>Publishes</li>\n' +
+    '            </ul>\n' +
+    '          </div>\n' +
+    '          <div class="owner-room-chart__scroll" tabindex="0" role="group" aria-label="Seven-day chart. Scroll sideways on a phone.">\n' +
+    '            <svg class="owner-room-chart__svg" data-room-chart viewBox="0 0 700 280" role="group" aria-label="Upgrades and publishes over the last seven days"></svg>\n' +
+    '          </div>\n' +
+    '          <p class="owner-room-chart__tip" data-chart-tip role="status" aria-live="polite" hidden></p>\n' +
+    '        </section>\n' +
+    '\n' +
+    '        <section class="owner-recent glass" aria-labelledby="room-recent-title">\n' +
+    '          <div class="owner-room-chart__head">\n' +
+    '            <div>\n' +
+    '              <h2 class="owner-room-chart__title" id="room-recent-title">Last published</h2>\n' +
+    '              <p class="small muted">The ten newest live pages. Same rows as the wall.</p>\n' +
+    '            </div>\n' +
+    '            <p class="owner-count"><span data-recent-count>0</span> live</p>\n' +
+    '          </div>\n' +
+    '          <div class="owner-recent__list" data-recent-list role="list"></div>\n' +
+    '          <p class="owner-empty small muted" data-recent-empty hidden>No published sites yet.</p>\n' +
+    '        </section>\n' +
+    '\n' +
+    '        <section class="owner-waitbox glass" aria-labelledby="room-wait-title">\n' +
+    '          <div class="owner-room-chart__head">\n' +
+    '            <div>\n' +
+    '              <h2 class="owner-room-chart__title" id'... 9011 more characters
+  
+      at TestContext.<anonymous> (file:///workspace/chats/e4fa067d768ce2fbbe029c58/tests/owner.test.mjs:599:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '<!doctype html>\n<html lang="en" data-design="quiet">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<title>Owner console — Uplift</title>\n<meta name="robots" content="noindex, nofollow, noarchive">\n<meta name="theme-color" content="#08090b">\n<meta name="color-scheme" content="dark light">\n<link rel="icon" href="/assets/img/favicon.svg">\n<link rel="stylesheet" href="assets/css/uplift.min.css?v=1.49.0">\n<link rel="stylesheet" href="assets/css/owner.min.css?v=1.49.0">\n<script>\n  try {\n    var saved = localStorage.getItem("uplift:theme");\n    if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;\n    var font = localStorage.getItem("uplift:font");\n    if (["fraunces", "instrument", "space", "unbounded"].indexOf(font) > -1) document.documentElement.dataset.font = font;\n  } catch (e) {}\n  document.documentElement.classList.add("js");\n</script>\n<script type="module" src="assets/js/pages/owner.min.js?v=1.49.0"></script>\n<script type="speculationrules">\n  {\n    "prefetch": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }],\n    "prerender": [\n      { "where": { "href_matches": ["/", "/index.html", "/pricing", "/pricing.html", "/build", "/build.html"] }, "eagerness": "moderate" }\n    ]\n  }\n</script>\n<meta property="og:image" content="https://uplift-nro00c.freebuff.site/assets/og/home.png">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="Owner console — Uplift">\n<meta name="twitter:card" content="summary_large_image">\n</head>\n<body class="owner-page">\n<a class="skip-link" href="#main">Skip to content</a>\n<div class="aura" aria-hidden="true"><span class="aura__one"></span><span class="aura__two"></span><span class="aura__three"></span></div>\n<div class="scene" aria-hidden="true"><span class="scene__wash"></span></div>\n<div class="grain" aria-hidden="true"></div>\n\n<div class="page">\n  <header class="site-header">\n    <div class="wrap site-header__inner">\n      <a class="wordmark" href="./" aria-label="Uplift, home"><span class="wordmark__mark" aria-hidden="true"></span>Uplift</a>\n      <div class="header-actions">\n        <a class="header-ai" href="/wall">Wall</a>\n        <span class="owner-chip">Owner</span>\n        <button class="btn btn--quiet owner-signout" type="button" data-signout hidden>Sign out</button>\n      </div>\n    </div>\n  </header>\n\n  <main id="main" class="wrap owner-main">\n    <section class="owner-gate glass" data-gate aria-labelledby="gate-title">\n      <p class="eyebrow">Owner console</p>\n      <h1 class="owner-gate__title" id="gate-title">The quiet engine.</h1>\n      <p class="muted owner-gate__lede">The numbers, the wall, the waitlist and the words. Open it with the owner key. The key is checked on the server and never stored in this tab.</p>\n      <form class="owner-gate__form" data-key-form novalidate>\n        <label class="field-label" for="owner-key">Owner key</label>\n        <div class="owner-key-row">\n          <input class="field-input" id="owner-key" name="key" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text" required aria-describedby="owner-key-msg" data-key-input>\n          <button class="owner-key-toggle" type="button" aria-pressed="false" aria-controls="owner-key" data-key-toggle>Show</button>\n        </div>\n        <p class="owner-msg" id="owner-key-msg" data-key-msg role="status" aria-live="polite"></p>\n        <button class="btn btn--wide" type="submit" data-key-submit>Open the console</button>\n      </form>\n      <p class="small muted owner-gate__note">A wrong key waits one second. Ten wrong tries lock that address for ten minutes. The key is never written to the browser.</p>\n    </section>\n\n    <noscript>\n      <section class="owner-noscript glass" aria-labelledby="noscript-title">\n        <p class="eyebrow">Numbers without scripts</p>\n        <h2 class="h2" id="noscript-title">The shop at a glance.</h2>\n        <dl class="owner-noscript__grid">\n          <div><dt>Visits today</dt><dd>__OWNER_VISITORS_TODAY__</dd></div>\n          <div><dt>Visits this week</dt><dd>__OWNER_VISITORS_WEEK__</dd></div>\n          <div><dt>Visits all time</dt><dd>__OWNER_VISITORS_TOTAL__</dd></div>\n          <div><dt>Checks today</dt><dd>__OWNER_CHECKS_TODAY__</dd></div>\n          <div><dt>Checks all time</dt><dd>__OWNER_CHECKS_TOTAL__</dd></div>\n          <div><dt>Upgrades taken</dt><dd>__OWNER_UPGRADES_TOTAL__</dd></div>\n          <div><dt>Shares</dt><dd>__OWNER_SHARES__</dd></div>\n          <div><dt>Downloads</dt><dd>__OWNER_DOWNLOADS__</dd></div>\n          <div><dt>Waitlist</dt><dd>__OWNER_WAITLIST__</dd></div>\n          <div><dt>Average before</dt><dd>__OWNER_AVG_BEFORE__</dd></div>\n          <div><dt>Average after</dt><dd>__OWNER_AVG_AFTER__</dd></div>\n          <div><dt>Points gained</dt><dd>__OWNER_AVG_GAIN__</dd></div>\n        </dl>\n        <p class="small muted">Updated __OWNER_UPDATED__. Charts and controls need JavaScript. <a href="/">Back to Uplift</a></p>\n      </section>\n    </noscript>\n\n    <section class="owner-app" data-app hidden aria-labelledby="owner-title">\n      <div class="owner-masthead">\n        <div>\n          <p class="eyebrow">Owner console</p>\n          <h1 class="owner-title" id="owner-title">The shop,<br><em>with the lights on.</em></h1>\n        </div>\n        <div class="owner-masthead__side">\n          <p class="owner-live"><span class="owner-live__dot" aria-hidden="true"></span>Live <span class="owner-live__sep" aria-hidden="true">·</span> refreshes every 60 seconds</p>\n          <p class="owner-updated"><span data-updated>—</span></p>\n        </div>\n      </div>\n\n      <nav class="owner-tabs" role="tablist" aria-label="Console sections">\n        <button type="button" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true" tabindex="0" data-tab="overview">Overview</button>\n        <button type="button" role="tab" id="tab-wall" aria-controls="panel-wall" aria-selected="false" tabindex="-1" data-tab="wall">Wall</button>\n        <button type="button" role="tab" id="tab-published" aria-controls="panel-published" aria-selected="false" tabindex="-1" data-tab="published">Published</button>\n        <button type="button" role="tab" id="tab-links" aria-controls="panel-links" aria-selected="false" tabindex="-1" data-tab="links">Links</button>\n        <button type="button" role="tab" id="tab-inbox" aria-controls="panel-inbox" aria-selected="false" tabindex="-1" data-tab="inbox">Inbox</button>\n        <button type="button" role="tab" id="tab-settings" aria-controls="panel-settings" aria-selected="false" tabindex="-1" data-tab="settings">Settings</button>\n      </nav>\n\n      <section class="owner-panel" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" data-panel="overview">\n        <div class="owner-kpis" data-kpis>\n          <article class="owner-kpi glass">\n            <p class="owner-kpi__label">Sites published</p>\n            <strong class="owner-kpi__number" data-kpi="published">—</strong>\n            <p class="owner-kpi__change" data-change="published">-</p>\n          </article>\n          <article class="owner-kpi glass">\n            <p class="owner-kpi__label">Upgrades this week</p>\n            <strong class="owner-kpi__number" data-kpi="upgrades">—</strong>\n            <p class="owner-kpi__change" data-change="upgrades">-</p>\n          </article>\n          <article class="owner-kpi glass">\n            <p class="owner-kpi__label">Sign-ups this week</p>\n            <strong class="owner-kpi__number" data-kpi="signups">—</strong>\n            <p class="owner-kpi__change" data-change="signups">-</p>\n          </article>\n          <article class="owner-kpi glass">\n            <p class="owner-kpi__label">Free sites used</p>\n            <strong class="owner-kpi__number" data-kpi="free">—</strong>\n            <p class="owner-kpi__change" data-change="free">-</p>\n          </article>\n        </div>\n\n        <section class="owner-room-chart glass" aria-labelledby="room-chart-title">\n          <div class="owner-room-chart__head">\n            <div>\n              <h2 class="owner-room-chart__title" id="room-chart-title">Seven days</h2>\n              <p class="small muted">Upgrades and publishes, day by day.</p>\n            </div>\n            <ul class="owner-legend">\n              <li><span class="owner-legend__swatch owner-legend__swatch--up" aria-hidden="true"></span>Upgrades</li>\n              <li><span class="owner-legend__swatch owner-legend__swatch--pub" aria-hidden="true"></span>Publishes</li>\n            </ul>\n          </div>\n          <div class="owner-room-chart__scroll" tabindex="0" role="group" aria-label="Seven-day chart. Scroll sideways on a phone.">\n            <svg class="owner-room-chart__svg" data-room-chart viewBox="0 0 700 280" role="group" aria-label="Upgrades and publishes over the last seven days"></svg>\n          </div>\n          <p class="owner-room-chart__tip" data-chart-tip role="status" aria-live="polite" hidden></p>\n        </section>\n\n        <section class="owner-recent glass" aria-labelledby="room-recent-title">\n          <div class="owner-room-chart__head">\n            <div>\n              <h2 class="owner-room-chart__title" id="room-recent-title">Last published</h2>\n              <p class="small muted">The ten newest live pages. Same rows as the wall.</p>\n            </div>\n            <p class="owner-count"><span data-recent-count>0</span> live</p>\n          </div>\n          <div class="owner-recent__list" data-recent-list role="list"></div>\n          <p class="owner-empty small muted" data-recent-empty hidden>No published sites yet.</p>\n        </section>\n\n        <section class="owner-waitbox glass" aria-labelledby="room-wait-title">\n          <div class="owner-room-chart__head">\n            <div>\n              <h2 class="owner-room-chart__title" id'... 9011 more characters,
+    expected: /assets\/css\/owner\.min\.css\?v=1\.48\.8/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/signin.test.mjs:10:1
+✖ the four pages carry a sign-in slot, a hero button and the dialog (6.602884ms)
+  AssertionError [ERR_ASSERTION]: docs/index.html loads the page bundle
+      at TestContext.<anonymous> (file:///workspace/chats/e4fa067d768ce2fbbe029c58/tests/signin.test.mjs:15:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: `<!doctype html>\n<html lang="en" data-design="quiet" data-extra-langs data-home-copy>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<title data-i18n="meta.title">Uplift — Paste your site. Get a better one.</title>\n<meta name="description" content="Uplift checks your site against 12 rules and rebuilds it with your words and a new design. Free to look during the beta." data-i18n-attr="content:meta.description">\n<meta name="theme-color" content="#08090b">\n<meta name="color-scheme" content="dark light">\n<link rel="icon" href="/assets/img/favicon.svg">\n<link rel="stylesheet" href="assets/css/uplift.min.css?v=1.49.0">\n<link rel="stylesheet" href="assets/css/assistant.min.css?v=1.49.0">\n<link rel="stylesheet" href="assets/css/best.min.css?v=1.49.0">\n<link rel="stylesheet" href="assets/css/tour.min.css?v=1.49.0">\n<link rel="stylesheet" href="assets/css/stage.min.css?v=1.49.0">\n<link rel="manifest" href="/manifest.webmanifest">\n<link rel="apple-touch-icon" href="/assets/img/icons/apple-touch-icon.png">\n<script>\n  try {\n    var saved = localStorage.getItem("uplift:theme");\n    if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;\n    var font = localStorage.getItem("uplift:font");\n    if (["fraunces", "instrument", "space", "unbounded"].indexOf(font) > -1) document.documentElement.dataset.font = font;\n    var design = localStorage.getItem("uplift:design");\n    if (design) document.documentElement.dataset.design = design;\n    var lang = new URLSearchParams(location.search).get("lang") || localStorage.getItem("uplift:lang");\n    if (lang === "de" || lang === "en") document.documentElement.lang = lang;\n  } catch (e) {}\n  document.documentElement.classList.add("js");\n</script>\n<script type="module" src="assets/js/pages/home.min.js?v=1.49.0"></script>\n<script type="speculationrules">\n  {\n    "prefetch": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }],\n    "prerender": [\n      { "where": { "href_matches": ["/", "/index.html", "/pricing", "/pricing.html", "/build", "/build.html"] }, "eagerness": "moderate" }\n    ]\n  }\n</script>\n<meta property="og:image" content="https://uplift-nro00c.freebuff.site/assets/og/home.png">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="Uplift — Paste your site. Get a better one.">\n<meta name="twitter:card" content="summary_large_image">\n<script type="application/ld+json">\n{\n  "@context": "https://schema.org",\n  "@type": "SoftwareApplication",\n  "name": "Uplift",\n  "description": "Uplift checks a small business website against 12 rules and rebuilds it as one clean HTML page that keeps the owner's own words.",\n  "applicationCategory": "BusinessApplication",\n  "operatingSystem": "Web",\n  "url": "https://uplift-nro00c.freebuff.site/",\n  "offers": {\n    "@type": "Offer",\n    "price": "0",\n    "priceCurrency": "EUR"\n  }\n}\n</script>\n<script type="application/ld+json">\n{\n  "@context": "https://schema.org",\n  "@type": "Organization",\n  "name": "Uplift",\n  "url": "https://uplift-nro00c.freebuff.site/",\n  "logo": {\n    "@type": "ImageObject",\n    "url": "https://uplift-nro00c.freebuff.site/assets/img/icons/icon-512.png",\n    "width": 512,\n    "height": 512\n  },\n  "contactPoint": {\n    "@type": "ContactPoint",\n    "email": "signtouplift@gmail.com",\n    "contactType": "customer support"\n  },\n  "sameAs": [\n    "https://discord.gg/7sDdntCJ5"\n  ]\n}\n</script>\n</head>\n<body>\n<a class="skip-link" href="#main" data-i18n="a11y.skip">Skip to content</a>\n<div class="aura" aria-hidden="true"><span class="aura__one"></span><span class="aura__two"></span><span class="aura__three"></span></div>\n<div class="scene" aria-hidden="true"><span class="scene__wash"></span></div>\n<div class="grain" aria-hidden="true"></div>\n<div class="progress" data-progress hidden aria-hidden="true"><span></span></div>\n\n<div class="page">\n  <header class="site-header">\n    <div class="wrap site-header__inner">\n      <a class="wordmark" href="./" aria-label="Uplift, home" data-i18n-attr="aria-label:a11y.home"><span class="wordmark__mark" aria-hidden="true"></span>Uplift</a>\n      <div class="header-actions">\n        <div class="auth-slot" data-auth-slot></div>\n        <a class="header-ai header-ai--build" href="build/" data-i18n="nav.build">Build a new site</a>\n        <a class="header-ai" href="/account#published" data-my-sites data-i18n="home.mySites" hidden>My sites</a>\n        <a class="header-ai" href="wall/" data-i18n="nav.wall">Wall</a>\n        <a class="header-ai" href="ai/" data-i18n="nav.ai">AI chat</a>\n        <div class="lang-row">\n          <div class="lang-switch" role="group" aria-label="Language" aria-describedby="lang-note" data-i18n-attr="aria-label:lang.label">\n            <button type="button" data-lang-switch="en" aria-pressed="true" aria-label="English" data-i18n-attr="aria-label:lang.en">EN</button>\n            <button type="button" data-lang-switch="de" aria-pressed="false" aria-label="German" data-i18n-attr="aria-label:lang.de">DE</button>\n            <button type="button" data-lang-switch="es" aria-pressed="false" aria-label="Spanish" data-i18n-attr="aria-label:lang.es">ES</button>\n            <button type="button" data-lang-switch="fr" aria-pressed="false" aria-label="French" data-i18n-attr="aria-label:lang.fr">FR</button>\n            <button type="button" data-lang-switch="tr" aria-pressed="false" aria-label="Turkish" data-i18n-attr="aria-label:lang.tr">TR</button>\n          </div>\n          <button class="icon-btn" type="button" data-theme-toggle aria-label="Use the light theme" aria-pressed="false">\n            <svg class="icon-btn__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>\n            <svg class="icon-btn__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z"></path></svg>\n          </button>\n        </div>\n      </div>\n      <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">\n        <span class="nav-toggle__bars" aria-hidden="true"><i></i><i></i></span>\n        <span>Menu</span>\n      </button>\n    </div>\n  </header>\n\n  <nav class="site-nav" id="site-nav" aria-label="Site">\n    <div class="site-nav__top">\n      <a class="wordmark" href="./"><span class="wordmark__mark" aria-hidden="true"></span>Uplift</a>\n      <button class="site-nav__close" type="button" data-nav-close aria-label="Close menu">\n        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>\n      </button>\n    </div>\n    <div class="site-nav__links">\n      <a href="build/" data-i18n="nav.build">Build a new site <span aria-hidden="true">01</span></a>\n      <a href="account/" data-i18n="foot.account">Account <span aria-hidden="true">02</span></a>\n      <a href="/pricing">Plans <span aria-hidden="true">03</span></a>\n      <a href="wall/" data-i18n="nav.wall">Wall <span aria-hidden="true">04</span></a>\n      <a href="ai/" data-i18n="nav.ai">AI chat <span aria-hidden="true">05</span></a>\n      <a href="/numbers" data-i18n="numbers.more">See the numbers <span aria-hidden="true">06</span></a>\n    </div>\n    <p class="site-nav__note">Leipzig, Germany · <a href="mailto:signtouplift@gmail.com">signtouplift@gmail.com</a><br>Invite a shop with the code <b>UP-1ED82</b>.</p>\n  </nav>\n\n  <main id="main">\n    <section class="hero hero--photo" id="top">\n      <div class="hero__media" aria-hidden="true">\n        <picture>\n          <source type="image/avif" sizes="100vw" srcset="assets/img/heroes/hero-480.avif 480w, assets/img/heroes/hero-800.avif 800w, assets/img/heroes/hero-1200.avif 1200w, assets/img/heroes/hero-1600.avif 1600w">\n          <img src="assets/img/heroes/hero-1600.webp" srcset="assets/img/heroes/hero-480.webp 480w, assets/img/heroes/hero-800.webp 800w, assets/img/heroes/hero-1200.webp 1200w, assets/img/heroes/hero-1600.webp 1600w" sizes="100vw" alt="" width="1600" height="864" fetchpriority="high" decoding="async">\n        </picture>\n        <span class="hero__ink"></span>\n        <span class="hero__light"></span>\n        <span class="hero__sweep"></span>\n      </div>\n      <div class="hero__glow" aria-hidden="true"></div>\n      <div class="wrap">\n        <div class="hero__panel glass">\n          <div class="hero__inner">\n            <div class="hero__copy">\n              <p class="hero__meta"><span data-i18n="hero.eyebrow">Website audit · for small shops</span><span class="hero__meta-rule" aria-hidden="true"></span></p>\n              <h1 data-i18n-html="hero.title">Paste your site.<br>Get a <em>better</em> one.</h1>\n              <p class="hero__sub" data-i18n="hero.sub">See what is wrong with your site in 20 seconds. Then see what it could look like.</p>\n\n              <form class="intake" data-intake novalidate>\n                <div class="intake__shell">\n                  <label class="sr-only" for="site-url" data-i18n="hero.urlLabel">Your website address</label>\n                  <input class="intake__input" id="site-url" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" placeholder="your-shop.de" required aria-describedby="intake-msg" data-i18n-attr="placeholder:hero.placeholder">\n                </div>\n                <button class="btn intake__btn" type="submit" data-magnetic>\n                  <span data-i18n="hero.button">Audit my site</span>\n                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>\n                </button>\n `... 43812 more characters,
+    expected: /assets\/js\/pages\/[a-z.-]+\.min\.js\?v=1\.48.8/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/tour.test.mjs:77:1
+✖ the home page carries the footer link and the tour styles (2.751159ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /tour\.min\.css\?v=1\.48\.8/. Input:
+  
+  '<!doctype html>\n' +
+    '<html lang="en" data-design="quiet" data-extra-langs data-home-copy>\n' +
+    '<head>\n' +
+    '<meta charset="utf-8">\n' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n' +
+    '<title data-i18n="meta.title">Uplift — Paste your site. Get a better one.</title>\n' +
+    '<meta name="description" content="Uplift checks your site against 12 rules and rebuilds it with your words and a new design. Free to look during the beta." data-i18n-attr="content:meta.description">\n' +
+    '<meta name="theme-color" content="#08090b">\n' +
+    '<meta name="color-scheme" content="dark light">\n' +
+    '<link rel="icon" href="/assets/img/favicon.svg">\n' +
+    '<link rel="stylesheet" href="assets/css/uplift.min.css?v=1.49.0">\n' +
+    '<link rel="stylesheet" href="assets/css/assistant.min.css?v=1.49.0">\n' +
+    '<link rel="stylesheet" href="assets/css/best.min.css?v=1.49.0">\n' +
+    '<link rel="stylesheet" href="assets/css/tour.min.css?v=1.49.0">\n' +
+    '<link rel="stylesheet" href="assets/css/stage.min.css?v=1.49.0">\n' +
+    '<link rel="manifest" href="/manifest.webmanifest">\n' +
+    '<link rel="apple-touch-icon" href="/assets/img/icons/apple-touch-icon.png">\n' +
+    '<script>\n' +
+    '  try {\n' +
+    '    var saved = localStorage.getItem("uplift:theme");\n' +
+    '    if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;\n' +
+    '    var font = localStorage.getItem("uplift:font");\n' +
+    '    if (["fraunces", "instrument", "space", "unbounded"].indexOf(font) > -1) document.documentElement.dataset.font = font;\n' +
+    '    var design = localStorage.getItem("uplift:design");\n' +
+    '    if (design) document.documentElement.dataset.design = design;\n' +
+    '    var lang = new URLSearchParams(location.search).get("lang") || localStorage.getItem("uplift:lang");\n' +
+    '    if (lang === "de" || lang === "en") document.documentElement.lang = lang;\n' +
+    '  } catch (e) {}\n' +
+    '  document.documentElement.classList.add("js");\n' +
+    '</script>\n' +
+    '<script type="module" src="assets/js/pages/home.min.js?v=1.49.0"></script>\n' +
+    '<script type="speculationrules">\n' +
+    '  {\n' +
+    '    "prefetch": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }],\n' +
+    '    "prerender": [\n' +
+    '      { "where": { "href_matches": ["/", "/index.html", "/pricing", "/pricing.html", "/build", "/build.html"] }, "eagerness": "moderate" }\n' +
+    '    ]\n' +
+    '  }\n' +
+    '</script>\n' +
+    '<meta property="og:image" content="https://uplift-nro00c.freebuff.site/assets/og/home.png">\n' +
+    '<meta property="og:image:width" content="1200">\n' +
+    '<meta property="og:image:height" content="630">\n' +
+    '<meta property="og:image:alt" content="Uplift — Paste your site. Get a better one.">\n' +
+    '<meta name="twitter:card" content="summary_large_image">\n' +
+    '<script type="application/ld+json">\n' +
+    '{\n' +
+    '  "@context": "https://schema.org",\n' +
+    '  "@type": "SoftwareApplication",\n' +
+    '  "name": "Uplift",\n' +
+    `  "description": "Uplift checks a small business website against 12 rules and rebuilds it as one clean HTML page that keeps the owner's own words.",\n` +
+    '  "applicationCategory": "BusinessApplication",\n' +
+    '  "operatingSystem": "Web",\n' +
+    '  "url": "https://uplift-nro00c.freebuff.site/",\n' +
+    '  "offers": {\n' +
+    '    "@type": "Offer",\n' +
+    '    "price": "0",\n' +
+    '    "priceCurrency": "EUR"\n' +
+    '  }\n' +
+    '}\n' +
+    '</script>\n' +
+    '<script type="application/ld+json">\n' +
+    '{\n' +
+    '  "@context": "https://schema.org",\n' +
+    '  "@type": "Organization",\n' +
+    '  "name": "Uplift",\n' +
+    '  "url": "https://uplift-nro00c.freebuff.site/",\n' +
+    '  "logo": {\n' +
+    '    "@type": "ImageObject",\n' +
+    '    "url": "https://uplift-nro00c.freebuff.site/assets/img/icons/icon-512.png",\n' +
+    '    "width": 512,\n' +
+    '    "height": 512\n' +
+    '  },\n' +
+    '  "contactPoint": {\n' +
+    '    "@type": "ContactPoint",\n' +
+    '    "email": "signtouplift@gmail.com",\n' +
+    '    "contactType": "customer support"\n' +
+    '  },\n' +
+    '  "sameAs": [\n' +
+    '    "https://discord.gg/7sDdntCJ5"\n' +
+    '  ]\n' +
+    '}\n' +
+    '</script>\n' +
+    '</head>\n' +
+    '<body>\n' +
+    '<a class="skip-link" href="#main" data-i18n="a11y.skip">Skip to content</a>\n' +
+    '<div class="aura" aria-hidden="true"><span class="aura__one"></span><span class="aura__two"></span><span class="aura__three"></span></div>\n' +
+    '<div class="scene" aria-hidden="true"><span class="scene__wash"></span></div>\n' +
+    '<div class="grain" aria-hidden="true"></div>\n' +
+    '<div class="progress" data-progress hidden aria-hidden="true"><span></span></div>\n' +
+    '\n' +
+    '<div class="page">\n' +
+    '  <header class="site-header">\n' +
+    '    <div class="wrap site-header__inner">\n' +
+    '      <a class="wordmark" href="./" aria-label="Uplift, home" data-i18n-attr="aria-label:a11y.home"><span class="wordmark__mark" aria-hidden="true"></span>Uplift</a>\n' +
+    '      <div class="header-actions">\n' +
+    '        <div class="auth-slot" data-auth-slot></div>\n' +
+    '        <a class="header-ai header-ai--build" href="build/" data-i18n="nav.build">Build a new site</a>\n' +
+    '        <a class="header-ai" href="/account#published" data-my-sites data-i18n="home.mySites" hidden>My sites</a>\n' +
+    '        <a class="header-ai" href="wall/" data-i18n="nav.wall">Wall</a>\n' +
+    '        <a class="header-ai" href="ai/" data-i18n="nav.ai">AI chat</a>\n' +
+    '        <div class="lang-row">\n' +
+    '          <div class="lang-switch" role="group" aria-label="Language" aria-describedby="lang-note" data-i18n-attr="aria-label:lang.label">\n' +
+    '            <button type="button" data-lang-switch="en" aria-pressed="true" aria-label="English" data-i18n-attr="aria-label:lang.en">EN</button>\n' +
+    '            <button type="button" data-lang-switch="de" aria-pressed="false" aria-label="German" data-i18n-attr="aria-label:lang.de">DE</button>\n' +
+    '            <button type="button" data-lang-switch="es" aria-pressed="false" aria-label="Spanish" data-i18n-attr="aria-label:lang.es">ES</button>\n' +
+    '            <button type="button" data-lang-switch="fr" aria-pressed="false" aria-label="French" data-i18n-attr="aria-label:lang.fr">FR</button>\n' +
+    '            <button type="button" data-lang-switch="tr" aria-pressed="false" aria-label="Turkish" data-i18n-attr="aria-label:lang.tr">TR</button>\n' +
+    '          </div>\n' +
+    '          <button class="icon-btn" type="button" data-theme-toggle aria-label="Use the light theme" aria-pressed="false">\n' +
+    '            <svg class="icon-btn__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>\n' +
+    '            <svg class="icon-btn__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z"></path></svg>\n' +
+    '          </button>\n' +
+    '        </div>\n' +
+    '      </div>\n' +
+    '      <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">\n' +
+    '        <span class="nav-toggle__bars" aria-hidden="true"><i></i><i></i></span>\n' +
+    '        <span>Menu</span>\n' +
+    '      </button>\n' +
+    '    </div>\n' +
+    '  </header>\n' +
+    '\n' +
+    '  <nav class="site-nav" id="site-nav" aria-label="Site">\n' +
+    '    <div class="site-nav__top">\n' +
+    '      <a class="wordmark" href="./"><span class="wordmark__mark" aria-hidden="true"></span>Uplift</a>\n' +
+    '      <button class="site-nav__close" type="button" data-nav-close aria-label="Close menu">\n' +
+    '        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>\n' +
+    '      </button>\n' +
+    '    </div>\n' +
+    '    <div class="site-nav__links">\n' +
+    '      <a href="build/" data-i18n="nav.build">Build a new site <span aria-hidden="true">01</span></a>\n' +
+    '      <a href="account/" data-i18n="foot.account">Account <span aria-hidden="true">02</span></a>\n' +
+    '      <a href="/pricing">Plans <span aria-hidden="true">03</span></a>\n' +
+    '      <a href="wall/" data-i18n="nav.wall">Wall <span aria-hidden="true">04</span></a>\n' +
+    '      <a href="ai/" data-i18n="nav.ai">AI chat <span aria-hidden="true">05</span></a>\n' +
+    '      <a href="/numbers" data-i18n="numbers.more">See the numbers <span aria-hidden="true">06</span></a>\n' +
+    '    </div>\n' +
+    '    <p class="site-nav__note">Leipzig, Germany · <a href="mailto:signtouplift@gmail.com">signtouplift@gmail.com</a><br>Invite a shop with the code <b>UP-1ED82</b>.</p>\n' +
+    '  </nav>\n' +
+    '\n' +
+    '  <main id="main">\n' +
+    '    <section class="hero hero--photo" id="top">\n' +
+    '      <div class="hero__media" aria-hidden="true">\n' +
+    '        <picture>\n' +
+    '          <source type="image/avif" sizes="100vw" srcset="assets/img/heroes/hero-480.avif 480w, assets/img/heroes/hero-800.avif 800w, assets/img/heroes/hero-1200.avif 1200w, assets/img/heroes/hero-1600.avif 1600w">\n' +
+    '          <img src="assets/img/heroes/hero-1600.webp" srcset="assets/img/heroes/hero-480.webp 480w, assets/img/heroes/hero-800.webp 800w, assets/img/heroes/hero-1200.webp 1200w, assets/img/heroes/hero-1600.webp 1600w" sizes="100vw" alt="" width="1600" height="864" fetchpriority="high" decoding="async">\n' +
+    '        </picture>\n' +
+    '        <span class="hero__ink"></span>\n' +
+    '        <span class="hero__light"></span>\n' +
+    '        <span class="hero__sweep"></span>\n' +
+    '      </div>\n' +
+    '      <div class="hero__glow" aria-hidden="true"></div>\n' +
+    '      <div class="wrap">\n' +
+    '        <div class="hero__panel glass">\n' +
+    '          <div class="hero__inner">\n' +
+    '            <div class="hero__copy">\n' +
+    '              <p class="hero__meta"><span data-i18n="hero.eyebrow">Website audit · for small shops</span><span class="hero__meta-rule" aria-hidden="true"></span></p>\n' +
+    '              <h1 data-i18n-html="hero.title">Paste your site.<br>Get a <em>better</em> one.</h1>\n' +
+    '              <p class="hero__sub" data-i18n="hero.sub">See what is wrong with your site in 20 seconds. Then see what it could look like.</p>\n' +
+    '\n' +
+    '              <form class="intake" data-intake novalidate>\n' +
+    '                <div class="intake__shell">\n' +
+    '                  <label class="sr-only" for="site-url" data-i18n="hero.urlLabel">Your website address</label>\n' +
+    '                  <input class="intake__input" id="site-url" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" placeholder="your-shop.de" required aria-describedby="intake-msg" data-i18n-attr="placeholder:hero.placeholder">\n' +
+    '                </div>\n' +
+    '                <button class="btn intake__btn" type="submit" data-magnetic>\n' +
+    '                  <span data-i18n="hero.button">Audit my site</span>\n' +
+    '                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>\n' +
+    '                </button>\n' +
+    ' '... 43812 more characters
+  
+      at TestContext.<anonymous> (file:///workspace/chats/e4fa067d768ce2fbbe029c58/tests/tour.test.mjs:80:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `<!doctype html>\n<html lang="en" data-design="quiet" data-extra-langs data-home-copy>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<title data-i18n="meta.title">Uplift — Paste your site. Get a better one.</title>\n<meta name="description" content="Uplift checks your site against 12 rules and rebuilds it with your words and a new design. Free to look during the beta." data-i18n-attr="content:meta.description">\n<meta name="theme-color" content="#08090b">\n<meta name="color-scheme" content="dark light">\n<link rel="icon" href="/assets/img/favicon.svg">\n<link rel="stylesheet" href="assets/css/uplift.min.css?v=1.49.0">\n<link rel="stylesheet" href="assets/css/assistant.min.css?v=1.49.0">\n<link rel="stylesheet" href="assets/css/best.min.css?v=1.49.0">\n<link rel="stylesheet" href="assets/css/tour.min.css?v=1.49.0">\n<link rel="stylesheet" href="assets/css/stage.min.css?v=1.49.0">\n<link rel="manifest" href="/manifest.webmanifest">\n<link rel="apple-touch-icon" href="/assets/img/icons/apple-touch-icon.png">\n<script>\n  try {\n    var saved = localStorage.getItem("uplift:theme");\n    if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;\n    var font = localStorage.getItem("uplift:font");\n    if (["fraunces", "instrument", "space", "unbounded"].indexOf(font) > -1) document.documentElement.dataset.font = font;\n    var design = localStorage.getItem("uplift:design");\n    if (design) document.documentElement.dataset.design = design;\n    var lang = new URLSearchParams(location.search).get("lang") || localStorage.getItem("uplift:lang");\n    if (lang === "de" || lang === "en") document.documentElement.lang = lang;\n  } catch (e) {}\n  document.documentElement.classList.add("js");\n</script>\n<script type="module" src="assets/js/pages/home.min.js?v=1.49.0"></script>\n<script type="speculationrules">\n  {\n    "prefetch": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }],\n    "prerender": [\n      { "where": { "href_matches": ["/", "/index.html", "/pricing", "/pricing.html", "/build", "/build.html"] }, "eagerness": "moderate" }\n    ]\n  }\n</script>\n<meta property="og:image" content="https://uplift-nro00c.freebuff.site/assets/og/home.png">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="Uplift — Paste your site. Get a better one.">\n<meta name="twitter:card" content="summary_large_image">\n<script type="application/ld+json">\n{\n  "@context": "https://schema.org",\n  "@type": "SoftwareApplication",\n  "name": "Uplift",\n  "description": "Uplift checks a small business website against 12 rules and rebuilds it as one clean HTML page that keeps the owner's own words.",\n  "applicationCategory": "BusinessApplication",\n  "operatingSystem": "Web",\n  "url": "https://uplift-nro00c.freebuff.site/",\n  "offers": {\n    "@type": "Offer",\n    "price": "0",\n    "priceCurrency": "EUR"\n  }\n}\n</script>\n<script type="application/ld+json">\n{\n  "@context": "https://schema.org",\n  "@type": "Organization",\n  "name": "Uplift",\n  "url": "https://uplift-nro00c.freebuff.site/",\n  "logo": {\n    "@type": "ImageObject",\n    "url": "https://uplift-nro00c.freebuff.site/assets/img/icons/icon-512.png",\n    "width": 512,\n    "height": 512\n  },\n  "contactPoint": {\n    "@type": "ContactPoint",\n    "email": "signtouplift@gmail.com",\n    "contactType": "customer support"\n  },\n  "sameAs": [\n    "https://discord.gg/7sDdntCJ5"\n  ]\n}\n</script>\n</head>\n<body>\n<a class="skip-link" href="#main" data-i18n="a11y.skip">Skip to content</a>\n<div class="aura" aria-hidden="true"><span class="aura__one"></span><span class="aura__two"></span><span class="aura__three"></span></div>\n<div class="scene" aria-hidden="true"><span class="scene__wash"></span></div>\n<div class="grain" aria-hidden="true"></div>\n<div class="progress" data-progress hidden aria-hidden="true"><span></span></div>\n\n<div class="page">\n  <header class="site-header">\n    <div class="wrap site-header__inner">\n      <a class="wordmark" href="./" aria-label="Uplift, home" data-i18n-attr="aria-label:a11y.home"><span class="wordmark__mark" aria-hidden="true"></span>Uplift</a>\n      <div class="header-actions">\n        <div class="auth-slot" data-auth-slot></div>\n        <a class="header-ai header-ai--build" href="build/" data-i18n="nav.build">Build a new site</a>\n        <a class="header-ai" href="/account#published" data-my-sites data-i18n="home.mySites" hidden>My sites</a>\n        <a class="header-ai" href="wall/" data-i18n="nav.wall">Wall</a>\n        <a class="header-ai" href="ai/" data-i18n="nav.ai">AI chat</a>\n        <div class="lang-row">\n          <div class="lang-switch" role="group" aria-label="Language" aria-describedby="lang-note" data-i18n-attr="aria-label:lang.label">\n            <button type="button" data-lang-switch="en" aria-pressed="true" aria-label="English" data-i18n-attr="aria-label:lang.en">EN</button>\n            <button type="button" data-lang-switch="de" aria-pressed="false" aria-label="German" data-i18n-attr="aria-label:lang.de">DE</button>\n            <button type="button" data-lang-switch="es" aria-pressed="false" aria-label="Spanish" data-i18n-attr="aria-label:lang.es">ES</button>\n            <button type="button" data-lang-switch="fr" aria-pressed="false" aria-label="French" data-i18n-attr="aria-label:lang.fr">FR</button>\n            <button type="button" data-lang-switch="tr" aria-pressed="false" aria-label="Turkish" data-i18n-attr="aria-label:lang.tr">TR</button>\n          </div>\n          <button class="icon-btn" type="button" data-theme-toggle aria-label="Use the light theme" aria-pressed="false">\n            <svg class="icon-btn__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>\n            <svg class="icon-btn__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z"></path></svg>\n          </button>\n        </div>\n      </div>\n      <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">\n        <span class="nav-toggle__bars" aria-hidden="true"><i></i><i></i></span>\n        <span>Menu</span>\n      </button>\n    </div>\n  </header>\n\n  <nav class="site-nav" id="site-nav" aria-label="Site">\n    <div class="site-nav__top">\n      <a class="wordmark" href="./"><span class="wordmark__mark" aria-hidden="true"></span>Uplift</a>\n      <button class="site-nav__close" type="button" data-nav-close aria-label="Close menu">\n        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>\n      </button>\n    </div>\n    <div class="site-nav__links">\n      <a href="build/" data-i18n="nav.build">Build a new site <span aria-hidden="true">01</span></a>\n      <a href="account/" data-i18n="foot.account">Account <span aria-hidden="true">02</span></a>\n      <a href="/pricing">Plans <span aria-hidden="true">03</span></a>\n      <a href="wall/" data-i18n="nav.wall">Wall <span aria-hidden="true">04</span></a>\n      <a href="ai/" data-i18n="nav.ai">AI chat <span aria-hidden="true">05</span></a>\n      <a href="/numbers" data-i18n="numbers.more">See the numbers <span aria-hidden="true">06</span></a>\n    </div>\n    <p class="site-nav__note">Leipzig, Germany · <a href="mailto:signtouplift@gmail.com">signtouplift@gmail.com</a><br>Invite a shop with the code <b>UP-1ED82</b>.</p>\n  </nav>\n\n  <main id="main">\n    <section class="hero hero--photo" id="top">\n      <div class="hero__media" aria-hidden="true">\n        <picture>\n          <source type="image/avif" sizes="100vw" srcset="assets/img/heroes/hero-480.avif 480w, assets/img/heroes/hero-800.avif 800w, assets/img/heroes/hero-1200.avif 1200w, assets/img/heroes/hero-1600.avif 1600w">\n          <img src="assets/img/heroes/hero-1600.webp" srcset="assets/img/heroes/hero-480.webp 480w, assets/img/heroes/hero-800.webp 800w, assets/img/heroes/hero-1200.webp 1200w, assets/img/heroes/hero-1600.webp 1600w" sizes="100vw" alt="" width="1600" height="864" fetchpriority="high" decoding="async">\n        </picture>\n        <span class="hero__ink"></span>\n        <span class="hero__light"></span>\n        <span class="hero__sweep"></span>\n      </div>\n      <div class="hero__glow" aria-hidden="true"></div>\n      <div class="wrap">\n        <div class="hero__panel glass">\n          <div class="hero__inner">\n            <div class="hero__copy">\n              <p class="hero__meta"><span data-i18n="hero.eyebrow">Website audit · for small shops</span><span class="hero__meta-rule" aria-hidden="true"></span></p>\n              <h1 data-i18n-html="hero.title">Paste your site.<br>Get a <em>better</em> one.</h1>\n              <p class="hero__sub" data-i18n="hero.sub">See what is wrong with your site in 20 seconds. Then see what it could look like.</p>\n\n              <form class="intake" data-intake novalidate>\n                <div class="intake__shell">\n                  <label class="sr-only" for="site-url" data-i18n="hero.urlLabel">Your website address</label>\n                  <input class="intake__input" id="site-url" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" placeholder="your-shop.de" required aria-describedby="intake-msg" data-i18n-attr="placeholder:hero.placeholder">\n                </div>\n                <button class="btn intake__btn" type="submit" data-magnetic>\n                  <span data-i18n="hero.button">Audit my site</span>\n                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>\n                </button>\n `... 43812 more characters,
+    expected: /tour\.min\.css\?v=1\.48\.8/,
+    operator: 'match',
+    diff: 'simple'
+  }

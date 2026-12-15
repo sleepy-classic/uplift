@@ -1,6 +1,6 @@
 // Uplift — the public counter. One page view per browser session, one event
 // per real action. It never sends an email and never stores an IP.
-import { STATS_ENDPOINT, VERSION } from "./config.js?v=1.48.8";
+import { STATS_ENDPOINT, VERSION } from "./config.js?v=1.49.0";
 
 const VISIT_KEY = "uplift:visit:1.11";
 

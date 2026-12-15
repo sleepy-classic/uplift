@@ -1,6 +1,6 @@
 // Uplift — the /best page. The list is static; this only opens the next 24.
-import { t } from "./i18n.js?v=1.48.8";
-import { initAura } from "./ui.js?v=1.48.8";
+import { t } from "./i18n.js?v=1.49.0";
+import { initAura } from "./ui.js?v=1.49.0";
 
 const PAGE = 24;
 

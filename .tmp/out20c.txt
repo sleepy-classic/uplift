@@ -1,0 +1,6 @@
+test_exit=1
+ℹ tests 629
+ℹ pass 628
+ℹ fail 1
+{"pages":57,"oneScript":30,"hasCard":57,"newVersion":30,"version":"1.49.0","swVersion":"1.49.0","bad":["docs/demo/portfolio-after.html: 0 module scripts","docs/demo/portfolio-before.html: 0 module scripts","docs/demo/sample-before.html: 0 module scripts","docs/demo/sample-upgrade.html: 0 module scripts","docs/demo/service-after.html: 0 module scripts","docs/demo/service-before.html: 0 module scripts","docs/demos/backhaus/index.html: 0 module scripts","docs/example/about.html: 0 module scripts","docs/example/contact.html: 0 module scripts","docs/example/imprint.html: 0 module scripts","docs/example/index.html: 0 module scripts","docs/example/privacy.html: 0 module scripts"]}
+DONE_T2

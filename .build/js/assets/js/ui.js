@@ -626,7 +626,7 @@ export function initWaitlist() {
 export function registerServiceWorker() {
   if (!("serviceWorker" in navigator)) return;
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=1.48.8", { updateViaCache: "none" }).then((registration) => {
+    navigator.serviceWorker.register("sw.js?v=1.49.0", { updateViaCache: "none" }).then((registration) => {
       // Ask for a new worker now, and again when the tab comes back. A deploy
       // then reaches the phone without a manual cache clear.
       registration.update().catch(() => {});

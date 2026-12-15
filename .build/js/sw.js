@@ -2,7 +2,7 @@
 // looked at. It never keeps a page in front of you: the network answers first,
 // so a new deploy shows on the first reload.
 
-const VERSION = "1.48.8";
+const VERSION = "1.49.0";
 const CACHE = `uplift-${VERSION}-24`;
 const CACHE_PREFIX = "uplift-";
 

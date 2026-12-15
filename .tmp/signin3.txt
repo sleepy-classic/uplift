@@ -1,0 +1,6 @@
+    assert.match(html, /assets\/js\/pages\/[a-z.-]+\.min\.js\?v=1\.49.0/, `${page} loads the page bundle`);
+--- any 48.8 left outside proof
+--- tests
+ℹ pass 4
+ℹ fail 0
+DONE_S3

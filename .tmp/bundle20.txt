@@ -1,0 +1,18 @@
+
+> uplift@1.49.0 bundle
+> node scripts/build-mail-templates.mjs && node scripts/bundle-functions.mjs
+
+Wrote shared/mail-templates.js (10261 bytes)
+Wrote supabase/functions/upl-analyze/index.ts (41722 bytes)
+Wrote supabase/functions/upl-upgrade/index.ts (312019 bytes)
+Wrote supabase/functions/upl-assistant/index.ts (64524 bytes)
+Wrote supabase/functions/upl-owner/index.ts (40535 bytes)
+Wrote supabase/functions/upl-share/index.ts (10041 bytes)
+Wrote supabase/functions/upl-stats/index.ts (13775 bytes)
+Wrote supabase/functions/upl-card/index.ts (106741 bytes)
+Wrote supabase/functions/upl-config/index.ts (3780 bytes)
+Wrote supabase/functions/upl-wall/index.ts (11281 bytes)
+Wrote supabase/functions/upl-build/index.ts (114575 bytes)
+Wrote supabase/functions/upl-link/index.ts (15157 bytes)
+Wrote supabase/functions/upl-mail/index.ts (23982 bytes)
+Wrote supabase/functions/upl-publish/index.ts (243526 bytes)

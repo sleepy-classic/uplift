@@ -1,8 +1,8 @@
 // Demo sites: two languages, a language memory and honest demo forms.
 // Owner copy from the public upl-owner endpoint is layered over the built-in
 // JSON. A failed request leaves the built-in page exactly as it was.
-import { OWNER_ENDPOINT } from "../assets/js/config.js?v=1.48.8";
-import { demoFromPath, mergeDemoCopy } from "./copy.js?v=1.48.8";
+import { OWNER_ENDPOINT } from "../assets/js/config.js?v=1.49.0";
+import { demoFromPath, mergeDemoCopy } from "./copy.js?v=1.49.0";
 
 const KEY = "uplift:lang";
 const SHARED = {

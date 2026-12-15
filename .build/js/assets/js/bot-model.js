@@ -1,4 +1,4 @@
-// Uplift 1.48.8 — the bot page model. The command rows come straight from the
+// Uplift 1.49.0 — the bot page model. The command rows come straight from the
 // bot's own definitions; this file only groups, searches and formats them.
 
 export const BOT_WALL_EMPTY = "No pages on the wall yet.";

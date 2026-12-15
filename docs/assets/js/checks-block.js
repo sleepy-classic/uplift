@@ -1,10 +1,10 @@
 // Uplift — the two extra blocks on the result page: accessibility and the
 // template look. Loaded on its own after the answer is painted.
-import { ACCESSIBILITY_NOT_RUN, accessibilityWords, checkAccessibility } from "./a11y.js?v=1.48.8";
-import { checkTemplate, templateWords } from "./template.js?v=1.48.8";
-import { checkPhone, judgeImages, measureImage, phoneFindingText, phoneWords } from "./phone.js?v=1.48.8";
-import { statsSource } from "./study-stats.js?v=1.48.8";
-import { cssNotes } from "./css-read.js?v=1.48.8";
+import { ACCESSIBILITY_NOT_RUN, accessibilityWords, checkAccessibility } from "./a11y.js?v=1.49.0";
+import { checkTemplate, templateWords } from "./template.js?v=1.49.0";
+import { checkPhone, judgeImages, measureImage, phoneFindingText, phoneWords } from "./phone.js?v=1.49.0";
+import { statsSource } from "./study-stats.js?v=1.49.0";
+import { cssNotes } from "./css-read.js?v=1.49.0";
 
 /** One card per check, in the finding style. Shared by the extra blocks. */
 export function renderChecks(box, { heading, lede, results, w, note, source }) {

@@ -1,14 +1,14 @@
 // Uplift — result screen. Reads the address from the URL hash, calls the
 // audit function, renders the score and the findings. No keys, no model.
-import { ANALYZE_ENDPOINT, VERSION } from "./config.js?v=1.48.8";
-import { startCraft } from "./craft.js?v=1.48.8";
-import { paintFirst } from "./paint.js?v=1.48.8";
-import { sharePage } from "../../lib/share.js?v=1.48.8";
-import { shareLine, sharePost, shareSubject } from "./share-text.js?v=1.48.8";
-import { copyText, flashCopied, mailtoUrl, publicResultUrl, whatsappUrl } from "./share.js?v=1.48.8";
-import { rankOf } from "./rank.js?v=1.48.8";
-import { categoryFromSearch, categoryStyle, withCategory } from "./categories.js?v=1.48.8";
-import "./support.js?v=1.48.8";
+import { ANALYZE_ENDPOINT, VERSION } from "./config.js?v=1.49.0";
+import { startCraft } from "./craft.js?v=1.49.0";
+import { paintFirst } from "./paint.js?v=1.49.0";
+import { sharePage } from "../../lib/share.js?v=1.49.0";
+import { shareLine, sharePost, shareSubject } from "./share-text.js?v=1.49.0";
+import { copyText, flashCopied, mailtoUrl, publicResultUrl, whatsappUrl } from "./share.js?v=1.49.0";
+import { rankOf } from "./rank.js?v=1.49.0";
+import { categoryFromSearch, categoryStyle, withCategory } from "./categories.js?v=1.49.0";
+import "./support.js?v=1.49.0";
 import {
   initTheme,
   initReveal,
@@ -22,26 +22,26 @@ import {
   formatBytes,
   formatDate,
   formatNumber,
-} from "./ui.js?v=1.48.8";
-import { fitCompare, initAllCompare } from "./slider.js?v=1.48.8";
-import { initCountUp, initPageLife } from "./live.js?v=1.48.8";
-import { generateUpgrade, getUpgradeJob, jobUnavailable, startUpgradeJob, stepUpgradeJob } from "../../lib/upgrade.js?v=1.48.8";
-import { clearStoredJob, loadStoredJob, runJobLoop, saveStoredJob, stepLabelKey } from "../../lib/upgrade-job.js?v=1.48.8";
+} from "./ui.js?v=1.49.0";
+import { fitCompare, initAllCompare } from "./slider.js?v=1.49.0";
+import { initCountUp, initPageLife } from "./live.js?v=1.49.0";
+import { generateUpgrade, getUpgradeJob, jobUnavailable, startUpgradeJob, stepUpgradeJob } from "../../lib/upgrade.js?v=1.49.0";
+import { clearStoredJob, loadStoredJob, runJobLoop, saveStoredJob, stepLabelKey } from "../../lib/upgrade-job.js?v=1.49.0";
 import {
   barPercent,
   errorKey,
   errorReason,
   progressLine,
   runUpgradeSteps,
-} from "../../lib/upgrade-progress.js?v=1.48.8";
-import { openPublish } from "./publish.js?v=1.48.8";
-import { badgeAlt, badgeLine } from "./badge.js?v=1.48.8";
-import { speedChip } from "./speed.js?v=1.48.8";
-import { saveCheck } from "./mine-store.js?v=1.48.8";
-import { accountRpc, getSession } from "./auth.js?v=1.48.8";
+} from "../../lib/upgrade-progress.js?v=1.49.0";
+import { openPublish } from "./publish.js?v=1.49.0";
+import { badgeAlt, badgeLine } from "./badge.js?v=1.49.0";
+import { speedChip } from "./speed.js?v=1.49.0";
+import { saveCheck } from "./mine-store.js?v=1.49.0";
+import { accountRpc, getSession } from "./auth.js?v=1.49.0";
 import { canUse, normalizePlan, researchChecklist, researchLinks, remaining, usageLine } from "./plans.js?v=1.0.0";
-import { initPageView, recordEvent } from "./stats.js?v=1.48.8";
-import { initSettings } from "./settings.js?v=1.48.8";
+import { initPageView, recordEvent } from "./stats.js?v=1.49.0";
+import { initSettings } from "./settings.js?v=1.49.0";
 import {
   changeText,
   findingText,
@@ -51,7 +51,7 @@ import {
   severityLabels,
   summaryText,
   t,
-} from "./i18n.js?v=1.48.8";
+} from "./i18n.js?v=1.49.0";
 // The audit words for five languages belong to this page only.
 
 
@@ -185,7 +185,7 @@ const TABLES = { findings: {}, changes: {}, summaries: {} };
 async function loadWords() {
   const lang = getLang();
   if (lang === "en" || lang === "de" || TABLES.findings[lang]) return;
-  const words = await import(`./i18n-findings-${lang}.js?v=1.48.8`);
+  const words = await import(`./i18n-findings-${lang}.js?v=1.49.0`);
   Object.assign(TABLES.findings, words.FINDINGS_MORE);
   Object.assign(TABLES.changes, words.CHANGES_MORE);
   Object.assign(TABLES.summaries, words.SUMMARIES_MORE);

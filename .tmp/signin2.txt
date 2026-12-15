@@ -1,0 +1,8 @@
+15:    assert.match(html, /assets\/js\/pages\/[a-z.-]+\.min\.js\?v=1\.48.8/, `${page} loads the page bundle`);
+--- after
+1:// Uplift 1.49.0 — sign in on every page, and one free site per account.
+ℹ pass 3
+ℹ fail 1
+0
+tests/signin.test.mjs
+DONE_S2
