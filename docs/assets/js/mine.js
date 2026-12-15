@@ -1,9 +1,9 @@
 // Uplift — the checks kept on this device. The list is read from browser
 // storage, never from a server. No account, no email, no key.
-import { initLanguage, t } from "./i18n.js?v=1.48.5";
-import { formatDate, initAura, initReveal, initTheme, registerServiceWorker } from "./ui.js?v=1.48.5";
-import { publicResultUrl } from "./share.js?v=1.48.5";
-import { clearChecks, forgetCheck, readChecks } from "./mine-store.js?v=1.48.5";
+import { initLanguage, t } from "./i18n.js?v=1.48.6";
+import { formatDate, initAura, initReveal, initTheme, registerServiceWorker } from "./ui.js?v=1.48.6";
+import { publicResultUrl } from "./share.js?v=1.48.6";
+import { clearChecks, forgetCheck, readChecks } from "./mine-store.js?v=1.48.6";
 
 const els = {
   list: document.querySelector("[data-mine-list]"),

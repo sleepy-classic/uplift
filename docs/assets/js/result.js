@@ -1,14 +1,15 @@
 // Uplift — result screen. Reads the address from the URL hash, calls the
 // audit function, renders the score and the findings. No keys, no model.
-import { ANALYZE_ENDPOINT, VERSION } from "./config.js?v=1.48.5";
-import { startCraft } from "./craft.js?v=1.48.5";
-import { paintFirst } from "./paint.js?v=1.48.5";
-import { ACCESSIBILITY_NOT_RUN, accessibilityWords, checkAccessibility } from "./a11y.js?v=1.48.5";
-import { sharePage } from "../../lib/share.js?v=1.48.5";
-import { sharePost, shareSubject } from "./share-text.js?v=1.48.5";
-import { copyText, flashCopied, mailtoUrl, publicResultUrl, whatsappUrl } from "./share.js?v=1.48.5";
-import { categoryFromSearch, categoryStyle, withCategory } from "./categories.js?v=1.48.5";
-import "./support.js?v=1.48.5";
+import { ANALYZE_ENDPOINT, VERSION } from "./config.js?v=1.48.6";
+import { startCraft } from "./craft.js?v=1.48.6";
+import { paintFirst } from "./paint.js?v=1.48.6";
+import { ACCESSIBILITY_NOT_RUN, accessibilityWords, checkAccessibility } from "./a11y.js?v=1.48.6";
+import { checkTemplate, templateWords } from "./template.js?v=1.48.6";
+import { sharePage } from "../../lib/share.js?v=1.48.6";
+import { sharePost, shareSubject } from "./share-text.js?v=1.48.6";
+import { copyText, flashCopied, mailtoUrl, publicResultUrl, whatsappUrl } from "./share.js?v=1.48.6";
+import { categoryFromSearch, categoryStyle, withCategory } from "./categories.js?v=1.48.6";
+import "./support.js?v=1.48.6";
 import {
   initTheme,
   initReveal,
@@ -22,26 +23,26 @@ import {
   formatBytes,
   formatDate,
   formatNumber,
-} from "./ui.js?v=1.48.5";
-import { fitCompare, initAllCompare } from "./slider.js?v=1.48.5";
-import { initCountUp, initPageLife } from "./live.js?v=1.48.5";
-import { generateUpgrade, getUpgradeJob, jobUnavailable, startUpgradeJob, stepUpgradeJob } from "../../lib/upgrade.js?v=1.48.5";
-import { clearStoredJob, loadStoredJob, runJobLoop, saveStoredJob, stepLabelKey } from "../../lib/upgrade-job.js?v=1.48.5";
+} from "./ui.js?v=1.48.6";
+import { fitCompare, initAllCompare } from "./slider.js?v=1.48.6";
+import { initCountUp, initPageLife } from "./live.js?v=1.48.6";
+import { generateUpgrade, getUpgradeJob, jobUnavailable, startUpgradeJob, stepUpgradeJob } from "../../lib/upgrade.js?v=1.48.6";
+import { clearStoredJob, loadStoredJob, runJobLoop, saveStoredJob, stepLabelKey } from "../../lib/upgrade-job.js?v=1.48.6";
 import {
   barPercent,
   errorKey,
   errorReason,
   progressLine,
   runUpgradeSteps,
-} from "../../lib/upgrade-progress.js?v=1.48.5";
-import { openPublish } from "./publish.js?v=1.48.5";
-import { badgeAlt, badgeLine } from "./badge.js?v=1.48.5";
-import { speedChip } from "./speed.js?v=1.48.5";
-import { saveCheck } from "./mine-store.js?v=1.48.5";
-import { accountRpc, getSession } from "./auth.js?v=1.48.5";
+} from "../../lib/upgrade-progress.js?v=1.48.6";
+import { openPublish } from "./publish.js?v=1.48.6";
+import { badgeAlt, badgeLine } from "./badge.js?v=1.48.6";
+import { speedChip } from "./speed.js?v=1.48.6";
+import { saveCheck } from "./mine-store.js?v=1.48.6";
+import { accountRpc, getSession } from "./auth.js?v=1.48.6";
 import { canUse, normalizePlan, researchChecklist, researchLinks, remaining, usageLine } from "./plans.js?v=1.0.0";
-import { initPageView, recordEvent } from "./stats.js?v=1.48.5";
-import { initSettings } from "./settings.js?v=1.48.5";
+import { initPageView, recordEvent } from "./stats.js?v=1.48.6";
+import { initSettings } from "./settings.js?v=1.48.6";
 import {
   changeText,
   findingText,
@@ -51,7 +52,7 @@ import {
   severityLabels,
   summaryText,
   t,
-} from "./i18n.js?v=1.48.5";
+} from "./i18n.js?v=1.48.6";
 // The audit words for five languages belong to this page only.
 
 
@@ -70,6 +71,7 @@ const els = {
   meta: document.querySelector("[data-meta]"),
   findings: document.querySelector("[data-findings]"),
   a11y: document.querySelector("[data-a11y]"),
+  template: document.querySelector("[data-template]"),
   scoreCard: document.querySelector("[data-score-card]"),
   badgeBox: document.querySelector("[data-badge-box]"),
   badgeImg: document.querySelector("[data-badge-img]"),
@@ -179,7 +181,7 @@ const TABLES = { findings: {}, changes: {}, summaries: {} };
 async function loadWords() {
   const lang = getLang();
   if (lang === "en" || lang === "de" || TABLES.findings[lang]) return;
-  const words = await import(`./i18n-findings-${lang}.js?v=1.48.5`);
+  const words = await import(`./i18n-findings-${lang}.js?v=1.48.6`);
   Object.assign(TABLES.findings, words.FINDINGS_MORE);
   Object.assign(TABLES.changes, words.CHANGES_MORE);
   Object.assign(TABLES.summaries, words.SUMMARIES_MORE);
@@ -433,34 +435,25 @@ function findingCard(raw) {
   return article;
 }
 
-/** The accessibility block: five checks that ran, two that need a browser. */
-function renderAccessibility(data) {
-  const box = els.a11y;
-  if (!box) return;
-  if (!data?.html) {
-    box.hidden = true;
-    return;
-  }
-  const w = accessibilityWords(getLang());
-  const results = checkAccessibility({ html: data.html, url: data.finalUrl || data.url, lang: getLang() });
+/** One card per check, in the finding style. Shared by both extra blocks. */
+function renderChecks(box, { heading, lede, results, w, note }) {
   const failed = results.filter((entry) => !entry.passed).length;
 
   const head = document.createElement("h3");
   head.className = "severity-head";
-  head.id = "a11y-title";
   const dot = document.createElement("span");
   dot.className = "severity-head__dot";
   dot.setAttribute("aria-hidden", "true");
   const name = document.createElement("span");
-  name.textContent = w.heading;
+  name.textContent = heading;
   const count = document.createElement("span");
   count.className = "severity-head__count";
   count.textContent = String(failed);
   head.append(dot, name, count);
 
-  const lede = document.createElement("p");
-  lede.className = "finding__why";
-  lede.textContent = w.lede;
+  const intro = document.createElement("p");
+  intro.className = "finding__why";
+  intro.textContent = lede;
 
   const cards = document.createElement("div");
   cards.style.display = "grid";
@@ -488,7 +481,7 @@ function renderAccessibility(data) {
         const label = document.createElement("b");
         label.textContent = `${w.element} `;
         const code = document.createElement("code");
-        code.textContent = item.element;
+        code.textContent = item.selector || item.element || "";
         const rest = document.createTextNode(item.detail ? ` — ${item.detail}` : "");
         line.append(label, code, rest);
         card.append(line);
@@ -509,13 +502,50 @@ function renderAccessibility(data) {
     cards.append(card);
   }
 
-  const rest = document.createElement("p");
-  rest.className = "finding__why";
-  rest.textContent = ACCESSIBILITY_NOT_RUN.map((id) => `${w.rules[id]} — ${w.notRun[id]}`).join(" ");
-
-  box.replaceChildren(head, lede, cards, rest);
+  const children = [head, intro, cards];
+  if (note) {
+    const rest = document.createElement("p");
+    rest.className = "finding__why";
+    rest.textContent = note;
+    children.push(rest);
+  }
+  box.replaceChildren(...children);
   box.hidden = false;
   box.dataset.state = failed ? "fail" : "pass";
+}
+
+/** The accessibility block: five checks that ran, two that need a browser. */
+function renderAccessibility(data) {
+  const box = els.a11y;
+  if (!box || !data?.html) {
+    if (box) box.hidden = true;
+    return;
+  }
+  const w = accessibilityWords(getLang());
+  const note = ACCESSIBILITY_NOT_RUN.map((id) => `${w.rules[id]} — ${w.notRun[id]}`).join(" ");
+  renderChecks(box, {
+    heading: w.heading,
+    lede: w.lede,
+    note,
+    w,
+    results: checkAccessibility({ html: data.html, url: data.finalUrl || data.url, lang: getLang() }),
+  });
+}
+
+/** The template look block: nine signs, all from the page's own HTML and CSS. */
+function renderTemplate(data) {
+  const box = els.template;
+  if (!box || !data?.html) {
+    if (box) box.hidden = true;
+    return;
+  }
+  const w = templateWords(getLang());
+  renderChecks(box, {
+    heading: w.heading,
+    lede: w.lede,
+    w,
+    results: checkTemplate({ html: data.html, url: data.finalUrl || data.url, lang: getLang() }),
+  });
 }
 
 function renderFindings(findings) {
@@ -1606,6 +1636,7 @@ function render(data, cached = false) {
   renderMeta(data);
   renderFindings(data.findings);
   renderAccessibility(data);
+  renderTemplate(data);
   updateScoreCard({
     host: data.host || hostOf(data.url),
     before: Number(data.score) || 0,
@@ -1683,6 +1714,7 @@ async function relocalize() {
     renderMeta(state.data);
     renderFindings(state.data.findings);
     renderAccessibility(state.data);
+    renderTemplate(state.data);
     updateShare({ host: state.data.host || hostOf(state.data.url), score: state.data.score });
     if (state.saved !== null) updateSaveLine(state.saved);
   }

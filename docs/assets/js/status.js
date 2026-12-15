@@ -1,8 +1,8 @@
 // Uplift — /status. Six rows, one cheap check each, and one button.
-import { ANALYZE_ENDPOINT, PUBLISH_ENDPOINT, STATS_ENDPOINT, UPGRADE_ENDPOINT } from "./config.js?v=1.48.5";
-import { dateLocale, initLanguage, t } from "./i18n.js?v=1.48.5";
-import { initAura, initTheme, registerServiceWorker } from "./ui.js?v=1.48.5";
-import { runChecks } from "./status-check.js?v=1.48.5";
+import { ANALYZE_ENDPOINT, PUBLISH_ENDPOINT, STATS_ENDPOINT, UPGRADE_ENDPOINT } from "./config.js?v=1.48.6";
+import { dateLocale, initLanguage, t } from "./i18n.js?v=1.48.6";
+import { initAura, initTheme, registerServiceWorker } from "./ui.js?v=1.48.6";
+import { runChecks } from "./status-check.js?v=1.48.6";
 
 const PARTS = [
   { key: "site", label: "status.row.site" },

@@ -1,8 +1,8 @@
 // Uplift — the support assistant on every page. It keeps the conversation in
 // this tab only, sends questions to the edge function, and never holds a key.
-import { ASSISTANT_ENDPOINT, WAITLIST_ENDPOINT } from "./config.js?v=1.48.5";
-import { applyTranslations, getLang, hasKey, t } from "./i18n.js?v=1.48.5";
-import { initAura, isEmail } from "./ui.js?v=1.48.5";
+import { ASSISTANT_ENDPOINT, WAITLIST_ENDPOINT } from "./config.js?v=1.48.6";
+import { applyTranslations, getLang, hasKey, t } from "./i18n.js?v=1.48.6";
+import { initAura, isEmail } from "./ui.js?v=1.48.6";
 
 const STORAGE_KEY = "uplift:support";
 const MAX_STORED = 24;
