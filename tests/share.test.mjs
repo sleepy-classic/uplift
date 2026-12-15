@@ -226,9 +226,11 @@ test("the share key changes with the shape, the host and the score", () => {
   assert.notEqual(shareKey("site.de", 91, "link", "1"), shareKey("site.de", 92, "link", "1"));
 });
 
-test("the result page has four share buttons and shows the exact post", async () => {
+test("the result page has five share buttons and shows the exact post", async () => {
   const html = await readFile(path.join(root, "docs/result.html"), "utf8");
-  assert.equal((html.match(/data-share="/g) || []).length, 4);
+  assert.equal((html.match(/data-share="/g) || []).length, 5);
+  assert.match(html, /data-share="line"/, "one button copies the plain sentence");
+  assert.match(html, /data-share-line/, "the plain sentence has its own line");
   assert.match(html, /data-share="whatsapp"/);
   assert.match(html, /data-share="email"/);
   assert.match(html, /data-share="link"/);
@@ -275,5 +277,38 @@ test("every invite key exists in all five languages", () => {
   ];
   for (const lang of ["en", "de", "es", "fr", "tr"]) {
     for (const key of keys) assert.equal(hasKeyIn(key, lang), true, `${lang} ${key}`);
+  }
+});
+
+test("the plain sentence carries the real score, the real finding and the link", async () => {
+  const { shareLine } = await import("../docs/assets/js/share-text.js");
+  const link = "https://uplift.example/result#u=https%3A%2F%2Fshop.example%2F";
+  assert.equal(
+    shareLine({ score: 62, finding: "Text is too small to read on a phone", link }),
+    `My site scored 62 of 100 on Uplift. The biggest problem: Text is too small to read on a phone. Uplift fixes it for free: ${link}`,
+  );
+});
+
+test("the plain sentence drops the problem line when there is no finding", async () => {
+  const { shareLine } = await import("../docs/assets/js/share-text.js");
+  const line = shareLine({ score: 100, finding: "", link: "https://uplift.example/result#u=x" });
+  assert.equal(line.includes("biggest problem"), false);
+  assert.match(line, /^My site scored 100 of 100 on Uplift\./);
+});
+
+test("the plain sentence never invents a number", async () => {
+  const { shareLine } = await import("../docs/assets/js/share-text.js");
+  assert.equal(shareLine({ score: null, finding: "x", link: "https://uplift.example/" }), "");
+  assert.equal(shareLine({ score: "abc", finding: "x", link: "https://uplift.example/" }), "");
+  assert.equal(shareLine({ score: 62, finding: "x", link: "" }), "");
+});
+
+test("the plain sentence speaks all five languages", async () => {
+  const { shareLine } = await import("../docs/assets/js/share-text.js");
+  for (const lang of ["en", "de", "es", "fr", "tr"]) {
+    const line = shareLine({ score: 62, finding: "Kleiner Text", link: "https://uplift.example/", lang });
+    assert.match(line, /62/, lang);
+    assert.match(line, /Kleiner Text/, lang);
+    assert.match(line, /uplift\.example/, lang);
   }
 });

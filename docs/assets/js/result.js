@@ -4,7 +4,7 @@ import { ANALYZE_ENDPOINT, VERSION } from "./config.js?v=1.48.8";
 import { startCraft } from "./craft.js?v=1.48.8";
 import { paintFirst } from "./paint.js?v=1.48.8";
 import { sharePage } from "../../lib/share.js?v=1.48.8";
-import { sharePost, shareSubject } from "./share-text.js?v=1.48.8";
+import { shareLine, sharePost, shareSubject } from "./share-text.js?v=1.48.8";
 import { copyText, flashCopied, mailtoUrl, publicResultUrl, whatsappUrl } from "./share.js?v=1.48.8";
 import { categoryFromSearch, categoryStyle, withCategory } from "./categories.js?v=1.48.8";
 import "./support.js?v=1.48.8";
@@ -78,6 +78,9 @@ const els = {
   badgeStatus: document.querySelector("[data-badge-status]"),
   shareRow: document.querySelector("[data-share-row]"),
   sharePost: document.querySelector("[data-share-post]"),
+  shareLine: document.querySelector("[data-share-line]"),
+  shareLineBox: document.querySelector("[data-share-line-box]"),
+  storyCard: document.querySelector("[data-story-card]"),
   shareStatus: document.querySelector("[data-share-status]"),
   shareButtons: [...document.querySelectorAll("[data-share]")],
   saveLine: document.querySelector("[data-save-line]"),
@@ -1323,6 +1326,16 @@ function updateScoreCard({ host, before, after = null, style = "", fixes = [] })
       })
       .catch(() => {});
   }
+  if (els.storyCard) {
+    const storyUrl = `${url}&shape=story`;
+    els.storyCard.href = storyUrl;
+    els.storyCard.setAttribute("download", `uplift-story-${cardHost.replace(/[^a-z0-9.-]/gi, "-")}.png`);
+    fetch(storyUrl, { method: "HEAD" })
+      .then((response) => {
+        if (response.ok) els.storyCard.hidden = false;
+      })
+      .catch(() => {});
+  }
   const score = a !== null && b !== null ? `${b} → ${a} (+${Math.max(0, a - b)})` : `${a ?? b ?? 0}/100`;
   if (els.ogImage) els.ogImage.setAttribute("content", new URL(url, location.origin).toString());
   if (els.ogTitle) els.ogTitle.setAttribute("content", `${host} — ${score} · Uplift`);
@@ -1396,7 +1409,7 @@ async function copyBadge() {
 
 // The share row uses the same public result link as the badge. The post is
 // shown in full, so the copied text and the visible text cannot drift apart.
-function updateShare({ host, score }) {
+function updateShare({ host, score, finding = "" }) {
   if (!els.shareRow) return;
   const value = Number(score);
   if (!host || !Number.isFinite(value)) {
@@ -1409,12 +1422,17 @@ function updateShare({ host, score }) {
     els.shareRow.hidden = true;
     return;
   }
+  // The plain sentence uses the real score and the first real finding.
+  const line = shareLine({ score: value, finding, link, lang: getLang() });
   state.share = {
     post,
+    line,
     link,
     subject: shareSubject({ host, score: value, lang: getLang() }),
   };
   if (els.sharePost) els.sharePost.textContent = post;
+  if (els.shareLine) els.shareLine.textContent = line;
+  if (els.shareLineBox) els.shareLineBox.hidden = !line;
   els.shareRow.hidden = false;
 }
 
@@ -1432,11 +1450,11 @@ function shareLabel(button) {
 }
 
 async function copyShare(kind, button) {
-  const text = kind === "link" ? state.share.link : state.share.post;
+  const text = kind === "link" ? state.share.link : kind === "line" ? state.share.line : state.share.post;
   if (!text) return;
   const copied = await copyText(text);
   const label = shareLabel(button);
-  const reset = t(kind === "link" ? "result.shareCopyLink" : "result.shareCopyPost");
+  const reset = t(kind === "link" ? "result.shareCopyLink" : kind === "line" ? "result.shareCopyLine" : "result.shareCopyPost");
   flashCopied(label, t(copied ? "result.shareCopied" : "result.shareCopyError"), reset);
   const message = t(copied ? "result.shareCopied" : "result.shareCopyError");
   if (els.shareStatus) els.shareStatus.textContent = message;
@@ -1550,7 +1568,8 @@ function render(data, cached = false) {
     before: Number(data.score) || 0,
     after: null,
   });
-  updateShare({ host: data.host || hostOf(data.url), score });
+  const topFinding = Array.isArray(data.findings) && data.findings.length ? findingText(data.findings[0]).title : "";
+  updateShare({ host: data.host || hostOf(data.url), score, finding: topFinding });
   show("result");
   renderPlan();
   renderResearch();
@@ -1721,7 +1740,7 @@ els.badgeCopy?.addEventListener("click", () => void copyBadge());
 els.shareButtons.forEach((button) => {
   const kind = button.getAttribute("data-share");
   button.addEventListener("click", () => {
-    if (kind === "link" || kind === "post") void copyShare(kind, button);
+    if (kind === "link" || kind === "post" || kind === "line") void copyShare(kind, button);
     else openShare(kind);
   });
 });

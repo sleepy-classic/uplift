@@ -21,11 +21,11 @@ const DEEP = [58, 50, 38];
 const PALETTE = [INK, GOLD, MUTED, DEEP];
 
 const CARD_WORDS = {
-  en: { score: "SCORE", both: "SCORE BEFORE -> AFTER", style: "STYLE", fixed: "FIXED", upgraded: "UPGRADED WITH UPLIFT", checked: "CHECKED WITH UPLIFT", made: "MADE WITH UPLIFT", checkedBy: "CHECKED BY", real: "A REAL SCORE OUT OF 100", none: "NO SCORE ON RECORD" },
-  de: { score: "NOTE", both: "NOTE VORHER -> NACHHER", style: "STIL", fixed: "BEHOBEN", upgraded: "MIT UPLIFT VERBESSERT", checked: "MIT UPLIFT GEPRUEFT", made: "MIT UPLIFT GEMACHT", checkedBy: "GEPRUEFT VON", real: "EINE ECHTE NOTE VON 100", none: "KEINE NOTE VORHANDEN" },
-  es: { score: "NOTA", both: "NOTA ANTES -> DESPUES", style: "ESTILO", fixed: "ARREGLADO", upgraded: "MEJORADO CON UPLIFT", checked: "COMPROBADO CON UPLIFT", made: "HECHO CON UPLIFT", checkedBy: "COMPROBADO POR", real: "UNA NOTA REAL SOBRE 100", none: "SIN NOTA REGISTRADA" },
-  fr: { score: "NOTE", both: "NOTE AVANT -> APRES", style: "STYLE", fixed: "CORRIGE", upgraded: "AMELIORE AVEC UPLIFT", checked: "VERIFIE AVEC UPLIFT", made: "FAIT AVEC UPLIFT", checkedBy: "VERIFIE PAR", real: "UNE VRAIE NOTE SUR 100", none: "AUCUNE NOTE ENREGISTREE" },
-  tr: { score: "PUAN", both: "PUAN ONCE -> SONRA", style: "STIL", fixed: "DUZELTILDI", upgraded: "UPLIFT ILE IYILESTIRILDI", checked: "UPLIFT ILE DENETLENDI", made: "UPLIFT ILE YAPILDI", checkedBy: "DENETLEYEN", real: "100 UZERINDEN GERCEK PUAN", none: "KAYITLI PUAN YOK" },
+  en: { score: "SCORE", both: "SCORE BEFORE -> AFTER", style: "STYLE", fixed: "FIXED", upgraded: "UPGRADED WITH UPLIFT", checked: "CHECKED WITH UPLIFT", made: "MADE WITH UPLIFT", checkedBy: "CHECKED BY", real: "A REAL SCORE OUT OF 100", none: "NO SCORE ON RECORD", problem: "BIGGEST PROBLEM" },
+  de: { score: "NOTE", both: "NOTE VORHER -> NACHHER", style: "STIL", fixed: "BEHOBEN", upgraded: "MIT UPLIFT VERBESSERT", checked: "MIT UPLIFT GEPRUEFT", made: "MIT UPLIFT GEMACHT", checkedBy: "GEPRUEFT VON", real: "EINE ECHTE NOTE VON 100", none: "KEINE NOTE VORHANDEN", problem: "GROESSTES PROBLEM" },
+  es: { score: "NOTA", both: "NOTA ANTES -> DESPUES", style: "ESTILO", fixed: "ARREGLADO", upgraded: "MEJORADO CON UPLIFT", checked: "COMPROBADO CON UPLIFT", made: "HECHO CON UPLIFT", checkedBy: "COMPROBADO POR", real: "UNA NOTA REAL SOBRE 100", none: "SIN NOTA REGISTRADA", problem: "MAYOR PROBLEMA" },
+  fr: { score: "NOTE", both: "NOTE AVANT -> APRES", style: "STYLE", fixed: "CORRIGE", upgraded: "AMELIORE AVEC UPLIFT", checked: "VERIFIE AVEC UPLIFT", made: "FAIT AVEC UPLIFT", checkedBy: "VERIFIE PAR", real: "UNE VRAIE NOTE SUR 100", none: "AUCUNE NOTE ENREGISTREE", problem: "PLUS GROS PROBLEME" },
+  tr: { score: "PUAN", both: "PUAN ONCE -> SONRA", style: "STIL", fixed: "DUZELTILDI", upgraded: "UPLIFT ILE IYILESTIRILDI", checked: "UPLIFT ILE DENETLENDI", made: "UPLIFT ILE YAPILDI", checkedBy: "DENETLEYEN", real: "100 UZERINDEN GERCEK PUAN", none: "KAYITLI PUAN YOK", problem: "EN BUYUK SORUN" },
 };
 
 function cardWords(lang) {
@@ -381,12 +381,74 @@ export function squareCardPng(model) {
   return view.png();
 }
 
+export const STORY_WIDTH = 1080;
+export const STORY_HEIGHT = 1920;
+
+/** Break a line into at most three lines that fit the card. */
+function wrap(value, max, scale) {
+  const words = cardAscii(value).split(" ").filter(Boolean);
+  const room = Math.max(1, Math.floor(max / (6 * scale)));
+  const lines = [];
+  let line = "";
+  for (const word of words) {
+    const next = line ? `${line} ${word}` : word;
+    if (next.length > room && line) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = next;
+    }
+  }
+  if (line) lines.push(line);
+  return lines.slice(0, 3);
+}
+
+/** The 1080x1920 story card: the score big, one finding, the address. */
+export function storyCardPng(model) {
+  if (!model) return null;
+  const view = surface(STORY_WIDTH, STORY_HEIGHT);
+  for (let y = 0; y < STORY_HEIGHT; y += 2) {
+    for (let x = 0; x < STORY_WIDTH; x += 2) {
+      const glow = Math.max(0, 1 - Math.hypot(x - 820, y - 260) / 700);
+      if ((glow > 0.5 && (x + y) % 4 === 0) || (glow > 0.28 && (x + y) % 8 === 0) || (glow > 0.1 && (x + y) % 16 === 0)) {
+        view.rect(x, y, 2, 2, 3);
+      }
+    }
+  }
+
+  const words = cardWords(model.lang);
+  drawOrb(view, 84, 150, 16);
+  view.text("UPLIFT", 116, 120, 5, 1);
+  view.textRight(fit(model.host || "SITE", 560, 3), 1008, 128, 3, 2);
+  view.rect(72, 210, 936, 2, 3);
+
+  const twoScores = model.before !== null && model.after !== null;
+  const single = String(model.after ?? model.before);
+  view.text(twoScores ? words.both : words.score, 72, 300, 4, 2);
+  view.text(single, 72, 380, 34, 1);
+  view.text("/100", 72 + textWidth(single, 34) + 24, 600, 8, 2);
+  if (twoScores) view.text(`${model.before} > ${model.after} (+${model.gain})`, 72, 700, 4, 2);
+
+  view.rect(72, 800, 936, 2, 3);
+  view.text(words.problem, 72, 1120, 4, 2);
+  const finding = model.fixes[0] || (twoScores ? words.upgraded : words.checked);
+  wrap(finding, 936, 6).forEach((line, index) => view.text(line, 72, 1200 + index * 110, 6, 1));
+
+  view.rect(72, 1660, 936, 2, 3);
+  view.text(words.made, 72, 1700, 3, 2);
+  view.text(fit(model.host || "", 936, 5), 72, 1760, 5, 1);
+  view.textRight("UPLIFT-NRO00C.FREEBUFF.SITE", 1008, 1850, 2, 1);
+
+  return view.png();
+}
+
 /** A real picture with no score: "Checked by Uplift", never a made-up number. */
 export function genericCardPng(shape = "link", lang = "en") {
   const square = shape === "square";
+  const story = shape === "story";
   const words = cardWords(lang);
-  const width = square ? SQUARE_WIDTH : CARD_WIDTH;
-  const height = square ? SQUARE_HEIGHT : CARD_HEIGHT;
+  const width = story ? STORY_WIDTH : square ? SQUARE_WIDTH : CARD_WIDTH;
+  const height = story ? STORY_HEIGHT : square ? SQUARE_HEIGHT : CARD_HEIGHT;
   const view = surface(width, height);
   const margin = square ? 72 : CARD_MARGIN;
 
@@ -403,7 +465,15 @@ export function genericCardPng(shape = "link", lang = "en") {
   view.text("UPLIFT", margin + 40, square ? 58 : 44, square ? 4 : 3, 1);
   view.rect(margin, square ? 132 : 104, width - margin * 2, 2, 3);
 
-  if (square) {
+  if (story) {
+    view.text(words.checkedBy, 72, 320, 8, 2);
+    view.text("UPLIFT", 72, 420, 20, 1);
+    view.text(words.real, 72, 760, 4, 2);
+    view.text(words.none, 72, 840, 3, 2);
+    view.rect(72, 1660, 936, 2, 3);
+    view.text(words.made, 72, 1700, 3, 2);
+    view.textRight("UPLIFT-NRO00C.FREEBUFF.SITE", 1008, 1850, 2, 1);
+  } else if (square) {
     view.text(words.checkedBy, 72, 300, 8, 2);
     view.text("UPLIFT", 72, 390, 18, 1);
     view.text(words.real, 72, 650, 4, 2);
@@ -426,6 +496,8 @@ export function genericCardPng(shape = "link", lang = "en") {
 
 /** One picture for a share: the score card, or the generic card with no score. */
 export function shareCardPng(model, shape = "link", lang = "en") {
-  if (!model) return genericCardPng(shape === "square" ? "square" : "link", lang);
-  return shape === "square" ? squareCardPng(model) : scoreCardPng(model);
+  const kind = shape === "square" || shape === "story" ? shape : "link";
+  if (!model) return genericCardPng(kind, lang);
+  if (kind === "story") return storyCardPng(model);
+  return kind === "square" ? squareCardPng(model) : scoreCardPng(model);
 }

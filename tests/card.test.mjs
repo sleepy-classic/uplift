@@ -170,3 +170,32 @@ test("a bad host never reaches the tables", async () => {
   assert.equal(response.status, 404);
   assert.equal(calls, 0);
 });
+
+test("the story card is 1080 by 1920 and carries the score and one finding", async () => {
+  const { storyCardPng, STORY_WIDTH, STORY_HEIGHT } = await import("../shared/card.js");
+  const model = cardModel({ host: "shop.example", before: 62, fixes: ["Text is too small to read on a phone", "No phone number"] });
+  const png = storyCardPng(model);
+  assert.ok(png && png.length > 1000);
+  assert.equal(be32(png, 16), STORY_WIDTH);
+  assert.equal(be32(png, 20), STORY_HEIGHT);
+  assert.equal(STORY_WIDTH, 1080);
+  assert.equal(STORY_HEIGHT, 1920);
+});
+
+test("a story request without a score still gets a 1080 by 1920 picture", async () => {
+  const { shareCardPng } = await import("../shared/card.js");
+  const png = shareCardPng(null, "story", "en");
+  assert.equal(be32(png, 16), 1080);
+  assert.equal(be32(png, 20), 1920);
+});
+
+test("the card server accepts the story shape and keeps the link shape", async () => {
+  const { shareCardPng } = await import("../shared/card.js");
+  const model = cardModel({ host: "shop.example", before: 62, fixes: ["No phone number"] });
+  const story = shareCardPng(model, "story", "en");
+  const link = shareCardPng(model, "link", "en");
+  assert.equal(be32(story, 16), 1080);
+  assert.equal(be32(story, 20), 1920);
+  assert.equal(be32(link, 16), CARD_WIDTH);
+  assert.equal(be32(link, 20), CARD_HEIGHT);
+});

@@ -310,7 +310,8 @@ export async function handleShareCard(request, deps = {}) {
   if (request.method !== "GET" && request.method !== "HEAD") return plain(405, "Use GET.");
 
   const url = new URL(request.url);
-  const shape = url.searchParams.get("shape") === "square" ? "square" : "link";
+  const wanted = url.searchParams.get("shape");
+  const shape = wanted === "square" || wanted === "story" ? wanted : "link";
   const host = String(url.searchParams.get("host") || "").trim().toLowerCase();
   const lang = ["en", "de", "es", "fr", "tr"].includes(url.searchParams.get("lang")) ? url.searchParams.get("lang") : "en";
   const version = VERSION_SHAPE.test(String(url.searchParams.get("v") || ""))

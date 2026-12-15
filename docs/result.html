@@ -130,6 +130,13 @@
             </button>
           </div>
           <p class="share-row__post" data-share-post></p>
+          <div class="share-row__line" data-share-line-box hidden>
+            <p class="share-row__post" data-share-line></p>
+            <button class="share-btn" type="button" data-share="line">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="5" y="4" width="14" height="16" rx="2"></rect><path d="M8 8h8M8 12h8M8 16h5"></path></svg>
+              <span data-share-label data-i18n="result.shareCopyLine">Copy this sentence</span>
+            </button>
+          </div>
           <p class="sr-only" data-share-status role="status" aria-live="polite"></p>
         </section>
 
@@ -149,6 +156,7 @@
           </a>
           <p class="result-note" data-i18n="result.ctaNote">Same words, new design. Look at it and keep the code, free.</p>
           <a class="btn btn--quiet score-card-btn" data-score-card hidden download>Get the score card</a>
+          <a class="btn btn--quiet score-card-btn" data-story-card hidden download>Story card</a>
         </div>
 
         <section class="badge-box glass" data-badge-box hidden aria-labelledby="badge-title">
