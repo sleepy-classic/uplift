@@ -2296,27 +2296,9 @@ async function handleBuild(request, deps = {}) {
 // Uplift \u2014 the site builder. The browser calls this function through the
 // same-origin /build/api door. The site key and the service role stay here.
 
-function broken(status: number, code: string, message: string) {
-  return new Response(JSON.stringify({ ok: false, error: { code, message } }), {
-    status,
-    headers: {
-      "content-type": "application/json; charset=utf-8",
-      "cache-control": "no-store",
-      "access-control-allow-origin": "*",
-    },
-  });
-}
-
-Deno.serve(async (request: Request) => {
-  try {
-    return await handleBuild(request, {
-      env: { get: (name: string) => Deno.env.get(name) },
-      fetch,
-      // The detail goes to the function log, so a phone report can be traced.
-      logger: (...args: unknown[]) => console.log(...args),
-    });
-  } catch (error) {
-    console.error("upl-build failed", error);
-    return broken(500, "INTERNAL", "The builder broke on our side. Try again in a minute.");
-  }
-});
+Deno.serve((request: Request) =>
+  handleBuild(request, {
+    env: { get: (name: string) => Deno.env.get(name) },
+    fetch,
+  }),
+);

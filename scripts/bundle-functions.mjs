@@ -16,7 +16,7 @@ const TARGETS = [
   },
   {
     name: "upl-upgrade",
-    shared: ["shared/urlguard.js", "shared/audit.js", "shared/fetchpage.js", "shared/design-system.js", "shared/answers.js", "shared/features.js", "shared/model-providers.js", "shared/page.js", "shared/upgrade.js", "shared/sections.js", "shared/identity.js", "shared/life.js", "shared/widgets.js", "shared/ai.js"],
+    shared: ["shared/urlguard.js", "shared/audit.js", "shared/fetchpage.js", "shared/design-system.js", "shared/answers.js", "shared/features.js", "shared/model-providers.js", "shared/page.js", "shared/upgrade.js", "shared/sections.js", "shared/identity.js", "shared/life.js", "shared/widgets.js", "shared/template-fixes.js", "shared/ai.js"],
     handler: "supabase/functions/upl-upgrade/handler.ts",
   },
   {

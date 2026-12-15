@@ -17,6 +17,7 @@
 // function, so the whole path is testable in Node.
 
 import { analyzeHtml, decodeEntities, parseAttributes, stripTags } from "./audit.js";
+import { fixTemplateCss, pageBackground } from "./template-fixes.js";
 import { buildUpgradeReport, escapeHtml, extractBrand, extractPage, newBrand } from "./upgrade.js";
 import { applyIdentity, extractIdentity, identityReport } from "./identity.js";
 import { addLife } from "./life.js";
@@ -540,6 +541,21 @@ function fixLabels(html) {
   });
 }
 
+/** Turn the CSS fix list into plain change lines for the result page. */
+export function cssChangeLines(changes = []) {
+  const seen = new Set();
+  const lines = [];
+  for (const change of changes) {
+    const what = String(change.what || "").trim();
+    if (!what || seen.has(what)) continue;
+    seen.add(what);
+    const why = change.status === "skipped" ? `Skipped: ${String(change.why || "").trim()}` : String(change.why || "").trim();
+    lines.push({ id: `css-${change.id}`, what, why: why.endsWith(".") ? why : `${why}.` });
+    if (lines.length >= 6) break;
+  }
+  return lines;
+}
+
 /**
  * Make a model page safe and complete without changing its design.
  * This is the part that must never fail, whatever the model sends.
@@ -560,8 +576,12 @@ export function sanitizeAiPage(raw, facts, options = {}) {
 
   // CSS: keep the model's own design, remove outside loads and unsafe widths.
   const styles = [];
+  const cssChanges = options.cssChanges || null;
+  const background = pageBackground(html);
   html = html.replace(/<style\b[^>]*>([\s\S]*?)<\/style>/gi, (match, css) => {
-    styles.push(stripExternalCss(css, facts));
+    const fixed = fixTemplateCss(stripExternalCss(css, facts), { background });
+    if (cssChanges) cssChanges.push(...fixed.changes);
+    styles.push(fixed.css);
     return "";
   });
   html = html.replace(/\sstyle\s*=\s*"([^"]*)"/gi, (match, css) => ` style="${escapeHtml(stripExternalCss(css, facts))}"`);
@@ -937,6 +957,7 @@ export async function upgradeWithAi({ html, url = "", finalUrl = "", style = "br
   let calls = 0;
   let repairs = 0;
   let pageHtml = "";
+  const cssChanges = [];
   let check = emptyCheck(facts);
   let after = { score: 0, findings: [], metrics: {} };
 
@@ -944,7 +965,7 @@ export async function upgradeWithAi({ html, url = "", finalUrl = "", style = "br
     try {
       calls += 1;
       const written = await callModel(buildWritePrompt(facts, { style, brand, identity, answers: merged }), { kind: "write", attempt: 1 });
-      pageHtml = finish(sanitizeAiPage(written, facts, { brand }));
+      pageHtml = finish(sanitizeAiPage(written, facts, { brand, cssChanges }));
       if (pageHtml) {
         check = keepCheck(facts, pageHtml);
         after = analyzeHtml(pageHtml, { url: url || base, finalUrl: base });
@@ -994,7 +1015,7 @@ export async function upgradeWithAi({ html, url = "", finalUrl = "", style = "br
       engine: "model",
       engineDetail: engineDetail || "Gemini",
       html: pageHtml,
-      changes: [...sectionChanges(aiSections), ...buildAiChanges(facts, pageHtml, before, after)],
+      changes: [...sectionChanges(aiSections), ...cssChangeLines(cssChanges), ...buildAiChanges(facts, pageHtml, before, after)],
       kept: check,
       imagesKept: check.imagesKept,
       scoreBefore: before.score,
