@@ -7,6 +7,7 @@ import {
   runJobLoop,
   saveStoredJob,
   stepLabelKey,
+  waitOrAbort,
 } from "../docs/lib/upgrade-job.js";
 
 function fakeStorage(seed = {}) {
@@ -120,4 +121,89 @@ test("step words come from the page dictionary", () => {
   assert.equal(stepLabelKey("write"), "upgrade.step.write");
   assert.equal(stepLabelKey("save"), "upgrade.step.save");
   assert.equal(stepLabelKey(""), "upgrade.step.read");
+});
+
+test("an aborted wait stops at once instead of holding the poller", async () => {
+  const controller = new AbortController();
+  const waiting = waitOrAbort(10000, controller.signal);
+  controller.abort("replaced");
+  await assert.rejects(waiting, (error) => error.name === "AbortError" && error.reason === "replaced");
+});
+
+test("a newer action stops the older poller before its next step", async () => {
+  const controller = new AbortController();
+  let steps = 0;
+  const seen = [];
+  await assert.rejects(
+    runJobLoop({
+      start: async () => job(),
+      step: async () => {
+        steps += 1;
+        return job({ status: "done" });
+      },
+      wait: async (ms, signal) => {
+        assert.equal(ms, 2000);
+        assert.equal(signal, controller.signal);
+        controller.abort("replaced");
+      },
+      onJob: (next) => seen.push(next.status),
+      signal: controller.signal,
+    }),
+    (error) => error.name === "AbortError" && error.reason === "replaced",
+  );
+  assert.equal(steps, 0, "the old poller asks no further step after abort");
+  assert.deepEqual(seen, ["running"]);
+});
+
+test("an old answer that arrives after abort cannot paint or poll again", async () => {
+  const controller = new AbortController();
+  let release;
+  let markStarted;
+  const stepStarted = new Promise((resolve) => {
+    markStarted = resolve;
+  });
+  let steps = 0;
+  const seen = [];
+  const running = runJobLoop({
+    start: async () => job(),
+    step: async () => {
+      steps += 1;
+      markStarted();
+      return new Promise((resolve) => {
+        release = () => resolve(job({ status: "done", result: { html: "<html></html>" } }));
+      });
+    },
+    wait: async () => {},
+    onJob: (next) => seen.push(next.status),
+    signal: controller.signal,
+  });
+  await stepStarted;
+  controller.abort("replaced");
+  release();
+  await assert.rejects(running, (error) => error.name === "AbortError" && error.reason === "replaced");
+  assert.equal(steps, 1);
+  assert.deepEqual(seen, ["running"], "the stale answer never reaches onJob");
+});
+
+test("a poller with an aborted signal never starts or asks", async () => {
+  const controller = new AbortController();
+  controller.abort("replaced");
+  let starts = 0;
+  let steps = 0;
+  await assert.rejects(
+    runJobLoop({
+      start: async () => {
+        starts += 1;
+        return job();
+      },
+      step: async () => {
+        steps += 1;
+        return job();
+      },
+      signal: controller.signal,
+    }),
+    (error) => error.name === "AbortError" && error.reason === "replaced",
+  );
+  assert.equal(starts, 0);
+  assert.equal(steps, 0);
 });

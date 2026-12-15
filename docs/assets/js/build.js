@@ -1,6 +1,6 @@
 // Uplift — the builder screen. The browser only sees files and a score. The
 // service role, the site key and the signed-out key stay on the server.
-import { debounce } from "./paint.js?v=1.49.0";
+import { debounce, paintFirst } from "./paint.js?v=1.49.0";
 import { VERSION } from "./config.js?v=1.49.0";
 import { getSession } from "./auth.js?v=1.49.0";
 import { initAura, initGlassLit, initTheme, registerServiceWorker } from "./ui.js?v=1.49.0";
@@ -409,6 +409,7 @@ async function onBuild(event) {
   if (els.submitLabel) els.submitLabel.textContent = t("build.statusBuilding");
   setStatus(t("build.statusBuilding"));
   const craft = startCraft(els.craft, [t("build.brief"), t("build.style"), t("build.resultEyebrow")]);
+  await paintFirst();
   try {
     const payload = await api("build", {
       method: "POST",
@@ -439,6 +440,7 @@ async function onRelook() {
   state.busy = true;
   if (els.relook) els.relook.disabled = true;
   if (els.lookStatus) els.lookStatus.textContent = t("build.statusLook");
+  await paintFirst();
   try {
     const payload = await api("relook", {
       method: "POST",
@@ -603,6 +605,7 @@ async function onChange(event) {
   state.busy = true;
   if (els.changeSubmit) els.changeSubmit.disabled = true;
   if (els.changeStatus) els.changeStatus.textContent = t("build.statusChanging");
+  await paintFirst();
   try {
     const payload = await api("change", {
       method: "POST",
@@ -674,6 +677,7 @@ async function onKeepSubmit(event) {
   if (els.keepError) els.keepError.hidden = true;
   const button = els.keepForm?.querySelector('button[type="submit"]');
   if (button) button.disabled = true;
+  await paintFirst();
   try {
     await api("keep", { method: "POST", body: { email } });
     els.keepDialog?.close();

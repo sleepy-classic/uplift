@@ -3,6 +3,7 @@ import { ANALYZE_ENDPOINT, PUBLISH_ENDPOINT, STATS_ENDPOINT, UPGRADE_ENDPOINT } 
 import { dateLocale, initLanguage, t } from "./i18n.js?v=1.49.0";
 import { initAura, initTheme, registerServiceWorker } from "./ui.js?v=1.49.0";
 import { runChecks } from "./status-check.js?v=1.49.0";
+import { paintFirst } from "./paint.js?v=1.49.0";
 
 const PARTS = [
   { key: "site", label: "status.row.site" },
@@ -119,6 +120,7 @@ async function run() {
   }
 
   try {
+    await paintFirst();
     state.results = await runChecks(fetch, {
       origin: location.origin,
       analyze: ANALYZE_ENDPOINT,

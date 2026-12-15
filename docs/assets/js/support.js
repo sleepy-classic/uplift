@@ -3,6 +3,7 @@
 import { ASSISTANT_ENDPOINT, WAITLIST_ENDPOINT } from "./config.js?v=1.49.0";
 import { applyTranslations, getLang, hasKey, t } from "./i18n.js?v=1.49.0";
 import { initAura, isEmail } from "./ui.js?v=1.49.0";
+import { paintFirst } from "./paint.js?v=1.49.0";
 
 const STORAGE_KEY = "uplift:support";
 const MAX_STORED = 24;
@@ -298,7 +299,7 @@ function mount() {
 
   async function ask(question) {
     const clean = String(question || "").trim();
-    if (!clean || state.busy) return;
+    if (!clean) return;
     if (clean.length > 600) {
       if (els.input) els.input.value = clean.slice(0, 600);
       return;
@@ -308,6 +309,10 @@ function mount() {
       .slice(-MAX_SENT_HISTORY)
       .map((message) => ({ role: message.role, content: message.content }));
 
+    // A newer question stops the older request; its answer cannot paint here.
+    state.controller?.abort("superseded");
+    state.controller = null;
+
     add({ role: "user", content: clean });
     if (els.input) els.input.value = "";
     setBusy(true);
@@ -316,6 +321,8 @@ function mount() {
     const timeout = window.setTimeout(() => controller.abort("timeout"), 18000);
 
     try {
+      await paintFirst();
+      if (state.controller !== controller) return;
       const response = await fetch(ASSISTANT_ENDPOINT, {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -328,6 +335,7 @@ function mount() {
       } catch {
         payload = null;
       }
+      if (state.controller !== controller) return;
       if (!response.ok || !payload?.ok || typeof payload.answer !== "string") {
         failureMessage(payload?.error?.message);
         return;
@@ -340,13 +348,16 @@ function mount() {
         next: payload.next || nextFor(lang()),
       });
     } catch (error) {
+      if (state.controller !== controller) return;
       if (error?.name === "AbortError" && controller.signal.reason !== "timeout") return;
       failureMessage("");
     } finally {
       window.clearTimeout(timeout);
-      if (state.controller === controller) state.controller = null;
-      setBusy(false);
-      els.input?.focus({ preventScroll: true });
+      if (state.controller === controller) {
+        state.controller = null;
+        setBusy(false);
+        if (state.open) els.input?.focus({ preventScroll: true });
+      }
     }
   }
 
@@ -379,7 +390,9 @@ function mount() {
     setOpen(false);
   }
 
-  els.bubble.addEventListener("click", () => setOpen(true));
+  els.bubble.addEventListener("click", () => {
+    void paintFirst(() => setOpen(true));
+  });
   els.close?.addEventListener("click", close);
   els.scrim?.addEventListener("click", close);
 
@@ -451,6 +464,7 @@ function mount() {
     const note = `Support chat: ${lastQuestion}`.slice(0, 500);
     button.disabled = true;
     if (els.humanMsg) els.humanMsg.textContent = copy("assistant.humanSaving", "Saving…");
+    await paintFirst();
     try {
       const response = await fetch(WAITLIST_ENDPOINT, {
         method: "POST",

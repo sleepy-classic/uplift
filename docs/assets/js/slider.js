@@ -37,19 +37,35 @@ function picture(frame, side) {
  * keeps a 1280 px desktop viewport and the whole frame is scaled down. Both
  * panes use the same scale and the same top crop.
  */
-export function fitCompare(root) {
+function applyFit(frame, width, height) {
+  if (!(width > 0)) return;
+  const fit = width / PAGE_WIDTH;
+  frame.style.setProperty("--fit", fit.toFixed(4));
+  // A real desktop viewport inside the crop, not a 1800 px tall screenshot.
+  frame.style.setProperty("--fit-h", `${Math.round(height / fit)}px`);
+}
+
+/** Read every compare frame first, then write every style. */
+export function fitAllFrames(frames) {
+  const measured = [...frames].map((frame) => ({
+    frame,
+    width: frame.clientWidth,
+    height: frame.clientHeight,
+  }));
+  for (const { frame, width, height } of measured) applyFit(frame, width, height);
+  return measured;
+}
+
+export function fitCompare(root, measured = null) {
   const frame = root?.matches?.("[data-compare-frame]") ? root : root?.querySelector?.("[data-compare-frame]");
   if (!frame) return () => {};
   const apply = () => {
     const width = frame.clientWidth;
-    if (width > 0) {
-      const fit = width / PAGE_WIDTH;
-      frame.style.setProperty("--fit", fit.toFixed(4));
-      // A real desktop viewport inside the crop, not a 1800 px tall screenshot.
-      frame.style.setProperty("--fit-h", `${Math.round(frame.clientHeight / fit)}px`);
-    }
+    const height = frame.clientHeight;
+    applyFit(frame, width, height);
   };
-  apply();
+  if (measured) applyFit(frame, measured.width, measured.height);
+  else apply();
   if ("ResizeObserver" in window) {
     frame.__fitObserver?.disconnect();
     frame.__fitObserver = new ResizeObserver(apply);
@@ -84,11 +100,11 @@ function syncScroll(before, after) {
   }
 }
 
-export function initCompare(root) {
+export function initCompare(root, measured = null) {
   if (!root) return;
   const frame = root.matches?.("[data-compare-frame]") ? root : root.querySelector?.("[data-compare-frame]");
   if (!frame) return;
-  fitCompare(frame);
+  fitCompare(frame, measured);
 
   const before = picture(frame, "before");
   const after = picture(frame, "after");
@@ -207,5 +223,7 @@ export function initCompare(root) {
 }
 
 export function initAllCompare() {
-  document.querySelectorAll("[data-compare-frame]").forEach(initCompare);
+  const frames = [...document.querySelectorAll("[data-compare-frame]")];
+  const measured = fitAllFrames(frames);
+  for (const item of measured) initCompare(item.frame, item);
 }

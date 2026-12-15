@@ -31,6 +31,7 @@ import { initPageView } from "./stats.js?v=1.49.0";
 import { initSettings } from "./settings.js?v=1.49.0";
 import { initTour } from "./tour.js?v=1.49.0";
 import { initWords } from "./live.js?v=1.49.0";
+import { paintFirst } from "./paint.js?v=1.49.0";
 
 initLanguage();
 initWords(document.querySelector(".hero h1"));
@@ -238,20 +239,23 @@ if (form) {
   const input = form.querySelector('input[name="url"]');
   const message = form.querySelector("[data-intake-msg]");
   const button = form.querySelector("button[type='submit']");
-  form.addEventListener("submit", (event) => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (button?.disabled) return;
     const value = (input?.value || "").trim();
     if (!value) {
       if (message) message.textContent = t("hero.empty");
       input?.focus();
       return;
     }
-    if (message) message.textContent = "";
-    if (button) {
-      button.disabled = true;
-      progressStart();
-    }
     const hash = withCategory(`u=${encodeURIComponent(value)}`, category);
+    await paintFirst(() => {
+      if (message) message.textContent = "";
+      if (button) {
+        button.disabled = true;
+        progressStart();
+      }
+    });
     window.location.href = `result.html#${hash}`;
   });
 }

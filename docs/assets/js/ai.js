@@ -9,6 +9,7 @@ import { initAura, initTheme } from "./ui.js?v=1.49.0";
 import "./support.js?v=1.49.0";
 import { initPageView } from "./stats.js?v=1.49.0";
 import { initReveals, initWords } from "./live.js?v=1.49.0";
+import { paintFirst } from "./paint.js?v=1.49.0";
 
 const STORAGE_KEY = "uplift:ai";
 const STRENGTH_KEY = "uplift:ai-strength";
@@ -366,7 +367,7 @@ function showFailure(text) {
 
 async function ask(question, attachment = state.attachment) {
   const clean = String(question || "").trim();
-  if ((!clean && !attachment) || state.busy) return;
+  if (!clean && !attachment) return;
   if (clean.length > 700) {
     say(t("ai.tooLong"));
     return;
@@ -378,6 +379,10 @@ async function ask(question, attachment = state.attachment) {
     .filter((message) => message.content)
     .slice(-MAX_SENT_HISTORY)
     .map((message) => ({ role: message.role, content: message.content }));
+
+  // A newer question stops the older request; its answer cannot paint here.
+  state.controller?.abort("superseded");
+  state.controller = null;
 
   add({ role: "user", content: clean || "Please read the attached file." });
   if (els.input) {
@@ -395,6 +400,11 @@ async function ask(question, attachment = state.attachment) {
   const timeout = window.setTimeout(() => controller.abort("timeout"), REQUEST_TIMEOUT);
 
   try {
+    await paintFirst();
+    if (state.controller !== controller) {
+      typing.remove();
+      return;
+    }
     const response = await fetch(ASSISTANT_ENDPOINT, {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -414,6 +424,10 @@ async function ask(question, attachment = state.attachment) {
     } catch {
       payload = null;
     }
+    if (state.controller !== controller) {
+      typing.remove();
+      return;
+    }
     typing.remove();
 
     if (!response.ok || !payload?.ok || typeof payload.answer !== "string") {
@@ -430,6 +444,10 @@ async function ask(question, attachment = state.attachment) {
     els.input?.focus({ preventScroll: true });
     return message;
   } catch (error) {
+    if (state.controller !== controller) {
+      typing.remove();
+      return;
+    }
     typing.remove();
     if (error?.name === "AbortError" && controller.signal.reason !== "timeout") {
       showFailure("Stopped. Ask again when you are ready.");
@@ -440,9 +458,11 @@ async function ask(question, attachment = state.attachment) {
     say(t("ai.failed"));
   } finally {
     window.clearTimeout(timeout);
-    if (state.controller === controller) state.controller = null;
-    if (file && state.attachment === file) clearAttachment();
-    setBusy(false);
+    if (state.controller === controller) {
+      state.controller = null;
+      if (file && state.attachment === file) clearAttachment();
+      setBusy(false);
+    }
   }
 }
 
@@ -497,6 +517,10 @@ els.stop?.addEventListener("click", () => {
 els.clear?.addEventListener("click", () => {
   if (!state.messages.length) return;
   if (!window.confirm("Clear this conversation?")) return;
+  const controller = state.controller;
+  state.controller = null;
+  if (controller) controller.abort("cleared");
+  setBusy(false);
   state.messages = [];
   clearAttachment();
   try {

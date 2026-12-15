@@ -38,25 +38,60 @@ export function stepLabelKey(step) {
   return `upgrade.step.${step || "read"}`;
 }
 
+function abortError(signal) {
+  const error = new Error("Aborted");
+  error.name = "AbortError";
+  error.reason = signal?.reason;
+  return error;
+}
+
+/** Wait between polls, but wake at once when the caller aborts. */
+export function waitOrAbort(ms, signal = null) {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(abortError(signal));
+      return;
+    }
+    let timer = 0;
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(abortError(signal));
+    };
+    timer = setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    signal?.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
 /**
  * Drive the job: one step per poll, two seconds apart, until the job stops
  * being "running". The server caps the job at fifteen minutes; this loop has
  * the same cap, so a lost answer never spins forever.
+ *
+ * With a `signal`, an abort stops the wait, the next step and the callbacks:
+ * an older poller cannot keep asking or paint over a newer one.
  */
 export async function runJobLoop({
   start,
   step,
-  wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  wait = waitOrAbort,
   interval = 2000,
   maxPolls = 450,
   onJob = () => {},
+  signal = null,
 }) {
+  if (signal?.aborted) throw abortError(signal);
   let job = await start();
+  if (signal?.aborted) throw abortError(signal);
   onJob(job);
   let polls = 0;
   while (job && job.status === "running" && polls < maxPolls) {
-    await wait(interval);
+    await wait(interval, signal);
+    if (signal?.aborted) throw abortError(signal);
     job = await step(job.id);
+    if (signal?.aborted) throw abortError(signal);
     onJob(job);
     polls += 1;
   }

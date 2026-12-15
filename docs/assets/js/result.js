@@ -174,6 +174,7 @@ const state = {
   url: "",
   data: null,
   controller: null,
+  checkRun: 0,
   saved: null,
   plan: "free",
   planUsage: null,
@@ -715,14 +716,15 @@ function bindPreview() {
     "pointermove",
     (event) => {
       if (previewReducedMotion()) return;
+      // Read the card measure first, then write all styles.
+      const card = event.target?.closest?.("[data-tilt]");
+      const rect = card ? card.getBoundingClientRect() : null;
       const wash = doc.querySelector("[data-wash]");
       if (wash) {
         wash.style.setProperty("--wx", `${((event.clientX / Math.max(1, win?.innerWidth || 1)) * 100).toFixed(1)}%`);
         wash.style.setProperty("--wy", `${((event.clientY / Math.max(1, win?.innerHeight || 1)) * 100).toFixed(1)}%`);
       }
-      const card = event.target?.closest?.("[data-tilt]");
-      if (card) {
-        const rect = card.getBoundingClientRect();
+      if (card && rect) {
         const x = (event.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
         const y = (event.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
         card.style.setProperty("--ry", `${(x * 6).toFixed(2)}deg`);
@@ -1169,20 +1171,31 @@ function measureFill() {
   const height = doc.documentElement.scrollHeight;
   const screens = height / 844;
   const sections = [...doc.querySelectorAll("section")];
-  let worst = 0;
-  for (const section of sections) {
+  // Read every measurement first; write the result only after the loop.
+  const readings = sections.map((section) => {
     const rect = section.getBoundingClientRect();
     const children = [...section.querySelectorAll(".wrap > *")];
-    if (!children.length) {
+    if (!children.length) return { empty: true };
+    const boxes = children.map((child) => child.getBoundingClientRect());
+    const style = doc.defaultView?.getComputedStyle(section);
+    return {
+      empty: false,
+      rect,
+      top: Math.min(...boxes.map((box) => box.top)),
+      bottom: Math.max(...boxes.map((box) => box.bottom)),
+      paddingTop: parseFloat(style?.paddingTop || "0") || 0,
+      paddingBottom: parseFloat(style?.paddingBottom || "0") || 0,
+    };
+  });
+  let worst = 0;
+  for (const reading of readings) {
+    if (reading.empty) {
       worst = 1;
       continue;
     }
-    const top = Math.min(...children.map((child) => child.getBoundingClientRect().top));
-    const bottom = Math.max(...children.map((child) => child.getBoundingClientRect().bottom));
-    const style = doc.defaultView?.getComputedStyle(section);
-    const pad = (parseFloat(style?.paddingTop || "0") || 0) + (parseFloat(style?.paddingBottom || "0") || 0);
-    const usable = Math.max(1, rect.height - pad);
-    worst = Math.max(worst, Math.max(0, (usable - (bottom - top)) / usable));
+    const pad = reading.paddingTop + reading.paddingBottom;
+    const usable = Math.max(1, reading.rect.height - pad);
+    worst = Math.max(worst, Math.max(0, (usable - (reading.bottom - reading.top)) / usable));
   }
   const pass = screens >= 3 && worst <= 0.15;
   els.fill.hidden = false;
@@ -1234,8 +1247,15 @@ function renderUpgrade(data, { save = true } = {}) {
 
 let jobResumed = false;
 
+function stopUpgrade() {
+  const controller = upgrade.controller;
+  upgrade.controller = null;
+  upgrade.loading = false;
+  if (controller) controller.abort("replaced");
+}
+
 async function startUpgrade(answers, { old = false } = {}) {
-  if (upgrade.loading) return;
+  if (upgrade.loading) stopUpgrade();
   if (answers && typeof answers.preventDefault === "function") answers = undefined;
   if (state.planUsage && state.planUsage.limit !== null && Number(state.planUsage.used) >= Number(state.planUsage.limit)) {
     renderPlan();
@@ -1254,7 +1274,6 @@ async function startUpgrade(answers, { old = false } = {}) {
   announce(t("upgrade.building"));
   const craft = startCraft(els.upgradeCraft, [t("upgrade.before"), t("upgrade.building"), t("upgrade.after")]);
 
-  upgrade.controller?.abort();
   const controller = new AbortController();
   upgrade.controller = controller;
   const startedAt = Date.now();
@@ -1268,27 +1287,36 @@ async function startUpgrade(answers, { old = false } = {}) {
     if (els.upgradeBar) els.upgradeBar.style.width = `${barPercent(elapsed)}%`;
   };
   paint();
-  const ticker = window.setInterval(() => paint(), 1000);
+  const ticker = window.setInterval(() => {
+    if (upgrade.controller === controller) paint();
+  }, 1000);
   // The job stops itself at fifteen minutes; this cap waits a little longer.
   const timeout = window.setTimeout(() => controller.abort("timeout"), 900000);
   try {
+    await paintFirst();
+    if (upgrade.controller !== controller) return;
     let job = null;
     if (!old) {
       try {
         job = await startUpgradeJob({ url: state.url, style: upgrade.style, answers: chosen, signal: controller.signal });
       } catch (error) {
+        if (upgrade.controller !== controller) return;
         if (!jobUnavailable(error)) throw error;
         job = null;
       }
     }
+    if (upgrade.controller !== controller) return;
     if (job) {
       saveStoredJob(sessionStorage, { id: job.id, url: state.url, style: upgrade.style, answers: chosen });
       const final = await runJobLoop({
         start: async () => job,
         step: (id) => stepUpgradeJob(id, { signal: controller.signal }),
-        wait: (ms) => new Promise((resolve) => window.setTimeout(resolve, ms)),
-        onJob: (next) => paint(next),
+        onJob: (next) => {
+          if (upgrade.controller === controller) paint(next);
+        },
+        signal: controller.signal,
       });
+      if (upgrade.controller !== controller) return;
       await finishJob(final, craft);
       return;
     }
@@ -1301,6 +1329,11 @@ async function startUpgrade(answers, { old = false } = {}) {
       {
         id: "save",
         run: async (data) => {
+          if (upgrade.controller !== controller) {
+            const error = new Error("Aborted");
+            error.name = "AbortError";
+            throw error;
+          }
           renderUpgrade(data, { save: false });
           return afterUpgrade(data);
         },
@@ -1308,11 +1341,12 @@ async function startUpgrade(answers, { old = false } = {}) {
     ];
     const outcome = await runUpgradeSteps(steps, {
       onStep: ({ id, running }) => {
-        if (!running) return;
+        if (!running || upgrade.controller !== controller) return;
         stepId = id;
         paint();
       },
     });
+    if (upgrade.controller !== controller) return;
     if (outcome.ok) {
       craft.done();
       progressStop();
@@ -1339,6 +1373,7 @@ async function startUpgrade(answers, { old = false } = {}) {
     craft.fail();
     progressStop();
   } catch (error) {
+    if (upgrade.controller !== controller) return;
     const reason = errorReason(error);
     const detail = reason === "timeout" ? "" : String(error?.message || "").trim();
     const message = [t(errorKey("write", reason)), detail].filter(Boolean).join(" ");
@@ -1351,8 +1386,10 @@ async function startUpgrade(answers, { old = false } = {}) {
   } finally {
     window.clearInterval(ticker);
     window.clearTimeout(timeout);
-    if (upgrade.controller === controller) upgrade.controller = null;
-    upgrade.loading = false;
+    if (upgrade.controller === controller) {
+      upgrade.controller = null;
+      upgrade.loading = false;
+    }
   }
 }
 
@@ -1394,7 +1431,8 @@ async function finishJob(job, craft) {
 /** Pick a saved job up again, or run its failed step once more. */
 async function driveStoredJob(retry) {
   const stored = loadStoredJob(sessionStorage, state.url);
-  if (!stored || upgrade.loading) return;
+  if (!stored) return;
+  if (upgrade.loading) stopUpgrade();
   upgrade.loading = true;
   upgradeView("progress");
   progressStart();
@@ -1411,20 +1449,34 @@ async function driveStoredJob(retry) {
     if (els.upgradeBar) els.upgradeBar.style.width = `${barPercent(elapsed)}%`;
   };
   paint();
-  const ticker = window.setInterval(() => paint(), 1000);
+  const controller = new AbortController();
+  upgrade.controller = controller;
+  const ticker = window.setInterval(() => {
+    if (upgrade.controller === controller) paint();
+  }, 1000);
+  const timeout = window.setTimeout(() => controller.abort("timeout"), 900000);
   try {
-    let job = retry ? await stepUpgradeJob(stored.id) : await getUpgradeJob(stored.id);
+    await paintFirst();
+    if (upgrade.controller !== controller) return;
+    let job = retry
+      ? await stepUpgradeJob(stored.id, { signal: controller.signal })
+      : await getUpgradeJob(stored.id, { signal: controller.signal });
+    if (upgrade.controller !== controller) return;
     paint(job);
     if (job.status === "running") {
       job = await runJobLoop({
         start: async () => job,
-        step: (id) => stepUpgradeJob(id),
-        wait: (ms) => new Promise((resolve) => window.setTimeout(resolve, ms)),
-        onJob: (next) => paint(next),
+        step: (id) => stepUpgradeJob(id, { signal: controller.signal }),
+        onJob: (next) => {
+          if (upgrade.controller === controller) paint(next);
+        },
+        signal: controller.signal,
       });
     }
+    if (upgrade.controller !== controller) return;
     await finishJob(job, craft);
   } catch (error) {
+    if (upgrade.controller !== controller) return;
     clearStoredJob(sessionStorage);
     const message = [t(stepLabelKey("read")), String(error?.message || "").trim()].filter(Boolean).join(": ");
     if (els.upgradeErrorMsg) els.upgradeErrorMsg.textContent = message;
@@ -1434,7 +1486,11 @@ async function driveStoredJob(retry) {
     progressStop();
   } finally {
     window.clearInterval(ticker);
-    upgrade.loading = false;
+    window.clearTimeout(timeout);
+    if (upgrade.controller === controller) {
+      upgrade.controller = null;
+      upgrade.loading = false;
+    }
   }
 }
 
@@ -1912,23 +1968,29 @@ async function relocalize() {
 document.addEventListener("uplift:lang", relocalize);
 
 async function run(url) {
+  const runId = (state.checkRun += 1);
   state.url = url;
   state.data = null;
   updateSaveLine(null);
-  upgrade.controller?.abort();
+  stopUpgrade();
   upgrade.data = null;
   upgrade.style = categoryStyle(readCategory()) || "brand";
   upgrade.restored = false;
   const styleGroup = document.querySelector("[data-preview-styles]");
-  if (styleGroup) styleGroup.hidden = false;
-  upgradeView("start");
 
-  if (els.host.length) els.host.forEach((node) => (node.textContent = hostOf(url)));
-  show("loading");
-  progressStart();
-  announce(t("result.loading"));
-
+  // A second URL check aborts the first fetch at once.
   state.controller?.abort();
+  state.controller = null;
+  await paintFirst(() => {
+    if (styleGroup) styleGroup.hidden = false;
+    upgradeView("start");
+    if (els.host.length) els.host.forEach((node) => (node.textContent = hostOf(url)));
+    show("loading");
+    progressStart();
+    announce(t("result.loading"));
+  });
+  if (runId !== state.checkRun) return;
+
   const controller = new AbortController();
   state.controller = controller;
   const timeout = window.setTimeout(() => controller.abort(), 22000);
@@ -1947,13 +2009,14 @@ async function run(url) {
       payload = null;
     }
 
+    if (runId !== state.checkRun || state.controller !== controller) return;
     if (!response.ok || !payload?.ok) {
       showError(payload?.error?.message || t("error.message"));
       return;
     }
     render(payload);
   } catch (error) {
-    if (error?.name === "AbortError" && state.controller !== controller) return;
+    if (runId !== state.checkRun || state.controller !== controller) return;
     const offline = navigator.onLine === false || error?.name === "TypeError";
     if (offline && showCachedCheck()) return;
     showError(
