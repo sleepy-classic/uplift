@@ -1,3 +1,4 @@
+import { externalCss, parseCss } from "./css-read.js";
 // Uplift — the accessibility check on the analysed page.
 //
 // It reads the page's own HTML and the colours and labels inside it. It needs
@@ -234,17 +235,15 @@ function styleBlocks(doc) {
 }
 
 /** Rules that state both a text colour and a background. */
-function contrastPairs(doc) {
-  const css = styleBlocks(doc).replace(/\/\*[\s\S]*?\*\//g, "");
+function contrastPairs(doc, extraCss = "") {
+  const css = styleBlocks(doc) + "\n" + extraCss;
   const pairs = [];
-  const rulePattern = /([^{}]+)\{([^{}]*)\}/g;
-  let match;
-  while ((match = rulePattern.exec(css))) {
-    const selector = match[1].trim();
-    const body = match[2];
-    if (!selector || selector.startsWith("@")) continue;
-    const front = firstColor((/\bcolor\s*:\s*([^;]+)/.exec(body) || [])[1]);
-    const back = firstColor((/(?:background-color|background)\s*:\s*([^;]+)/i.exec(body) || [])[1]);
+  for (const rule of parseCss(css)) {
+    if (/\bprint\b/i.test(rule.media || "")) continue;
+    const selector = rule.selector;
+    const body = rule.body;
+    const front = firstColor(rule.decls.color || (/\bcolor\s*:\s*([^;]+)/.exec(body) || [])[1]);
+    const back = firstColor(rule.decls["background-color"] || rule.decls.background || (/(?:background-color|background)\s*:\s*([^;]+)/i.exec(body) || [])[1]);
     if (!front || !back || back.a === 0) continue;
     pairs.push({ selector, front, back });
   }
@@ -257,10 +256,10 @@ function contrastPairs(doc) {
   return pairs;
 }
 
-function checkContrast(doc) {
+function checkContrast(doc, extraCss = "") {
   const seen = new Set();
   const fails = [];
-  for (const pair of contrastPairs(doc)) {
+  for (const pair of contrastPairs(doc, extraCss)) {
     const nodes = pair.node ? [pair.node] : [...doc.querySelectorAll(pair.selector)].slice(0, 40);
     for (const node of nodes) {
       if (!node || seen.has(node)) continue;
@@ -356,7 +355,7 @@ const CHECKS = [
  * @param {{ html: string, url?: string, lang?: string }} input
  * @returns {{ id, passed, items, fix }[]} one entry per check that ran
  */
-export function checkAccessibility({ html, url = "", lang = "en" } = {}) {
+export function checkAccessibility({ html, url = "", lang = "en", styles = null } = {}) {
   const w = words(lang);
   const doc = new DOMParser().parseFromString(String(html || ""), "text/html");
   if (url) {
@@ -367,7 +366,7 @@ export function checkAccessibility({ html, url = "", lang = "en" } = {}) {
   const results = CHECKS.map((check) => {
     let items = [];
     try {
-      items = check.run(doc) || [];
+      items = check.run(doc, externalCss(styles)) || [];
     } catch {
       items = [];
     }

@@ -91,6 +91,19 @@ async function handle(request: Request) {
     clearTimeout(timer);
   }
 
+  // Read the page's own stylesheets on the server: the browser cannot open a
+  // stylesheet on another domain, and most pages keep their CSS in a file.
+  const cssController = new AbortController();
+  const cssTimer = setTimeout(() => cssController.abort(), CSS_TIMEOUT_MS);
+  let styles: { sheets: { url: string; bytes: number; text: string }[]; skipped: { url: string; reason: string }[]; totalBytes: number };
+  try {
+    styles = await fetchStylesheets(page.html, page.finalUrl, cssController.signal);
+  } catch {
+    styles = { sheets: [], skipped: [], totalBytes: 0 };
+  } finally {
+    clearTimeout(cssTimer);
+  }
+
   const report = analyzeHtml(page.html, { url: checked.url, finalUrl: page.finalUrl, bytes: page.bytes });
   const payload = {
     ok: true,
@@ -100,6 +113,7 @@ async function handle(request: Request) {
     checkedAt: new Date().toISOString(),
     cached: false,
     features: detectFeatures(page.html, page.finalUrl),
+    styles,
     ...report,
   };
 

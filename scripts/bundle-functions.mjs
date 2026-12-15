@@ -11,7 +11,7 @@ const root = process.cwd();
 const TARGETS = [
   {
     name: "upl-analyze",
-    shared: ["shared/urlguard.js", "shared/audit.js", "shared/fetchpage.js", "shared/features.js"],
+    shared: ["shared/urlguard.js", "shared/audit.js", "shared/fetchpage.js", "shared/cssfetch.js", "shared/features.js"],
     handler: "supabase/functions/upl-analyze/handler.ts",
   },
   {

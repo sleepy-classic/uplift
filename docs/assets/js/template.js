@@ -1,3 +1,4 @@
+import { appliesToPhone, externalCss, parseCss } from "./css-read.js?v=1.48.8";
 // Uplift — the template look check.
 //
 // Nine signs that a page was made from a template. All of them come from the
@@ -278,6 +279,7 @@ function checkOnePadding(rules) {
 }
 
 function checkFontScale(rules) {
+  rules = rules.filter((rule) => appliesToPhone(rule.media));
   const sizes = new Map();
   for (const rule of rules) {
     const value = rule.decls["font-size"];
@@ -299,6 +301,7 @@ function checkFontScale(rules) {
 }
 
 function checkSmallText(rules) {
+  rules = rules.filter((rule) => appliesToPhone(rule.media));
   const fails = [];
   for (const rule of rules) {
     const size = pxList(rule.decls["font-size"] || "");
@@ -421,7 +424,7 @@ const CHECKS = [
  * @param {{ html: string, url?: string, lang?: string }} input
  * @returns {{ id, title, passed, items, more, fix }[]}
  */
-export function checkTemplate({ html, url = "", lang = "en" } = {}) {
+export function checkTemplate({ html, url = "", lang = "en", styles = null } = {}) {
   const w = words(lang);
   const doc = new DOMParser().parseFromString(String(html || ""), "text/html");
   if (url) {
@@ -429,8 +432,10 @@ export function checkTemplate({ html, url = "", lang = "en" } = {}) {
     base.setAttribute("href", url);
     doc.head?.append(base);
   }
-  const css = styleText(doc);
-  const rules = [...cssRules(css), ...inlineRules(doc)];
+  // Inline blocks and the same-origin stylesheets the audit function sent.
+  // parseCss keeps each rule's media query, so a desktop value stays desktop.
+  const css = styleText(doc) + "\n" + externalCss(styles);
+  const rules = [...parseCss(css), ...inlineRules(doc)];
   const context = { doc, css, rules };
   return CHECKS.map((check) => {
     let items = [];

@@ -9,6 +9,7 @@
 // server gives no size. It never estimates.
 
 import { statFor } from "./study-stats.js?v=1.48.8";
+import { cssNotes, externalCss, parseCss, rulesForPhone } from "./css-read.js?v=1.48.8";
 
 const WORDING = {
   en: {
@@ -177,31 +178,6 @@ const words = (lang) => WORDING[lang] || WORDING.en;
 
 /* ---------- reading the page ---------- */
 
-function styleText(doc) {
-  return [...doc.querySelectorAll("style")].map((node) => node.textContent || "").join("\n");
-}
-
-function cssRules(css) {
-  const clean = css.replace(/\/\*[\s\S]*?\*\//g, "");
-  const list = [];
-  const pattern = /([^{}]+)\{([^{}]*)\}/g;
-  let match;
-  while ((match = pattern.exec(clean))) {
-    const selector = match[1].trim();
-    if (!selector || selector.startsWith("@")) continue;
-    const decls = {};
-    for (const part of match[2].split(";")) {
-      const cut = part.indexOf(":");
-      if (cut < 1) continue;
-      const prop = part.slice(0, cut).trim().toLowerCase();
-      const value = part.slice(cut + 1).trim();
-      if (prop && value) decls[prop] = value;
-    }
-    list.push({ selector, decls });
-  }
-  return list;
-}
-
 function inlineDecls(el) {
   const decls = {};
   for (const part of (el.getAttribute("style") || "").split(";")) {
@@ -289,6 +265,8 @@ function checkInputs(doc, rules, state) {
 function checkTap(doc, rules, state) {
   const fails = [];
   for (const el of doc.querySelectorAll("a[href], button")) {
+    const mark = `${el.getAttribute("class") || ""} ${el.getAttribute("id") || ""}`.toLowerCase();
+    if (/skip|sr-only|screen-reader|visually-hidden/.test(mark)) continue;
     const height = px(declared(el, rules, "height")) ?? px(declared(el, rules, "min-height"));
     const width = px(declared(el, rules, "width")) ?? px(declared(el, rules, "min-width"));
     if (height === null && width === null) {
@@ -378,7 +356,7 @@ const CHECKS = [
  * @param {{ html: string, url?: string, lang?: string }} input
  * @returns {{ results: object[], unjudged: object, images: object[] }}
  */
-export function checkPhone({ html, url = "", lang = "en" } = {}) {
+export function checkPhone({ html, url = "", lang = "en", styles = null } = {}) {
   const w = words(lang);
   const doc = new DOMParser().parseFromString(String(html || ""), "text/html");
   if (url) {
@@ -386,7 +364,10 @@ export function checkPhone({ html, url = "", lang = "en" } = {}) {
     base.setAttribute("href", url);
     doc.head?.append(base);
   }
-  const rules = cssRules(styleText(doc));
+  const inline = [...doc.querySelectorAll("style")].map((node) => node.textContent || "").join("\n");
+  const external = externalCss(styles);
+  // A desktop-only media query is not a phone value.
+  const rules = rulesForPhone(parseCss(inline + "\n" + external));
   const state = { unjudged: {}, images: [] };
   const results = CHECKS.map((check) => {
     let items = [];
@@ -405,7 +386,7 @@ export function checkPhone({ html, url = "", lang = "en" } = {}) {
       stat: statFor(check.id, lang),
     };
   });
-  return { results, unjudged: state.unjudged, images: state.images };
+  return { results, unjudged: state.unjudged, images: state.images, cssNote: cssNotes(styles) };
 }
 
 /** The plain sentence for one check, used when it is the biggest problem. */

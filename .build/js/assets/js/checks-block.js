@@ -4,6 +4,7 @@ import { ACCESSIBILITY_NOT_RUN, accessibilityWords, checkAccessibility } from ".
 import { checkTemplate, templateWords } from "./template.js";
 import { checkPhone, judgeImages, measureImage, phoneFindingText, phoneWords } from "./phone.js";
 import { statsSource } from "./study-stats.js";
+import { cssNotes } from "./css-read.js";
 
 /** One card per check, in the finding style. Shared by the extra blocks. */
 export function renderChecks(box, { heading, lede, results, w, note, source }) {
@@ -121,7 +122,7 @@ async function renderPhone(data, box, lang = "en") {
   }
   const w = phoneWords(lang);
   const url = data.finalUrl || data.url || "";
-  const { results, unjudged, images } = checkPhone({ html: data.html, url, lang });
+  const { results, unjudged, images, cssNote } = checkPhone({ html: data.html, url, lang, styles: data.styles || null });
 
   // The image check needs a real size. Measure, never estimate.
   const imagesResult = results.find((entry) => entry.id === "images");
@@ -140,7 +141,7 @@ async function renderPhone(data, box, lang = "en") {
   renderChecks(box, {
     heading: w.heading,
     lede: w.lede,
-    note: notRun.join(" "),
+    note: [notRun.join(" "), cssNote].filter(Boolean).join(" "),
     w,
     results,
     source: statsSource(lang),
@@ -173,15 +174,23 @@ export async function render(data, { lang = "en", a11y = null, template = null, 
   if (a11y) {
     const w = accessibilityWords(lang);
     const note = ACCESSIBILITY_NOT_RUN.map((id) => `${w.rules[id]} — ${w.notRun[id]}`).join(" ");
-    const results = checkAccessibility({ html: data.html, url, lang });
-    renderChecks(a11y, { heading: w.heading, lede: w.lede, note, w, results, source: statsSource(lang) });
+    const css = cssNotes(data.styles);
+    const results = checkAccessibility({ html: data.html, url, lang, styles: data.styles || null });
+    renderChecks(a11y, { heading: w.heading, lede: w.lede, note: [note, css].filter(Boolean).join(" "), w, results, source: statsSource(lang) });
     for (const entry of results) {
       if (!entry.passed) found.push({ id: entry.id, text: entry.title.replace(/\s*\([^)]*\)\s*$/, "") });
     }
   }
   if (template) {
     const w = templateWords(lang);
-    renderChecks(template, { heading: w.heading, lede: w.lede, w, results: checkTemplate({ html: data.html, url, lang }) });
+    const tCss = cssNotes(data.styles);
+    renderChecks(template, {
+      heading: w.heading,
+      lede: w.lede,
+      w,
+      note: tCss,
+      results: checkTemplate({ html: data.html, url, lang, styles: data.styles || null }),
+    });
   }
   if (phone) {
     const results = await renderPhone(data, phone, lang);
