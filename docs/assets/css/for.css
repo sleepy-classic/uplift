@@ -122,7 +122,7 @@
   gap: 16px;
   align-items: start;
   padding: 18px 20px;
-  background: linear-gradient(180deg, var(--glass-hi), var(--glass));
+  background: linear-gradient(180deg, var(--glass-hi), var(--glass)), var(--panel-tint);
   border-bottom: 1px solid var(--line);
 }
 .for-line:last-child { border-bottom: 0; }

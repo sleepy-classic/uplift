@@ -120,7 +120,7 @@
   padding: var(--s-4);
   border: 1px solid var(--line);
   border-radius: var(--r-md);
-  background: var(--glass);
+  background: var(--panel-bg);
 }
 .numbers-site__host {
   color: var(--text);

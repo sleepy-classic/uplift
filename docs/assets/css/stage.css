@@ -363,7 +363,8 @@
   border-color: rgba(255, 255, 255, 0.2);
   background:
     linear-gradient(120deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03)),
-    radial-gradient(70% 120% at 0% 0%, rgba(242, 200, 121, 0.1), transparent 60%);
+    radial-gradient(70% 120% at 0% 0%, rgba(242, 200, 121, 0.1), transparent 60%),
+    var(--panel-tint);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 30px 70px rgba(0, 0, 0, 0.34);
   -webkit-backdrop-filter: blur(26px) saturate(150%);
   backdrop-filter: blur(26px) saturate(150%);
@@ -474,7 +475,7 @@
 .designs--big .design-card {
   border-radius: 18px;
   padding: 12px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.035));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.035)), var(--panel-tint);
   border-color: rgba(255, 255, 255, 0.16);
 }
 .designs--big .design-card__preview { height: clamp(108px, 22vw, 172px); border-radius: 12px; }
@@ -555,7 +556,7 @@
 }
 .step__hit { padding: 22px 18px; border-radius: 16px; }
 .step__hit[aria-pressed="true"] {
-  background: linear-gradient(160deg, rgba(242, 200, 121, 0.1), rgba(255, 255, 255, 0.03));
+  background: linear-gradient(160deg, rgba(242, 200, 121, 0.1), rgba(255, 255, 255, 0.03)), var(--panel-tint);
   border-color: rgba(242, 200, 121, 0.5);
   box-shadow: 0 0 60px rgba(242, 200, 121, 0.1);
 }
@@ -570,7 +571,8 @@
   border-color: rgba(255, 255, 255, 0.16);
   background:
     radial-gradient(120% 100% at 0% 0%, rgba(255, 255, 255, 0.06), transparent 60%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.025));
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.025)),
+    var(--panel-tint);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 24px 60px rgba(0, 0, 0, 0.3);
 }
 .plan--keep {
@@ -578,7 +580,8 @@
   background:
     radial-gradient(90% 80% at 100% 0%, rgba(242, 200, 121, 0.18), transparent 58%),
     radial-gradient(80% 80% at 0% 100%, rgba(111, 230, 255, 0.1), transparent 60%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+    linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03)),
+    var(--panel-tint);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 34px 90px rgba(0, 0, 0, 0.4), 0 0 80px rgba(242, 200, 121, 0.1);
 }
 .plan__label {
@@ -606,14 +609,15 @@
   border-radius: 22px;
   background:
     radial-gradient(70% 120% at 100% 0%, rgba(111, 230, 255, 0.1), transparent 60%),
-    linear-gradient(160deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+    linear-gradient(160deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03)),
+    var(--panel-tint);
 }
 .waitlist .h3 { font-family: var(--font-display); font-size: clamp(1.35rem, 2.6vw, 1.7rem); font-weight: 750; letter-spacing: -0.03em; }
 
 /* ------------------------------------------------------------------- faq */
 
 .faq-list { max-width: none; display: grid; gap: 10px; }
-.faq { border-radius: 16px; border-color: rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.035); }
+.faq { border-radius: 16px; border-color: rgba(255, 255, 255, 0.14); background: linear-gradient(rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.035)), var(--panel-tint); }
 .faq summary { font-family: var(--font-display); font-weight: 650; letter-spacing: -0.015em; }
 .faq summary:hover { color: var(--accent); }
 
@@ -624,7 +628,8 @@
   background:
     radial-gradient(80% 120% at 100% 0%, rgba(242, 200, 121, 0.22), transparent 58%),
     radial-gradient(70% 100% at 0% 100%, rgba(111, 230, 255, 0.12), transparent 62%),
-    linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+    linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02)),
+    var(--panel-tint);
   border-color: rgba(242, 200, 121, 0.32);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 40px 100px rgba(0, 0, 0, 0.35);
 }
@@ -690,7 +695,8 @@
   border-color: rgba(255, 255, 255, 0.16);
   background:
     radial-gradient(120% 80% at 0% 0%, rgba(255, 255, 255, 0.05), transparent 62%),
-    linear-gradient(165deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.025));
+    linear-gradient(165deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.025)),
+    var(--panel-tint);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 26px 70px rgba(0, 0, 0, 0.32);
 }
 .plan-card--featured {
@@ -699,7 +705,8 @@
   background:
     radial-gradient(90% 70% at 100% 0%, rgba(242, 200, 121, 0.22), transparent 58%),
     radial-gradient(80% 60% at 0% 100%, rgba(111, 230, 255, 0.1), transparent 60%),
-    linear-gradient(165deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03));
+    linear-gradient(165deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03)),
+    var(--panel-tint);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 40px 100px rgba(0, 0, 0, 0.45), 0 0 90px rgba(242, 200, 121, 0.14);
 }
 .plan-badge {
@@ -747,7 +754,8 @@
   border-color: rgba(255, 255, 255, 0.16);
   background:
     radial-gradient(70% 120% at 100% 0%, rgba(111, 230, 255, 0.12), transparent 58%),
-    linear-gradient(120deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+    linear-gradient(120deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02)),
+    var(--panel-tint);
 }
 .code-line .h3 { font-family: var(--font-display); font-size: clamp(1.25rem, 2vw, 1.6rem); font-weight: 750; letter-spacing: -0.03em; }
 
@@ -756,7 +764,7 @@
 .compare-tabs { display: none; }
 .compare-scroll {
   border-color: rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.025);
+  background: linear-gradient(rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0.025)), var(--panel-tint);
   max-height: none;
 }
 .compare-table { font-size: 0.9375rem; }
@@ -826,7 +834,8 @@
   background:
     radial-gradient(100% 80% at 0% 0%, rgba(242, 200, 121, 0.16), transparent 62%),
     radial-gradient(80% 80% at 100% 100%, rgba(111, 230, 255, 0.08), transparent 64%),
-    rgba(255, 255, 255, 0.025);
+    linear-gradient(rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0.025)),
+    var(--panel-tint);
   border-right: 1px solid rgba(255, 255, 255, 0.12);
 }
 .account-auth__intro .h2 { font-size: clamp(1.8rem, 3.4vw, 2.5rem); line-height: 0.98; }
@@ -909,7 +918,8 @@
   border-color: rgba(242, 200, 121, 0.28);
   background:
     radial-gradient(90% 120% at 100% 0%, rgba(242, 200, 121, 0.16), transparent 60%),
-    rgba(255, 255, 255, 0.035);
+    linear-gradient(rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.035)),
+    var(--panel-tint);
 }
 .account-plan [data-plan-name] { font-family: var(--font-sans); font-size: clamp(1.5rem, 4vw, 2.2rem); color: var(--accent); font-weight: 700; letter-spacing: -0.02em; }
 .account-tabs {
@@ -949,7 +959,7 @@
 .account-tabs button[aria-selected="true"] { background: rgba(242, 200, 121, 0.16); color: var(--accent); }
 .account-tabs button span { font-family: var(--font-sans); font-size: 0.68rem; font-weight: 600; font-variant-numeric: tabular-nums; color: inherit; }
 .account-panel { padding-top: 8px; }
-.account-empty { border-radius: 18px; background: rgba(255, 255, 255, 0.03); }
+.account-empty { border-radius: 18px; background: linear-gradient(rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.03)), var(--panel-tint); }
 .account-empty__mark { font-family: var(--font-sans); font-weight: 600; color: var(--accent); }
 .site-card, .build-row, .published-row, .work-row { border-radius: 18px; border-color: rgba(255, 255, 255, 0.14); }
 .referral-code { font-family: var(--font-sans); font-size: clamp(1.4rem, 4vw, 2rem); font-weight: 700; color: var(--accent); letter-spacing: 0.08em; }
@@ -984,7 +994,7 @@
   .best-list--home .best-item { flex: 0 0 min(84vw, 360px); scroll-snap-align: start; }
   .who { grid-template-columns: 1fr 1fr; }
   .account-auth { grid-template-columns: 1fr; }
-  .account-auth__intro { order: 2; border-right: 0; border-top: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.02); }
+  .account-auth__intro { order: 2; border-right: 0; border-top: 1px solid rgba(255, 255, 255, 0.12); background: linear-gradient(rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.02)), var(--panel-tint); }
   .account-auth__panel { order: 1; }
 }
 

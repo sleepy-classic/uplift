@@ -51,7 +51,7 @@
   padding: 16px 18px;
   border: 1px solid var(--line-strong);
   border-radius: var(--r-lg);
-  background: linear-gradient(180deg, var(--glass-hi), var(--glass));
+  background: linear-gradient(180deg, var(--glass-hi), var(--glass)), var(--panel-tint);
   transition-delay: calc(var(--i, 0) * 45ms);
 }
 .status-row__name {

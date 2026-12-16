@@ -15,9 +15,9 @@ const gz = (buf) => gzipSync(buf, { level: 9 }).length;
 // the page. The number is a ceiling for the whole page.
 const BUDGET = {
   "index.html": { js: 43233, total: 97400 },
-  "pricing.html": { js: 28003, total: 58517 },
-  "account.html": { js: 31566, total: 68085 },
-  "result.html": { js: 70804, total: 105101 },
+  "pricing.html": { js: 28003, total: 58713 },
+  "account.html": { js: 31566, total: 68314 },
+  "result.html": { js: 70843, total: 105328 },
 };
 
 async function moduleFiles(files, seen = new Set()) {

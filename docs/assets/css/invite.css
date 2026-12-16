@@ -51,7 +51,7 @@
   padding: clamp(18px, 4vw, 28px);
   border: 1px solid var(--line-strong);
   border-radius: var(--r-lg);
-  background: linear-gradient(180deg, var(--glass-hi), var(--glass));
+  background: linear-gradient(180deg, var(--glass-hi), var(--glass)), var(--panel-tint);
 }
 .invite-pass .h3,
 .invite-picture .h3 { margin: 0; }

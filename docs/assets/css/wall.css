@@ -35,7 +35,8 @@
       90% 70% at 90% -10%,
       rgba(230, 214, 184, 0.16),
       rgba(230, 214, 184, 0) 62%
-    );
+    ),
+    var(--panel-tint);
   isolation: isolate;
 }
 

@@ -21,7 +21,7 @@ export function lifeCss(identity) {
   const accent = identity?.accent || "#b4532a";
   const link = identity?.link || accent;
   const dark = identity?.dark ?? false;
-  const glass = dark ? rgba("#ffffff", 0.07) : rgba("#ffffff", 0.55);
+  const glass = dark ? rgba(identity?.bg || "#0d1117", 0.8) : rgba("#ffffff", 0.55);
   const edge = rgba(ink, dark ? 0.22 : 0.12);
   const glow = rgba(accent, 0.38);
   return `

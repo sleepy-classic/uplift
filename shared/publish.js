@@ -385,7 +385,7 @@ function offlineHtml(title, message, lang = "en") {
 <style>
 :root{color-scheme:dark;--ink:#08090b;--gold:#e6d6b8;--text:#f2f0ea;--muted:#b6bcc2;--line:rgba(255,255,255,.14)}
 *{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(70% 60% at 50% 0%,rgba(230,214,184,.13),transparent 70%),var(--ink);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;line-height:1.55;padding:24px}
-main{width:min(620px,100%);border:1px solid var(--line);border-radius:28px;background:rgba(255,255,255,.055);padding:clamp(28px,8vw,54px);box-shadow:0 24px 70px rgba(0,0,0,.35)}
+main{width:min(620px,100%);border:1px solid var(--line);border-radius:28px;background:rgba(7,8,10,.8);padding:clamp(28px,8vw,54px);box-shadow:0 24px 70px rgba(0,0,0,.35)}
 .mark{width:14px;height:14px;border-radius:50%;background:var(--gold);display:inline-block;margin-right:10px;vertical-align:-1px}
 .eyebrow{margin:0 0 22px;color:var(--gold);font:600 .72rem/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase}
 h1{margin:0 0 18px;font:500 clamp(2.4rem,9vw,4.8rem)/.98 ui-serif,Georgia,serif;letter-spacing:-.045em;max-width:9ch}
