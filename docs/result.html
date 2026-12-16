@@ -37,12 +37,36 @@
 </script>
 <script type="module" src="assets/js/pages/result.min.js?v=1.49.0"></script>
 <script type="speculationrules">
-  {
-    "prefetch": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }],
-    "prerender": [
-      { "where": { "href_matches": ["/", "/index.html", "/pricing", "/pricing.html", "/build", "/build.html"] }, "eagerness": "moderate" }
-    ]
-  }
+{
+  "prefetch": [
+    {
+      "where": {
+        "and": [
+          { "href_matches": "/*" },
+          {
+            "not": {
+              "href_matches": [
+                "/owner/api*",
+                "/publish/api*",
+                "/build/api*",
+                "/wall/api*",
+                "/numbers/api*",
+                "/auth/*",
+                "/*logout*",
+                "/waitlist/confirm*",
+                "/*confirm=*",
+                "/share/*",
+                "/edit/*",
+                "/*token=*"
+              ]
+            }
+          }
+        ]
+      },
+      "eagerness": "moderate"
+    }
+  ]
+}
 </script>
 </head>
 <body>

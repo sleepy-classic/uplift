@@ -29,6 +29,38 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Edit your page — Uplift">
 <meta name="twitter:card" content="summary_large_image">
+<script type="speculationrules">
+{
+  "prefetch": [
+    {
+      "where": {
+        "and": [
+          { "href_matches": "/*" },
+          {
+            "not": {
+              "href_matches": [
+                "/owner/api*",
+                "/publish/api*",
+                "/build/api*",
+                "/wall/api*",
+                "/numbers/api*",
+                "/auth/*",
+                "/*logout*",
+                "/waitlist/confirm*",
+                "/*confirm=*",
+                "/share/*",
+                "/edit/*",
+                "/*token=*"
+              ]
+            }
+          }
+        ]
+      },
+      "eagerness": "moderate"
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <a class="skip-link" href="#main" data-i18n="a11y.skip">Skip to content</a>

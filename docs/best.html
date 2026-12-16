@@ -33,6 +33,38 @@
       document.documentElement.classList.add("js");
     </script>
     <script type="module" src="assets/js/pages/best.min.js?v=1.49.0"></script>
+<script type="speculationrules">
+{
+  "prefetch": [
+    {
+      "where": {
+        "and": [
+          { "href_matches": "/*" },
+          {
+            "not": {
+              "href_matches": [
+                "/owner/api*",
+                "/publish/api*",
+                "/build/api*",
+                "/wall/api*",
+                "/numbers/api*",
+                "/auth/*",
+                "/*logout*",
+                "/waitlist/confirm*",
+                "/*confirm=*",
+                "/share/*",
+                "/edit/*",
+                "/*token=*"
+              ]
+            }
+          }
+        ]
+      },
+      "eagerness": "moderate"
+    }
+  ]
+}
+</script>
 </head>
   <body class="best-page">
     <a class="skip-link" href="#main" data-i18n="a11y.skip">Skip to content</a>

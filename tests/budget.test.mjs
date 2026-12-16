@@ -15,9 +15,9 @@ const gz = (buf) => gzipSync(buf, { level: 9 }).length;
 // the page. The number is a ceiling for the whole page.
 const BUDGET = {
   "index.html": { js: 43233, total: 97400 },
-  "pricing.html": { js: 28003, total: 58403 },
-  "account.html": { js: 31566, total: 67968 },
-  "result.html": { js: 70804, total: 104981 },
+  "pricing.html": { js: 28003, total: 58517 },
+  "account.html": { js: 31566, total: 68085 },
+  "result.html": { js: 70804, total: 105101 },
 };
 
 async function moduleFiles(files, seen = new Set()) {
@@ -107,17 +107,14 @@ test("each page loads one small script, and it is minified", async () => {
   }
 });
 
-test("pages prefetch on hover and prerender only the safe three", async () => {
+test("pages prefetch own links only and never prerender", async () => {
   const index = await readFile(path.join(docs, "index.html"), "utf8");
   const block = /<script type="speculationrules">([\s\S]*?)<\/script>/.exec(index)?.[1] ?? "";
   assert.ok(block, "the page carries speculation rules");
+  assert.match(block, /"prefetch":/);
+  assert.doesNotMatch(block, /"prerender"/, "prefetch only for now");
   assert.match(block, /"eagerness": "moderate"/);
   assert.match(block, /"href_matches": "\/\*"/);
-  const prerender = /"prerender":\s*\[([\s\S]*?)\n\s*\]/.exec(block)?.[1] ?? "";
-  assert.doesNotMatch(prerender, /\/account/, "never prerender the account page");
-  assert.doesNotMatch(prerender, /\/result/, "never prerender the result page");
-  assert.match(prerender, /"\/pricing"/);
-  assert.match(prerender, /"\/build"/);
 });
 
 test("the page change fades, and stays still for reduced motion", async () => {

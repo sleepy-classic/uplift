@@ -11,6 +11,38 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../assets/css/uplift.min.css?v=1.49.0">
 <link rel="stylesheet" href="../assets/css/result.min.css?v=1.49.0">
+<script type="speculationrules">
+{
+  "prefetch": [
+    {
+      "where": {
+        "and": [
+          { "href_matches": "/*" },
+          {
+            "not": {
+              "href_matches": [
+                "/owner/api*",
+                "/publish/api*",
+                "/build/api*",
+                "/wall/api*",
+                "/numbers/api*",
+                "/auth/*",
+                "/*logout*",
+                "/waitlist/confirm*",
+                "/*confirm=*",
+                "/share/*",
+                "/edit/*",
+                "/*token=*"
+              ]
+            }
+          }
+        ]
+      },
+      "eagerness": "moderate"
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <main class="wrap" style="padding:40px 0 80px">

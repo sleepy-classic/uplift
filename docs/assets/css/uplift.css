@@ -1221,11 +1221,13 @@ filter 360ms var(--ease-out);
    for less motion. */
 @media (prefers-reduced-motion: no-preference) {
 @view-transition { navigation: auto; }
-::view-transition-old(root) { animation: vt-out 140ms var(--ease-out) both; }
-::view-transition-new(root) { animation: vt-in 220ms var(--ease-out) both; }
+::view-transition-old(root) { animation: vt-out 180ms var(--ease-out) both; }
+::view-transition-new(root) { animation: vt-in 180ms var(--ease-out) both; }
 }
 @keyframes vt-out { to { opacity: 0; transform: translateY(-4px); } }
 @keyframes vt-in { from { opacity: 0; transform: translateY(12px); } }
+.site-header { view-transition-name: site-header; }
+.hero--photo .hero__copy h1 { view-transition-name: home-hero-title; }
 .js .page { animation: page-in 220ms var(--ease-out) both; }
 @keyframes page-in { from { opacity: 0; } }
 
@@ -1268,7 +1270,7 @@ backdrop-filter: blur(12px) saturate(140%);
 .progress span { animation: none !important; }
 .hero__panel::after { opacity: 0.35; left: 20%; width: 40%; }
 .js .reveal { filter: none; transform: none; }
-::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; animation-duration: 0s; }
 }
 
 :root[data-theme="light"] {

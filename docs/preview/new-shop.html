@@ -211,12 +211,36 @@ body[data-tone=premium] .sec{padding-block:clamp(64px,10vw,120px)}
 @media print{html,body{background:#fff!important;color:#111!important}.top,.wash,.hero-art,.hero-art::before,.hero-art::after,.style-pick,.skip,.site-foot .foot-links,form{display:none!important}.wrap{max-width:none;padding:0}.sec{padding:20px 0;border-color:#bbb;break-inside:avoid}.glass,.quote,.fact{box-shadow:none;background:#fff;border-color:#bbb}.hero{padding:0 0 20px}h1,h2,.quote blockquote{color:#111;page-break-after:avoid}.sec-body p,.site-foot p,.site-foot a,.fact p,.fact li{color:#333}a{color:#111;text-decoration:underline}.hero-grid,.foot-grid,.contact-grid{grid-template-columns:1fr!important}}</style>
 <noscript><style>.js [data-reveal],.w{opacity:1!important;transform:none!important}</style></noscript>
 <script type="speculationrules">
-  {
-    "prefetch": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }],
-    "prerender": [
-      { "where": { "href_matches": ["/", "/index.html", "/pricing", "/pricing.html", "/build", "/build.html"] }, "eagerness": "moderate" }
-    ]
-  }
+{
+  "prefetch": [
+    {
+      "where": {
+        "and": [
+          { "href_matches": "/*" },
+          {
+            "not": {
+              "href_matches": [
+                "/owner/api*",
+                "/publish/api*",
+                "/build/api*",
+                "/wall/api*",
+                "/numbers/api*",
+                "/auth/*",
+                "/*logout*",
+                "/waitlist/confirm*",
+                "/*confirm=*",
+                "/share/*",
+                "/edit/*",
+                "/*token=*"
+              ]
+            }
+          }
+        ]
+      },
+      "eagerness": "moderate"
+    }
+  ]
+}
 </script>
 <meta property="og:image" content="https://uplift-nro00c.freebuff.site/assets/og/home.png">
 <meta property="og:image:width" content="1200">
