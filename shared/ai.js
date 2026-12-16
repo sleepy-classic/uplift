@@ -18,7 +18,7 @@
 
 import { analyzeHtml, decodeEntities, parseAttributes, stripTags } from "./audit.js";
 import { fixTemplateCss, pageBackground } from "./template-fixes.js";
-import { buildUpgradeReport, escapeHtml, extractBrand, extractPage, newBrand } from "./upgrade.js";
+import { buildUpgradeReport, buildUpgradeSummary, escapeHtml, extractBrand, extractPage, newBrand, paletteKeptIn } from "./upgrade.js";
 import { applyIdentity, extractIdentity, identityReport } from "./identity.js";
 import { addLife } from "./life.js";
 import { addWidgets, pickWidgets } from "./widgets.js";
@@ -1037,6 +1037,16 @@ export async function upgradeWithAi({ html, url = "", finalUrl = "", style = "br
       features: featureReport(pageHtml),
       sections: aiSections,
       sectionsDropped: sectionDrop,
+      summary: buildUpgradeSummary({
+        beforeHtml: source,
+        afterHtml: pageHtml,
+        factsKept: check.kept,
+        factsTotal: check.total,
+        picturesKept: check.imagesKept,
+        picturesTotal: check.imagesTotal,
+        sectionsAdded: aiSections.length,
+        brandPaletteKept: merged.colours !== "new" && paletteKeptIn(brand, pageHtml),
+      }),
       note: [noteSections, facts.note || ""].filter(Boolean).join(" "),
       caps: {
         textChars: facts.textChars,
@@ -1083,6 +1093,16 @@ export async function upgradeWithAi({ html, url = "", finalUrl = "", style = "br
     features: featureReport(report.html),
     sections: aiSections,
     sectionsDropped: sectionDrop,
+    summary: buildUpgradeSummary({
+      beforeHtml: source,
+      afterHtml: report.html,
+      factsKept: fallbackCheck.kept,
+      factsTotal: fallbackCheck.total,
+      picturesKept: fallbackCheck.imagesKept,
+      picturesTotal: fallbackCheck.imagesTotal,
+      sectionsAdded: aiSections.length,
+      brandPaletteKept: merged.colours !== "new" && paletteKeptIn(report.brand, report.html),
+    }),
     note: [
       noteSections,
       lost ? `${numberWord(lost)} ${lost === 1 ? "block" : "blocks"} could not be kept, so this version keeps your page as it is there.` : "",

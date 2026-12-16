@@ -1187,6 +1187,109 @@ export function buildChanges(page, before, after, options = {}) {
   return changes.slice(0, 8);
 }
 
+const SUMMARY_PRICE = /(?:€|eur\b|chf\b|\$|£)\s*\d|\d[\d.,]*\s*(?:€|eur\b|chf\b|\$|£)/i;
+
+function firstScreenMarkup(html, limit = 1200) {
+  const raw = String(html || "");
+  const body = raw.match(/<body\b[^>]*>([\s\S]*)/i)?.[1] ?? raw;
+  return body
+    .replace(/<(script|style|noscript|svg|template)\b[\s\S]*?<\/\1>/gi, " ")
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, limit);
+}
+
+function firstScreenChanged(beforeHtml, afterHtml) {
+  const before = firstScreenMarkup(beforeHtml);
+  const after = firstScreenMarkup(afterHtml);
+  if (!before || !after || before.toLowerCase() === after.toLowerCase()) return false;
+  if ((after.match(/<h1\b/gi) || []).length !== 1) return false;
+  const top = firstScreenMarkup(afterHtml, 4200);
+  if (!/<h1\b/i.test(top)) return false;
+  for (const match of top.matchAll(/<(?:a|button)\b[^>]*>/gi)) {
+    const tag = match[0];
+    if (/class\s*=\s*["'][^"']*(?:btn|cta|button|call)/i.test(tag)) return true;
+    if (/href\s*=\s*["'](?:tel:|mailto:|#)/i.test(tag)) return true;
+    if (/^<button\b/i.test(tag)) return true;
+  }
+  return false;
+}
+
+function hasTelLink(html) {
+  return /href\s*=\s*["']tel:/i.test(String(html || ""));
+}
+
+function hasPriceList(html) {
+  const source = String(html || "");
+  return SUMMARY_PRICE.test(source) && /<(?:ul|ol|table|dl)\b/i.test(source);
+}
+
+function hasHoursList(html) {
+  const source = String(html || "");
+  return /\b(?:mo|di|mi|do|fr|sa|so|mon|tue|wed|thu|fri|sat|sun|monday|tuesday|wednesday|thursday|friday|saturday|sunday|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)\b/i.test(source)
+    && /\b\d{1,2}[:.]\d{2}\b/.test(source)
+    && /<(?:table|dl|ul|ol)\b/i.test(source);
+}
+
+function hasLargeHeadline(html) {
+  const css = [...String(html || "").matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((match) => match[1]).join(" ");
+  return /h1\s*\{[^}]*font-size\s*:\s*(?:clamp\([^)]*(?:[3-9](?:\.\d+)?rem|[4-9]\dpx)|[3-9](?:\.\d+)?rem|[5-9]\dpx)/i.test(css);
+}
+
+function hasPhoneViewport(html) {
+  const source = String(html || "");
+  for (const match of source.matchAll(/<meta\b[^>]*>/gi)) {
+    const tag = match[0];
+    if (/name\s*=\s*["']viewport/i.test(tag) && /width\s*=\s*device-width/i.test(tag)) return true;
+  }
+  return false;
+}
+
+/** True when the built page really uses the owner's own brand colours. */
+export function paletteKeptIn(brand, html) {
+  if (!brand) return false;
+  const source = String(html || "").toLowerCase();
+  const hexes = [brand.accent, brand.accentText, brand.bg, brand.surface, brand.ink]
+    .map((value) => String(value || "").toLowerCase())
+    .filter((value) => /^#[0-9a-f]{6}$/.test(value));
+  return hexes.length > 0 && hexes.some((hex) => source.includes(hex));
+}
+
+/**
+ * The plain proof block under the before/after preview. Only counts verified
+ * against the built page and only changes the built page really shows.
+ */
+export function buildUpgradeSummary(input = {}) {
+  const before = String(input.beforeHtml || "");
+  const after = String(input.afterHtml || "");
+  const count = (value) => {
+    if (value === null || value === undefined || value === "") return null;
+    const n = Number(value);
+    return Number.isFinite(n) && n >= 0 ? Math.floor(n) : null;
+  };
+  const sectionsAdded = count(input.sectionsAdded) ?? 0;
+  const firstScreen = firstScreenChanged(before, after);
+  const changes = [];
+  if (sectionsAdded > 0) changes.push("sections");
+  if (hasTelLink(after) && !hasTelLink(before)) changes.push("tapToCall");
+  if (firstScreen) changes.push("firstScreen");
+  if (hasPriceList(after) && !hasPriceList(before)) changes.push("prices");
+  if (hasHoursList(after) && !hasHoursList(before)) changes.push("hours");
+  if (hasLargeHeadline(after) && !hasLargeHeadline(before)) changes.push("headline");
+  if (hasPhoneViewport(after) && !hasPhoneViewport(before)) changes.push("phoneLayout");
+  return {
+    factsKept: count(input.factsKept),
+    factsTotal: count(input.factsTotal),
+    picturesKept: count(input.picturesKept),
+    picturesTotal: count(input.picturesTotal),
+    sectionsAdded,
+    firstScreenChanged: firstScreen,
+    brandPaletteKept: Boolean(input.brandPaletteKept),
+    changes,
+  };
+}
+
 /**
  * Full report: old score, new page, new score, and the changes.
  */
@@ -1209,6 +1312,14 @@ export function buildUpgradeReport({ html, url = "", finalUrl = "", plan = null,
   const imagesTotal = page.images.length;
   const imagesKept = Math.min(imagesTotal, (built.html.match(/<img\b/gi) || []).length);
   const keptText = `${featureCheck.kept} of ${featureCheck.total} old functions kept`;
+  const summary = buildUpgradeSummary({
+    beforeHtml: html,
+    afterHtml: built.html,
+    picturesKept: imagesKept,
+    picturesTotal: imagesTotal,
+    sectionsAdded: 0,
+    brandPaletteKept: merged.colours !== "new" && paletteKeptIn(built.brand, built.html),
+  });
   return {
     html: built.html,
     changes: buildChanges(page, before, after, { engine, answers: merged, features: featureCheck }),
@@ -1224,6 +1335,7 @@ export function buildUpgradeReport({ html, url = "", finalUrl = "", plan = null,
     keptText,
     imagesKept,
     imagesTotal,
+    summary,
   };
 }
 

@@ -109,6 +109,8 @@ export async function generateUpgrade({ url = "", html = "", style = "brand", an
     identity: payload.identity && typeof payload.identity === "object" ? payload.identity : null,
     answers: payload.answers && typeof payload.answers === "object" ? payload.answers : null,
     features: payload.features && typeof payload.features === "object" ? payload.features : null,
+    sections: Array.isArray(payload.sections) ? payload.sections : [],
+    summary: payload.summary && typeof payload.summary === "object" ? payload.summary : null,
     widgets: Array.isArray(payload.widgets) ? payload.widgets : [],
     engine: payload.engine === "model" ? "model" : "rules",
     engineDetail: payload.engineDetail || payload.engine || "rules",

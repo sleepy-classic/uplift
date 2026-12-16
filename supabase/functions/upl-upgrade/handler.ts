@@ -395,6 +395,7 @@ async function handle(request: Request) {
     widgets: result.widgets || [],
     sections: result.sections || [],
     sectionsDropped: result.sectionsDropped || [],
+    summary: result.summary || null,
     beforeHtml: buildBeforePreview(html, base),
     changes: result.changes,
     scoreBefore: result.scoreBefore,

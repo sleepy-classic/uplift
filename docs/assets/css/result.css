@@ -299,6 +299,24 @@ color: var(--text-3);
 }
 .score-jump__arrow { color: var(--text-3); font-size: 0.6em; }
 
+/* The plain proof block under the before/after preview. */
+.upgrade-summary {
+  display: grid;
+  gap: 6px;
+  margin: 16px 0 18px;
+  padding: 16px 20px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+.upgrade-summary__line {
+  margin: 0;
+  font-size: var(--t-small);
+  line-height: 1.5;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
 .upgrade-engine { max-width: 44ch; }
 
 .changes { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }

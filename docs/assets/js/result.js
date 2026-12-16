@@ -36,6 +36,7 @@ import {
 } from "../../lib/upgrade-progress.js?v=1.49.0";
 import { openPublish } from "./publish.js?v=1.49.0";
 import { readyReport } from "./ready-check.js?v=1.49.0";
+import { upgradeSummary } from "./upgrade-summary.js?v=1.49.0";
 import { badgeAlt, badgeLine } from "./badge.js?v=1.49.0";
 import { speedChip } from "./speed.js?v=1.49.0";
 import { saveCheck } from "./mine-store.js?v=1.49.0";
@@ -131,6 +132,9 @@ const els = {
   upgradeBefore: document.querySelector("[data-upgrade-before]"),
   upgradeAfter: document.querySelector("[data-upgrade-after]"),
   upgradeEngine: document.querySelector("[data-upgrade-engine]"),
+  upgradeSummary: document.querySelector("[data-upgrade-summary]"),
+  upgradeSummaryKept: document.querySelector("[data-upgrade-summary-kept]"),
+  upgradeSummaryChanges: document.querySelector("[data-upgrade-summary-changes]"),
   upgradeChanges: document.querySelector("[data-upgrade-changes]"),
   readyCard: document.querySelector("[data-ready-card]"),
   readyTitle: document.querySelector("[data-ready-title]"),
@@ -1060,6 +1064,20 @@ function downloadLastGood() {
   announce(t("upgrade.lastSaved"));
 }
 
+function renderSummary(data) {
+  if (!els.upgradeSummary) return;
+  const summary = upgradeSummary(data, getLang());
+  if (els.upgradeSummaryKept) {
+    els.upgradeSummaryKept.textContent = summary.keptLine;
+    els.upgradeSummaryKept.hidden = !summary.keptLine;
+  }
+  if (els.upgradeSummaryChanges) {
+    els.upgradeSummaryChanges.textContent = summary.changesLine;
+    els.upgradeSummaryChanges.hidden = !summary.changesLine;
+  }
+  els.upgradeSummary.hidden = summary.hidden;
+}
+
 function renderChanges(changes) {
   if (!els.upgradeChanges) return;
   const items = (changes || []).map((raw) => {
@@ -1272,6 +1290,7 @@ function renderUpgrade(data, { save = true } = {}) {
   const styleGroup = document.querySelector("[data-preview-styles]");
   if (styleGroup) styleGroup.hidden = data.mode === "ai";
 
+  renderSummary(data);
   renderChanges(data.changes);
   renderReady(data.html);
   upgradeView("result");
@@ -1999,6 +2018,7 @@ async function relocalize() {
     if (state.saved !== null) updateSaveLine(state.saved);
   }
   if (upgrade.data) {
+    renderSummary(upgrade.data);
     renderChanges(upgrade.data.changes);
     renderReady(upgrade.data.html);
     if (els.upgradeEngine) els.upgradeEngine.textContent = engineLine(upgrade.data);
