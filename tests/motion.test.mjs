@@ -71,6 +71,61 @@ test("reveals follow the scroll position with transform and opacity only", async
   assert.match(css, /\.page::after \{[\s\S]*?height: 2px/);
 });
 
+test("reveals wait for first paint and vary by kind", async () => {
+  const css = await read("docs/assets/css/uplift.css");
+  const ui = await read("docs/assets/js/ui.js");
+  const live = await read("docs/assets/js/live.js");
+  const paint = await read("docs/assets/js/paint.js");
+  const pricing = await read("docs/assets/js/pricing.js");
+  assert.match(paint, /export const afterFirstPaint = \(fn\) => requestAnimationFrame\(\(\) => setTimeout\(fn\)\)/);
+  assert.match(ui, /afterFirstPaint\(\(\) => \{/);
+  assert.match(live, /afterFirstPaint\(\(\) => \{/);
+  assert.match(ui, /classList\.add\("reveal-ready"\)/);
+  assert.match(ui, /dataset\.reveal = revealKind/);
+  assert.match(css, /\.js\.reveal-ready \[data-reveal\] \{[\s\S]*?animation-timeline: view\(\);/);
+  for (const kind of ["rise", "lede", "lift", "row"]) {
+    assert.match(css, new RegExp(`\\.js\\.reveal-ready \\[data-reveal="${kind}"\\]`));
+  }
+  assert.match(css, /@keyframes scroll-rise/);
+  assert.match(css, /@keyframes scroll-lede/);
+  assert.match(css, /@keyframes scroll-lift/);
+  assert.match(css, /@keyframes scroll-row/);
+  // Section heads split into heading and lede; cards lift, rows settle.
+  assert.match(ui, /revealTargets/);
+  assert.match(ui, /getBoundingClientRect\(\)\.top > innerHeight\)/);
+  assert.match(pricing, /from "\.\/ui\.js\?v=1\.50\.0"/);
+  assert.match(pricing, /initReveal\(\)/);
+});
+
+test("phones keep scroll depth and reveals but stop idle loops", async () => {
+  const css = await read("docs/assets/css/uplift.css");
+  const stage = await read("docs/assets/css/stage.css");
+  const index = await read("docs/index.html");
+  const app = await read("docs/assets/js/app.js");
+  assert.match(css, /@keyframes hero-depth \{\s*from \{ translate: 0 -1\.4%; \}\s*to \{ translate: 0 2\.2%; \}\s*\}/);
+  assert.match(css, /:root \.aura__one, :root \.aura__two, :root \.aura__three \{ animation: none; \}/);
+  assert.match(css, /:root \.scene__wash \{ animation: none; \}/);
+  assert.match(css, /:root \.hero__media img \{ animation: none; \}/);
+  assert.match(css, /@supports \(animation-timeline: scroll\(root block\)\) \{[\s\S]*?:root \.aura__one \{ animation: aura-par-one linear both; animation-timeline: scroll\(root block\); \}/);
+  assert.match(css, /:root \.hero__media img \{ animation: hero-depth linear both; animation-timeline: scroll\(root block\); \}/);
+  assert.match(css, /@supports \(animation-timeline: scroll\(root block\)\) \{[\s\S]*?\.aura__one\{[^}]*animation-timeline:auto,auto,scroll\(root block\)/);
+  assert.match(css, /\.aura__one\{--par-y:\.14;--par-x:\.05;animation:aura-one 9s[^}]*\}\n\.aura__two/);
+  assert.match(css, /\.reveal-fallback \[data-reveal\]:not\(\.is-in\) \{/);
+  assert.match(stage, /@supports \(animation-timeline: scroll\(root block\)\) \{[\s\S]*?animation: hero-drift 34s ease-in-out infinite alternate, hero-depth linear both;/);
+  assert.match(stage, /orb\.png/);
+  assert.doesNotMatch(css, /orb\.svg/);
+  // The demo frames no longer load before first paint.
+  assert.doesNotMatch(index, /<iframe[^>]*data-compare-(?:before|after)[^>]*\ssrc=/);
+  assert.match(index, /<iframe data-compare-before data-demo-before data-src="demo\/sample-before\.html\?v=1\.50\.0"/);
+  assert.match(index, /<iframe data-compare-after data-demo-after data-src="demo\/sample-upgrade\.html\?v=1\.50\.0"/);
+  // The 135 KB home module waits for load: it is inert inside a template and
+  // inserted as a module script on load, after the first paint.
+  assert.match(index, /<template data-late-module>\s*<script type="module" src="assets\/js\/pages\/home\.min\.js\?v=1\.50\.0"><\/script>\s*<\/template>/);
+  assert.match(index, /addEventListener\("load", \(\) => requestAnimationFrame\(\(\) => \{[\s\S]*?document\.head\.append\(s\)/);
+  assert.match(app, /rootMargin: "700px 0px"/);
+  assert.match(app, /setTimeout\(loadFrames, 1400\)/);
+});
+
 test("less motion turns the scroll reveals into a still, visible page", async () => {
   const css = await read("docs/assets/css/uplift.css");
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\.js \.reveal, \.js \[data-reveal\],[\s\S]*?animation: none !important;/);

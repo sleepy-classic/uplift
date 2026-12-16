@@ -20,6 +20,9 @@ export async function paintFirst(paint) {
   await afterPaint();
 }
 
+/** Run once after the browser has painted the current screen. */
+export const afterFirstPaint = (fn) => requestAnimationFrame(() => setTimeout(fn));
+
 /** Run the work after the typing stops. */
 export function debounce(fn, wait = 180) {
   let timer = 0;

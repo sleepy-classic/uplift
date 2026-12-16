@@ -2,7 +2,7 @@
 import { WAITLIST_ENDPOINT } from "./config.js?v=1.50.0";
 import { dateLocale, numberLocale, t } from "./i18n.js?v=1.50.0";
 import { initStars } from "./stars.js?v=1.50.0";
-import { paintFirst } from "./paint.js?v=1.50.0";
+import { afterFirstPaint, paintFirst } from "./paint.js?v=1.50.0";
 
 const THEME_KEY = "uplift:theme";
 
@@ -52,26 +52,34 @@ export function initTheme() {
   sync();
 }
 
-const REVEAL_SELECTOR = [
-  ".reveal",
-  "[data-reveal]",
-  ".section__head",
-  ".design-card",
-  ".who-card",
-  ".demo-card",
-  ".step",
-  ".best-item",
-  ".faq",
-  ".offer",
-  ".quality",
-  ".features",
-  ".finding",
-  ".plan-line",
-  ".research-report",
-  ".result-toolbar",
-  ".upgrade-progress",
-  ".builder",
-].join(",");
+const REVEAL_SELECTOR =
+  ".reveal,[data-reveal],.section__head,.compare-head,.faq-head,.design-card,.who-card,.demo-card,.step,.best-item,.plan,.plan-card,.code-line,.offer,.quality,.features,.finding,.plan-line,.research-report,.result-toolbar,.upgrade-progress,.builder";
+/** Each block gets the move that helps the eye: headings rise, ledes follow,
+ *  cards lift into place and thin rows settle. */
+export function revealKind(el) {
+  if (el.matches(".lede,.for-band__lede")) return "lede";
+  if (el.matches(".h2,.h3,.for-band__title")) return "rise";
+  if (el.matches(".step,.offer,.finding,.plan-line,.best-item")) return "row";
+  return "lift";
+}
+
+/** Expand section heads into heading and lede, and drop nested duplicates. */
+export function revealTargets(items) {
+  return [...items].flatMap((item) => {
+    const heads = item.matches(".section__head,.compare-head,.faq-head,.for-band__head")
+      ? [...item.children].filter((c) => c.matches(".h2,.h3,.lede,.for-band__title,.for-band__lede"))
+      : [];
+    return heads.length ? heads : [item];
+  }).filter((item, _, all) => !all.some((other) => other !== item && other.contains(item)));
+}
+
+/** Keep only targets below the fold and tag each one with its move. */
+export function readyReveals(targets) {
+  const items = targets.filter((item) => item.getBoundingClientRect().top > innerHeight);
+  for (const item of items) item.dataset.reveal = revealKind(item);
+  document.documentElement.classList.add("reveal-ready");
+  return items;
+}
 
 const revealSupported = () =>
   Boolean(window.CSS && typeof CSS.supports === "function" && CSS.supports("animation-timeline: view()"));
@@ -94,6 +102,7 @@ export function attachScrollReveal(items) {
   }
   const root = document.documentElement;
   root.classList.add("reveal-fallback");
+  const riseFor = (el) => ({ lift: 24, rise: 16 })[el.dataset.reveal] || 10;
   let active = list.slice();
   let frame = 0;
   const update = () => {
@@ -125,7 +134,7 @@ export function attachScrollReveal(items) {
         continue;
       }
       el.style.opacity = String(Math.round((0.04 + p * 0.96) * 1000) / 1000);
-      el.style.transform = `translate3d(0, ${((1 - p) * 18).toFixed(2)}px, 0)`;
+      el.style.transform = `translate3d(0, ${((1 - p) * riseFor(el)).toFixed(2)}px, 0)`;
       next.push(el);
     }
     active = next;
@@ -143,20 +152,13 @@ export function attachScrollReveal(items) {
 }
 
 export function initReveal() {
-  const items = Array.from(document.querySelectorAll(REVEAL_SELECTOR));
-  if (!items.length) return;
-  const fold = (window.innerHeight || 0) * 0.68;
-  // Never animate a card and its wrapping section at the same time, and never
-  // hide something that is already on the first screen.
-  const top = items.filter((item) => {
-    if (items.some((other) => other !== item && other.contains(item))) return false;
-    if (item.classList.contains("reveal") || item.hasAttribute("data-reveal")) return true;
-    return item.getBoundingClientRect().top > fold;
+  // Measured and bound after the first paint: first style and layout stay
+  // small, and nothing on the first screen is hidden or moved.
+  afterFirstPaint(() => {
+    const items = revealTargets(document.querySelectorAll(REVEAL_SELECTOR));
+    if (!items.length) return;
+    attachScrollReveal(readyReveals(items));
   });
-  top.forEach((item) => {
-    if (!item.classList.contains("reveal")) item.setAttribute("data-reveal", "");
-  });
-  attachScrollReveal(top);
 }
 
 /** The live background on every page: three light layers, one scroll depth,

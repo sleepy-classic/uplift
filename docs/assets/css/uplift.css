@@ -341,7 +341,7 @@ width: 18px;
 height: 18px;
 border-radius: 50%;
 flex: 0 0 auto;
-background: url("/assets/img/orb.svg") center / contain no-repeat;
+background: url("/assets/img/orb.png") center / contain no-repeat;
 }
 
 .header-actions { display: flex; align-items: center; gap: var(--s-2); }
@@ -1129,7 +1129,7 @@ width: 18px;
 height: 18px;
 flex: 0 0 auto;
 border-radius: 50%;
-background: url("/assets/img/orb.svg") center / contain no-repeat;
+background: url("/assets/img/orb.png") center / contain no-repeat;
 }
 .site-footer__legal { max-width: 46ch; gap: 6px; }
 .site-footer__what { color: var(--text-2); }
@@ -1242,12 +1242,20 @@ background-size: 160px 160px;
    at its own speed. No root custom property is written while scrolling, so
    the browser never recalculates the whole page each frame. */
 .aura span{translate:0 0}
-.aura__one{--par-y:.14;--par-x:.05;animation:aura-one 9s var(--ease-in-out) infinite alternate,aura-breathe 7s var(--ease-in-out) infinite alternate,aura-par-one linear both;animation-timeline:auto,auto,scroll(root block)}
-.aura__two{--par-y:.26;--par-x:-.09;animation:aura-two 12s var(--ease-in-out) infinite alternate,aura-breathe 8s var(--ease-in-out) infinite alternate,aura-par-two linear both;animation-timeline:auto,auto,scroll(root block)}
-.aura__three{--par-y:.1;--par-x:.04;animation:aura-three 7s var(--ease-in-out) infinite alternate,aura-breathe 6s var(--ease-in-out) infinite alternate,aura-par-three linear both;animation-timeline:auto,auto,scroll(root block)}
 @keyframes aura-par-one{from{translate:0 -2vmax}to{translate:3vmax 7vmax}}
 @keyframes aura-par-two{from{translate:-3vmax -3vmax}to{translate:5vmax 9vmax}}
 @keyframes aura-par-three{from{translate:0 2vmax}to{translate:2vmax 6vmax}}
+/* Older Safari and Firefox keep the slow drift, with no stray
+   zero-duration keyframe state. */
+.aura__one{--par-y:.14;--par-x:.05;animation:aura-one 9s var(--ease-in-out) infinite alternate,aura-breathe 7s var(--ease-in-out) infinite alternate}
+.aura__two{--par-y:.26;--par-x:-.09;animation:aura-two 12s var(--ease-in-out) infinite alternate,aura-breathe 8s var(--ease-in-out) infinite alternate}
+.aura__three{--par-y:.1;--par-x:.04;animation:aura-three 7s var(--ease-in-out) infinite alternate,aura-breathe 6s var(--ease-in-out) infinite alternate}
+/* Only engines with scroll timelines add the depth layer. */
+@supports (animation-timeline: scroll(root block)) {
+.aura__one{--par-y:.14;--par-x:.05;animation:aura-one 9s var(--ease-in-out) infinite alternate,aura-breathe 7s var(--ease-in-out) infinite alternate,aura-par-one linear both;animation-timeline:auto,auto,scroll(root block)}
+.aura__two{--par-y:.26;--par-x:-.09;animation:aura-two 12s var(--ease-in-out) infinite alternate,aura-breathe 8s var(--ease-in-out) infinite alternate,aura-par-two linear both;animation-timeline:auto,auto,scroll(root block)}
+.aura__three{--par-y:.1;--par-x:.04;animation:aura-three 7s var(--ease-in-out) infinite alternate,aura-breathe 6s var(--ease-in-out) infinite alternate,aura-par-three linear both;animation-timeline:auto,auto,scroll(root block)}
+}
 
 /* Full-bleed picture heroes. The photo sits under an ink layer and never
    replaces a headline. It moves less than the page; less motion stops it. */
@@ -1302,12 +1310,20 @@ background-size: 160px 160px;
   filter: brightness(1.12) saturate(1.04);
   transform: translate3d(0, 0, 0) scale(1.12);
   will-change: transform;
-  animation: hero-scroll linear both;
-  animation-timeline: scroll(root block);
 }
 @keyframes hero-scroll {
   from { transform: translate3d(0, -1.4%, 0) scale(1.12); }
   to { transform: translate3d(0, 2.2%, 0) scale(1.12); }
+}
+@keyframes hero-depth {
+  from { translate: 0 -1.4%; }
+  to { translate: 0 2.2%; }
+}
+@supports (animation-timeline: scroll(root block)) {
+  .hero__media img {
+  animation: hero-scroll linear both;
+  animation-timeline: scroll(root block);
+  }
 }
 .hero__ink {
   position: absolute;
@@ -1773,7 +1789,10 @@ inset 0 1px 0 rgba(255, 255, 255, 1),
 .scene__wash[data-scene="community"] { --scene-a: #e0cfae; --scene-b: #a89476; }
 
 .scene{position:fixed;inset:0;height:100lvh;z-index:0;pointer-events:none;overflow:hidden}
-.scene__wash{position:absolute;inset:-14%;background:radial-gradient(58% 46% at 18% 16%,color-mix(in srgb,var(--scene-a) 24%,transparent),transparent 72%),radial-gradient(52% 42% at 86% 76%,color-mix(in srgb,var(--scene-b) 20%,transparent),transparent 74%);translate:0 0;opacity:.82;will-change:transform,opacity;animation:wash-drift 11s var(--ease-in-out) infinite alternate,wash-scroll linear both;animation-timeline:auto,scroll(root block)}
+.scene__wash{position:absolute;inset:-14%;background:radial-gradient(58% 46% at 18% 16%,color-mix(in srgb,var(--scene-a) 24%,transparent),transparent 72%),radial-gradient(52% 42% at 86% 76%,color-mix(in srgb,var(--scene-b) 20%,transparent),transparent 74%);translate:0 0;opacity:.82;will-change:transform,opacity;animation:wash-drift 11s var(--ease-in-out) infinite alternate}
+@supports (animation-timeline: scroll(root block)) {
+.scene__wash{animation:wash-drift 11s var(--ease-in-out) infinite alternate,wash-scroll linear both;animation-timeline:auto,scroll(root block)}
+}
 @keyframes wash-scroll{from{opacity:.82;translate:0 0}to{opacity:1;translate:0 -4vh}}
 @keyframes wash-drift{from{transform:scale(1) rotate(0)}to{transform:scale(1.1) rotate(2deg)}}
 
@@ -2590,7 +2609,6 @@ html.is-paused .aura__stars { animation-play-state: paused; }
 
 /* Scroll reveal: only opacity and transform, driven by the view timeline. */
 .js .reveal, .js [data-reveal] { opacity: 1; transform: none; }
-.reveal-fallback .reveal:not(.is-in),
 .reveal-fallback [data-reveal]:not(.is-in) {
   opacity: 0;
   transform: translate3d(0, 18px, 0);
@@ -2603,19 +2621,59 @@ html.is-paused .aura__stars { animation-play-state: paused; }
   from { transform: scaleX(0); }
   to { transform: scaleX(1); }
 }
+@keyframes scroll-rise {
+  from { opacity: 0; transform: translate3d(0, 16px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes scroll-lede {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes scroll-lift {
+  from { opacity: 0; transform: translate3d(0, 26px, 0) scale(0.985); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes scroll-row {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
 @keyframes glow-drift {
   from { transform: translate3d(0, -28px, 0) scale(0.94); }
   to { transform: translate3d(0, 28px, 0) scale(1.06); }
 }
+/* Reveal animations start only after the first paint (the JS adds
+   .reveal-ready), so first style and layout stay small and fast. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .js .reveal, .js [data-reveal] {
+    .js.reveal-ready [data-reveal] {
       animation: scroll-reveal linear both;
       animation-timeline: view();
       animation-range: entry 0% cover 34%;
     }
-    .js .design-card:nth-child(even) { animation-range: entry 0% cover 40%; }
-    .js .section__glow {
+    .js.reveal-ready [data-reveal="rise"] {
+      animation-name: scroll-rise;
+      animation-range: entry 0% cover 30%;
+    }
+    .js.reveal-ready [data-reveal="lede"] {
+      animation-name: scroll-lede;
+      animation-range: entry 6% cover 38%;
+    }
+    .js.reveal-ready [data-reveal="lift"] {
+      animation-name: scroll-lift;
+      animation-range: entry 0% cover 38%;
+    }
+    .js.reveal-ready [data-reveal="row"] {
+      animation-name: scroll-row;
+      animation-range: entry 0% cover 28%;
+    }
+    .js.reveal-ready .design-card:nth-child(even) { animation-range: entry 0% cover 42%; }
+    .js.reveal-ready .who-card:nth-child(even),
+    .js.reveal-ready .plan:nth-child(even),
+    .js.reveal-ready .plan-card:nth-child(even) { animation-range: entry 7% cover 46%; }
+    .js.reveal-ready .demo-card:nth-child(2) { animation-range: entry 5% cover 42%; }
+    .js.reveal-ready .best-item:nth-child(2n) { animation-range: entry 3% cover 34%; }
+    .js.reveal-ready .step:nth-child(2) { animation-range: entry 3% cover 32%; }
+    .js.reveal-ready .section__glow {
       animation: glow-drift linear both;
       animation-timeline: view();
       animation-range: cover 0% cover 100%;
@@ -2658,10 +2716,35 @@ html.is-paused .aura__stars { animation-play-state: paused; }
   .aura span { width: 94vmax; height: 94vmax; }
   .aura__three { display: none; }
   .aura__sweep, .hero__sweep, .grain { display: none; }
-  .aura__stars { opacity: 0.82; animation-duration: 18s; }
+  /* Phones keep the scroll depth and the reveals, but stop the endless idle
+     loops. In WebKit each animated full-screen layer is reapplied every
+     frame; stopping them keeps a slow phone free for the content. */
+  :root .aura__one, :root .aura__two, :root .aura__three { animation: none; }
+  :root .scene__wash { animation: none; }
+  :root .aura__stars { animation: none; opacity: 0.82; }
+  :root .hero__media picture { animation: none; transform: scale(1.02); }
+  :root .hero__media img { animation: none; }
+  :root .hero__cue svg { animation: none; }
+  :root .ticker__track { animation: none; width: auto; flex-wrap: wrap; }
+  :root .ticker__group { white-space: normal; padding-right: 0; }
+  :root .ticker__group:nth-child(2) { display: none; }
+  :root .best-home::before, :root .best-live { animation: none; }
+  :root .craft__glint { animation: none; }
   .section__glow { width: min(560px, 88vw); }
   .compare__frame, .preview-frame { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 18px 40px -20px rgba(0, 0, 0, 0.62); }
   .demo-card, .best-item, .finding, .result-panel, .builder { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 14px 32px -18px rgba(0, 0, 0, 0.55); }
+}
+
+/* Scroll-only phone motion: layers follow the page with no idle work. */
+@supports (animation-timeline: scroll(root block)) {
+  @media (prefers-reduced-motion: no-preference) {
+    @media (max-width: 719px) {
+      :root .aura__one { animation: aura-par-one linear both; animation-timeline: scroll(root block); }
+      :root .aura__two { animation: aura-par-two linear both; animation-timeline: scroll(root block); }
+      :root .scene__wash { animation: wash-scroll linear both; animation-timeline: scroll(root block); }
+      :root .hero__media img { animation: hero-depth linear both; animation-timeline: scroll(root block); }
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

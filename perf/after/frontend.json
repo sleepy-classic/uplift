@@ -1,22 +1,22 @@
 {
-  "capturedAt": "2026-12-16T20:58:17.978Z",
+  "capturedAt": "2026-12-16T23:24:58.113Z",
   "profile": {
     "viewport": "390x844",
     "deviceScaleFactor": 2,
     "cpuThrottle": "4x",
     "browser": "Chromium headless shell",
-    "runs": 4
+    "runs": 9
   },
   "summary": {
     "home": {
-      "fcpMs": 976,
-      "tbtMs": 264,
-      "maxLongTaskMs": 260,
-      "avgFrameMs": 40.9,
-      "p95FrameMs": 83.3,
-      "fps": 35.4,
-      "jankFrames": 36,
-      "scrollHeight": 11170
+      "fcpMs": 476,
+      "tbtMs": 0,
+      "maxLongTaskMs": 0,
+      "avgFrameMs": 18.1,
+      "p95FrameMs": 33.3,
+      "fps": 55.3,
+      "jankFrames": 0,
+      "scrollHeight": 11311
     },
     "pricing": {
       "fcpMs": 516,
@@ -53,78 +53,173 @@
     {
       "page": "home",
       "run": 1,
-      "fcpMs": 628,
-      "tbtMs": 264,
-      "longTasks": 4,
-      "maxLongTaskMs": 260,
+      "fcpMs": 504,
+      "tbtMs": 2,
+      "longTasks": 1,
+      "maxLongTaskMs": 52,
       "scroll": {
-        "frames": 210,
-        "avgFrameMs": 20.3,
-        "p95FrameMs": 33.4,
+        "frames": 212,
+        "avgFrameMs": 18.2,
+        "p95FrameMs": 33.3,
         "maxFrameMs": 50.1,
-        "fps": 49.2,
+        "fps": 55.1,
         "jankFrames": 1,
-        "scrollHeight": 11170
+        "scrollHeight": 11311
       },
-      "loadMs": 8038,
-      "wallMs": 8052
+      "loadMs": 6916,
+      "wallMs": 6927
     },
     {
       "page": "home",
       "run": 2,
-      "fcpMs": 624,
-      "tbtMs": 209,
-      "longTasks": 2,
-      "maxLongTaskMs": 233,
+      "fcpMs": 556,
+      "tbtMs": 104,
+      "longTasks": 1,
+      "maxLongTaskMs": 154,
       "scroll": {
-        "frames": 198,
-        "avgFrameMs": 28.3,
-        "p95FrameMs": 50,
-        "maxFrameMs": 83.4,
-        "fps": 35.4,
-        "jankFrames": 7,
-        "scrollHeight": 11170
+        "frames": 212,
+        "avgFrameMs": 17.9,
+        "p95FrameMs": 33.3,
+        "maxFrameMs": 33.4,
+        "fps": 55.8,
+        "jankFrames": 0,
+        "scrollHeight": 11311
       },
-      "loadMs": 9243,
-      "wallMs": 9261
+      "loadMs": 6970,
+      "wallMs": 6977
     },
     {
       "page": "home",
       "run": 3,
-      "fcpMs": 976,
-      "tbtMs": 152,
-      "longTasks": 6,
-      "maxLongTaskMs": 119,
+      "fcpMs": 468,
+      "tbtMs": 3,
+      "longTasks": 1,
+      "maxLongTaskMs": 53,
       "scroll": {
-        "frames": 194,
-        "avgFrameMs": 42.9,
-        "p95FrameMs": 83.4,
-        "maxFrameMs": 133.4,
-        "fps": 23.3,
-        "jankFrames": 36,
-        "scrollHeight": 11170
+        "frames": 212,
+        "avgFrameMs": 18.1,
+        "p95FrameMs": 33.3,
+        "maxFrameMs": 33.4,
+        "fps": 55.3,
+        "jankFrames": 0,
+        "scrollHeight": 11311
       },
-      "loadMs": 12721,
-      "wallMs": 12757
+      "loadMs": 6833,
+      "wallMs": 6841
     },
     {
       "page": "home",
       "run": 4,
-      "fcpMs": 1076,
-      "tbtMs": 827,
-      "longTasks": 6,
-      "maxLongTaskMs": 646,
+      "fcpMs": 440,
+      "tbtMs": 0,
+      "longTasks": 0,
+      "maxLongTaskMs": 0,
       "scroll": {
-        "frames": 198,
-        "avgFrameMs": 40.9,
-        "p95FrameMs": 83.3,
-        "maxFrameMs": 133.4,
-        "fps": 24.4,
-        "jankFrames": 38,
-        "scrollHeight": 11170
+        "frames": 210,
+        "avgFrameMs": 18.2,
+        "p95FrameMs": 33.3,
+        "maxFrameMs": 33.4,
+        "fps": 55,
+        "jankFrames": 0,
+        "scrollHeight": 11311
       },
-      "loadMs": 13007,
-      "wallMs": 13022
+      "loadMs": 6846,
+      "wallMs": 6854
+    },
+    {
+      "page": "home",
+      "run": 5,
+      "fcpMs": 480,
+      "tbtMs": 0,
+      "longTasks": 0,
+      "maxLongTaskMs": 0,
+      "scroll": {
+        "frames": 210,
+        "avgFrameMs": 18,
+        "p95FrameMs": 33.3,
+        "maxFrameMs": 33.4,
+        "fps": 55.5,
+        "jankFrames": 0,
+        "scrollHeight": 11311
+      },
+      "loadMs": 6845,
+      "wallMs": 6852
+    },
+    {
+      "page": "home",
+      "run": 6,
+      "fcpMs": 448,
+      "tbtMs": 0,
+      "longTasks": 0,
+      "maxLongTaskMs": 0,
+      "scroll": {
+        "frames": 210,
+        "avgFrameMs": 17.9,
+        "p95FrameMs": 33.3,
+        "maxFrameMs": 33.4,
+        "fps": 56,
+        "jankFrames": 0,
+        "scrollHeight": 11311
+      },
+      "loadMs": 6749,
+      "wallMs": 6756
+    },
+    {
+      "page": "home",
+      "run": 7,
+      "fcpMs": 476,
+      "tbtMs": 0,
+      "longTasks": 0,
+      "maxLongTaskMs": 0,
+      "scroll": {
+        "frames": 211,
+        "avgFrameMs": 18.2,
+        "p95FrameMs": 33.3,
+        "maxFrameMs": 49.9,
+        "fps": 55,
+        "jankFrames": 0,
+        "scrollHeight": 11311
+      },
+      "loadMs": 6880,
+      "wallMs": 6886
+    },
+    {
+      "page": "home",
+      "run": 8,
+      "fcpMs": 484,
+      "tbtMs": 0,
+      "longTasks": 0,
+      "maxLongTaskMs": 0,
+      "scroll": {
+        "frames": 211,
+        "avgFrameMs": 17.9,
+        "p95FrameMs": 33.3,
+        "maxFrameMs": 33.4,
+        "fps": 55.8,
+        "jankFrames": 0,
+        "scrollHeight": 11311
+      },
+      "loadMs": 6831,
+      "wallMs": 6840
+    },
+    {
+      "page": "home",
+      "run": 9,
+      "fcpMs": 452,
+      "tbtMs": 0,
+      "longTasks": 0,
+      "maxLongTaskMs": 0,
+      "scroll": {
+        "frames": 210,
+        "avgFrameMs": 18.6,
+        "p95FrameMs": 33.3,
+        "maxFrameMs": 50.1,
+        "fps": 53.8,
+        "jankFrames": 1,
+        "scrollHeight": 11311
+      },
+      "loadMs": 6899,
+      "wallMs": 6905
     },
     {
       "page": "pricing",

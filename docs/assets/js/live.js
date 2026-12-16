@@ -1,6 +1,7 @@
 // Uplift — the desktop life layer: words, scroll reveals, pointer tilt and a
 // score count. Nothing runs when the system asks for less motion.
-import { attachScrollReveal } from "./ui.js?v=1.50.0";
+import { afterFirstPaint } from "./paint.js?v=1.50.0";
+import { attachScrollReveal, readyReveals, revealTargets } from "./ui.js?v=1.50.0";
 
 const reduced = () => Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 const finePointer = () => Boolean(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
@@ -50,20 +51,14 @@ export function initWords(element) {
  *  the main thread in engines with CSS view timelines. */
 export function initReveals(root = document) {
   if (reduced()) return;
-  const candidates = [...root.querySelectorAll(
-    "main .glass:not(.hero__panel), main .result-panel, main .section__head, main .best-item, main .demo-card, main .step, main .faq, main .offer, main .quality, main .finding, main .plan, main .for-band__head, main .for-line, main .for-example, main .for-absent",
-  )].slice(0, 40);
-  const fold = (window.innerHeight || 0) * 0.68;
-  const items = candidates.filter((item) => {
-    if (candidates.some((other) => other !== item && other.contains(item))) return false;
-    if (item.classList.contains("reveal") || item.hasAttribute("data-reveal")) return true;
-    return item.getBoundingClientRect().top > fold;
+  afterFirstPaint(() => {
+    const candidates = [...root.querySelectorAll(
+      "main .glass:not(.hero__panel), main .result-panel, main .section__head, main .compare-head, main .faq-head, main .best-item, main .demo-card, main .step, main .offer, main .quality, main .finding, main .plan, main .plan-card, main .code-line, main .for-band__head, main .for-line, main .for-example, main .for-absent",
+    )].slice(0, 40);
+    const items = readyReveals(revealTargets(candidates));
+    if (!items.length) return;
+    attachScrollReveal(items);
   });
-  if (!items.length) return;
-  items.forEach((item) => {
-    if (!item.classList.contains("reveal")) item.setAttribute("data-reveal", "");
-  });
-  attachScrollReveal(items);
 }
 
 /** A small tilt toward the pointer, desktop only. */

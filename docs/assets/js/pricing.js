@@ -1,6 +1,6 @@
 // Uplift — pricing page: copy, language, theme, compare tabs and plan dialog.
 import { WAITLIST_ENDPOINT } from "./config.js?v=1.50.0";
-import { initAura } from "./ui.js?v=1.50.0";
+import { initAura, initReveal } from "./ui.js?v=1.50.0";
 import { COPY, LANGS } from "./pricing-copy.js?v=1.50.0";
 import { paintFirst } from "./paint.js?v=1.50.0";
 
@@ -169,7 +169,7 @@ function initCompare() {
   if (!table || !tabs.length) return;
   for (const tab of tabs) {
     tab.addEventListener("click", () => {
-      const plan = tab.getAttribute("data-compare-tab") || "free";
+      const plan = tab.dataset.compareTab || "free";
       table.dataset.activePlan = plan;
       for (const other of tabs) {
         other.setAttribute("aria-selected", other === tab ? "true" : "false");
@@ -202,17 +202,18 @@ function init() {
   applyCopy();
   initTheme();
   initAura();
+  initReveal();
   initCompare();
   for (const button of document.querySelectorAll("[data-open-plan]")) {
-    button.addEventListener("click", () => openPlan(button.getAttribute("data-open-plan")));
+    button.addEventListener("click", () => openPlan(button.dataset.openPlan));
   }
   for (const button of document.querySelectorAll("[data-lang-switch]")) {
     button.addEventListener("click", () => {
-      const next = button.getAttribute("data-lang-switch");
+      const next = button.dataset.langSwitch;
       // The pressed look lands on this paint; the copy follows.
       void paintFirst(() => {
         for (const other of document.querySelectorAll("[data-lang-switch]")) {
-          other.setAttribute("aria-pressed", other.getAttribute("data-lang-switch") === next ? "true" : "false");
+          other.setAttribute("aria-pressed", other.dataset.langSwitch === next ? "true" : "false");
         }
       }).then(() => setLang(next));
     });

@@ -30,28 +30,36 @@ import { initPageView } from "./stats.js?v=1.50.0";
 import { initSettings } from "./settings.js?v=1.50.0";
 import { initTour } from "./tour.js?v=1.50.0";
 import { initWords } from "./live.js?v=1.50.0";
-import { paintFirst } from "./paint.js?v=1.50.0";
+import { afterFirstPaint, paintFirst } from "./paint.js?v=1.50.0";
 
+// Only what the first screen needs runs before paint. Everything else waits
+// until the browser has painted the hero, so first paint is not delayed.
 initLanguage();
 initWords(document.querySelector(".hero h1"));
-void initSettings();
 initTheme();
-initPageView();
-initReveal();
-initWaitlist();
-initAllCompare();
-initDesigns();
 initAura();
-initMagnetic();
+initReveal();
 initScrollScene();
-initGlassLit();
-initTilt();
-initCatbar();
-initTicker();
-initInstall();
-initTour();
-registerServiceWorker();
-void showMySites();
+afterFirstPaint(() => {
+  void initSettings();
+  initPageView();
+  initWaitlist();
+  initAllCompare();
+  initDesigns();
+  initMagnetic();
+  initGlassLit();
+  initTilt();
+  initCatbar();
+  initTicker();
+  initInstall();
+  initTour();
+  registerServiceWorker();
+  void showMySites();
+  initCounter();
+  initFilter();
+  initExamples();
+  initPlayer();
+});
 
 async function showMySites() {
   const links = [...document.querySelectorAll("[data-my-sites]")];
@@ -95,7 +103,6 @@ function initCounter() {
   };
   window.requestAnimationFrame(step);
 }
-initCounter();
 
 /* ---------- Designs: coarse / fine filter ---------- */
 function initFilter() {
@@ -116,7 +123,6 @@ function initFilter() {
     button.addEventListener("click", () => apply(button.getAttribute("data-filter")));
   }
 }
-initFilter();
 
 /* ---------- Examples: one slider, three honest pairs ---------- */
 function initExamples() {
@@ -128,6 +134,26 @@ function initExamples() {
   if (!tabs.length || !before || !after) return;
 
   let active = tabs.find((tab) => tab.getAttribute("aria-selected") === "true") || tabs[0];
+
+  // Both demo frames stay unloaded until they are close to the viewport (or
+  // a short timeout passes), so they never compete with first paint.
+  let stop = () => {};
+  const loadFrames = () => {
+    stop();
+    if (before.hasAttribute("src")) return;
+    before.src = before.dataset.src;
+    after.src = demoUrl(after.dataset.src);
+  };
+  const timer = setTimeout(loadFrames, 1400);
+  let observer;
+  if ("IntersectionObserver" in window) {
+    observer = new IntersectionObserver(
+      (entries) => { if (entries.some((entry) => entry.isIntersecting)) loadFrames(); },
+      { rootMargin: "700px 0px" },
+    );
+    observer.observe(before.closest(".compare") || before.parentElement);
+  }
+  stop = () => { clearTimeout(timer); observer?.disconnect(); };
 
   const setCaption = () => {
     if (!caption || !active) return;
@@ -152,10 +178,11 @@ function initExamples() {
     setOpen();
     if (focus) tab.focus();
     // The chosen tab lands on this paint; the two frames load after the yield.
+    stop();
     void paintFirst().then(() => {
-      before.src = tab.getAttribute("data-before");
-      const base = tab.getAttribute("data-after");
-      after.setAttribute("data-src", base);
+      before.src = tab.dataset.before;
+      const base = tab.dataset.after;
+      after.dataset.src = base;
       after.src = demoUrl(base);
     });
   };
@@ -178,7 +205,6 @@ function initExamples() {
   setOpen();
   document.addEventListener("uplift:lang", setCaption);
 }
-initExamples();
 
 /* ---------- How it works: a short player that steps itself ---------- */
 function initPlayer() {
@@ -222,7 +248,6 @@ function initPlayer() {
   });
   set(0, false);
 }
-initPlayer();
 
 /* ---------- Community link lives in config.js ---------- */
 for (const link of document.querySelectorAll("[data-community]")) {

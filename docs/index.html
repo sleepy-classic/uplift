@@ -38,7 +38,20 @@
   } catch (e) {}
   document.documentElement.classList.add("js");
 </script>
+<template data-late-module>
 <script type="module" src="assets/js/pages/home.min.js?v=1.50.0"></script>
+</template>
+<script>
+  // The module is 135 KB of parsed script; run it after load so the first
+  // screen paints without waiting for it.
+  addEventListener("load", () => requestAnimationFrame(() => {
+    const t = document.querySelector("template[data-late-module]");
+    const s = document.createElement("script");
+    s.type = "module";
+    s.src = t.content.querySelector("script").getAttribute("src");
+    document.head.append(s);
+  }), { once: true });
+</script>
 <script type="speculationrules">
 {
   "prefetch": [
@@ -447,10 +460,10 @@
 
           <div class="compare__frame" data-compare-frame role="slider" tabindex="0" aria-label="Before and after: a sample page" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50 percent of the new page is visible" data-i18n-attr="aria-label:examples.frame">
             <div class="compare__pane compare__pane--before">
-              <iframe data-compare-before data-demo-before src="demo/sample-before.html?v=1.50.0" title="The example before Uplift" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe>
+              <iframe data-compare-before data-demo-before data-src="demo/sample-before.html?v=1.50.0" title="The example before Uplift" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe>
             </div>
             <div class="compare__pane compare__pane--after">
-              <iframe data-compare-after data-demo-after data-src="demo/sample-upgrade.html?v=1.50.0" src="demo/sample-upgrade.html?v=1.50.0" title="The example after Uplift" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe>
+              <iframe data-compare-after data-demo-after data-src="demo/sample-upgrade.html?v=1.50.0" title="The example after Uplift" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe>
             </div>
             <div class="compare__divider" aria-hidden="true">
               <span class="compare__handle" data-compare-handle>

@@ -81,24 +81,32 @@ export function fitCompare(root, measured = null) {
 
 function syncScroll(before, after) {
   if (!before || !after) return;
-  try {
-    const from = before.contentWindow;
-    const to = after.contentWindow;
-    if (!from || !to) return;
-    from.addEventListener(
-      "scroll",
-      () => {
-        try {
-          to.scrollTo(from.scrollX, from.scrollY);
-        } catch {
-          /* the second page may be cross-origin */
-        }
-      },
-      { passive: true },
-    );
-  } catch {
-    /* a cross-origin page cannot be read, and that is fine */
-  }
+  // Lazy frames load after setup, so bind again on each frame load.
+  let bound = null;
+  const bind = () => {
+    try {
+      const from = before.contentWindow;
+      const to = after.contentWindow;
+      if (!from || !to || from === bound) return;
+      bound = from;
+      from.addEventListener(
+        "scroll",
+        () => {
+          try {
+            to.scrollTo(from.scrollX, from.scrollY);
+          } catch {
+            /* the second page may be cross-origin */
+          }
+        },
+        { passive: true },
+      );
+    } catch {
+      /* a cross-origin page cannot be read, and that is fine */
+    }
+  };
+  before.addEventListener("load", bind);
+  after.addEventListener("load", bind);
+  bind();
 }
 
 export function initCompare(root, measured = null) {

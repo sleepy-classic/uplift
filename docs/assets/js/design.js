@@ -28,7 +28,7 @@ export function demoUrl(path) {
 export function refreshDemo() {
   for (const frame of document.querySelectorAll("[data-demo-after], [data-split-after]")) {
     const base = frame.getAttribute("data-src");
-    if (!base) continue;
+    if (!base || !frame.hasAttribute("src")) continue;
     const next = demoUrl(base);
     if (frame.src !== next) frame.src = next;
   }

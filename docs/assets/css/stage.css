@@ -21,6 +21,15 @@
   object-position: 70% 48%;
   animation: hero-drift 34s ease-in-out infinite alternate;
 }
+/* Scroll depth adds to the drift on its own property, so both run together. */
+@supports (animation-timeline: scroll(root block)) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__media img {
+      animation: hero-drift 34s ease-in-out infinite alternate, hero-depth linear both;
+      animation-timeline: auto, scroll(root block);
+    }
+  }
+}
 @keyframes hero-drift {
   from { transform: scale(1.02) translate3d(0, 0, 0); }
   to { transform: scale(1.075) translate3d(-1.4%, -0.9%, 0); }
@@ -643,7 +652,7 @@
   font-weight: 800;
   letter-spacing: -0.04em;
 }
-.site-footer__brand strong::before { background: url("/assets/img/orb.svg") center / contain no-repeat; box-shadow: 0 0 24px rgba(242, 200, 121, 0.4); border-radius: 50%; }
+.site-footer__brand strong::before { background: url("/assets/img/orb.png") center / contain no-repeat; box-shadow: 0 0 24px rgba(242, 200, 121, 0.4); border-radius: 50%; }
 .site-footer nav a { color: #c2c8ce; }
 .site-footer__legal { color: #aab1b8; }
 .foot-contact a, .foot-ref {
