@@ -149,7 +149,7 @@ test("the pricing page states the exact prices, limits and code ownership in all
   assert.equal(PRICING_COPY.en["plan.premium.cadence"], "a month");
   assert.equal(PRICING_COPY.en["plan.max.cadence"], "a month");
   assert.equal(PRICING_COPY.en["plan.free.under"], "Free forever, no card. The badge stays; the code comes with Premium.");
-  assert.equal(PRICING_COPY.en["hero.title"], "Free to look.<br><em>19 EUR to keep the code.</em>");
+  assert.equal(PRICING_COPY.en["hero.title"], "Free to look.<br>19 EUR to keep the code.");
   assert.equal(PRICING_COPY.en["code.title"], "The code for one site: 19 € once.");
   assert.equal(PRICING_COPY.en["code.lede"], "No subscription. You get the HTML file and keep it. The badge stays on this one.");
   assert.equal(PRICING_COPY.en["code.button"], "Ask for the code");

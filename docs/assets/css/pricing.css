@@ -24,7 +24,7 @@
 }
 
 .pricing-title em {
-  color: var(--accent);
+  color: inherit;
   font-style: italic;
 }
 

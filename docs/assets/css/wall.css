@@ -73,7 +73,7 @@
 }
 
 .wall-title span {
-  color: var(--accent);
+  color: inherit;
   font-style: italic;
 }
 

@@ -73,9 +73,10 @@
   line-height: 0.94;
   letter-spacing: -0.045em;
   color: var(--text);
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
-.for-title em { font-style: italic; color: var(--accent); }
+.for-title em { font-style: italic; color: inherit; }
 .for-lede {
   margin: 22px 0 0;
   max-width: 34ch;

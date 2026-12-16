@@ -85,8 +85,8 @@
   font-size: 0.58em;
   letter-spacing: var(--tracking-h1);
   line-height: 1;
-  color: var(--accent);
-  text-shadow: 0 0 34px rgba(242, 200, 121, 0.42), 0 0 80px rgba(255, 122, 92, 0.18);
+  color: inherit;
+  text-shadow: none;
 }
 
 .hero__meta {
@@ -603,9 +603,9 @@
 
 /* --------------------------------------------------------------- waitlist */
 
-.waitlist.glass {
+.waitlist {
   padding: clamp(20px, 4vw, 38px);
-  border-radius: 22px;
+  border-radius: 18px;
   background:
     radial-gradient(70% 120% at 100% 0%, rgba(111, 230, 255, 0.1), transparent 60%),
     linear-gradient(160deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03)),
@@ -678,8 +678,8 @@
   font-size: 0.5em;
   line-height: 1.05;
   letter-spacing: var(--tracking-h1);
-  color: var(--accent);
-  text-shadow: 0 0 44px rgba(242, 200, 121, 0.34);
+  color: inherit;
+  text-shadow: none;
 }
 .pricing-lede { max-width: 46ch; margin-top: 20px; }
 .pricing-note { max-width: 52ch; color: #adb4bb; }
@@ -806,8 +806,8 @@
   font-weight: inherit;
   font-size: 0.5em;
   letter-spacing: var(--tracking-h1);
-  color: var(--accent);
-  text-shadow: 0 0 40px rgba(242, 200, 121, 0.34);
+  color: inherit;
+  text-shadow: none;
 }
 .account-lede { max-width: 42ch; }
 .account-shell { max-width: 1200px; display: grid; gap: 18px; align-items: start; }
@@ -1120,3 +1120,128 @@
 .account-forgot:hover { color: var(--text); }
 .plan-dialog__alt { margin: 14px 0 0; }
 .plan-dialog__alt a { color: var(--accent); }
+
+/* ------------------------------------------------------ piece 15: quiet rhythm */
+/* Gold sits on the sub-line rule and the numbers, never inside the h1. */
+.hero__sub::before,
+.pricing-lede::before,
+.account-lede::before,
+.for-lede::before,
+.ai-lede::before,
+.build-intro .lede::before,
+.wall-lede::before,
+.best-lede::before {
+  content: "";
+  display: block;
+  width: 42px;
+  height: 2px;
+  margin-bottom: 12px;
+  border-radius: 0;
+  background: var(--accent);
+}
+
+/* One card radius on the home stage; pills stay pills. */
+.hero-extras .live-numbers { border-radius: 18px; }
+.examples .compare__frame { border-radius: 18px; }
+.demo-card { border-radius: 18px; }
+.step__hit { border-radius: 18px; }
+.plan { border-radius: 18px; }
+.waitlist { border-radius: 18px; }
+.faq { border-radius: 18px; }
+.community { border-radius: 18px; }
+
+/* The design picker reads as a flat option strip, not four more cards. */
+.designs--big { gap: 0 12px; border-top: 1px solid rgba(255, 255, 255, 0.14); }
+.designs--big .design-card {
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  background: transparent;
+  box-shadow: none;
+  padding: 14px 10px 16px;
+}
+.designs--big .design-card[aria-checked="true"] {
+  border-color: transparent;
+  border-bottom-color: var(--accent);
+  background: transparent;
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+/* The week on home is a full-bleed ranking line, not a third card grid. */
+.best-list--home .best-item::before { display: none; }
+
+.best-list--home {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  overflow: visible;
+}
+.best-list--home .best-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "host scores"
+    "meta links";
+  align-items: center;
+  gap: 6px 20px;
+  padding: 18px 0;
+  border: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.best-list--home .best-item__top { grid-area: host; }
+.best-list--home .best-item__scores { grid-area: scores; justify-self: end; font-size: 1.35rem; }
+.best-list--home .best-item__after { font-size: 1.8rem; }
+.best-list--home .best-item__meta { grid-area: meta; }
+.best-list--home .best-item__links { grid-area: links; justify-self: end; }
+
+@media (max-width: 599px) {
+  .best-list--home .best-item {
+    grid-template-columns: 1fr;
+    grid-template-areas: "host" "scores" "meta" "links";
+    gap: 8px;
+  }
+  .best-list--home .best-item__scores,
+  .best-list--home .best-item__links { justify-self: start; }
+}
+
+/* Home surfaces: one card radius (18px), pills stay pills (999px). */
+.hero__portal { border-radius: 18px; }
+.hero__score { border-radius: 18px; }
+.hero .intake__shell,
+.hero .intake__btn { border-radius: var(--r-pill); }
+.worked {
+  border-radius: 18px;
+  background: rgba(9, 10, 13, 0.8);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* The three steps are a numbered full-width line, not a third card grid. */
+.steps.steps--big { grid-template-columns: 1fr; gap: 0; border-top: 1px solid rgba(255, 255, 255, 0.14); }
+.steps--big .step { border-top: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.14); }
+.steps--big .step:last-child { border-bottom: 0; }
+.step__hit {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  padding: 20px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.step__hit[aria-pressed="true"] {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+.step__hit[aria-pressed="true"] .step__name { color: var(--accent); }
+.step__hit .step__num--big { margin-bottom: 0; font-size: clamp(1.8rem, 4vw, 2.6rem); }
+

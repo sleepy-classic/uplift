@@ -228,7 +228,7 @@ function buildDialog() {
   dialog.innerHTML = `
     <div class="signin-card glass">
       <button class="signin-close" type="button" data-signin-close aria-label="${esc(t("close"))}">×</button>
-      <p class="eyebrow">${esc(t("eyebrow"))}</p>
+      <p class="small muted">${esc(t("eyebrow"))}</p>
       <h2 class="signin-title" id="signin-title">${esc(t("title"))}</h2>
       <p class="signin-lede">${esc(t("lede"))}</p>
       <div class="signin-tabs" role="tablist" aria-label="${esc(t("title"))}">

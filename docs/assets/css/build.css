@@ -10,7 +10,7 @@
   letter-spacing: var(--tracking-h1);
   font-weight: var(--font-weight-h1);
 }
-.build-intro h1 em { color: var(--accent); font-style: italic; }
+.build-intro h1 em { color: inherit; font-style: italic; }
 .build-intro .lede { max-width: 46ch; }
 .builder { border-radius: var(--r-xl); padding: clamp(16px, 4.2vw, 30px); display: grid; gap: var(--s-5); }
 .builder__field { display: grid; gap: 8px; }

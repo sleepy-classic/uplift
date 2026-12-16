@@ -64,7 +64,7 @@ function buildDialog() {
     <div class="publish-card">
       <button class="publish-close" type="button" data-publish-close aria-label="Close">×</button>
       <div data-publish-start>
-        <p class="eyebrow">Put it online</p>
+        <p class="small muted">Put it online</p>
         <h2 class="publish-title" id="publish-title">Give it a name.</h2>
         <p class="publish-lede">That is the only question. Your site goes live at a short address under Uplift.</p>
         <form data-publish-form novalidate>
@@ -81,7 +81,7 @@ function buildDialog() {
         </form>
       </div>
       <div class="publish-success" data-publish-success hidden>
-        <p class="eyebrow">It is live</p>
+        <p class="small muted">It is live</p>
         <h2 class="publish-title">Your site is online.</h2>
         <p class="publish-version small muted" data-publish-version></p>
         <a class="publish-address" data-publish-address target="_blank" rel="noopener"></a>

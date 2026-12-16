@@ -169,7 +169,7 @@
 }
 
 .owner-title em {
-  color: var(--owner-gold);
+  color: inherit;
   font-style: italic;
 }
 

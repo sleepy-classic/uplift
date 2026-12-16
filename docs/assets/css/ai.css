@@ -49,7 +49,7 @@
   text-wrap: balance;
 }
 .ai-title em {
-  color: var(--accent);
+  color: inherit;
   font-family: var(--font-sans);
   font-style: normal;
   font-weight: 400;

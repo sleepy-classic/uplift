@@ -494,7 +494,7 @@ line-height: 0.98;
 letter-spacing: var(--tracking-h1);
 text-wrap: balance;
 }
-.hero h1 em { font-style: italic; color: var(--accent); }
+.hero h1 em { font-style: italic; color: inherit; }
 .hero__sub { max-width: 30ch; color: var(--text-2); font-size: clamp(1.0625rem, 4.3vw, 1.1875rem); line-height: 1.5; }
 .hero__form { display: grid; gap: var(--s-4); }
 .hero__note {
@@ -1700,7 +1700,7 @@ var(--panel-bg);
 .community__btn { width: 100%; justify-self: start; }
 .community__btn svg { width: 20px; height: 20px; }
 
-.waitlist.glass { padding: clamp(18px, 4.4vw, 30px); border-radius: var(--r-lg); }
+.waitlist { padding: clamp(18px, 4.4vw, 30px); border-radius: var(--r-lg); }
 .waitlist__lede { margin-top: 4px; }
 
 @media (min-width: 720px) {

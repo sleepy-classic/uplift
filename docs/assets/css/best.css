@@ -29,7 +29,7 @@
   line-height: 0.98;
   letter-spacing: -0.03em;
 }
-.best-title span { color: var(--accent); }
+.best-title span { color: inherit; }
 .best-lede { max-width: 46ch; color: var(--text-2); font-size: clamp(1rem, 2.2vw, 1.12rem); }
 .best-hero__meta {
   display: flex;
