@@ -1,5 +1,6 @@
 // Uplift — the stage layer (v1.43): a phone menu, pointer depth on the hero
 // slab, and a password reveal. Small, interruptible, and still for less motion.
+import { paintFirst } from "./paint.js?v=1.49.0";
 
 const reduceQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 const fineQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
@@ -9,7 +10,8 @@ const fineQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
 function initNav() {
   const toggle = document.querySelector("[data-nav-toggle]");
   const panel = document.getElementById("site-nav");
-  if (!toggle || !panel) return;
+  if (!toggle || !panel || panel.dataset.navBound === "true") return;
+  panel.dataset.navBound = "true";
   const close = panel.querySelector("[data-nav-close]");
   const links = [...panel.querySelectorAll("a")];
   let lastFocus = null;
@@ -17,16 +19,19 @@ function initNav() {
   panel.inert = true;
 
   const setOpen = (open) => {
-    if (open === document.body.classList.contains("nav-open")) return;
-    document.body.classList.toggle("nav-open", open);
-    toggle.setAttribute("aria-expanded", open ? "true" : "false");
-    panel.inert = !open;
-    if (open) {
-      lastFocus = document.activeElement;
-      close?.focus({ preventScroll: true });
-    } else {
-      (lastFocus instanceof HTMLElement ? lastFocus : toggle).focus({ preventScroll: true });
-    }
+    if (open === panel.classList.contains("is-open")) return;
+    if (open) lastFocus = document.activeElement;
+    void paintFirst(() => {
+      panel.classList.toggle("is-open", open);
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      panel.inert = !open;
+    }).then(() => {
+      if (open && panel.classList.contains("is-open")) {
+        close?.focus({ preventScroll: true });
+      } else if (!open && !panel.classList.contains("is-open")) {
+        (lastFocus instanceof HTMLElement ? lastFocus : toggle).focus({ preventScroll: true });
+      }
+    });
   };
 
   toggle.addEventListener("click", () => setOpen(true));
@@ -34,7 +39,7 @@ function initNav() {
   links.forEach((link) => link.addEventListener("click", () => setOpen(false)));
 
   document.addEventListener("keydown", (event) => {
-    if (!document.body.classList.contains("nav-open")) return;
+    if (!panel.classList.contains("is-open")) return;
     if (event.key === "Escape") {
       event.preventDefault();
       setOpen(false);

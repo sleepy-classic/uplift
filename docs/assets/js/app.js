@@ -150,13 +150,16 @@ function initExamples() {
       item.setAttribute("aria-selected", on ? "true" : "false");
       item.tabIndex = on ? 0 : -1;
     }
-    before.src = tab.getAttribute("data-before");
-    const base = tab.getAttribute("data-after");
-    after.setAttribute("data-src", base);
-    after.src = demoUrl(base);
     setCaption();
     setOpen();
     if (focus) tab.focus();
+    // The chosen tab lands on this paint; the two frames load after the yield.
+    void paintFirst().then(() => {
+      before.src = tab.getAttribute("data-before");
+      const base = tab.getAttribute("data-after");
+      after.setAttribute("data-src", base);
+      after.src = demoUrl(base);
+    });
   };
 
   tabs.forEach((tab, index) => {

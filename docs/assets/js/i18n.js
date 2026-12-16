@@ -365,8 +365,11 @@ export function initLanguage() {
     button.setAttribute("aria-pressed", button.getAttribute("data-lang-switch") === current ? "true" : "false");
     button.addEventListener("click", () => {
       // The pressed look lands on this paint. The words follow.
-      button.setAttribute("aria-pressed", "true");
-      void afterPaint().then(() => setLang(button.getAttribute("data-lang-switch")));
+      const next = button.getAttribute("data-lang-switch");
+      for (const other of document.querySelectorAll("[data-lang-switch]")) {
+        other.setAttribute("aria-pressed", other.getAttribute("data-lang-switch") === next ? "true" : "false");
+      }
+      void afterPaint().then(() => setLang(next));
     });
   }
   return current;

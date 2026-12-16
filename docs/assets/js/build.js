@@ -114,8 +114,8 @@ initPageLife({ words: document.querySelector(".build-intro h1") });
 const exampleFrame = document.querySelector(".build-example__frame iframe[data-src]");
 if (exampleFrame) {
   const showExample = () => { exampleFrame.src = exampleFrame.dataset.src; };
-  if ("requestIdleCallback" in window) requestIdleCallback(showExample, { timeout: 1200 });
-  else setTimeout(showExample, 300);
+  // Wait for the first paint, then load the sticky example after a short pause.
+  void paintFirst().then(() => window.setTimeout(showExample, 300));
 }
 initGlassLit();
 registerServiceWorker();
@@ -129,7 +129,9 @@ function bind() {
   }, 120);
   els.brief?.addEventListener("input", countBrief);
   els.styles.forEach((button, index) => {
-    button.addEventListener("click", () => selectStyle(button.getAttribute("data-style")));
+    button.addEventListener("click", () => {
+      void paintFirst(() => selectStyle(button.getAttribute("data-style")));
+    });
     button.addEventListener("keydown", (event) => {
       if (!["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp"].includes(event.key)) return;
       event.preventDefault();
@@ -140,10 +142,16 @@ function bind() {
     });
   });
   els.seed?.addEventListener("input", () => setSeed(els.seed.value, true));
-  els.surprise?.addEventListener("click", surpriseSeed);
+  els.surprise?.addEventListener("click", () => {
+    void paintFirst(() => surpriseSeed());
+  });
   els.upload?.addEventListener("change", onUpload);
   els.uploadClear?.addEventListener("click", clearUpload);
-  els.langs.forEach((button) => button.addEventListener("click", () => setLanguage(button.getAttribute("data-build-lang"))));
+  els.langs.forEach((button) =>
+    button.addEventListener("click", () => {
+      void paintFirst(() => setLanguage(button.getAttribute("data-build-lang")));
+    }),
+  );
   document.addEventListener("uplift:lang", () => setLanguage(getLang()));
   document.querySelectorAll("[data-example]").forEach((button) => {
     button.addEventListener("click", () => fillExample(button.getAttribute("data-example")));
@@ -249,10 +257,12 @@ function setLanguage(lang) {
 function fillExample(name) {
   const text = EXAMPLES[name]?.[state.lang] || EXAMPLES[name]?.en;
   if (!text || !els.brief) return;
-  els.brief.value = text;
-  els.brief.dispatchEvent(new Event("input", { bubbles: true }));
-  els.brief.focus();
-  setStatus("");
+  // The filled field lands on this paint; focus follows after the yield.
+  void paintFirst(() => {
+    els.brief.value = text;
+    els.brief.dispatchEvent(new Event("input", { bubbles: true }));
+    setStatus("");
+  }).then(() => els.brief?.focus({ preventScroll: true }));
 }
 
 async function onUpload() {
@@ -538,16 +548,19 @@ function renderPageTabs() {
     button.textContent = label;
     button.addEventListener("click", () => {
       state.page = file;
-      renderPageTabs();
-      renderPreview();
+      for (const item of els.pageTabs.querySelectorAll('[role="tab"]')) {
+        const on = item === button;
+        item.setAttribute("aria-selected", on ? "true" : "false");
+        item.tabIndex = on ? 0 : -1;
+      }
+      // The chosen tab lands on this paint; the iframe reload follows.
+      void paintFirst().then(renderPreview);
     });
     els.pageTabs.append(button);
   }
 }
 
-function renderPreview() {
-  const html = state.build?.previews?.[state.page];
-  if (els.iframe) els.iframe.srcdoc = html || "<!doctype html><title>Preview</title><p>This page is empty.</p>";
+function syncPreviewChrome() {
   if (els.stage) els.stage.dataset.device = state.device;
   els.devices.forEach((button) => {
     const on = button.getAttribute("data-device") === state.device;
@@ -556,9 +569,16 @@ function renderPreview() {
   });
 }
 
+function renderPreview() {
+  const html = state.build?.previews?.[state.page];
+  if (els.iframe) els.iframe.srcdoc = html || "<!doctype html><title>Preview</title><p>This page is empty.</p>";
+  syncPreviewChrome();
+}
+
 function setDevice(device) {
   state.device = device === "desktop" ? "desktop" : "phone";
-  renderPreview();
+  // The selected device lands on this paint; the iframe reload follows.
+  void paintFirst(() => syncPreviewChrome()).then(renderPreview);
 }
 
 function renderVersion() {

@@ -2,6 +2,7 @@
 // Every read and write runs through the verified Supabase session. The screen
 // never supplies a user id.
 import { VERSION } from "./config.js?v=1.49.0";
+import { paintFirst } from "./paint.js?v=1.49.0";
 import {
   accountRequest,
   accountRpc,
@@ -545,28 +546,39 @@ async function onSignOut() {
 
 function bindTabs() {
   els.tabs.forEach((tab, index) => {
-    tab.addEventListener("click", () => selectTab(tab.getAttribute("data-account-tab")));
+    tab.addEventListener("click", () => selectTab(tab.getAttribute("data-account-tab"), { defer: true }));
     tab.addEventListener("keydown", (event) => {
       if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
       event.preventDefault();
       const next = (index + (event.key === "ArrowRight" ? 1 : -1) + els.tabs.length) % els.tabs.length;
       els.tabs[next].focus();
-      selectTab(els.tabs[next].getAttribute("data-account-tab"));
+      selectTab(els.tabs[next].getAttribute("data-account-tab"), { defer: true });
     });
   });
 }
 
-function selectTab(name) {
+function selectTab(name, { defer = false } = {}) {
   if (!name) return;
   state.tab = name;
-  els.tabs.forEach((tab) => {
-    const on = tab.getAttribute("data-account-tab") === name;
-    tab.setAttribute("aria-selected", on ? "true" : "false");
-    tab.tabIndex = on ? 0 : -1;
-  });
-  els.panels.forEach((panel) => {
-    panel.hidden = panel.getAttribute("data-account-panel") !== name;
-  });
+  const paintTabs = () => {
+    els.tabs.forEach((tab) => {
+      const on = tab.getAttribute("data-account-tab") === name;
+      tab.setAttribute("aria-selected", on ? "true" : "false");
+      tab.tabIndex = on ? 0 : -1;
+    });
+  };
+  const showPanel = () => {
+    els.panels.forEach((panel) => {
+      panel.hidden = panel.getAttribute("data-account-panel") !== name;
+    });
+  };
+  if (!defer) {
+    paintTabs();
+    showPanel();
+    return;
+  }
+  // The selected tab lands on this paint; the panel swap follows.
+  void paintFirst(paintTabs).then(showPanel);
 }
 
 function bindAccount() {

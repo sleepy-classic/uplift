@@ -14,6 +14,7 @@ import {
 } from "./ui.js?v=1.49.0";
 import { dateLocale, getLang, initLanguage, numberLocale, t } from "./i18n.js?v=1.49.0";
 import { speedChip } from "./speed.js?v=1.49.0";
+import { buildInChunks, paintFirst } from "./paint.js?v=1.49.0";
 import { initPageView } from "./stats.js?v=1.49.0";
 import {
   WALL_FILTERS,
@@ -349,9 +350,13 @@ function makePill(label, value, pressed, count, onPick) {
 
 function pickFilter(value) {
   state.filter = value;
-  syncUrl();
-  renderFilters();
-  renderGrid();
+  // The pressed pill lands on this paint; the filter list and grid follow.
+  syncFilterState();
+  void paintFirst().then(() => {
+    syncUrl();
+    renderFilters();
+    renderGrid();
+  });
 }
 
 function syncFilterState() {
@@ -401,16 +406,20 @@ function syncUrl() {
   }
 }
 
+let gridRun = 0;
+
 function renderGrid() {
+  const run = (gridRun += 1);
   const sites = filtered();
   if (!sites.length) {
+    el.grid?.replaceChildren();
     setState(state.sites.length ? "filtered" : "empty");
     if (el.shown) el.shown.textContent = "";
     setEmptyCopy();
     return;
   }
   setState("grid");
-  el.grid.replaceChildren(...sites.map((site, index) => siteCard(site, index)));
+  el.grid.replaceChildren();
   if (el.shown) {
     el.shown.textContent =
       sites.length === state.sites.length
@@ -419,6 +428,17 @@ function renderGrid() {
             .replace("{count}", formatCount(sites.length))
             .replace("{total}", formatCount(state.sites.length));
   }
+  // Build in slices so a filter tap never holds the thread for the whole list.
+  void buildInChunks(
+    sites,
+    (batch, start) => {
+      if (run !== gridRun) return;
+      const fragment = document.createDocumentFragment();
+      batch.forEach((site, offset) => fragment.append(siteCard(site, start + offset)));
+      if (run === gridRun) el.grid.append(fragment);
+    },
+    12,
+  );
 }
 
 function renderHeadline() {
@@ -439,15 +459,19 @@ function renderHeadline() {
   }
 }
 
-function renderAll() {
-  renderHeadline();
-  renderFilters();
-  renderGrid();
+function syncSortState() {
   for (const button of el.sort) {
     const on = button.dataset.sort === state.sort;
     button.classList.toggle("is-on", on);
     button.setAttribute("aria-pressed", on ? "true" : "false");
   }
+}
+
+function renderAll() {
+  renderHeadline();
+  renderFilters();
+  renderGrid();
+  syncSortState();
 }
 
 function updateReactions(card, site) {
@@ -485,6 +509,7 @@ async function react(site, kind, card) {
   buttons.forEach((button) => {
     button.disabled = true;
   });
+  await paintFirst();
   try {
     const session = await ensureSession();
     const headers = { accept: "application/json", "content-type": "application/json" };
@@ -573,8 +598,14 @@ async function load() {
 for (const button of el.sort) {
   button.addEventListener("click", () => {
     state.sort = ["best", "likes"].includes(button.dataset.sort) ? button.dataset.sort : "new";
-    syncUrl();
-    renderAll();
+    // The chosen sort lands on this paint; the rebuilt grid follows.
+    syncSortState();
+    void paintFirst().then(() => {
+      syncUrl();
+      renderHeadline();
+      renderFilters();
+      renderGrid();
+    });
   });
 }
 
@@ -585,8 +616,12 @@ el.retry?.addEventListener("click", () => {
 el.clear?.addEventListener("click", () => {
   state.filter = "all";
   state.sort = "new";
-  syncUrl();
-  renderAll();
+  syncFilterState();
+  syncSortState();
+  void paintFirst().then(() => {
+    syncUrl();
+    renderAll();
+  });
 });
 
 window.addEventListener("popstate", () => {

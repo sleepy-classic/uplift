@@ -586,6 +586,7 @@ box-shadow: var(--card-shadow);
 touch-action: pan-y;
 cursor: ew-resize;
 isolation: isolate;
+contain: layout paint;
 user-select: none;
 -webkit-user-select: none;
 }
@@ -2471,10 +2472,9 @@ html.is-paused .hero__sweep{animation-play-state:paused}
     transform: translate3d(0, -102%, 0);
     transition: transform 460ms var(--ease-out);
     overflow: auto;
+    overscroll-behavior: contain;
   }
-  body.nav-open .site-nav { transform: none; }
-  body.nav-open { overflow: hidden; }
-  body.nav-open .nav-toggle { visibility: hidden; }
+  .site-nav.is-open { transform: none; }
 
   .site-nav__top { display: flex; align-items: center; justify-content: space-between; }
   .site-nav__top .wordmark { font-size: 1.3rem; }

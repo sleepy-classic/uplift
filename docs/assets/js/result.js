@@ -2,7 +2,7 @@
 // audit function, renders the score and the findings. No keys, no model.
 import { ANALYZE_ENDPOINT, VERSION } from "./config.js?v=1.49.0";
 import { startCraft } from "./craft.js?v=1.49.0";
-import { paintFirst } from "./paint.js?v=1.49.0";
+import { afterPaint, paintFirst } from "./paint.js?v=1.49.0";
 import { sharePage } from "../../lib/share.js?v=1.49.0";
 import { shareLine, sharePost, shareSubject } from "./share-text.js?v=1.49.0";
 import { copyText, flashCopied, mailtoUrl, publicResultUrl, whatsappUrl } from "./share.js?v=1.49.0";
@@ -477,7 +477,10 @@ function renderChecksSoon(data) {
       console.warn(`Uplift: the checks block did not load from ${url}`, error);
     }
   };
-  const start = () => (window.requestIdleCallback ? window.requestIdleCallback(run, { timeout: 1200 }) : setTimeout(run, 120));
+  // One paint, then the extra blocks. This works in Safari too.
+  const start = () => {
+    void afterPaint().then(run);
+  };
   if (document.readyState === "complete") start();
   else window.addEventListener("load", start, { once: true });
 }
@@ -582,7 +585,6 @@ function setPreviewMenu(doc, control, target, open) {
     target.removeAttribute("data-open");
     target.classList.remove("is-open");
   }
-  doc.documentElement.classList.toggle("preview-menu-open", open);
 }
 
 function previewMenuControl(el) {
@@ -606,14 +608,18 @@ function handlePreviewTab(doc, tab) {
   const panels = [...box.querySelectorAll('[role="tabpanel"]')];
   const index = tabs.indexOf(tab);
   if (index < 0 || !panels.length) return false;
-  tabs.forEach((item, i) => {
-    const on = i === index;
-    item.setAttribute("aria-selected", on ? "true" : "false");
-    item.tabIndex = on ? 0 : -1;
-  });
   const wanted = tab.getAttribute("aria-controls");
-  panels.forEach((panel, i) => {
-    panel.hidden = wanted ? panel.id !== wanted : i !== index;
+  // The selected tab lands on this paint; the panel swap follows.
+  void paintFirst(() => {
+    tabs.forEach((item, i) => {
+      const on = i === index;
+      item.setAttribute("aria-selected", on ? "true" : "false");
+      item.tabIndex = on ? 0 : -1;
+    });
+  }).then(() => {
+    panels.forEach((panel, i) => {
+      panel.hidden = wanted ? panel.id !== wanted : i !== index;
+    });
   });
   return true;
 }
@@ -649,8 +655,9 @@ function bindPreview() {
         const menu = previewMenuTarget(doc, control);
         if (menu) {
           event.preventDefault();
-          setPreviewMenu(doc, control, menu, control.getAttribute("aria-expanded") !== "true");
-          pressPreviewElement(win, control);
+          void paintFirst(() =>
+            setPreviewMenu(doc, control, menu, control.getAttribute("aria-expanded") !== "true"),
+          ).then(() => pressPreviewElement(win, control));
           return;
         }
       }
@@ -664,11 +671,12 @@ function bindPreview() {
       if (setting) {
         event.preventDefault();
         const key = setting.getAttribute("data-setting");
-        if (key && doc.documentElement.classList) {
-          const on = doc.documentElement.classList.toggle(key);
-          setting.setAttribute("aria-pressed", on ? "true" : "false");
-        }
-        pressPreviewElement(win, setting);
+        void paintFirst(() => {
+          if (key && doc.documentElement.classList) {
+            const on = doc.documentElement.classList.toggle(key);
+            setting.setAttribute("aria-pressed", on ? "true" : "false");
+          }
+        }).then(() => pressPreviewElement(win, setting));
         return;
       }
       const galleryButton = target.closest?.("[data-gallery-prev], [data-gallery-next]");
@@ -689,9 +697,10 @@ function bindPreview() {
           } catch {
             el = doc.getElementById(id);
           }
-          closePreviewMenus(doc);
-          if (el) el.scrollIntoView({ behavior: previewReducedMotion() ? "auto" : "smooth", block: "start" });
-          else if (!id || id === "top") win?.scrollTo({ top: 0, behavior: previewReducedMotion() ? "auto" : "smooth" });
+          void paintFirst(() => closePreviewMenus(doc)).then(() => {
+            if (el) el.scrollIntoView({ behavior: previewReducedMotion() ? "auto" : "smooth", block: "start" });
+            else if (!id || id === "top") win?.scrollTo({ top: 0, behavior: previewReducedMotion() ? "auto" : "smooth" });
+          });
         } else {
           showPreviewHint();
         }
@@ -2005,6 +2014,8 @@ function showCachedCheck() {
 
 async function relocalize() {
   await loadWords();
+  // The selected language lands on this paint; the rebuilt cards follow.
+  await paintFirst();
   if (state.data) {
     if (els.summary) els.summary.textContent = summaryText(state.data);
     renderMeta(state.data);

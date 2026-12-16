@@ -1,6 +1,7 @@
 // Uplift — one phone menu for every page. It copies the links the page already
 // has, so the menu never drifts from the header. Pages with their own
 // #site-nav (home) keep it and get the same language and theme controls.
+import { paintFirst } from "./paint.js?v=1.49.0";
 
 const panelId = "site-nav";
 
@@ -125,12 +126,17 @@ function build() {
   document.body.append(panel);
 
   const setOpen = (open) => {
-    document.body.classList.toggle("nav-open", open);
-    toggle.setAttribute("aria-expanded", open ? "true" : "false");
-    panel.inert = !open;
-    if (open) close.focus({ preventScroll: true });
-    else toggle.focus({ preventScroll: true });
+    if (open === panel.classList.contains("is-open")) return;
+    void paintFirst(() => {
+      panel.classList.toggle("is-open", open);
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      panel.inert = !open;
+    }).then(() => {
+      if (open && panel.classList.contains("is-open")) close.focus({ preventScroll: true });
+      else if (!open && !panel.classList.contains("is-open")) toggle.focus({ preventScroll: true });
+    });
   };
+  panel.dataset.navBound = "true";
   panel.inert = true;
   toggle.addEventListener("click", () => setOpen(true));
   close.addEventListener("click", () => setOpen(false));
@@ -138,7 +144,7 @@ function build() {
     if (event.target.closest("a")) setOpen(false);
   });
   document.addEventListener("keydown", (event) => {
-    if (!document.body.classList.contains("nav-open")) return;
+    if (!panel.classList.contains("is-open")) return;
     if (event.key === "Escape") {
       event.preventDefault();
       setOpen(false);

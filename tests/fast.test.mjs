@@ -207,7 +207,8 @@ test("result page loops read every measurement before writing a style", () => {
 
 test("the extra result blocks stay lazy after the answer paint", () => {
   const soon = block(resultJs, "function renderChecksSoon(data)", "function renderFindings");
-  assert.match(soon, /window\.requestIdleCallback/);
+  assert.match(soon, /void afterPaint\(\)\.then\(run\)/);
+  assert.doesNotMatch(soon, /requestIdleCallback/);
   assert.match(soon, /window\.addEventListener\("load", start/);
   assert.match(soon, /if \(!checksModule\) checksModule = await import\(url\)/);
   assert.match(soon, /checksWanted = data/);

@@ -1,5 +1,6 @@
 // Uplift — the design picker. One choice restyles every demo page and is
 // remembered on this device. Demo pages read ?design= themselves.
+import { paintFirst } from "./paint.js?v=1.49.0";
 
 export const DESIGNS = ["quiet", "editorial", "noir", "soft"];
 const STORE_KEY = "uplift:design";
@@ -38,26 +39,44 @@ export function initDesigns() {
   const buttons = Array.from(document.querySelectorAll("button[data-design]"));
   if (!buttons.length) return;
 
-  const apply = (design, save) => {
-    root.dataset.design = design;
-    for (const button of buttons) {
-      const active = button.getAttribute("data-design") === design;
-      button.setAttribute("aria-checked", active ? "true" : "false");
-      button.tabIndex = active ? 0 : -1;
-    }
-    if (save) {
-      try {
-        localStorage.setItem(STORE_KEY, design);
-      } catch {
-        /* private mode */
+  const apply = (design, save, deferFrames = false) => {
+    // The chosen card lands on this paint; the demo frames and save follow.
+    const paint = () => {
+      root.dataset.design = design;
+      for (const button of buttons) {
+        const active = button.getAttribute("data-design") === design;
+        button.setAttribute("aria-checked", active ? "true" : "false");
+        button.tabIndex = active ? 0 : -1;
       }
+    };
+    if (!deferFrames) {
+      paint();
+      if (save) {
+        try {
+          localStorage.setItem(STORE_KEY, design);
+        } catch {
+          /* private mode */
+        }
+      }
+      refreshDemo();
+      document.dispatchEvent(new CustomEvent("uplift:design", { detail: { design } }));
+      return;
     }
-    refreshDemo();
-    document.dispatchEvent(new CustomEvent("uplift:design", { detail: { design } }));
+    void paintFirst(paint).then(() => {
+      if (save) {
+        try {
+          localStorage.setItem(STORE_KEY, design);
+        } catch {
+          /* private mode */
+        }
+      }
+      refreshDemo();
+      document.dispatchEvent(new CustomEvent("uplift:design", { detail: { design } }));
+    });
   };
 
   for (const button of buttons) {
-    button.addEventListener("click", () => apply(button.getAttribute("data-design"), true));
+    button.addEventListener("click", () => apply(button.getAttribute("data-design"), true, true));
     button.addEventListener("keydown", (event) => {
       const index = DESIGNS.indexOf(button.getAttribute("data-design"));
       let next = null;

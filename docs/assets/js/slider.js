@@ -2,6 +2,7 @@
 // The split follows the finger 1:1, works with a mouse, a finger and a keyboard.
 // It drifts a little while scrolling past, then settles to the middle.
 import { t } from "./i18n.js?v=1.49.0";
+import { paintFirst } from "./paint.js?v=1.49.0";
 import {
   KEY_STEP,
   compareMode,
@@ -135,12 +136,22 @@ export function initCompare(root, measured = null) {
   let lastInput = 0;
   let settleTimer = 0;
   let scrollFrame = 0;
+  let currentValue = 50;
+
+  const setSplit = (percent) => {
+    currentValue = Math.max(0, Math.min(100, percent));
+    frame.style.setProperty("--split", `${currentValue}%`);
+    return currentValue;
+  };
+
+  const syncValue = () => {
+    frame.setAttribute("aria-valuenow", String(Math.round(currentValue)));
+    frame.setAttribute("aria-valuetext", t("compare.value").replace("%d", String(Math.round(currentValue))));
+  };
 
   const setValue = (percent) => {
-    const value = Math.max(0, Math.min(100, percent));
-    frame.style.setProperty("--split", `${value}%`);
-    frame.setAttribute("aria-valuenow", String(Math.round(value)));
-    frame.setAttribute("aria-valuetext", t("compare.value").replace("%d", String(Math.round(value))));
+    setSplit(percent);
+    syncValue();
   };
 
   const fromPointer = (event) => splitFromPointer(event.clientX, frame.getBoundingClientRect());
@@ -151,6 +162,7 @@ export function initCompare(root, measured = null) {
 
   frame.addEventListener("pointerdown", (event) => {
     if (event.button !== undefined && event.button !== 0) return;
+    event.preventDefault();
     touched();
     frame.classList.add("is-touched");
     dragging = true;
@@ -160,8 +172,9 @@ export function initCompare(root, measured = null) {
     } catch {
       /* capture is a bonus, not a requirement */
     }
-    setValue(fromPointer(event));
-    event.preventDefault();
+    // The handle and split move on this paint; the spoken value follows.
+    setSplit(fromPointer(event));
+    void paintFirst().then(syncValue);
   });
 
   frame.addEventListener("pointermove", (event) => {

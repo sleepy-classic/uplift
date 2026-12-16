@@ -321,6 +321,8 @@ html:not(.js) [data-wall-error] {
   color: var(--text);
   text-decoration: none;
   overflow: hidden;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 0px auto 440px;
   -webkit-tap-highlight-color: transparent;
   transition:
     border-color var(--dur-2) var(--ease-out),

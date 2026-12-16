@@ -26,13 +26,17 @@ export function initTheme() {
   for (const button of toggles) {
     button.addEventListener("click", () => {
       const next = isLight() ? "dark" : "light";
-      root.dataset.theme = next;
-      try {
-        localStorage.setItem(THEME_KEY, next);
-      } catch {
-        /* private mode: the choice lasts for this page only */
-      }
-      sync();
+      // The root tokens and the pressed state land on this paint; the save follows.
+      void paintFirst(() => {
+        root.dataset.theme = next;
+        sync();
+      }).then(() => {
+        try {
+          localStorage.setItem(THEME_KEY, next);
+        } catch {
+          /* private mode: the choice lasts for this page only */
+        }
+      });
     });
   }
 

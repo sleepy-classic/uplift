@@ -2,6 +2,7 @@
 import { WAITLIST_ENDPOINT } from "./config.js?v=1.49.0";
 import { initAura } from "./ui.js?v=1.49.0";
 import { COPY, LANGS } from "./pricing-copy.js?v=1.49.0";
+import { paintFirst } from "./paint.js?v=1.49.0";
 
 const STORE_KEY = "uplift:lang";
 const THEME_KEY = "uplift:theme";
@@ -145,18 +146,20 @@ async function submitPlan(event) {
 function initTheme() {
   const button = document.querySelector("[data-theme-toggle]");
   if (!button) return;
-  const set = (theme) => {
-    document.documentElement.dataset.theme = theme;
-    button.setAttribute("aria-pressed", theme === "light" ? "true" : "false");
-    button.setAttribute("aria-label", theme === "light" ? "Use the dark theme" : "Use the light theme");
-    try {
-      localStorage.setItem(THEME_KEY, theme);
-    } catch {
-      /* private window */
-    }
-  };
   button.addEventListener("click", () => {
-    set(document.documentElement.dataset.theme === "light" ? "dark" : "light");
+    const theme = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+    // The root tokens and the pressed state land on this paint; the save follows.
+    void paintFirst(() => {
+      document.documentElement.dataset.theme = theme;
+      button.setAttribute("aria-pressed", theme === "light" ? "true" : "false");
+      button.setAttribute("aria-label", theme === "light" ? "Use the dark theme" : "Use the light theme");
+    }).then(() => {
+      try {
+        localStorage.setItem(THEME_KEY, theme);
+      } catch {
+        /* private window */
+      }
+    });
   });
 }
 
@@ -204,7 +207,15 @@ function init() {
     button.addEventListener("click", () => openPlan(button.getAttribute("data-open-plan")));
   }
   for (const button of document.querySelectorAll("[data-lang-switch]")) {
-    button.addEventListener("click", () => setLang(button.getAttribute("data-lang-switch")));
+    button.addEventListener("click", () => {
+      const next = button.getAttribute("data-lang-switch");
+      // The pressed look lands on this paint; the copy follows.
+      void paintFirst(() => {
+        for (const other of document.querySelectorAll("[data-lang-switch]")) {
+          other.setAttribute("aria-pressed", other.getAttribute("data-lang-switch") === next ? "true" : "false");
+        }
+      }).then(() => setLang(next));
+    });
   }
   form?.addEventListener("submit", submitPlan);
   dialog?.addEventListener("click", (event) => {

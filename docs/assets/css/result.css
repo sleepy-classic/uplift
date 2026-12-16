@@ -839,11 +839,20 @@ body:has(.preview.is-expanded) { overflow: hidden; }
 
 /* Card groups that are always below the first screen: the browser may skip
    their layout until they are near the viewport. No dropdown, tooltip or
-   popover lives here, so nothing is clipped. The score card, the findings and
-   the upgrade form stay out. */
+   popover lives here, so nothing is clipped. The score card and the upgrade
+   form stay out. */
 .a11y-block,
 .changes {
   min-width: 0;
   content-visibility: auto;
   contain-intrinsic-size: auto 0px auto 800px;
+}
+.findings {
+  min-width: 0;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 0px auto 800px;
+}
+.finding {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 0px auto 220px;
 }
