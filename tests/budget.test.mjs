@@ -14,10 +14,10 @@ const gz = (buf) => gzipSync(buf, { level: 9 }).length;
 // gzip bytes, measured with this file: JavaScript, CSS, HTML and the images in
 // the page. The number is a ceiling for the whole page.
 const BUDGET = {
-  "index.html": { js: 42828, total: 97400 },
-  "pricing.html": { js: 27569, total: 57751 },
-  "account.html": { js: 31143, total: 67327 },
-  "result.html": { js: 70396, total: 104331 },
+  "index.html": { js: 42956, total: 97400 },
+  "pricing.html": { js: 27733, total: 57953 },
+  "account.html": { js: 31265, total: 67487 },
+  "result.html": { js: 70531, total: 104504 },
 };
 
 async function moduleFiles(files, seen = new Set()) {

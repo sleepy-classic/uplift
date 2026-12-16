@@ -17,7 +17,7 @@ test("the star field has 220 points in three depths and a phone count", async ()
   for (const word of ["near", "mid"]) {
     assert.ok(stars.includes(`const ${word}`), `stars.js needs a ${word} depth name`);
   }
-  assert.match(stars, /depth === 2 \? 0\.9 : depth === 1 \? 0\.5 : 0\.25/);
+  assert.match(stars, /depth === 2 \? 1\.8 : depth === 1 \? 1\.0 : 0\.5/);
   assert.match(stars, /drawImage/);
   assert.match(stars, /WARM_INK/);
 });
@@ -38,16 +38,25 @@ test("the points are bold, pulsing, gold and blue, and fast enough to see", asyn
   assert.match(stars, /Math\.sin\(time \* point\.tw \+ point\.phase\)/);
   // Drift 8 to 20 px a second, and each point keeps its depth.
   assert.match(stars, /vy: near \? 14 \+ Math\.random\(\) \* 6 : mid \? 10 \+ Math\.random\(\) \* 4 : 8 \+ Math\.random\(\) \* 2/);
-  assert.match(stars, /parallax: depth === 2 \? 0\.9 : depth === 1 \? 0\.5 : 0\.25/);
+  assert.match(stars, /parallax: depth === 2 \? 1\.8 : depth === 1 \? 1\.0 : 0\.5/);
 });
 
-test("the star field runs on the frame loop with a frame-time step", async () => {
+test("the star field runs on the frame loop with a spring step and 30 fps skip", async () => {
   const stars = await read("docs/assets/js/stars.js");
   assert.match(stars, /window\.requestAnimationFrame\(loop\)/);
+  assert.match(stars, /const FRAME_MS = 1000 \/ 30/);
+  assert.match(stars, /const FRAME_SKIP_MS = FRAME_MS - 1\.5/);
+  assert.match(stars, /if \(last && now - last < FRAME_SKIP_MS\) return;/);
   // Every step comes from the frame clock, never from a fixed tick.
   assert.match(stars, /const step = last \? now - last : 0/);
-  assert.match(stars, /const dt = step \? Math\.min\(step \/ 1000, MAX_DT\) : 1 \/ 60/);
-  assert.match(stars, /scrollSmooth \+= \(scrollTarget - scrollSmooth\) \* \(still\(\) \? 1 : 1 - Math\.exp\(-dt \* EASE\)\)/);
+  assert.match(stars, /const dt = step \? Math\.min\(step \/ 1000, MAX_DT\) : 1 \/ 30/);
+  // The scroll offset eases with a spring instead of using the raw scroll.
+  assert.match(stars, /const SPRING = 144/);
+  assert.match(stars, /const DAMPING = 24/);
+  assert.match(stars, /const force = \(scrollTarget - scrollSmooth\) \* SPRING/);
+  assert.match(stars, /scrollVelocity \+= \(force - scrollVelocity \* DAMPING\) \* dt/);
+  assert.match(stars, /scrollSmooth \+= scrollVelocity \* dt/);
+  assert.doesNotMatch(stars, /Math\.exp\(-dt/);
   // The scroll listener only records the target position.
   const handler = stars.slice(stars.indexOf('window.addEventListener("scroll"'), stars.indexOf('document.addEventListener("visibilitychange"'));
   assert.match(handler, /scrollTarget = window\.scrollY \|\| 0;/);
@@ -57,12 +66,22 @@ test("the star field runs on the frame loop with a frame-time step", async () =>
   assert.doesNotMatch(paint, /offsetTop|offsetLeft|getBoundingClientRect|clientHeight|innerHeight|scrollY/);
   assert.doesNotMatch(paint, /\.style\.(top|left|margin)/);
   assert.match(paint, /ctx\.setTransform\(dpr, 0, 0, dpr, 0, 0\)/);
-  assert.match(stars, /Math\.min\(window\.devicePixelRatio \|\| 1, width < 720 \? 1\.5 : 2\)/);
+  // Any canvas effect caps the ratio at 1.5, on phone and desktop alike.
+  assert.match(stars, /dpr = Math\.min\(window\.devicePixelRatio \|\| 1, 1\.5\)/);
+  const result = await read("docs/assets/js/result.js");
+  assert.match(result, /const dpr = Math\.min\(window\.devicePixelRatio \|\| 1, 1\.5\)/);
   assert.match(stars, /document\.addEventListener\("visibilitychange"/);
   assert.match(stars, /if \(document\.hidden\) stop\(\)/);
-  assert.match(stars, /if \(still\(\) \|\| document\.hidden\) \{\n      paint\(performance\.now\(\), 0\);/);
+  assert.match(stars, /if \(!onScreen \|\| document\.hidden \|\| still\(\)\)/);
+  assert.match(stars, /if \(still\(\)\) \{\n      if \(onScreen && !document\.hidden\) paint\(performance\.now\(\), 0\);\n      return;/);
   assert.match(stars, /prefers-reduced-motion: reduce/);
   assert.match(stars, /prefers-color-scheme: light/);
+  // Off-screen canvases are observed and the loop is gated by that state.
+  assert.match(stars, /if \("IntersectionObserver" in window\) \{\n    onScreen = false;/);
+  assert.match(stars, /const observer = new IntersectionObserver/);
+  assert.match(stars, /observer\.observe\(canvas\)/);
+  assert.match(stars, /onScreen = entry\.isIntersecting/);
+  assert.match(stars, /if \(onScreen\) run\(\);\n          else stop\(\);/);
   // The stars are made once, never per frame.
   assert.equal((stars.match(/makePoints\(/g) || []).length, 2, "one definition, one call in fit");
 });
@@ -70,12 +89,21 @@ test("the star field runs on the frame loop with a frame-time step", async () =>
 test("the field thins on a slow device instead of dropping frames", async () => {
   const stars = await read("docs/assets/js/stars.js");
   const css = await read("docs/assets/css/uplift.css");
-  assert.match(stars, /const SLOW_MS = 22/);
+  assert.match(stars, /const SLOW_MS = 50/);
   assert.match(stars, /if \(slow >= SLOW_FRAMES\) \{\n        thin\(\);/);
   assert.match(stars, /points = points\.slice\(0, Math\.max\(MIN_POINTS, Math\.floor\(points\.length \* 0\.6\)\)\)/);
   // The canvas keeps its own layer, and no node is added or removed.
   assert.match(css, /\.aura__stars\{[^}]*will-change:transform\}/);
   assert.doesNotMatch(stars, /appendChild|removeChild|\.remove\(\)/);
+});
+
+test("a static CSS gradient stays under the canvas for the no-canvas case", async () => {
+  const css = await read("docs/assets/css/uplift.css");
+  const rule = /\.aura\{([^}]*)\}/.exec(css)?.[1] || "";
+  assert.match(rule, /background:radial-gradient/);
+  assert.match(rule, /rgba\(var\(--g,238,216,172\),\.18\)/);
+  assert.match(rule, /rgba\(var\(--b,126,176,220\),\.14\)/);
+  assert.doesNotMatch(rule, /animation:/);
 });
 
 test("the stars sit above the photo and under the text, in both themes", async () => {

@@ -358,7 +358,7 @@ function drawRing(score) {
   const accent = styles.getPropertyValue("--accent").trim() || "#e6d6b8";
   const track = styles.getPropertyValue("--line").trim() || "rgba(255,255,255,.1)";
   const size = canvas.clientWidth || 220;
-  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
   canvas.width = Math.round(size * dpr);
   canvas.height = Math.round(size * dpr);
   const ctx = canvas.getContext("2d");

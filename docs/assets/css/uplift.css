@@ -843,7 +843,7 @@ background: var(--bg-soft);
 }
 
 /* Live background: gold and cool light on ink, in 6 to 12 second cycles. */
-.aura{position:fixed;inset:0;height:100lvh;z-index:0;pointer-events:none;overflow:hidden;contain:strict}
+.aura{position:fixed;inset:0;height:100lvh;z-index:0;pointer-events:none;overflow:hidden;contain:strict;background:radial-gradient(70% 55% at 18% 12%,rgba(var(--g,238,216,172),.18),transparent 70%),radial-gradient(60% 50% at 88% 86%,rgba(var(--b,126,176,220),.14),transparent 72%)}
 .aura span{position:absolute;width:108vmax;height:108vmax;border-radius:50%;will-change:transform,opacity;opacity:.9}
 .aura__one{left:-38vmax;top:-40vmax;background:radial-gradient(circle,rgba(var(--g,238,216,172),.48),rgba(var(--g,214,170,96),.24) 26%,rgba(0,0,0,0) 54%);animation:aura-one 9s var(--ease-in-out) infinite alternate,aura-breathe 7s var(--ease-in-out) infinite alternate}
 .aura__two{right:-48vmax;top:-10vmax;background:radial-gradient(circle,rgba(var(--b,126,176,220),.4),rgba(var(--b,94,140,190),.2) 28%,rgba(0,0,0,0) 56%);animation:aura-two 12s var(--ease-in-out) infinite alternate,aura-breathe 8s var(--ease-in-out) infinite alternate}
