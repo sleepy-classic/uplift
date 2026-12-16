@@ -2,6 +2,7 @@
 import { WAITLIST_ENDPOINT } from "./config.js?v=1.49.0";
 import { dateLocale, numberLocale, t } from "./i18n.js?v=1.49.0";
 import { initStars } from "./stars.js?v=1.49.0";
+import { paintFirst } from "./paint.js?v=1.49.0";
 
 const THEME_KEY = "uplift:theme";
 
@@ -48,72 +49,6 @@ export function initTheme() {
   }
   document.addEventListener("uplift:lang", sync);
   sync();
-}
-
-const FONT_KEY = "uplift:font";
-const FONT_NAMES = ["bricolage", "fraunces", "instrument", "space", "unbounded"];
-
-/** The font chooser in the footer. Fraunces is the default and sets no
- *  attribute. The choice is stored like the theme, and a small inline script
- *  in each page reads it before first paint. */
-import { paintFirst } from "./paint.js?v=1.49.0";
-
-export function initFont() {
-  const root = document.documentElement;
-  const buttons = Array.from(document.querySelectorAll("[data-font-option]"));
-  if (!buttons.length) return;
-
-  const apply = (name, save) => {
-    const font = FONT_NAMES.includes(name) ? name : "fraunces";
-    if (font === "fraunces") delete root.dataset.font;
-    else root.dataset.font = font;
-    for (const button of buttons) {
-      button.setAttribute("aria-pressed", button.dataset.fontOption === font ? "true" : "false");
-    }
-    if (!save) return;
-    try {
-      if (font === "fraunces") localStorage.removeItem(FONT_KEY);
-      else localStorage.setItem(FONT_KEY, font);
-    } catch {
-      /* private mode: the choice lasts for this page only */
-    }
-  };
-
-  let saved = "fraunces";
-  try {
-    saved = localStorage.getItem(FONT_KEY) || "fraunces";
-  } catch {
-    saved = root.dataset.font || "fraunces";
-  }
-  apply(saved, false);
-
-  for (const button of buttons) {
-    button.addEventListener("click", () => {
-      // The chosen face is set on this paint; the boots and the reflow follow.
-      void paintFirst(() => apply(button.dataset.fontOption, true));
-    });
-  }
-
-  // The names are set in their own faces. Wait until the row is near the
-  // screen, so the four other families are not fetched on first paint.
-  const picker = buttons[0].closest(".font-picker") || buttons[0].parentElement;
-  if (!picker) return;
-  const ready = () => picker.classList.add("is-ready");
-  if (!("IntersectionObserver" in window)) {
-    ready();
-    return;
-  }
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        ready();
-        observer.disconnect();
-      }
-    },
-    { rootMargin: "300px 0px" },
-  );
-  observer.observe(picker);
 }
 
 export function initReveal() {

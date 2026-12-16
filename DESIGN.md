@@ -51,40 +51,26 @@ on the result screen, as a 6 px dot and a small label, never as a filled block.
 
 ## Type
 
-Six faces, all self-hosted from `docs/assets/fonts` as latin woff2 with
-`font-display: swap`. No Google Fonts and no CDN at run time. Only the face a
-page uses is downloaded. Each file is 21–62 KB.
+One display face for headings. Fraunces (SIL OFL 1.1, variable weight 100–900,
+optical size 9–144) is self-hosted in five language subsets under
+`docs/assets/fonts/fraunces-{en,de,es,fr,tr}.woff2`. The licence lives at
+`docs/assets/fonts/OFL-Fraunces.txt`; the variable source is
+`scripts/fonts/fraunces-variable.ttf`. No Google Fonts and no CDN at run time.
 
-| Token | Default stack | File | Licence |
-| --- | --- | --- | --- |
-| `--font-display` | `"Fraunces"` | `fraunces-latin.woff2` (variable, optical size 9–144, weight 300–800) | OFL 1.1 |
-| `--font-sans` | `"Manrope"`, then system UI | `manrope-latin.woff2` (variable 400–800) | OFL 1.1 |
-| `--font-serif` | `"Fraunces"`, then system serif | `fraunces-latin.woff2` | OFL 1.1 |
-| `--font-mono` | system mono stack | none | — |
+Body, buttons, chips, labels and figures stay on Manrope (`manrope-latin.woff2`,
+400–800). Only `h1` and `h2` use the display face:
 
-Font choices, set with `data-font` on `<html>` and stored in
-`localStorage` under `uplift:font` (the control is one row in the home footer):
+- `h1`: weight 600, tracking `-0.035em`, optical sizing auto. Tight large type.
+- `h2`: weight 500, tracking `-0.01em`, optical sizing auto. Calm small titles.
 
-| `data-font` | Display face | Text face | File | Licence |
-| --- | --- | --- | --- | --- |
-| *(none — default)* | Fraunces (serif, optical size 9–144) | Manrope | `fraunces-latin.woff2`, `manrope-latin.woff2` | OFL 1.1 |
-| `bricolage` | Bricolage Grotesque | system UI | `bricolage-latin.woff2` | OFL 1.1 |
-| `fraunces` | Fraunces (same as the default) | Manrope | `fraunces-latin.woff2`, `manrope-latin.woff2` | OFL 1.1 |
-| `instrument` | Instrument Serif (400 only) | Manrope | `instrument-serif-latin.woff2`, `manrope-latin.woff2` | OFL 1.1 |
-| `space` | Space Grotesk | Space Grotesk | `space-grotesk-latin.woff2` | OFL 1.1 |
-| `unbounded` | Unbounded | Manrope | `unbounded-latin.woff2`, `manrope-latin.woff2` | OFL 1.1 |
-
-All families are free under the SIL Open Font License 1.1: they may be used,
-changed and shipped with a page, but not sold on their own.
-Files come from the Google Fonts release, latin subset, downloaded once and kept
-in the repo. Fraunces keeps its optical-size and weight axes; Unbounded keeps
-200–900; Space Grotesk keeps 300–700; Manrope keeps 400–800. Fraunces is
-subset to Latin, digits and punctuation to stay near 60 KB.
-Unbounded is a wide face, so its hero size is smaller (one rule in `uplift.css`).
-Instrument Serif has one weight, so the heading weight is set to 400 for it.
-The chooser sets `data-font` before first paint from an inline script, so a
-stored choice never flashes the wrong face. It preloads only the default pair;
-other faces download when a page or the chooser uses them.
+Every Uplift page inlines the five `@font-face` rules in the head with the one
+file the current language needs preloaded (`as="font"`, `type="font/woff2"`,
+`crossorigin`, `font-display: swap`). An inline script sets `lang` and the
+preload href before first paint. A local fallback face (`Fraunces Fallback`,
+Arial/system-ui) carries the Fraunces metrics: `size-adjust: 92.95%`,
+`ascent-override: 97.8%`, `descent-override: 25.5%`,
+`line-gap-override: 0%`, so the swap does not reflow headings. Font files are
+counted in the page budget.
 
 Scale. Fluid, clamped, mobile first:
 

@@ -7,8 +7,8 @@
   font-family: var(--font-display);
   font-size: clamp(3.1rem, 11vw, 6.8rem);
   line-height: .9;
-  letter-spacing: -.04em;
-  font-weight: 500;
+  letter-spacing: var(--tracking-h1);
+  font-weight: var(--font-weight-h1);
 }
 .build-intro h1 em { color: var(--accent); font-style: italic; }
 .build-intro .lede { max-width: 46ch; }
@@ -86,7 +86,7 @@
   min-height: 76px;
   width: 100%;
   border-radius: var(--r-lg);
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: clamp(1.55rem, 5.2vw, 2.25rem);
   font-weight: 600;
   letter-spacing: -.03em;
@@ -103,7 +103,7 @@
 .build-result[hidden] { display: none; }
 .result-top { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s-4); margin-bottom: var(--s-4); }
 .build-result__title { margin-top: 4px; }
-.result-score { display: flex; align-items: baseline; gap: 4px; color: var(--accent); font-family: var(--font-display); font-size: clamp(2.2rem, 7vw, 3.6rem); line-height: 1; }
+.result-score { display: flex; align-items: baseline; gap: 4px; color: var(--accent); font-family: var(--font-sans); font-size: clamp(2.2rem, 7vw, 3.6rem); line-height: 1; }
 .result-score__out { font-family: var(--font-mono); font-size: .7rem; letter-spacing: .06em; color: var(--text-3); }
 .result-toolbar { border-radius: var(--r-md); padding: 7px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
 .page-tabs { display: flex; flex-wrap: wrap; gap: 3px; min-width: 0; }

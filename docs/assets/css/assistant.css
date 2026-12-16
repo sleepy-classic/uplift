@@ -118,7 +118,7 @@
 }
 .support__title {
   margin-top: 2px;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 1.16rem;
   font-weight: 500;
   letter-spacing: -.02em;
@@ -192,7 +192,7 @@
 }
 .support__empty-title {
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 1.22rem;
   letter-spacing: -.02em;
   line-height: 1.22;
@@ -215,7 +215,7 @@
   border-radius: 50%;
   background: var(--accent);
   color: var(--accent-ink);
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: .68rem;
   font-weight: 600;
   box-shadow: 0 0 0 3px rgba(230, 214, 184, .1);

@@ -41,7 +41,7 @@
 .ai-title {
   max-width: 13ch;
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: clamp(3rem, 8.4vw, 6.8rem);
   font-weight: 500;
   line-height: .95;
@@ -92,7 +92,7 @@
 .ai-empty__title {
   margin: 0;
   color: var(--text);
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: clamp(1.45rem, 3.2vw, 2rem);
   letter-spacing: -.025em;
   line-height: 1.1;
@@ -138,7 +138,7 @@
   border-radius: 50%;
   background: var(--accent);
   color: var(--accent-ink);
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 1rem;
   font-weight: 600;
   box-shadow: 0 0 0 5px rgba(230, 214, 184, .1);

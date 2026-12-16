@@ -97,7 +97,8 @@ test("no cross or religious word is in the pages", async () => {
     "docs/build.html",
   ];
   for (const file of pages) {
-    const html = (await read(file)).toLowerCase();
+    // crossorigin is a font-preload attribute, not a word in the copy.
+    const html = (await read(file)).toLowerCase().replace(/\bcrossorigin(?:=(?:"[^"]*"|'[^']*'|[^\s>]+))?/g, "");
     for (const word of ["church", "mosque", "jesus", "christ", "islam", "muslim", "halal", "ramadan", "cross", "kreuz"]) {
       assert.equal(html.includes(word), false, `${file} has ${word}`);
     }

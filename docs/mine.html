@@ -8,6 +8,18 @@
 <meta name="theme-color" content="#08090b">
 <meta name="color-scheme" content="dark light">
 <link rel="icon" href="/assets/img/favicon.svg">
+<link rel="preload" href="/assets/fonts/fraunces-en.woff2" as="font" type="font/woff2" crossorigin media="not all" data-heading-preload>
+<script data-heading-preload>
+(function(){var a=["en","de","es","fr","tr"];try{var l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("uplift:lang");if(a.indexOf(l)<0)l="en";document.documentElement.lang=l;var p=document.querySelector("link[data-heading-preload]");if(p){p.setAttribute("href","/assets/fonts/fraunces-"+l+".woff2");p.setAttribute("media","all");}}catch(e){document.documentElement.lang=document.documentElement.lang||"en";}})();
+</script>
+<style data-heading-face>
+@font-face{font-family:"Fraunces EN";src:url("/assets/fonts/fraunces-en.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Fraunces DE";src:url("/assets/fonts/fraunces-de.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Fraunces ES";src:url("/assets/fonts/fraunces-es.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Fraunces FR";src:url("/assets/fonts/fraunces-fr.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Fraunces TR";src:url("/assets/fonts/fraunces-tr.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Fraunces Fallback";src:local("Arial"),local("Helvetica Neue"),local("system-ui");font-weight:100 900;font-style:normal;font-display:swap;size-adjust:92.95%;ascent-override:97.8%;descent-override:25.5%;line-gap-override:0%}
+</style>
 <link rel="stylesheet" href="assets/css/uplift.min.css?v=1.49.0">
 <link rel="stylesheet" href="assets/css/mine.min.css?v=1.49.0">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -16,8 +28,6 @@
   try {
     var saved = localStorage.getItem("uplift:theme");
     if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
-    var font = localStorage.getItem("uplift:font");
-    if (["fraunces", "instrument", "space", "unbounded"].indexOf(font) > -1) document.documentElement.dataset.font = font;
     var lang = new URLSearchParams(location.search).get("lang") || localStorage.getItem("uplift:lang");
     if (["en", "de", "es", "fr", "tr"].includes(lang)) document.documentElement.lang = lang;
   } catch (e) {}

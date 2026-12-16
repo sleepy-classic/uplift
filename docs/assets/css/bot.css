@@ -53,7 +53,7 @@
 .bot-hero__title {
   margin: 8px 0 0;
   color: var(--text);
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: clamp(3.6rem, 14vw, 7.5rem);
   font-weight: 500;
   letter-spacing: -0.045em;
@@ -64,7 +64,7 @@
   max-width: 22ch;
   margin: 18px 0 0;
   color: var(--text-2);
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: clamp(1.35rem, 4.6vw, 2.1rem);
   line-height: 1.18;
 }
@@ -226,7 +226,7 @@
 .bot-group__title {
   margin: 0;
   color: var(--accent);
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: clamp(1.5rem, 4vw, 2rem);
   font-weight: 500;
   letter-spacing: -0.02em;
@@ -341,7 +341,7 @@
 .bot-number dd {
   margin: 8px 0 0;
   color: var(--accent);
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: clamp(2.6rem, 9vw, 4.4rem);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.04em;
@@ -393,7 +393,7 @@
 .bot-step__title {
   margin: 10px 0 0;
   color: var(--text);
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: clamp(1.4rem, 4vw, 1.8rem);
   font-weight: 500;
   letter-spacing: -0.02em;

@@ -9,7 +9,6 @@ import { HOME_WORDS as EN_HOME } from "./i18n-en-home.js?v=1.49.0";
 import "./support.js?v=1.49.0";
 import {
   initTheme,
-  initFont,
   initReveal,
   initWaitlist,
   initAura,
@@ -37,7 +36,6 @@ initLanguage();
 initWords(document.querySelector(".hero h1"));
 void initSettings();
 initTheme();
-initFont();
 initPageView();
 initReveal();
 initWaitlist();
