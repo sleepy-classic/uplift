@@ -86,6 +86,18 @@ Deno.serve(async (request: Request) => {
     } catch {
       // The person is on the list even if the counter is down.
     }
+    // Best effort confirmation. A mail fault must never lose the waitlist row.
+    try {
+      const rawLang = String(body.lang ?? "").trim().toLowerCase().slice(0, 2);
+      const lang = rawLang === "de" ? "de" : "en";
+      await fetch(`${url}/functions/v1/upl-mail`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email, kind: "waitlist", lang }),
+      });
+    } catch {
+      // The address is saved; the confirmation can fail without blocking it.
+    }
     return json({ ok: true, duplicate: response.status === 409 });
   }
 

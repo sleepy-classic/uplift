@@ -117,13 +117,15 @@ test("one POST sends the mail/ design with Brevo and the action link from Auth",
   assert.deepEqual(mail.sender, SENDER);
   assert.deepEqual(mail.to, [{ email: "owner@shop.de" }]);
   assert.deepEqual(mail.replyTo, { email: "signtouplift@gmail.com" });
-  assert.equal(mail.subject, "Dein Uplift-Anmeldelink");
+  assert.equal(mail.subject, "Dein Anmeldecode");
   assert.equal(
     mail.htmlContent,
     fillTemplate(MAIL_TEMPLATES.magiclink, { link: LINK, email: "owner@shop.de", token: "123456" }),
     "the body is the mail/ file with the link and the address in place",
   );
-  assert.match(mail.htmlContent, /Come back to Uplift/);
+  assert.match(mail.htmlContent, /Your sign-in code/);
+  assert.match(mail.htmlContent, /123456/, "the sign-in code is in the body");
+  assert.match(mail.htmlContent, /expires in 1 hour/i);
   assert.match(mail.htmlContent, /#c9a75e/, "the gold design is untouched");
   assert.ok(mail.htmlContent.includes(`href="${LINK}"`), "the button points at the action link");
   assert.doesNotMatch(mail.htmlContent, /\{\{ \./, "no template variable is left");
@@ -275,11 +277,14 @@ test("English is the default subject and the default kind is magiclink", async (
   assert.equal(normalizeKind(""), "magiclink");
   assert.equal(normalizeKind(undefined), "magiclink");
   assert.equal(normalizeKind("Invite"), "invite");
+  assert.equal(normalizeKind("Waitlist"), "waitlist");
   assert.equal(normalizeKind("other"), "");
-  assert.equal(subjectFor("magiclink", "en"), "Your Uplift sign-in link");
-  assert.equal(subjectFor("magiclink", "de"), "Dein Uplift-Anmeldelink");
+  assert.equal(subjectFor("magiclink", "en"), "Your sign-in code");
+  assert.equal(subjectFor("magiclink", "de"), "Dein Anmeldecode");
   assert.equal(subjectFor("recovery", "de"), "Neues Uplift-Passwort");
   assert.equal(subjectFor("invite", "de"), "Einladung zu Uplift");
+  assert.equal(subjectFor("waitlist", "en"), "You are on the Uplift waitlist");
+  assert.equal(subjectFor("waitlist", "de"), "Sie stehen auf der Uplift-Warteliste");
   assert.equal(subjectFor("recovery", "fr"), "Set a new Uplift password");
 
   const { calls, fetchImpl } = fakeServices();
@@ -289,7 +294,27 @@ test("English is the default subject and the default kind is magiclink", async (
   );
   assert.equal(response.status, 200);
   const mail = JSON.parse(calls.find((call) => call.url === BREVO_URL).init.body);
-  assert.equal(mail.subject, "Your Uplift sign-in link");
+  assert.equal(mail.subject, "Your sign-in code");
+});
+
+test("the waitlist mail skips Auth, says why it was sent and has a stop link", async () => {
+  resetMailKeyCache();
+  const { calls, fetchImpl } = fakeServices();
+  const response = await handleMail(
+    post({ email: "wait@shop.de", kind: "waitlist", lang: "de" }),
+    { env: env({ ...ENV, BREVO_API_KEY: "xkeysib-test" }), fetch: fetchImpl, hashEmail: async () => HASH },
+  );
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { ok: true, kind: "waitlist", provider: "brevo" });
+  assert.equal(calls.some((call) => call.url.endsWith("/auth/v1/admin/generate_link")), false);
+
+  const mail = JSON.parse(calls.find((call) => call.url === BREVO_URL).init.body);
+  assert.equal(mail.subject, "Sie stehen auf der Uplift-Warteliste");
+  assert.match(mail.htmlContent, /You are on the Uplift waitlist/);
+  assert.match(mail.htmlContent, /You got this mail because you joined the Uplift waitlist/);
+  assert.match(mail.htmlContent, /To stop these mails/);
+  assert.ok(mail.htmlContent.includes("href=\"mailto:signtouplift@gmail.com?subject=Unsubscribe%20Uplift\""));
+  assert.doesNotMatch(mail.htmlContent, /\{\{ \./);
 });
 
 test("a missing account is made first, then the same link call runs again", async () => {
@@ -408,22 +433,25 @@ test("0023 adds the provider column to the same log, and stamps only Brevo or Re
   assert.match(sql, /grant select, update on public\.upl_mail_log to service_role/);
 });
 
-test("the mail module ships the three files in mail/ unchanged", async () => {
+test("the mail module ships the four files in mail/ unchanged", async () => {
   const files = {
     magiclink: "mail/magic-link.html",
     recovery: "mail/password-recovery.html",
     invite: "mail/invite.html",
+    waitlist: "mail/waitlist.html",
   };
   for (const [kind, file] of Object.entries(files)) {
     assert.equal(MAIL_TEMPLATES[kind], await read(file), `${file} is the source of the ${kind} mail`);
-    assert.ok(MAIL_TEMPLATES[kind].includes("{{ .ConfirmationURL }}"), `${file} keeps the link slot`);
+    if (kind !== "waitlist") assert.ok(MAIL_TEMPLATES[kind].includes("{{ .ConfirmationURL }}"), `${file} keeps the link slot`);
   }
+  assert.match(MAIL_TEMPLATES.waitlist, /You are on the Uplift waitlist/);
 
   const generated = await read("supabase/functions/upl-mail/index.ts");
   assert.match(generated, /GENERATED FILE/);
-  assert.match(generated, /Come back to Uplift/);
+  assert.match(generated, /Your sign-in code/);
   assert.match(generated, /Set a new password/);
   assert.match(generated, /You are invited to Uplift/);
+  assert.match(generated, /You are on the Uplift waitlist/);
   assert.match(generated, /Deno\.serve/);
   assert.match(generated, /upl_secrets/, "the bundled function reads the locked table");
   assert.match(generated, /BREVO_API_KEY/, "the bundled function reads the Brevo key first");
@@ -432,7 +460,7 @@ test("the mail module ships the three files in mail/ unchanged", async () => {
 });
 
 test("the mail is a light cream sheet with a gold line, on purpose", async () => {
-  for (const file of ["mail/magic-link.html", "mail/password-recovery.html", "mail/invite.html"]) {
+  for (const file of ["mail/magic-link.html", "mail/password-recovery.html", "mail/invite.html", "mail/waitlist.html", "mail/confirm-signup.html"]) {
     const html = await read(file);
     assert.doesNotMatch(html, /#000000|#14110f|dark only/i, `${file} is light, not black`);
     // One cream sheet: the page, the wrapping table and the outer cell.
@@ -463,11 +491,15 @@ test("the mail is a light cream sheet with a gold line, on purpose", async () =>
     assert.match(html, /font-weight:bold;color:#8a6c25;letter-spacing:0.14em;/, `${file} keeps the gold eyebrow`);
     assert.match(html, /font-size:26px;line-height:1.25;font-weight:bold;color:#14100a;">/, `${file} keeps the heading in deep ink`);
     assert.match(html, /font-size:15px;line-height:1.6;color:#3a3428;">/, `${file} keeps the body ink`);
-    assert.match(html, /font-size:12px;line-height:1.6;color:#6f6759;">Or paste this link/, `${file} keeps the small print ink`);
-    assert.match(html, /style="color:#8a6c25;text-decoration:underline;">/, `${file} keeps gold underlined links`);
-    // Solid gold pill with the deep ink label.
-    assert.match(html, /<td style="background:#c9a75e;border-radius:999px;">/, `${file} keeps the gold pill`);
-    assert.match(html, /font-weight:bold;color:#14100a;text-decoration:none;border-radius:999px;">/, `${file} keeps the dark button label`);
+    assert.match(html, /font-size:11px;line-height:1.6;color:#6f6759;/, `${file} keeps the footer ink`);
+    if (file !== "mail/magic-link.html") {
+      assert.match(html, /style="color:#8a6c25;text-decoration:underline;">/, `${file} keeps gold underlined links`);
+    }
+    if (file !== "mail/waitlist.html") {
+      // Solid gold pill with the deep ink label.
+      assert.match(html, /<td style="background:#c9a75e;border-radius:999px;">/, `${file} keeps the gold pill`);
+      assert.match(html, /font-weight:bold;color:#14100a;text-decoration:none;border-radius:999px;">/, `${file} keeps the dark button label`);
+    }
   }
 });
 

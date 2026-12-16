@@ -1,7 +1,7 @@
-// Uplift — upl-mail handler. Sends the sign-in, recovery and invite mail from
-// our own code. BREVO_API_KEY (Resend is the fallback), SUPABASE_URL and the
-// service role key are read on the server. Neither the key nor the link is
-// ever logged.
+// Uplift — upl-mail handler. Sends the sign-in code, recovery, invite and
+// waitlist mail from our own code. BREVO_API_KEY (Resend is the fallback),
+// SUPABASE_URL and the service role key are read on the server. Neither the
+// key nor the link is ever logged.
 import { handleMail } from "../../../shared/mail.js";
 
 Deno.serve(async (request: Request) => {

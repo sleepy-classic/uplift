@@ -14,27 +14,33 @@ const CORS = {
 export const MAIL_SITE_URL = "https://uplift-nro00c.freebuff.site";
 const BREVO_ENDPOINT = "https://api.brevo.com/v3/smtp/email";
 const RESEND_ENDPOINT = "https://api.resend.com/emails";
-const MAIL_SENDER_NAME = "Uplift";
+export const MAIL_SENDER_NAME = "Uplift";
 // The sender must be a verified sender in Brevo.
 const MAIL_SENDER_EMAIL = "mamoses788@gmail.com";
 const MAIL_REPLY_TO = "signtouplift@gmail.com";
-const MAIL_FROM = "Uplift <onboarding@resend.dev>";
+export const MAIL_FROM = "Uplift <onboarding@resend.dev>";
 const RATE_MAX = 3;
 const RATE_WINDOW_SECONDS = 600;
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i;
-const KINDS = ["magiclink", "recovery", "invite"];
+export const MAIL_KINDS = ["magiclink", "recovery", "invite", "waitlist"];
+const KINDS = MAIL_KINDS;
 
 const SUBJECTS = {
-  magiclink: { en: "Your Uplift sign-in link", de: "Dein Uplift-Anmeldelink" },
+  magiclink: { en: "Your sign-in code", de: "Dein Anmeldecode" },
   recovery: { en: "Set a new Uplift password", de: "Neues Uplift-Passwort" },
   invite: { en: "You are invited to Uplift", de: "Einladung zu Uplift" },
+  waitlist: { en: "You are on the Uplift waitlist", de: "Sie stehen auf der Uplift-Warteliste" },
 };
+export const MAIL_SUBJECTS = SUBJECTS;
 
 const REDIRECT = {
   magiclink: `${MAIL_SITE_URL}/account`,
   recovery: `${MAIL_SITE_URL}/reset`,
   invite: `${MAIL_SITE_URL}/account`,
 };
+
+// Waitlist mail is plain text and has no Auth link or token.
+const LINKLESS_KINDS = new Set(["waitlist"]);
 
 function json(payload, status = 200) {
   return new Response(JSON.stringify(payload), {
@@ -217,7 +223,7 @@ async function sendResend({ key, email, subject, html, fetchImpl }) {
   const response = await fetchImpl(RESEND_ENDPOINT, {
     method: "POST",
     headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
-    body: JSON.stringify({ from: MAIL_FROM, to: [email], subject, html }),
+    body: JSON.stringify({ from: MAIL_FROM, to: [email], reply_to: MAIL_REPLY_TO, subject, html }),
   });
   if (response.ok) return { ok: true, status: response.status, provider: "resend" };
   return { ...(await refusal(response)), provider: "resend" };
@@ -334,11 +340,13 @@ export async function handleMail(request, deps = {}) {
     return json({ error: "rate_unavailable" }, 503);
   }
 
-  let built;
-  try {
-    built = await buildLink({ base, service, email, kind, fetchImpl });
-  } catch {
-    return json({ error: "link_failed" }, 502);
+  let built = { link: "", token: "" };
+  if (!LINKLESS_KINDS.has(kind)) {
+    try {
+      built = await buildLink({ base, service, email, kind, fetchImpl });
+    } catch {
+      return json({ error: "link_failed" }, 502);
+    }
   }
 
   const html = fillTemplate(MAIL_TEMPLATES[kind], {

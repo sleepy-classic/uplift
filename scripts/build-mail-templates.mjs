@@ -8,6 +8,7 @@ const FILES = {
   magiclink: "mail/magic-link.html",
   recovery: "mail/password-recovery.html",
   invite: "mail/invite.html",
+  waitlist: "mail/waitlist.html",
 };
 
 const parts = [
