@@ -203,14 +203,13 @@ async function loadWords() {
   Object.assign(TABLES.summaries, words.SUMMARIES_MORE);
   setFindingTables(TABLES);
 }
-await loadWords();
-
 const upgrade = { data: null, baseHtml: "", style: "brand", loading: false, controller: null, share: null, restored: false, answers: null };
 const LAST_GOOD = "uplift:last-upgrade";
 const ANSWERS_KEY = "uplift:upgrade-answers";
 const preview = { device: "phone", hintTimer: 0 };
 
 initLanguage();
+await loadWords();
 void initSettings();
 initTheme();
 initPageView();

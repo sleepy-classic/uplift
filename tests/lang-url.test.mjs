@@ -44,3 +44,13 @@ test("initLanguage reads the address before the stored pick", () => {
   assert.equal(initLanguage(), "de");
   assert.equal(document.documentElement.lang, "de");
 });
+
+test("the result page picks the address language before loading finding words", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const js = await readFile(new URL("../docs/assets/js/result.js", import.meta.url), "utf8");
+  const boot = js.slice(0, js.indexOf("void initSettings();"));
+  const atInit = boot.indexOf("initLanguage();");
+  const atWords = boot.indexOf("await loadWords();");
+  assert.ok(atInit > -1, "result.js calls initLanguage");
+  assert.ok(atWords > atInit, "result.js loads the finding words after initLanguage sets the language");
+});
