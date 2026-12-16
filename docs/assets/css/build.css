@@ -80,7 +80,7 @@
 .upload-button { min-height: 44px; padding: 8px 14px; font-size: var(--t-small); }
 .upload-name { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .build-lang { display: inline-flex; padding: 3px; gap: 3px; border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--glass); width: max-content; }
-.build-lang button { min-width: 44px; min-height: 38px; padding: 0 12px; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--text-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer; }
+.build-lang button { min-width: 44px; min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--text-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer; }
 .build-lang button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
 .build-submit {
   min-height: 76px;
@@ -108,7 +108,7 @@
 .result-toolbar { border-radius: var(--r-md); padding: 7px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
 .page-tabs { display: flex; flex-wrap: wrap; gap: 3px; min-width: 0; }
 .page-tabs button, .preview-device {
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 12px;
   border: 0;
   border-radius: var(--r-sm);

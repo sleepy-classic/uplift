@@ -611,7 +611,7 @@ html:not(.js) [data-wall-error] {
 .wall-reaction {
   flex: 1 1 0;
   min-width: 76px;
-  min-height: 42px;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;

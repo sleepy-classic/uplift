@@ -192,7 +192,7 @@
 .hero__note { color: #c7cdd3; font-size: 0.8125rem; }
 .hero__signin { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 2px; }
 .hero__signin .text-link {
-  min-height: 32px;
+  min-height: 44px;
   padding: 0;
   border: 0;
   background: none;

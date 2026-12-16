@@ -276,7 +276,8 @@ background: var(--glass);
 }
 .upgrade-error p { font-size: var(--t-small); color: var(--text-2); }
 
-.upgrade-result { display: grid; gap: var(--s-6); }
+.upgrade-result { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6); }
+.upgrade-result > * { min-width: 0; }
 .score-jump { display: grid; gap: 4px; }
 .score-jump__row {
 display: flex;
@@ -836,6 +837,7 @@ body:has(.preview.is-expanded) { overflow: hidden; }
    the upgrade form stay out. */
 .a11y-block,
 .changes {
+  min-width: 0;
   content-visibility: auto;
-  contain-intrinsic-size: auto 800px;
+  contain-intrinsic-size: auto 0px auto 800px;
 }

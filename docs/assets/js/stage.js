@@ -41,7 +41,9 @@ function initNav() {
       return;
     }
     if (event.key !== "Tab") return;
-    const focusable = [close, ...links].filter((node) => node && !node.hidden);
+    const focusable = [...new Set([close, ...panel.querySelectorAll("a[href], button:not([disabled])")])].filter(
+      (node) => node && !node.hidden && node.getClientRects().length > 0,
+    );
     if (!focusable.length) return;
     const first = focusable[0];
     const last = focusable[focusable.length - 1];

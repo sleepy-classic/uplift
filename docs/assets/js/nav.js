@@ -1,12 +1,55 @@
 // Uplift — one phone menu for every page. It copies the links the page already
 // has, so the menu never drifts from the header. Pages with their own
-// #site-nav (home, pricing, account) keep it.
+// #site-nav (home) keep it and get the same language and theme controls.
 
 const panelId = "site-nav";
 
+function addMenuControls(panel, header) {
+  if (!panel || !header || panel.querySelector(".site-nav__controls")) return;
+  const sourceLang = header.querySelector(".lang-switch");
+  const sourceTheme = header.querySelector("[data-theme-toggle]");
+  if (!sourceLang && !sourceTheme) return;
+  const controls = document.createElement("div");
+  controls.className = "site-nav__controls";
+  if (sourceLang) {
+    const lang = sourceLang.cloneNode(true);
+    lang.querySelectorAll("[id]").forEach((node) => node.removeAttribute("id"));
+    lang.querySelectorAll("[data-lang-switch]").forEach((button) => {
+      button.onclick = () => {
+        header.querySelector(`[data-lang-switch="${button.dataset.langSwitch}"]`)?.click();
+      };
+    });
+    controls.append(lang);
+  }
+  if (sourceTheme) {
+    const theme = sourceTheme.cloneNode(true);
+    theme.removeAttribute("id");
+    const syncTheme = () => {
+      theme.setAttribute("aria-pressed", sourceTheme.getAttribute("aria-pressed") || "false");
+      theme.setAttribute("aria-label", sourceTheme.getAttribute("aria-label") || "");
+      theme.title = sourceTheme.title;
+    };
+    theme.onclick = () => {
+      sourceTheme.click();
+      syncTheme();
+    };
+    document.addEventListener("uplift:lang", syncTheme);
+    syncTheme();
+    controls.append(theme);
+  }
+  const note = panel.querySelector(".site-nav__note");
+  if (note) panel.insertBefore(controls, note);
+  else panel.append(controls);
+}
+
 function build() {
   const header = document.querySelector(".site-header__inner");
-  if (!header || document.getElementById(panelId)) return;
+  const existing = document.getElementById(panelId);
+  if (existing) {
+    addMenuControls(existing, header);
+    return;
+  }
+  if (!header) return;
   const actions = header.querySelector(".header-actions");
   if (!actions) return;
 
@@ -78,6 +121,7 @@ function build() {
     'Leipzig, Germany · <a href="mailto:signtouplift@gmail.com">signtouplift@gmail.com</a><br>Invite a shop with the code <b>UP-1ED82</b>.';
 
   panel.append(top, links, note);
+  addMenuControls(panel, header);
   document.body.append(panel);
 
   const setOpen = (open) => {
@@ -90,7 +134,7 @@ function build() {
   panel.inert = true;
   toggle.addEventListener("click", () => setOpen(true));
   close.addEventListener("click", () => setOpen(false));
-  links.addEventListener("click", (event) => {
+  panel.addEventListener("click", (event) => {
     if (event.target.closest("a")) setOpen(false);
   });
   document.addEventListener("keydown", (event) => {
@@ -101,7 +145,10 @@ function build() {
       return;
     }
     if (event.key !== "Tab") return;
-    const focusable = [close, ...links.querySelectorAll("a")];
+    const focusable = [...panel.querySelectorAll("a[href], button:not([disabled])")].filter(
+      (node) => node.getClientRects().length,
+    );
+    if (!focusable.length) return;
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
     if (event.shiftKey && document.activeElement === first) {
