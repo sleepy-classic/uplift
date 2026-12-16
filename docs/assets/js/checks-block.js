@@ -6,6 +6,7 @@ import { checkPhone, judgeImages, measureImage, phoneFindingText, phoneWords } f
 import { statsSource } from "./study-stats.js?v=1.49.0";
 import { cssNotes } from "./css-read.js?v=1.49.0";
 import { renderFoundBox } from "./found.js?v=1.49.0";
+import { prepareStatementData } from "./statement-data.js?v=1.49.0";
 
 // Shown in a block's own text when the audit answer cut the page at 400,000
 // characters. A cut page hides problems near its end, so the block says so.
@@ -117,6 +118,21 @@ export function renderChecks(box, { heading, lede, results, w, note, source }) {
   box.dataset.state = failed ? "fail" : "pass";
 }
 
+const STATEMENT_LINK = {
+  en: "Accessibility statement",
+  de: "Barrierefreiheitserklärung",
+  es: "Declaración de accesibilidad",
+  fr: "Déclaration d'accessibilité",
+  tr: "Erişilebilirlik beyanı",
+};
+
+/** Name the statement link in the visitor's language. */
+function localizeStatementLink(lang = "en") {
+  if (typeof document === "undefined") return;
+  const link = document.querySelector("[data-statement-link]");
+  if (link) link.textContent = STATEMENT_LINK[lang] || STATEMENT_LINK.en;
+}
+
 /** The accessibility block: five checks that ran, two that need a browser. */
 function renderAccessibility(data) {
   const box = els.a11y;
@@ -174,7 +190,7 @@ async function renderPhone(data, box, lang = "en") {
     results,
     source: statsSource(lang),
   });
-  return results;
+  return { results, unjudged };
 }
 
 /** The template look block: nine signs, all from the page's own HTML and CSS. */
@@ -196,9 +212,11 @@ function renderTemplate(data) {
 
 /** Render the blocks. Missing slots are skipped. */
 export async function render(data, { lang = "en", a11y = null, template = null, phone = null, google = null, onChecks = null } = {}) {
+  localizeStatementLink(lang);
   if (!data?.html) return;
   const url = data.finalUrl || data.url;
   const found = [];
+  const extraChecks = [];
   if (a11y) {
     const w = accessibilityWords(lang);
     const note = ACCESSIBILITY_NOT_RUN.map((id) => `${w.rules[id]} — ${w.notRun[id]}`).join(" ");
@@ -207,7 +225,13 @@ export async function render(data, { lang = "en", a11y = null, template = null, 
     const results = checkAccessibility({ html: data.html, url, lang, styles: data.styles || null });
     renderChecks(a11y, { heading: w.heading, lede: w.lede, note: [note, css, cut].filter(Boolean).join(" "), w, results, source: statsSource(lang) });
     for (const entry of results) {
-      if (!entry.passed) found.push({ id: entry.id, text: entry.title.replace(/\s*\([^)]*\)\s*$/, "") });
+      if (!entry.passed) {
+        found.push({ id: entry.id, text: entry.title.replace(/\s*\([^)]*\)\s*$/, "") });
+        extraChecks.push({ source: "a11y", id: entry.id, status: "fail" });
+      }
+    }
+    for (const id of ACCESSIBILITY_NOT_RUN) {
+      extraChecks.push({ source: "a11y", id, status: "cannot-tell" });
     }
   }
   if (template) {
@@ -222,12 +246,29 @@ export async function render(data, { lang = "en", a11y = null, template = null, 
     });
   }
   if (phone) {
-    const results = await renderPhone(data, phone, lang);
+    const { results, unjudged } = await renderPhone(data, phone, lang);
     for (const entry of results) {
-      if (!entry.passed) found.push({ id: entry.id, text: phoneFindingText(entry, lang) });
+      if (unjudged?.[entry.id]) {
+        extraChecks.push({ source: "phone", id: entry.id, status: "cannot-tell" });
+      } else if (!entry.passed) {
+        found.push({ id: entry.id, text: phoneFindingText(entry, lang) });
+        extraChecks.push({ source: "phone", id: entry.id, status: "fail" });
+      }
+    }
+    for (const id of ["tap", "header", "inputs", "images"]) {
+      if (unjudged?.[id] && !extraChecks.some((entry) => entry.source === "phone" && entry.id === id)) {
+        extraChecks.push({ source: "phone", id, status: "cannot-tell" });
+      }
     }
   }
   const googleBox = google || (typeof document !== "undefined" ? document.querySelector("[data-google]") : null);
   if (googleBox) renderFoundBox(googleBox, data.foundByGoogle, lang);
+  try {
+    const prepared = prepareStatementData(data);
+    prepared.extraChecks = extraChecks;
+    localStorage.setItem("uplift:statement", JSON.stringify(prepared));
+  } catch {
+    // Private storage must not stop the result page.
+  }
   if (onChecks) onChecks(found);
 }

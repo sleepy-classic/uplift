@@ -216,5 +216,12 @@
       "assets/js/for.js",
       "assets/js/nav.js"
     ]
+  },
+  "statement": {
+    "bundle": "assets/js/pages/statement.min.js",
+    "sources": [
+      "assets/js/statement-page.js",
+      "assets/js/nav.js"
+    ]
   }
 }
