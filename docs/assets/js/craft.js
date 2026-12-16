@@ -94,5 +94,11 @@ export function startCraft(host, steps = []) {
     window.clearTimeout(hideTimer);
   };
 
-  return { done: () => stop(true), fail: () => stop(false) };
+  const stage = (index) => {
+    const next = Math.max(0, Math.min(items.length - 1, Number(index) || 0));
+    step = Math.max(step, next);
+    paint(step);
+  };
+
+  return { done: () => stop(true), fail: () => stop(false), stage };
 }

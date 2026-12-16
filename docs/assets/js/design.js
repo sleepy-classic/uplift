@@ -1,6 +1,6 @@
 // Uplift — the design picker. One choice restyles every demo page and is
 // remembered on this device. Demo pages read ?design= themselves.
-import { paintFirst } from "./paint.js?v=1.49.0";
+import { paintFirst } from "./paint.js?v=1.50.0";
 
 export const DESIGNS = ["quiet", "editorial", "noir", "soft"];
 const STORE_KEY = "uplift:design";

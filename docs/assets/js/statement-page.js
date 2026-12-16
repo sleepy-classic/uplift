@@ -1,10 +1,10 @@
 // Uplift — the accessibility statement page. It reads the saved check from
 // this browser, builds the statement in the reader's language, and lets the
 // visitor print or save it. A missing contact detail gets a blank line.
-import { initLanguage, getLang } from "./i18n.js?v=1.49.0";
-import { initAura, initReveal, initTheme, registerServiceWorker } from "./ui.js?v=1.49.0";
-import { buildAccessibilityStatement, statementWords } from "./statement.js?v=1.49.0";
-import { prepareStatementData } from "./statement-data.js?v=1.49.0";
+import { initLanguage, getLang } from "./i18n.js?v=1.50.0";
+import { initAura, initReveal, initTheme, registerServiceWorker } from "./ui.js?v=1.50.0";
+import { buildAccessibilityStatement, statementWords } from "./statement.js?v=1.50.0";
+import { prepareStatementData } from "./statement-data.js?v=1.50.0";
 
 const els = {
   article: document.querySelector("[data-statement]"),

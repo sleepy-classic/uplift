@@ -1,0 +1,244 @@
+{
+  "capturedAt": "2026-12-16T20:58:17.978Z",
+  "profile": {
+    "viewport": "390x844",
+    "deviceScaleFactor": 2,
+    "cpuThrottle": "4x",
+    "browser": "Chromium headless shell",
+    "runs": 4
+  },
+  "summary": {
+    "home": {
+      "fcpMs": 976,
+      "tbtMs": 264,
+      "maxLongTaskMs": 260,
+      "avgFrameMs": 40.9,
+      "p95FrameMs": 83.3,
+      "fps": 35.4,
+      "jankFrames": 36,
+      "scrollHeight": 11170
+    },
+    "pricing": {
+      "fcpMs": 516,
+      "tbtMs": 0,
+      "maxLongTaskMs": 0,
+      "avgFrameMs": 16.7,
+      "p95FrameMs": 16.7,
+      "fps": 60,
+      "jankFrames": 0,
+      "scrollHeight": 3994
+    },
+    "build": {
+      "fcpMs": 488,
+      "tbtMs": 0,
+      "maxLongTaskMs": 0,
+      "avgFrameMs": 20,
+      "p95FrameMs": 33.4,
+      "fps": 56.4,
+      "jankFrames": 0,
+      "scrollHeight": 2265
+    },
+    "result": {
+      "fcpMs": 440,
+      "tbtMs": 95,
+      "maxLongTaskMs": 145,
+      "avgFrameMs": 20.2,
+      "p95FrameMs": 33.4,
+      "fps": 58.1,
+      "jankFrames": 0,
+      "scrollHeight": 4169
+    }
+  },
+  "runs": [
+    {
+      "page": "home",
+      "run": 1,
+      "fcpMs": 628,
+      "tbtMs": 264,
+      "longTasks": 4,
+      "maxLongTaskMs": 260,
+      "scroll": {
+        "frames": 210,
+        "avgFrameMs": 20.3,
+        "p95FrameMs": 33.4,
+        "maxFrameMs": 50.1,
+        "fps": 49.2,
+        "jankFrames": 1,
+        "scrollHeight": 11170
+      },
+      "loadMs": 8038,
+      "wallMs": 8052
+    },
+    {
+      "page": "home",
+      "run": 2,
+      "fcpMs": 624,
+      "tbtMs": 209,
+      "longTasks": 2,
+      "maxLongTaskMs": 233,
+      "scroll": {
+        "frames": 198,
+        "avgFrameMs": 28.3,
+        "p95FrameMs": 50,
+        "maxFrameMs": 83.4,
+        "fps": 35.4,
+        "jankFrames": 7,
+        "scrollHeight": 11170
+      },
+      "loadMs": 9243,
+      "wallMs": 9261
+    },
+    {
+      "page": "home",
+      "run": 3,
+      "fcpMs": 976,
+      "tbtMs": 152,
+      "longTasks": 6,
+      "maxLongTaskMs": 119,
+      "scroll": {
+        "frames": 194,
+        "avgFrameMs": 42.9,
+        "p95FrameMs": 83.4,
+        "maxFrameMs": 133.4,
+        "fps": 23.3,
+        "jankFrames": 36,
+        "scrollHeight": 11170
+      },
+      "loadMs": 12721,
+      "wallMs": 12757
+    },
+    {
+      "page": "home",
+      "run": 4,
+      "fcpMs": 1076,
+      "tbtMs": 827,
+      "longTasks": 6,
+      "maxLongTaskMs": 646,
+      "scroll": {
+        "frames": 198,
+        "avgFrameMs": 40.9,
+        "p95FrameMs": 83.3,
+        "maxFrameMs": 133.4,
+        "fps": 24.4,
+        "jankFrames": 38,
+        "scrollHeight": 11170
+      },
+      "loadMs": 13007,
+      "wallMs": 13022
+    },
+    {
+      "page": "pricing",
+      "run": 1,
+      "fcpMs": 516,
+      "tbtMs": 0,
+      "longTasks": 0,
+      "maxLongTaskMs": 0,
+      "scroll": {
+        "frames": 125,
+        "avgFrameMs": 16.7,
+        "p95FrameMs": 16.7,
+        "maxFrameMs": 16.8,
+        "fps": 60,
+        "jankFrames": 0,
+        "scrollHeight": 3994
+      },
+      "loadMs": 5193,
+      "wallMs": 5206
+    },
+    {
+      "page": "pricing",
+      "run": 2,
+      "fcpMs": 516,
+      "tbtMs": 0,
+      "longTasks": 0,
+      "maxLongTaskMs": 0,
+      "scroll": {
+        "frames": 128,
+        "avgFrameMs": 16.7,
+        "p95FrameMs": 16.7,
+        "maxFrameMs": 16.8,
+        "fps": 60,
+        "jankFrames": 0,
+        "scrollHeight": 3994
+      },
+      "loadMs": 5180,
+      "wallMs": 5197
+    },
+    {
+      "page": "build",
+      "run": 1,
+      "fcpMs": 488,
+      "tbtMs": 0,
+      "longTasks": 0,
+      "maxLongTaskMs": 0,
+      "scroll": {
+        "frames": 124,
+        "avgFrameMs": 20,
+        "p95FrameMs": 33.4,
+        "maxFrameMs": 33.4,
+        "fps": 49.9,
+        "jankFrames": 0,
+        "scrollHeight": 2265
+      },
+      "loadMs": 5718,
+      "wallMs": 5737
+    },
+    {
+      "page": "build",
+      "run": 2,
+      "fcpMs": 396,
+      "tbtMs": 0,
+      "longTasks": 0,
+      "maxLongTaskMs": 0,
+      "scroll": {
+        "frames": 124,
+        "avgFrameMs": 17.7,
+        "p95FrameMs": 33.3,
+        "maxFrameMs": 33.4,
+        "fps": 56.4,
+        "jankFrames": 0,
+        "scrollHeight": 2265
+      },
+      "loadMs": 5318,
+      "wallMs": 5330
+    },
+    {
+      "page": "result",
+      "run": 1,
+      "fcpMs": 440,
+      "tbtMs": 95,
+      "longTasks": 1,
+      "maxLongTaskMs": 145,
+      "scroll": {
+        "frames": 123,
+        "avgFrameMs": 20.2,
+        "p95FrameMs": 33.4,
+        "maxFrameMs": 33.5,
+        "fps": 49.5,
+        "jankFrames": 0,
+        "scrollHeight": 4169
+      },
+      "loadMs": 6349,
+      "wallMs": 6365
+    },
+    {
+      "page": "result",
+      "run": 2,
+      "fcpMs": 424,
+      "tbtMs": 38,
+      "longTasks": 1,
+      "maxLongTaskMs": 88,
+      "scroll": {
+        "frames": 122,
+        "avgFrameMs": 17.2,
+        "p95FrameMs": 16.7,
+        "maxFrameMs": 33.4,
+        "fps": 58.1,
+        "jankFrames": 0,
+        "scrollHeight": 4169
+      },
+      "loadMs": 5491,
+      "wallMs": 5507
+    }
+  ]
+}

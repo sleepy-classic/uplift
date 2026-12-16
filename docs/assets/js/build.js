@@ -1,16 +1,17 @@
 // Uplift — the builder screen. The browser only sees files and a score. The
 // service role, the site key and the signed-out key stay on the server.
-import { debounce, paintFirst } from "./paint.js?v=1.49.0";
-import { VERSION } from "./config.js?v=1.49.0";
-import { getSession } from "./auth.js?v=1.49.0";
-import { initAura, initGlassLit, initTheme, registerServiceWorker } from "./ui.js?v=1.49.0";
-import { addStrings, getLang, initLanguage, t } from "./i18n.js?v=1.49.0";
-import { BUILD_EXTRA } from "./i18n-build-extra.js?v=1.49.0";
+import { debounce, paintFirst } from "./paint.js?v=1.50.0";
+import { VERSION } from "./config.js?v=1.50.0";
+import { getSession } from "./auth.js?v=1.50.0";
+import { initAura, initGlassLit, initTheme, registerServiceWorker } from "./ui.js?v=1.50.0";
+import { addStrings, getLang, initLanguage, t } from "./i18n.js?v=1.50.0";
+import { BUILD_EXTRA } from "./i18n-build-extra.js?v=1.50.0";
 
 addStrings(BUILD_EXTRA);
-import { openPublish } from "./publish.js?v=1.49.0";
-import { initPageLife } from "./live.js?v=1.49.0";
-import { startCraft } from "./craft.js?v=1.49.0";
+import { openPublish } from "./publish.js?v=1.50.0";
+import { initPageLife } from "./live.js?v=1.50.0";
+import { startCraft } from "./craft.js?v=1.50.0";
+import { readNdjson } from "../../lib/ndjson.js?v=1.50.0";
 
 const API = "/build/api";
 const PAGES = [
@@ -344,7 +345,7 @@ function clearUpload() {
 async function api(action, options = {}) {
   const session = await getSession();
   state.session = session;
-  const headers = { accept: "application/json" };
+  const headers = { accept: options.stream ? "application/x-ndjson, application/json" : "application/json" };
   if (options.body) headers["content-type"] = "application/json";
   if (session?.access_token) headers.authorization = `Bearer ${session.access_token}`;
   let response;
@@ -360,8 +361,17 @@ async function api(action, options = {}) {
   }
   let payload = null;
   try {
-    payload = await response.json();
-  } catch {
+    // Newer deployments answer with progress lines then the final build; an
+    // older function answers with one JSON body, and both paths work here.
+    payload = options.stream ? await readNdjson(response, options.onProgress) : null;
+    if (payload === null) payload = await response.json();
+  } catch (error) {
+    if (error?.stream) {
+      const failure = new Error(error.message || "That did not work. Try again.");
+      failure.code = error.code || "";
+      failure.status = error.status || response.status;
+      throw failure;
+    }
     payload = null;
   }
   if (!response.ok || payload?.ok === false) {
@@ -420,14 +430,33 @@ async function onBuild(event) {
   setStatus(t("build.statusBuilding"));
   const craft = startCraft(els.craft, [t("build.brief"), t("build.style"), t("build.resultEyebrow")]);
   await paintFirst();
+  const stageOf = (stage) => {
+    if (stage === "input" || stage === "limits" || stage === "queued") return 0;
+    if (stage === "copy") return 1;
+    if (stage === "render" || stage === "save" || stage === "done") return 2;
+    return 0;
+  };
+  const stageText = (event) => {
+    const index = stageOf(event?.stage);
+    craft.stage(index);
+    if (els.status) {
+      const label = [t("build.brief"), t("build.style"), t("build.resultEyebrow")][index];
+      setStatus(`${t("build.statusBuilding")} · ${label}`);
+    }
+  };
   try {
     const payload = await api("build", {
       method: "POST",
+      stream: true,
+      onProgress: (event) => {
+        if (event?.type === "progress") stageText(event);
+      },
       body: {
         brief,
         style: state.style,
         seed: state.seedTouched ? els.seed?.value || "" : "",
         language: state.lang,
+        stream: true,
         ...(state.image ? { image: { name: state.image.name, type: state.image.type, data: state.image.data, palette: state.image.palette } } : {}),
       },
     });

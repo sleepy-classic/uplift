@@ -1,12 +1,12 @@
 // Uplift — the two extra blocks on the result page: accessibility and the
 // template look. Loaded on its own after the answer is painted.
-import { ACCESSIBILITY_NOT_RUN, accessibilityWords, checkAccessibility } from "./a11y.js?v=1.49.0";
-import { checkTemplate, templateWords } from "./template.js?v=1.49.0";
-import { checkPhone, judgeImages, measureImage, phoneFindingText, phoneWords } from "./phone.js?v=1.49.0";
-import { statsSource } from "./study-stats.js?v=1.49.0";
-import { cssNotes } from "./css-read.js?v=1.49.0";
-import { renderFoundBox } from "./found.js?v=1.49.0";
-import { prepareStatementData } from "./statement-data.js?v=1.49.0";
+import { ACCESSIBILITY_NOT_RUN, accessibilityWords, checkAccessibility } from "./a11y.js?v=1.50.0";
+import { checkTemplate, templateWords } from "./template.js?v=1.50.0";
+import { checkPhone, judgeImages, measureImage, phoneFindingText, phoneWords } from "./phone.js?v=1.50.0";
+import { statsSource } from "./study-stats.js?v=1.50.0";
+import { cssNotes } from "./css-read.js?v=1.50.0";
+import { renderFoundBox } from "./found.js?v=1.50.0";
+import { prepareStatementData } from "./statement-data.js?v=1.50.0";
 
 // Shown in a block's own text when the audit answer cut the page at 400,000
 // characters. A cut page hides problems near its end, so the block says so.

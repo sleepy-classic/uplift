@@ -49,23 +49,32 @@ test("clearing the store forgets the job", () => {
   assert.equal(loadStoredJob(storage, "https://shop.de/"), null);
 });
 
-test("the loop polls every two seconds and stops when the job is done", async () => {
+test("the first step runs at once and later polls wait two seconds", async () => {
+  const order = [];
   const waits = [];
   const seen = [];
   let calls = 0;
   const final = await runJobLoop({
-    start: async () => job({ status: "running" }),
+    start: async () => {
+      order.push("start");
+      return job({ status: "running" });
+    },
     step: async (id) => {
       calls += 1;
+      order.push(`step${calls}`);
       assert.equal(id, job().id);
       return calls < 3 ? job({ status: "running" }) : job({ status: "done", result: { html: "<html></html>" } });
     },
-    wait: async (ms) => waits.push(ms),
+    wait: async (ms) => {
+      waits.push(ms);
+      order.push("wait");
+    },
     onJob: (next) => seen.push(next.status),
   });
   assert.equal(final.status, "done");
   assert.equal(calls, 3);
-  assert.deepEqual(waits, [2000, 2000, 2000]);
+  assert.deepEqual(order, ["start", "step1", "wait", "step2", "wait", "step3"]);
+  assert.deepEqual(waits, [2000, 2000]);
   assert.deepEqual(seen, ["running", "running", "running", "done"]);
 });
 
@@ -139,7 +148,7 @@ test("a newer action stops the older poller before its next step", async () => {
       start: async () => job(),
       step: async () => {
         steps += 1;
-        return job({ status: "done" });
+        return job({ status: "running" });
       },
       wait: async (ms, signal) => {
         assert.equal(ms, 2000);
@@ -151,8 +160,8 @@ test("a newer action stops the older poller before its next step", async () => {
     }),
     (error) => error.name === "AbortError" && error.reason === "replaced",
   );
-  assert.equal(steps, 0, "the old poller asks no further step after abort");
-  assert.deepEqual(seen, ["running"]);
+  assert.equal(steps, 1, "only the immediate first step ran before the abort");
+  assert.deepEqual(seen, ["running", "running"]);
 });
 
 test("an old answer that arrives after abort cannot paint or poll again", async () => {

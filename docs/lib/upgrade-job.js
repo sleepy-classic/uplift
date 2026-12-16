@@ -66,9 +66,11 @@ export function waitOrAbort(ms, signal = null) {
 }
 
 /**
- * Drive the job: one step per poll, two seconds apart, until the job stops
- * being "running". The server caps the job at fifteen minutes; this loop has
- * the same cap, so a lost answer never spins forever.
+ * Drive the job: the first step runs at once, because start() only did the
+ * read step and waiting two seconds there is dead time. Later steps are two
+ * seconds apart, until the job stops being "running". The server caps the job
+ * at fifteen minutes; this loop has the same cap, so a lost answer never
+ * spins forever.
  *
  * With a `signal`, an abort stops the wait, the next step and the callbacks:
  * an older poller cannot keep asking or paint over a newer one.
@@ -88,8 +90,10 @@ export async function runJobLoop({
   onJob(job);
   let polls = 0;
   while (job && job.status === "running" && polls < maxPolls) {
-    await wait(interval, signal);
-    if (signal?.aborted) throw abortError(signal);
+    if (polls > 0) {
+      await wait(interval, signal);
+      if (signal?.aborted) throw abortError(signal);
+    }
     job = await step(job.id);
     if (signal?.aborted) throw abortError(signal);
     onJob(job);

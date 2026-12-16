@@ -206,3 +206,87 @@
 @media (min-width: 1280px) {
   .style-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
+
+/* v1.50 — the builder desk and preview as real material. */
+.builder {
+  position: relative;
+  overflow: clip;
+  background:
+    radial-gradient(120% 100% at 10% 0%, color-mix(in srgb, var(--accent) 11%, transparent), transparent 56%),
+    radial-gradient(90% 80% at 100% 100%, color-mix(in srgb, var(--scene-b, #96aac4) 10%, transparent), transparent 62%),
+    linear-gradient(180deg, var(--glass-hi), var(--glass)),
+    var(--panel-tint);
+  border-color: var(--mat-edge, var(--line-strong));
+  box-shadow: var(--mat-shadow, inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 26px 60px -24px rgba(0, 0, 0, 0.65));
+}
+.builder::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(122deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.02) 20%, transparent 40%, transparent 82%, rgba(255, 255, 255, 0.04));
+}
+.build-brief, .seed-input {
+  background: color-mix(in srgb, var(--bg) 58%, transparent);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.build-brief:focus { box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.24), 0 0 0 3px color-mix(in srgb, var(--accent) 24%, transparent); }
+.style-chip, .example-chip, .build-lang {
+  background:
+    linear-gradient(180deg, var(--glass-hi), var(--glass)),
+    var(--panel-tint);
+  border-color: var(--mat-edge, var(--line));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 6px 16px -12px rgba(0, 0, 0, 0.5);
+}
+.style-chip[aria-checked="true"] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent), inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 10px 24px -14px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.build-submit {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--accent) 88%, white), var(--accent));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.2),
+    0 18px 44px -18px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.build-example__frame {
+  border-color: var(--mat-edge, var(--line-strong));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 36px 86px -30px rgba(0, 0, 0, 0.75),
+    0 6px 16px rgba(0, 0, 0, 0.32);
+}
+.preview-frame {
+  position: relative;
+  border-color: var(--mat-edge, var(--line-strong));
+  border-radius: var(--r-xl);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 30px 66px -26px rgba(0, 0, 0, 0.72),
+    0 6px 16px rgba(0, 0, 0, 0.34);
+}
+.preview-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(118deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.02) 22%, transparent 44%, transparent 80%, rgba(255, 255, 255, 0.05));
+}
+.result-toolbar { padding: 8px; border-radius: var(--r-md); }
+.result-toolbar .page-tabs button[aria-selected="true"] {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 8px 18px -10px rgba(0, 0, 0, 0.55);
+}
+.result-panel, .change-panel {
+  background:
+    radial-gradient(110% 130% at 4% 0%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 58%),
+    linear-gradient(180deg, var(--glass-hi), var(--glass)),
+    var(--panel-tint);
+}
+@media (max-width: 719px) {
+  .preview-frame::before { opacity: 0.6; }
+}
+

@@ -114,7 +114,7 @@ test("both upgrade pollers pass a real abort signal and ignore stale answers", (
 });
 
 test("the build page paints its busy state before its network calls", () => {
-  assert.match(buildJs, /import \{ debounce, paintFirst \} from "\.\/paint\.js\?v=1\.49\.0"/);
+  assert.match(buildJs, /import \{ debounce, paintFirst \} from "\.\/paint\.js\?v=1\.50\.0"/);
   const build = block(buildJs, "async function onBuild", "async function onRelook");
   assert.ok(build.indexOf("await paintFirst();") > -1 && build.indexOf("await paintFirst();") < build.indexOf('api("build"'));
   const relook = block(buildJs, "async function onRelook", "function applyPayload");
@@ -128,14 +128,14 @@ test("the build page paints its busy state before its network calls", () => {
 test("the status check and the intake press paint before the wait", () => {
   const status = block(statusJs, "async function run()", "initLanguage();");
   assert.ok(status.indexOf("await paintFirst();") > -1 && status.indexOf("await paintFirst();") < status.indexOf("runChecks(fetch"));
-  assert.match(statusJs, /import \{ paintFirst \} from "\.\/paint\.js\?v=1\.49\.0"/);
+  assert.match(statusJs, /import \{ paintFirst \} from "\.\/paint\.js\?v=1\.50\.0"/);
   const intake = block(appJs, 'form.addEventListener("submit"', "document.querySelectorAll(\"[data-version]\")");
   assert.ok(intake.indexOf("await paintFirst(") > -1 && intake.indexOf("await paintFirst(") < intake.indexOf("window.location.href"));
   assert.match(intake, /button\?\.disabled\) return;/);
 });
 
 test("the AI chat aborts the older request and blocks its stale answer from painting", () => {
-  assert.match(aiJs, /import \{ paintFirst \} from "\.\/paint\.js\?v=1\.49\.0"/);
+  assert.match(aiJs, /import \{ paintFirst \} from "\.\/paint\.js\?v=1\.50\.0"/);
   const ask = block(aiJs, "async function ask(question", "if (els.input) {\n  els.input.addEventListener");
   const abortAt = ask.indexOf('state.controller?.abort("superseded")');
   assert.ok(abortAt > -1 && abortAt < ask.indexOf("new AbortController()"), "a newer question stops the older request");
@@ -151,7 +151,7 @@ test("the AI chat aborts the older request and blocks its stale answer from pain
 });
 
 test("the support assistant opens on the paint and cannot paint a stale answer", () => {
-  assert.match(supportJs, /import \{ paintFirst \} from "\.\/paint\.js\?v=1\.49\.0"/);
+  assert.match(supportJs, /import \{ paintFirst \} from "\.\/paint\.js\?v=1\.50\.0"/);
   const bubble = block(supportJs, 'els.bubble.addEventListener("click"', "els.close?.addEventListener");
   assert.match(bubble, /void paintFirst\(\(\) => setOpen\(true\)\)/);
   const ask = block(supportJs, "async function ask(question)", "function setOpen(open)");
@@ -205,11 +205,18 @@ test("result page loops read every measurement before writing a style", () => {
   assert.ok(move.indexOf("card.getBoundingClientRect()") < move.indexOf(".style.setProperty"));
 });
 
-test("the extra result blocks stay lazy after the answer paint", () => {
+test("the extra result blocks stay lazy after the answer paint and quiet scroll", () => {
   const soon = block(resultJs, "function renderChecksSoon(data)", "function renderFindings");
-  assert.match(soon, /void afterPaint\(\)\.then\(run\)/);
+  const worker = block(resultJs, "async function runChecksNow()", "function renderChecksSoon(data)");
+  assert.match(soon, /void afterPaint\(\)\.then\(runChecksNow\)/);
   assert.doesNotMatch(soon, /requestIdleCallback/);
-  assert.match(soon, /window\.addEventListener\("load", start/);
-  assert.match(soon, /if \(!checksModule\) checksModule = await import\(url\)/);
+  assert.match(soon, /new IntersectionObserver/);
+  assert.match(soon, /rootMargin: "120px 0px"/);
+  assert.match(soon, /checksDelay = window\.setTimeout\(start, 700\)/);
+  assert.match(soon, /window\.addEventListener\("scroll", bump, \{ passive: true \}\)/);
+  assert.match(soon, /window\.removeEventListener\("scroll", bump\)/);
+  assert.match(soon, /void afterPaint\(\)\.then\(runChecksNow\)/);
   assert.match(soon, /checksWanted = data/);
+  assert.match(worker, /if \(!checksModule\) checksModule = await import\(url\)/);
+  assert.match(worker, /await checksModule\.render\(checksWanted/);
 });

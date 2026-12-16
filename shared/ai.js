@@ -40,6 +40,59 @@ export const MAX_AI_PAGE_BYTES = 380_000;
 export const MAX_MODEL_REPAIRS = 2;
 export const AI_VERSION = "1.40.0";
 
+// Repeated calls for the same page in one isolate (steps, retries, style
+// seeds) read the facts, page and before score once. Bounded, exact-match.
+const PREP_CACHE_MAX = 6;
+const PREP_CACHE_MAX_SOURCE = 400_000;
+const preparedCache = new Map();
+
+/** Clear the small isolate cache. Tests call this between unrelated pages. */
+export function clearUpgradeCache() {
+  preparedCache.clear();
+}
+
+function sourceHash(value) {
+  let a = 0x811c9dc5;
+  let b = 0x9e3779b9;
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i);
+    a = Math.imul(a ^ code, 0x01000193);
+    b = Math.imul(b ^ (code + i), 0x85ebca6b);
+  }
+  return `${(a >>> 0).toString(36)}-${(b >>> 0).toString(36)}`;
+}
+
+function prepareUpgradeSource(source, url, base) {
+  const cacheable = source.length <= PREP_CACHE_MAX_SOURCE;
+  const key = cacheable ? `${url}\u0000${base}\u0000${source.length}\u0000${sourceHash(source)}` : "";
+  if (cacheable) {
+    const hit = preparedCache.get(key);
+    if (hit && hit.source === source) {
+      preparedCache.delete(key);
+      preparedCache.set(key, hit);
+      return { value: hit.value, cached: true };
+    }
+  }
+  const page = extractPage(source, url, base);
+  const facts = extractFacts(source, url, base, page);
+  const value = {
+    facts,
+    page,
+    ownerBrand: extractBrand(source, page),
+    beforeFeatures: facts.features || detectFeatures(source, base),
+    before: analyzeHtml(source, { url: url || base, finalUrl: base }),
+  };
+  if (cacheable) {
+    preparedCache.set(key, { source, value });
+    while (preparedCache.size > PREP_CACHE_MAX) {
+      const oldest = preparedCache.keys().next().value;
+      if (oldest === undefined) break;
+      preparedCache.delete(oldest);
+    }
+  }
+  return { value, cached: false };
+}
+
 export const STYLE_SEEDS = {
   brand: { name: "Brand", note: "The customer's own colours, cleaned up." },
   aurora: { name: "Aurora glass", note: "Deep teal, soft mint light, glass panels." },
@@ -122,7 +175,7 @@ function metaOf(html, key) {
   return "";
 }
 
-function plainText(html) {
+function aiPlainText(html) {
   return String(html ?? "")
     .replace(/<(script|style|noscript|template|svg|iframe|object|embed|canvas)\b[\s\S]*?<\/\1>/gi, " ")
     .replace(/<br\s*\/?>/gi, "\n")
@@ -136,7 +189,7 @@ function plainText(html) {
 
 function textLines(html) {
   const body = String(html ?? "").match(/<body[^>]*>([\s\S]*)<\/body>/i)?.[1] || String(html ?? "");
-  return plainText(body)
+  return aiPlainText(body)
     .split(/\n+/)
     .map((line) => aiClean(line))
     .filter((line) => line.length >= 2);
@@ -183,10 +236,10 @@ function imageIsLogo(attrs, insideHeader) {
  * Step one: read the page as it is today.
  * @returns {object} every fact, capped at 120 KB of text and 12 images.
  */
-export function extractFacts(html, url = "", finalUrl = "") {
+export function extractFacts(html, url = "", finalUrl = "", knownPage = null) {
   const source = String(html ?? "");
   const base = finalUrl || url || "";
-  const page = extractPage(source, url, base);
+  const page = knownPage || extractPage(source, url, base);
   const lines = textLines(source);
   const fullText = lines.join("\n");
   const tooMuchText = fullText.length > MAX_FACT_TEXT_CHARS;
@@ -389,7 +442,7 @@ function matchHours(item, pageTextLower, pageTimes) {
 /** Step two, proof: every fact from step one must still be on the new page. */
 export function keepCheck(facts, html) {
   const source = String(html ?? "");
-  const pageText = plainText(source);
+  const pageText = aiPlainText(source);
   const pageTextLower = pageText.toLowerCase();
   const pageCompact = compact(pageText);
   const pageDigits = digitsOf(pageText);
@@ -913,18 +966,25 @@ function emptyCheck(facts) {
  *   callModel?: (prompt: string, meta: {kind: string, attempt: number}) => Promise<string>,
  *   version?: string}} input
  */
-export async function upgradeWithAi({ html, url = "", finalUrl = "", style = "brand", callModel, version = AI_VERSION, answers = null, engineDetail = "" }) {
+export async function upgradeWithAi({ html, url = "", finalUrl = "", style = "brand", callModel, version = AI_VERSION, answers = null, engineDetail = "", beforeAnalysis = null, onProgress = null }) {
   const source = String(html ?? "");
   const base = finalUrl || url || "";
-  const facts = extractFacts(source, url, base);
-  const page = extractPage(source, url, base);
+  const started = Date.now();
+  const progress = (stage, status = "start") => {
+    try {
+      onProgress?.({ stage, status });
+    } catch {
+      /* progress is cosmetic and must never stop a build */
+    }
+  };
+  progress("prepare", "start");
+  const prepared = prepareUpgradeSource(source, url, base);
+  const { facts, page, ownerBrand, beforeFeatures } = prepared.value;
   const merged = normalizeAnswers({ ...(facts.savedAnswers || {}), ...(answers || {}) }, page);
-  const ownerBrand = extractBrand(source, page);
   const brand = merged.colours === "new"
     ? { ...newBrand(page), logo: merged.visuals === "new" ? null : ownerBrand.logo }
-    : ownerBrand;
+    : { ...ownerBrand };
   const identity = extractIdentity(source, facts, base, brand);
-  const beforeFeatures = facts.features || detectFeatures(source, base);
   const featureReport = (htmlValue) => {
     const after = detectFeatures(htmlValue, base);
     return { before: beforeFeatures, after, ...verifyFeatures(beforeFeatures, htmlValue) };
@@ -933,24 +993,27 @@ export async function upgradeWithAi({ html, url = "", finalUrl = "", style = "br
   let sectionDrop = [];
   let modelError = "";
   let sectionsFailed = typeof callModel !== "function";
+  // Sections and the page write do not depend on each other. Start both now;
+  // the sections answer is only needed after the write and any repair.
+  let sectionsTask = null;
   if (typeof callModel === "function") {
-    let timer = 0;
-    try {
-      const answer = await Promise.race([
-        callModel(buildSectionsPrompt(facts, { style, answers: merged }), { kind: "sections", attempt: 1 }),
-        new Promise((_, reject) => {
-          timer = setTimeout(() => reject(new Error("sections timeout")), SECTION_TIMEOUT_MS);
-        }),
-      ]);
-      const checked = validateSections(answer, { facts, lang: facts.lang });
-      aiSections = checked.sections;
-      sectionDrop = checked.dropped;
-    } catch (error) {
-      sectionsFailed = true;
-      modelError = String(error?.message || error).slice(0, 300);
-    } finally {
-      clearTimeout(timer);
-    }
+    sectionsTask = (async () => {
+      let timer = 0;
+      try {
+        const answer = await Promise.race([
+          callModel(buildSectionsPrompt(facts, { style, answers: merged }), { kind: "sections", attempt: 1 }),
+          new Promise((_, reject) => {
+            timer = setTimeout(() => reject(new Error("sections timeout")), SECTION_TIMEOUT_MS);
+          }),
+        ]);
+        const checked = validateSections(answer, { facts, lang: facts.lang });
+        return { ok: true, sections: checked.sections, dropped: checked.dropped };
+      } catch (error) {
+        return { ok: false, error: String(error?.message || error).slice(0, 300) };
+      } finally {
+        clearTimeout(timer);
+      }
+    })();
   }
   let widgetKinds = [];
   const finish = (value) => {
@@ -959,8 +1022,7 @@ export async function upgradeWithAi({ html, url = "", finalUrl = "", style = "br
     if (!widgetKinds.length) widgetKinds = pickWidgets(facts, withBrand).kinds;
     return addLife(addWidgets(withBrand, facts), identity);
   };
-  const before = analyzeHtml(source, { url: url || base, finalUrl: base });
-  const started = Date.now();
+  const before = beforeAnalysis || prepared.value.before;
   let calls = 0;
   let repairs = 0;
   let pageHtml = "";
@@ -971,6 +1033,7 @@ export async function upgradeWithAi({ html, url = "", finalUrl = "", style = "br
   if (typeof callModel === "function") {
     try {
       calls += 1;
+      progress("write", "start");
       const written = await callModel(buildWritePrompt(facts, { style, brand, identity, answers: merged }), { kind: "write", attempt: 1 });
       pageHtml = finish(sanitizeAiPage(written, facts, { brand, cssChanges }));
       if (pageHtml) {
@@ -979,15 +1042,18 @@ export async function upgradeWithAi({ html, url = "", finalUrl = "", style = "br
       } else {
         modelError = "model returned no usable HTML";
       }
+      progress("write", "done");
     } catch (error) {
       pageHtml = "";
       modelError = String(error?.message || error).slice(0, 300);
+      progress("write", "failed");
     }
 
     while (pageHtml && repairs < MAX_MODEL_REPAIRS && needsWork(check, after, pageHtml)) {
       repairs += 1;
       try {
         calls += 1;
+        progress("repair", "start");
         const promptPage = pageHtml.replace(/<script\b[^>]*data-uplift-life[^>]*>[\s\S]*?<\/script>/gi, "");
         const answer = await callModel(buildRepairPrompt(facts, check.missing, after, promptPage, { style }), {
           kind: "repair",
@@ -1002,10 +1068,23 @@ export async function upgradeWithAi({ html, url = "", finalUrl = "", style = "br
         pageHtml = repaired;
         check = nextCheck;
         after = nextAfter;
+        progress("repair", "done");
       } catch (error) {
         modelError = String(error?.message || error).slice(0, 300);
+        progress("repair", "failed");
         break;
       }
+    }
+  }
+
+  if (sectionsTask) {
+    const sectionsAnswer = await sectionsTask;
+    if (sectionsAnswer.ok) {
+      aiSections = sectionsAnswer.sections;
+      sectionDrop = sectionsAnswer.dropped;
+    } else {
+      sectionsFailed = true;
+      if (!modelError) modelError = sectionsAnswer.error;
     }
   }
 
@@ -1015,6 +1094,7 @@ export async function upgradeWithAi({ html, url = "", finalUrl = "", style = "br
     after = analyzeHtml(pageHtml, { url: url || base, finalUrl: base });
   }
   const ok = Boolean(pageHtml) && !needsWork(check, after, pageHtml);
+  progress("done", ok ? "done" : "fallback");
   const noteSections = sectionsNote(aiSections, sectionsFailed);
   if (ok) {
     return {

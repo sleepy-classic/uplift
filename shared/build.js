@@ -1310,6 +1310,169 @@ async function composeWithModel({ brief, briefInfo, fetchImpl, env, logger }) {
   return null;
 }
 
+class BuildActionFailure extends Error {
+  constructor(status, code, message) {
+    super(message);
+    this.status = status;
+    this.code = code;
+  }
+}
+
+function stopBuild(status, code, message) {
+  throw new BuildActionFailure(status, code, message);
+}
+
+/** The build work itself, with progress events, so JSON and NDJSON share one path. */
+async function performBuild({ body, ownerId, visitorHash, suppliedKey, fetchImpl, env, deps, onProgress = null, buildKey = "" }) {
+  const emit = (event) => {
+    try {
+      deps.onProgress?.(event);
+      onProgress?.(event);
+    } catch {
+      /* progress must never stop a build */
+    }
+  };
+  const brief = clean(body.brief).slice(0, MAX_BRIEF_CHARS);
+  if (brief.length < 8) stopBuild(400, "BRIEF", "Describe the site in one line first.");
+  const style = normaliseStyle(body.style);
+  const language = normaliseLanguage(body.language);
+  const seed = normaliseSeed(body.seed);
+  const salt = normaliseSalt(body.salt) || randomKey();
+  const parsedImage = decodeImage(body.image);
+  if (!parsedImage.ok) stopBuild(415, "IMAGE", parsedImage.message);
+  const image = parsedImage.image;
+  emit({ stage: "input", status: "done" });
+
+  if (!ownerId && suppliedKey) {
+    const existing = await findBuild(fetchImpl, env, { ownerId: null, buildKey: suppliedKey });
+    if (existing) stopBuild(409, "ONE_FREE", "You have one free build in this browser. Open it, ask for a change, or sign in for more.");
+  }
+  const used = await recentCount(fetchImpl, env, { ownerId, visitorHash });
+  const cap = ownerId ? BUILD_ACCOUNT_HOURLY : BUILD_IP_HOURLY;
+  if (used >= cap) {
+    deps.logger?.("upl-build: hourly cap reached", ownerId ? "account" : "browser", used, cap);
+    stopBuild(429, "RATE_LIMIT", `Too many builds this hour (${cap} an hour). Wait an hour and try again.`);
+  }
+  if (ownerId) {
+    const [limit, usedKeys] = await Promise.all([
+      getSetting(fetchImpl, env),
+      ownerBuildKeys(fetchImpl, env, ownerId),
+    ]);
+    if (usedKeys >= limit) {
+      stopBuild(403, "PLAN_LIMIT", `Your free plan holds ${limit} site${limit === 1 ? "" : "s"}. Delete one or ask the owner for more.`);
+    }
+  }
+  emit({ stage: "limits", status: "done" });
+
+  const briefInfo = parseBrief(brief, language);
+  emit({ stage: "copy", status: "start" });
+  // The model copy and the recent-design read do not depend on each other.
+  const [aiCopy, recent] = await Promise.all([
+    composeWithModel({ brief, briefInfo, fetchImpl, env, logger: deps.logger }).catch(() => null),
+    recentDesigns(fetchImpl, env),
+  ]);
+  emit({ stage: "copy", status: aiCopy ? "done" : "fallback" });
+  deps.logger?.("upl-build: copy", aiCopy ? `model:${aiCopy.model}` : "rules", "style", style, "language", language);
+  emit({ stage: "render", status: "start" });
+  const input = { brief, style, seed, language, image, aiCopy, salt, recentKeys: recent.map((item) => item.key), recentDesigns: recent };
+  const created = createSite(input);
+  if (created.score < 100) {
+    const failing = Object.entries(created.pages || {})
+      .filter(([, info]) => Number(info?.score) < 100)
+      .map(([page, info]) => `${page} ${info?.score}: ${(info?.findings || [])[0]?.id || "below 100"}`)
+      .slice(0, 3);
+    deps.logger?.("upl-build: page check failed", created.score, failing.join(" | "));
+    stopBuild(422, "CHECK", `The page check failed. The built page scored ${created.score} of 100, not 100, so nothing was saved. Try again with a little more detail.`);
+  }
+  if (buildFilesTotal(created.files) > MAX_BUILD_BYTES) stopBuild(413, "TOO_LARGE", "That picture is too large for the download. Use a smaller file.");
+  emit({ stage: "render", status: "done" });
+  // A new build always gets a new key. Reusing an expired browser key would
+  // collide with its old version 1 and leave the visitor unable to build again.
+  // A streaming caller supplies it early so the worker can set the HttpOnly
+  // cookie before the first progress line leaves the function.
+  const nextBuildKey = buildKey || randomKey();
+  emit({ stage: "save", status: "start" });
+  const saved = await saveBuild({
+    fetchImpl,
+    env,
+    ownerId,
+    visitorHash,
+    buildKey: nextBuildKey,
+    input: { brief, style, seed, language },
+    files: created.files,
+    placeholders: created.placeholders,
+    score: created.score,
+    version: 1,
+    note: "",
+    image: image ? { ...image, ext: created.image?.ext } : null,
+    design: created.design,
+  });
+  if (!saved) {
+    deps.logger?.("upl-build: save failed", ownerId ? "account" : "browser", buildKey.slice(0, 6));
+    stopBuild(502, "SAVE", "The site was built but could not be saved. Try again.");
+  }
+  emit({ stage: "save", status: "done" });
+  return {
+    ok: true,
+    build: publicBuild(saved),
+    versions: [{ version: 1, score: created.score, createdAt: saved.created_at, note: "" }],
+    limit: ownerId ? await getSetting(fetchImpl, env) : 1,
+    anon: !ownerId,
+    ...(ownerId ? {} : { buildKey: nextBuildKey }),
+  };
+}
+
+function streamBuild(context, headers) {
+  const encoder = new TextEncoder();
+  const streamKey = context.ownerId ? "" : randomKey();
+  const stream = new ReadableStream({
+    async start(controller) {
+      let open = true;
+      const send = (event) => {
+        if (!open) return;
+        try {
+          controller.enqueue(encoder.encode(`${JSON.stringify(event)}\n`));
+        } catch {
+          open = false;
+        }
+      };
+      send({ type: "progress", stage: "queued", status: "start" });
+      try {
+        const payload = await performBuild({
+          ...context,
+          buildKey: streamKey || undefined,
+          onProgress: (event) => send({ type: "progress", ...event }),
+        });
+        send({ type: "done", payload });
+      } catch (error) {
+        if (error instanceof BuildActionFailure) {
+          send({ type: "error", error: { code: error.code, message: error.message }, status: error.status });
+        } else {
+          context.deps.logger?.("upl-build: stream failed", error?.name || "error");
+          send({ type: "error", error: { code: "INTERNAL", message: "Something broke on our side. Try again in a minute." }, status: 500 });
+        }
+      } finally {
+        open = false;
+        try {
+          controller.close();
+        } catch {
+          /* the client may already be gone */
+        }
+      }
+    },
+  });
+  return new Response(stream, {
+    status: 200,
+    headers: {
+      ...headers,
+      "content-type": "application/x-ndjson; charset=utf-8",
+      "cache-control": "no-store",
+      "x-accel-buffering": "no",
+      ...(streamKey ? { "x-uplift-build-key": streamKey } : {}),
+    },
+  });
+}
+
 export async function handleBuild(request, deps = {}) {
   const env = deps.env;
   const fetchImpl = deps.fetch || fetch;
@@ -1490,79 +1653,16 @@ export async function handleBuild(request, deps = {}) {
 
   if (action !== "build") return failure(404, "ACTION", "That action is not known.");
 
-  const brief = clean(body.brief).slice(0, MAX_BRIEF_CHARS);
-  if (brief.length < 8) return failure(400, "BRIEF", "Describe the site in one line first.");
-  const style = normaliseStyle(body.style);
-  const language = normaliseLanguage(body.language);
-  const seed = normaliseSeed(body.seed);
-  const salt = normaliseSalt(body.salt) || randomKey();
-  const parsedImage = decodeImage(body.image);
-  if (!parsedImage.ok) return failure(415, "IMAGE", parsedImage.message);
-  const image = parsedImage.image;
-
-  if (!ownerId && suppliedKey) {
-    const existing = await findBuild(fetchImpl, env, { ownerId: null, buildKey: suppliedKey });
-    if (existing) return failure(409, "ONE_FREE", "You have one free build in this browser. Open it, ask for a change, or sign in for more.");
+  const context = { body, ownerId, visitorHash, suppliedKey, fetchImpl, env, deps };
+  const wantsStream = body.stream === true || (request.headers.get("accept") || "").includes("application/x-ndjson");
+  if (wantsStream) return streamBuild(context, headers);
+  try {
+    const payload = await performBuild(context);
+    return json(payload, 200, headers);
+  } catch (error) {
+    if (error instanceof BuildActionFailure) return failure(error.status, error.code, error.message);
+    throw error;
   }
-  const used = await recentCount(fetchImpl, env, { ownerId, visitorHash });
-  const cap = ownerId ? BUILD_ACCOUNT_HOURLY : BUILD_IP_HOURLY;
-  if (used >= cap) {
-    deps.logger?.("upl-build: hourly cap reached", ownerId ? "account" : "browser", used, cap);
-    return failure(429, "RATE_LIMIT", `Too many builds this hour (${cap} an hour). Wait an hour and try again.`);
-  }
-  if (ownerId) {
-    const limit = await getSetting(fetchImpl, env);
-    if ((await ownerBuildKeys(fetchImpl, env, ownerId)) >= limit) {
-      return failure(403, "PLAN_LIMIT", `Your free plan holds ${limit} site${limit === 1 ? "" : "s"}. Delete one or ask the owner for more.`);
-    }
-  }
-
-  const briefInfo = parseBrief(brief, language);
-  const aiCopy = await composeWithModel({ brief, briefInfo, fetchImpl, env, logger: deps.logger });
-  deps.logger?.("upl-build: copy", aiCopy ? `model:${aiCopy.model}` : "rules", "style", style, "language", language);
-  const recent = await recentDesigns(fetchImpl, env);
-  const input = { brief, style, seed, language, image, aiCopy, salt, recentKeys: recent.map((item) => item.key), recentDesigns: recent };
-  const created = createSite(input);
-  if (created.score < 100) {
-    const failing = Object.entries(created.pages || {})
-      .filter(([, info]) => Number(info?.score) < 100)
-      .map(([page, info]) => `${page} ${info?.score}: ${(info?.findings || [])[0]?.id || "below 100"}`)
-      .slice(0, 3);
-    deps.logger?.("upl-build: page check failed", created.score, failing.join(" | "));
-    return failure(422, "CHECK", `The page check failed. The built page scored ${created.score} of 100, not 100, so nothing was saved. Try again with a little more detail.`);
-  }
-  if (buildFilesTotal(created.files) > MAX_BUILD_BYTES) return failure(413, "TOO_LARGE", "That picture is too large for the download. Use a smaller file.");
-  // A new build always gets a new key. Reusing an expired browser key would
-  // collide with its old version 1 and leave the visitor unable to build again.
-  const buildKey = randomKey();
-  const saved = await saveBuild({
-    fetchImpl,
-    env,
-    ownerId,
-    visitorHash,
-    buildKey,
-    input: { brief, style, seed, language },
-    files: created.files,
-    placeholders: created.placeholders,
-    score: created.score,
-    version: 1,
-    note: "",
-    image: image ? { ...image, ext: created.image?.ext } : null,
-    design: created.design,
-  });
-  if (!saved) {
-    deps.logger?.("upl-build: save failed", ownerId ? "account" : "browser", buildKey.slice(0, 6));
-    return failure(502, "SAVE", "The site was built but could not be saved. Try again.");
-  }
-  const response = json({
-    ok: true,
-    build: publicBuild(saved),
-    versions: [{ version: 1, score: created.score, createdAt: saved.created_at, note: "" }],
-    limit: ownerId ? await getSetting(fetchImpl, env) : 1,
-    anon: !ownerId,
-    ...(ownerId ? {} : { buildKey }),
-  }, 200, headers);
-  return response;
 }
 
 export { baseCss, baseJs, pageShell, previewFiles as previewDocuments };

@@ -1,8 +1,8 @@
 // Uplift — shared UI: theme, reveal, waitlist, small format helpers.
-import { WAITLIST_ENDPOINT } from "./config.js?v=1.49.0";
-import { dateLocale, numberLocale, t } from "./i18n.js?v=1.49.0";
-import { initStars } from "./stars.js?v=1.49.0";
-import { paintFirst } from "./paint.js?v=1.49.0";
+import { WAITLIST_ENDPOINT } from "./config.js?v=1.50.0";
+import { dateLocale, numberLocale, t } from "./i18n.js?v=1.50.0";
+import { initStars } from "./stars.js?v=1.50.0";
+import { paintFirst } from "./paint.js?v=1.50.0";
 
 const THEME_KEY = "uplift:theme";
 
@@ -31,6 +31,7 @@ export function initTheme() {
       void paintFirst(() => {
         root.dataset.theme = next;
         sync();
+        document.dispatchEvent(new CustomEvent("uplift:theme"));
       }).then(() => {
         try {
           localStorage.setItem(THEME_KEY, next);
@@ -51,29 +52,117 @@ export function initTheme() {
   sync();
 }
 
-export function initReveal() {
-  const items = Array.from(document.querySelectorAll(".reveal"));
-  if (!items.length) return;
-  if (!("IntersectionObserver" in window)) {
-    items.forEach((item) => item.classList.add("is-in"));
+const REVEAL_SELECTOR = [
+  ".reveal",
+  "[data-reveal]",
+  ".section__head",
+  ".design-card",
+  ".who-card",
+  ".demo-card",
+  ".step",
+  ".best-item",
+  ".faq",
+  ".offer",
+  ".quality",
+  ".features",
+  ".finding",
+  ".plan-line",
+  ".research-report",
+  ".result-toolbar",
+  ".upgrade-progress",
+  ".builder",
+].join(",");
+
+const revealSupported = () =>
+  Boolean(window.CSS && typeof CSS.supports === "function" && CSS.supports("animation-timeline: view()"));
+
+/** Scroll-driven reveal. Modern engines run it on the compositor through
+ *  CSS animation-timeline: view(); older ones get a direct, scroll-glued
+ *  transform/opacity fallback. Only transform and opacity ever change. */
+export function attachScrollReveal(items) {
+  const list = Array.from(items || []).filter((el) => el && el.dataset.revealBound !== "1");
+  if (!list.length) return;
+  list.forEach((el) => { el.dataset.revealBound = "1"; });
+  const still = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  if (still) {
+    list.forEach((el) => el.classList.add("is-in"));
     return;
   }
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-in");
-          observer.unobserve(entry.target);
-        }
+  if (revealSupported()) {
+    // The CSS view timeline is glued to scroll position by the browser.
+    return;
+  }
+  const root = document.documentElement;
+  root.classList.add("reveal-fallback");
+  let active = list.slice();
+  let frame = 0;
+  const update = () => {
+    frame = 0;
+    const vh = window.innerHeight || 1;
+    const start = vh * 0.94;
+    const span = Math.max(1, vh * 0.36);
+    const next = [];
+    for (const el of active) {
+      const rect = el.getBoundingClientRect();
+      if (rect.bottom <= 0) {
+        el.classList.add("is-in");
+        el.style.removeProperty("opacity");
+        el.style.removeProperty("transform");
+        continue;
       }
-    },
-    { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
-  );
-  items.forEach((item) => observer.observe(item));
+      if (rect.top >= start) {
+        el.classList.remove("is-in");
+        el.style.removeProperty("opacity");
+        el.style.removeProperty("transform");
+        next.push(el);
+        continue;
+      }
+      const p = Math.min(1, Math.max(0, (start - rect.top) / span));
+      if (p >= 1) {
+        el.classList.add("is-in");
+        el.style.removeProperty("opacity");
+        el.style.removeProperty("transform");
+        continue;
+      }
+      el.style.opacity = String(Math.round((0.04 + p * 0.96) * 1000) / 1000);
+      el.style.transform = `translate3d(0, ${((1 - p) * 18).toFixed(2)}px, 0)`;
+      next.push(el);
+    }
+    active = next;
+    if (!active.length) {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    }
+  };
+  const schedule = () => {
+    if (!frame) frame = window.requestAnimationFrame(update);
+  };
+  window.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener("resize", schedule, { passive: true });
+  update();
+}
+
+export function initReveal() {
+  const items = Array.from(document.querySelectorAll(REVEAL_SELECTOR));
+  if (!items.length) return;
+  const fold = (window.innerHeight || 0) * 0.68;
+  // Never animate a card and its wrapping section at the same time, and never
+  // hide something that is already on the first screen.
+  const top = items.filter((item) => {
+    if (items.some((other) => other !== item && other.contains(item))) return false;
+    if (item.classList.contains("reveal") || item.hasAttribute("data-reveal")) return true;
+    return item.getBoundingClientRect().top > fold;
+  });
+  top.forEach((item) => {
+    if (!item.classList.contains("reveal")) item.setAttribute("data-reveal", "");
+  });
+  attachScrollReveal(top);
 }
 
 /** The live background on every page: three light layers, one scroll depth,
- *  no frames while the tab is hidden, and a still picture for less motion. */
+ *  no frames while the tab is hidden, and a still picture for less motion.
+ *  The scroll value is read once per frame and written straight to --sy, so
+ *  the layers stay glued on a fast flick instead of trailing behind. */
 export function initAura() {
   const root = document.documentElement;
   if (root.dataset.auraBound === "1") return;
@@ -104,43 +193,14 @@ export function initAura() {
   }
   if (body && !document.querySelector(".grain")) body.prepend(make("div", "grain"));
 
-  const media = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
-  const still = () => Boolean(media && media.matches);
-  let frame = 0;
-  let target = window.scrollY || 0;
-  let current = target;
-
-  const paint = () => {
-    frame = 0;
-    current += (target - current) * 0.18;
-    if (Math.abs(target - current) < 0.5) current = target;
-    const max = Math.max(1, (root.scrollHeight || 0) - window.innerHeight);
-    root.style.setProperty("--sy", current.toFixed(1));
-    root.style.setProperty("--bgp", Math.min(1, Math.max(0, current / max)).toFixed(4));
-    if (current !== target && !document.hidden) frame = window.requestAnimationFrame(paint);
-  };
-  const onScroll = () => {
-    target = window.scrollY || 0;
-    if (!frame && !document.hidden) frame = window.requestAnimationFrame(paint);
-  };
-  const bind = () => {
-    if (still()) {
-      window.removeEventListener("scroll", onScroll);
-      root.style.setProperty("--sy", "0");
-      root.style.setProperty("--bgp", "0");
-      return;
-    }
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-  };
+  // Scroll depth and the light drift run on CSS scroll timelines in the
+  // browser's compositor. No scroll listener and no root custom properties
+  // are written here, so a flick never recalculates the whole page.
   const pause = () => {
     root.classList.toggle("is-paused", document.hidden);
-    if (!document.hidden) onScroll();
   };
   document.addEventListener("visibilitychange", pause);
-  if (media && typeof media.addEventListener === "function") media.addEventListener("change", bind);
   pause();
-  bind();
 }
 
 /** A small pull toward the pointer on the primary button. Fine pointers only. */
@@ -223,22 +283,28 @@ export function onceInView(element, callback, options = {}) {
 
 /** The section scene follows the scroll. Offsets are cached on resize. */
 export function initScrollScene() {
-  const root = document.documentElement;
   const sections = Array.from(document.querySelectorAll("[data-section]"));
+  const wash = document.querySelector(".scene__wash");
+  if (!sections.length || !wash) return;
+  const apply = (index) => {
+    const scene = sections[index]?.dataset.section || "";
+    if (scene && wash.dataset.scene !== scene) wash.dataset.scene = scene;
+  };
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    root.style.setProperty("--glow", "1");
-    if (sections[0]) root.dataset.scene = sections[0].dataset.section;
+    apply(0);
     return;
   }
   let tops = [];
   const measure = () => {
-    tops = sections.map((section) => section.offsetTop);
+    const y = window.scrollY || 0;
+    tops = sections.map((section) => section.getBoundingClientRect().top + y);
   };
   measure();
 
   let sceneTarget = -1;
-  const onScroll = () => {
-    if (!sections.length) return;
+  let frame = 0;
+  const check = () => {
+    frame = 0;
     const mid = window.scrollY + window.innerHeight * 0.45;
     let index = 0;
     for (let i = 0; i < tops.length; i += 1) {
@@ -246,12 +312,20 @@ export function initScrollScene() {
     }
     if (index !== sceneTarget) {
       sceneTarget = index;
-      root.dataset.scene = sections[index].dataset.section;
+      apply(index);
     }
   };
+  const onScroll = () => {
+    if (!frame) frame = window.requestAnimationFrame(check);
+  };
+  const remeasure = () => {
+    measure();
+    onScroll();
+  };
   window.addEventListener("scroll", onScroll, { passive: true });
-  window.addEventListener("resize", measure, { passive: true });
-  onScroll();
+  window.addEventListener("resize", remeasure, { passive: true });
+  window.addEventListener("load", remeasure, { passive: true });
+  check();
 }
 
 /** Glass panels brighten a little as they enter the viewport. */
@@ -260,7 +334,11 @@ export function initGlassLit() {
   if (!panels.length || !("IntersectionObserver" in window)) return;
   const observer = new IntersectionObserver(
     (entries) => {
-      for (const entry of entries) entry.target.classList.toggle("is-lit", entry.isIntersecting);
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add("is-lit");
+        observer.unobserve(entry.target);
+      }
     },
     { rootMargin: "-8% 0px -12% 0px", threshold: 0.05 },
   );
@@ -565,7 +643,7 @@ export function initWaitlist() {
 export function registerServiceWorker() {
   if (!("serviceWorker" in navigator)) return;
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=1.49.0", { updateViaCache: "none" }).then((registration) => {
+    navigator.serviceWorker.register("sw.js?v=1.50.0", { updateViaCache: "none" }).then((registration) => {
       // Ask for a new worker now, and again when the tab comes back. A deploy
       // then reaches the phone without a manual cache clear.
       registration.update().catch(() => {});

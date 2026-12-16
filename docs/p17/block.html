@@ -21,8 +21,8 @@
 @font-face{font-family:"Fraunces TR";src:url("/assets/fonts/fraunces-tr.woff2") format("woff2");font-weight:500 600;font-style:normal;font-display:swap}
 @font-face{font-family:"Fraunces Fallback";src:local("Arial"),local("Helvetica Neue"),local("system-ui");font-weight:500 600;font-style:normal;font-display:swap;size-adjust:92.95%;ascent-override:97.8%;descent-override:25.5%;line-gap-override:0%}
 </style>
-<link rel="stylesheet" href="../assets/css/uplift.min.css?v=1.49.0">
-<link rel="stylesheet" href="../assets/css/result.min.css?v=1.49.0">
+<link rel="stylesheet" href="../assets/css/uplift.min.css?v=1.50.0">
+<link rel="stylesheet" href="../assets/css/result.min.css?v=1.50.0">
 <script type="speculationrules">
 {
   "prefetch": [
@@ -63,7 +63,7 @@
 <script type="module">
   // Proof only: the same block, on the same CSS, with a page that fails it.
   const html = await (await fetch("./phone-fail.html")).text();
-  const mod = await import(`../assets/js/checks-block.min.js?v=1.49.0&x=${Date.now()}`);
+  const mod = await import(`../assets/js/checks-block.min.js?v=1.50.0&x=${Date.now()}`);
   await mod.render(
     { html, url: new URL("./phone-fail.html", location.href).href },
     { lang: "en", phone: document.querySelector("[data-phone]") },

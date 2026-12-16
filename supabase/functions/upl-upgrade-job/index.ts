@@ -10,7 +10,7 @@
 //
 // No local imports: this file must deploy on its own.
 
-const VERSION = "1.49.0";
+const VERSION = "1.50.0";
 const TABLE = "upl_upgrade_jobs";
 const STEP_ORDER = ["read", "write"];
 // The page writer gets 130 s. The read step has its own 12 s, so the two
@@ -91,17 +91,29 @@ export function applyStepResult(steps, step, ok) {
   return next;
 }
 
+/** A small, honest progress number the page can show while it polls. */
+export function jobProgress(steps, status) {
+  if (status === "done") return 100;
+  if (status === "too_large") return 92;
+  if (steps?.read !== "done") return 12;
+  if (steps?.write === "done") return 100;
+  return 45;
+}
+
 /** The shape the site reads. Never includes the page HTML. */
 export function jobView(row, now = Date.now()) {
   const steps = row?.steps || {};
   const created = row?.created_at ? new Date(row.created_at).getTime() : now;
   const capped = row?.status === "too_large" || (row?.status === "running" && capReached(row?.created_at, now));
+  const status = capped && row?.status === "running" ? "too_large" : row?.status || "running";
+  const stage = row?.error?.step || nextStep(steps);
   return {
     id: row?.id || "",
-    status: capped && row?.status === "running" ? "too_large" : row?.status || "running",
-    step: row?.error?.step || nextStep(steps),
+    status,
+    step: stage,
     nextStep: nextStep(steps),
     steps,
+    progress: { percent: jobProgress(steps, status), stage, done: status === "done" },
     elapsedMs: Math.max(0, now - created),
     capped: Boolean(capped),
     result: row?.result || null,
@@ -229,6 +241,7 @@ async function db(path, init = {}) {
 }
 
 async function createJob({ url, style, answers }) {
+  const now = new Date().toISOString();
   const rows = await db("?select=*", {
     method: "POST",
     headers: { prefer: "return=representation" },
@@ -238,6 +251,10 @@ async function createJob({ url, style, answers }) {
       answers: answers || null,
       steps: { read: "pending", write: "pending" },
       status: "running",
+      // A new row has no other runner, so it is already claimed. This saves a
+      // second database round trip before the read step starts.
+      locked_at: now,
+      updated_at: now,
     }),
   });
   return Array.isArray(rows) ? rows[0] : rows;
@@ -410,20 +427,18 @@ async function handle(request) {
     }
     if (!row?.id) return failure(503, "STORE", "The job was not saved.");
 
-    const claimed = await claimJob(row.id).catch(() => null);
-    if (!claimed) return json({ ok: true, job: jobView(row) });
     try {
-      const { patch, steps } = await runStep(claimed, "read");
+      const { patch, steps } = await runStep(row, "read");
       const saved = await saveJob(row.id, { ...patch, steps, status: "running", error: null });
-      return json({ ok: true, job: jobView(saved || { ...claimed, ...patch, steps }) });
+      return json({ ok: true, job: jobView(saved || { ...row, ...patch, steps }) });
     } catch (error) {
-      const steps = applyStepResult(claimed.steps, "read", false);
+      const steps = applyStepResult(row.steps, "read", false);
       const saved = await saveJob(row.id, {
         steps,
         status: "failed",
         error: { step: "read", message: String(error?.message || "The page could not be read.") },
       }).catch(() => null);
-      return json({ ok: true, job: jobView(saved || { ...claimed, steps, status: "failed" }) });
+      return json({ ok: true, job: jobView(saved || { ...row, steps, status: "failed" }) });
     }
   }
 

@@ -1,14 +1,14 @@
 // Uplift — result screen. Reads the address from the URL hash, calls the
 // audit function, renders the score and the findings. No keys, no model.
-import { ANALYZE_ENDPOINT, VERSION } from "./config.js?v=1.49.0";
-import { startCraft } from "./craft.js?v=1.49.0";
-import { afterPaint, paintFirst } from "./paint.js?v=1.49.0";
-import { sharePage } from "../../lib/share.js?v=1.49.0";
-import { shareLine, sharePost, shareSubject } from "./share-text.js?v=1.49.0";
-import { copyText, flashCopied, mailtoUrl, publicResultUrl, whatsappUrl } from "./share.js?v=1.49.0";
-import { rankOf } from "./rank.js?v=1.49.0";
-import { categoryFromSearch, categoryStyle, withCategory } from "./categories.js?v=1.49.0";
-import "./support.js?v=1.49.0";
+import { ANALYZE_ENDPOINT, VERSION } from "./config.js?v=1.50.0";
+import { startCraft } from "./craft.js?v=1.50.0";
+import { afterPaint, paintFirst } from "./paint.js?v=1.50.0";
+import { sharePage } from "../../lib/share.js?v=1.50.0";
+import { shareLine, sharePost, shareSubject } from "./share-text.js?v=1.50.0";
+import { copyText, flashCopied, mailtoUrl, publicResultUrl, whatsappUrl } from "./share.js?v=1.50.0";
+import { rankOf } from "./rank.js?v=1.50.0";
+import { categoryFromSearch, categoryStyle, withCategory } from "./categories.js?v=1.50.0";
+import "./support.js?v=1.50.0";
 import {
   initTheme,
   initReveal,
@@ -22,29 +22,29 @@ import {
   formatBytes,
   formatDate,
   formatNumber,
-} from "./ui.js?v=1.49.0";
-import { fitCompare, initAllCompare } from "./slider.js?v=1.49.0";
-import { initCountUp, initPageLife } from "./live.js?v=1.49.0";
-import { generateUpgrade, getUpgradeJob, jobUnavailable, startUpgradeJob, stepUpgradeJob } from "../../lib/upgrade.js?v=1.49.0";
-import { clearStoredJob, loadStoredJob, runJobLoop, saveStoredJob, stepLabelKey } from "../../lib/upgrade-job.js?v=1.49.0";
+} from "./ui.js?v=1.50.0";
+import { fitCompare, initAllCompare } from "./slider.js?v=1.50.0";
+import { initCountUp, initPageLife } from "./live.js?v=1.50.0";
+import { generateUpgrade, getUpgradeJob, jobUnavailable, startUpgradeJob, stepUpgradeJob } from "../../lib/upgrade.js?v=1.50.0";
+import { clearStoredJob, loadStoredJob, runJobLoop, saveStoredJob, stepLabelKey } from "../../lib/upgrade-job.js?v=1.50.0";
 import {
   barPercent,
   errorKey,
   errorReason,
   progressLine,
   runUpgradeSteps,
-} from "../../lib/upgrade-progress.js?v=1.49.0";
-import { openPublish } from "./publish.js?v=1.49.0";
-import { readyReport } from "./ready-check.js?v=1.49.0";
-import { upgradeSummary } from "./upgrade-summary.js?v=1.49.0";
-import { badgeAlt, badgeLine } from "./badge.js?v=1.49.0";
-import { speedChip } from "./speed.js?v=1.49.0";
-import { saveCheck } from "./mine-store.js?v=1.49.0";
-import { accountRpc, getSession } from "./auth.js?v=1.49.0";
+} from "../../lib/upgrade-progress.js?v=1.50.0";
+import { openPublish } from "./publish.js?v=1.50.0";
+import { readyReport } from "./ready-check.js?v=1.50.0";
+import { upgradeSummary } from "./upgrade-summary.js?v=1.50.0";
+import { badgeAlt, badgeLine } from "./badge.js?v=1.50.0";
+import { speedChip } from "./speed.js?v=1.50.0";
+import { saveCheck } from "./mine-store.js?v=1.50.0";
+import { accountRpc, getSession } from "./auth.js?v=1.50.0";
 import { canUse, normalizePlan, researchChecklist, researchLinks, remaining, usageLine } from "./plans.js?v=1.0.0";
-import { initPageView, recordEvent } from "./stats.js?v=1.49.0";
-import { initSettings } from "./settings.js?v=1.49.0";
-import { enrichPreview, isThinAudit, PREVIEW_INTERACTIVE_CSS } from "./preview-demo.js?v=1.49.0";
+import { initPageView, recordEvent } from "./stats.js?v=1.50.0";
+import { initSettings } from "./settings.js?v=1.50.0";
+import { enrichPreview, isThinAudit, PREVIEW_INTERACTIVE_CSS } from "./preview-demo.js?v=1.50.0";
 import {
   changeText,
   findingText,
@@ -54,7 +54,7 @@ import {
   severityLabels,
   summaryText,
   t,
-} from "./i18n.js?v=1.49.0";
+} from "./i18n.js?v=1.50.0";
 // The audit words for five languages belong to this page only.
 
 
@@ -197,7 +197,7 @@ const TABLES = { findings: {}, changes: {}, summaries: {} };
 async function loadWords() {
   const lang = getLang();
   if (lang === "en" || lang === "de" || TABLES.findings[lang]) return;
-  const words = await import(`./i18n-findings-${lang}.js?v=1.49.0`);
+  const words = await import(`./i18n-findings-${lang}.js?v=1.50.0`);
   Object.assign(TABLES.findings, words.FINDINGS_MORE);
   Object.assign(TABLES.changes, words.CHANGES_MORE);
   Object.assign(TABLES.summaries, words.SUMMARIES_MORE);
@@ -456,32 +456,73 @@ function findingCard(raw) {
  */
 let checksModule = null;
 let checksWanted = null;
+let checksStarted = false;
+let checksArmed = false;
+let checksDelay = 0;
+
+async function runChecksNow() {
+  // The page bundle lives in assets/js/pages/, the block lives in assets/js/.
+  // A path from the site root works in both the source and the bundle.
+  const url = new URL(`/assets/js/checks-block.min.js?v=${VERSION}`, import.meta.url).href;
+  try {
+    if (!checksModule) checksModule = await import(url);
+    await checksModule.render(checksWanted, {
+      lang: getLang(),
+      a11y: els.a11y,
+      template: els.template,
+      phone: els.phone,
+      onChecks,
+    });
+  } catch (error) {
+    // A broken block must leave a sign in the console, not vanish in silence.
+    console.warn(`Uplift: the checks block did not load from ${url}`, error);
+  }
+}
+
 function renderChecksSoon(data) {
   checksWanted = data;
-  const run = async () => {
-    // The page bundle lives in assets/js/pages/, the block lives in assets/js/.
-    // A path from the site root works in both the source and the bundle.
-    const url = new URL(`/assets/js/checks-block.min.js?v=${VERSION}`, import.meta.url).href;
-    try {
-      if (!checksModule) checksModule = await import(url);
-      await checksModule.render(checksWanted, {
-        lang: getLang(),
-        a11y: els.a11y,
-        template: els.template,
-        phone: els.phone,
-        onChecks,
-      });
-    } catch (error) {
-      // A broken block must leave a sign in the console, not vanish in silence.
-      console.warn(`Uplift: the checks block did not load from ${url}`, error);
-    }
+  if (checksStarted) {
+    // Language switch after the first fill: paint the words again, off the paint path.
+    void afterPaint().then(runChecksNow);
+    return;
+  }
+  if (checksArmed) return;
+  checksArmed = true;
+
+  // These blocks are below the findings. Their HTML and style read is heavy on
+  // a slow phone, so load them only when they come near the screen, and only
+  // after the finger has stopped for a moment. A fast flick never waits on them.
+  // The check blocks stay hidden until filled, so watch the visible actions row
+  // just below them as the marker for when the reader nears this part.
+  const blocks = [document.querySelector(".result-actions")].filter(Boolean);
+  const run = () => {
+    checksStarted = true;
+    void afterPaint().then(runChecksNow);
   };
-  // One paint, then the extra blocks. This works in Safari too.
   const start = () => {
-    void afterPaint().then(run);
+    window.clearTimeout(checksDelay);
+    window.removeEventListener("scroll", bump);
+    if (checksStarted) return;
+    run();
   };
-  if (document.readyState === "complete") start();
-  else window.addEventListener("load", start, { once: true });
+  const bump = () => {
+    window.clearTimeout(checksDelay);
+    checksDelay = window.setTimeout(start, 700);
+  };
+  const arrive = () => {
+    window.addEventListener("scroll", bump, { passive: true });
+    bump();
+  };
+  if (blocks.length && "IntersectionObserver" in window) {
+    const watcher = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      watcher.disconnect();
+      arrive();
+    }, { rootMargin: "120px 0px" });
+    blocks.forEach((block) => watcher.observe(block));
+  } else {
+    arrive();
+  }
 }
 
 function renderFindings(findings) {
@@ -1347,12 +1388,20 @@ async function startUpgrade(answers, { old = false } = {}) {
   const startedAt = Date.now();
   let stepId = "read";
   let serverElapsed = 0;
+  let streamPercent = 0;
   const paint = (job) => {
-    if (job?.step) stepId = job.step;
+    if (job?.step) {
+      stepId = job.step;
+      craft.stage(job.status === "done" ? 2 : stepId === "write" ? 1 : stepId === "save" ? 2 : 0);
+    }
     if (job && Number.isFinite(job.elapsedMs)) serverElapsed = job.elapsedMs;
+    if (job && Number.isFinite(job.progress?.percent)) {
+      streamPercent = Math.max(streamPercent, Number(job.progress.percent));
+    }
     const elapsed = Math.max(serverElapsed, Date.now() - startedAt);
+    const percent = Math.max(barPercent(elapsed), Math.min(92, streamPercent));
     if (els.upgradeStep) els.upgradeStep.textContent = progressLine(t(stepLabelKey(stepId)), elapsed);
-    if (els.upgradeBar) els.upgradeBar.style.width = `${barPercent(elapsed)}%`;
+    if (els.upgradeBar) els.upgradeBar.style.width = `${percent}%`;
   };
   paint();
   const ticker = window.setInterval(() => {
@@ -1392,7 +1441,32 @@ async function startUpgrade(answers, { old = false } = {}) {
     const steps = [
       {
         id: "write",
-        run: () => generateUpgrade({ url: state.url, style: upgrade.style, answers: chosen, signal: controller.signal }),
+        run: () => generateUpgrade({
+          url: state.url,
+          style: upgrade.style,
+          answers: chosen,
+          signal: controller.signal,
+          onProgress: (event) => {
+            if (upgrade.controller !== controller || event?.type !== "progress") return;
+            const stage = String(event.stage || "");
+            const done = event.status === "done";
+            if (stage === "write" || stage === "repair") {
+              stepId = "write";
+              craft.stage(1);
+              streamPercent = Math.max(streamPercent, stage === "repair" ? (done ? 90 : 86) : (done ? 82 : 45));
+            } else if (stage === "done") {
+              stepId = "save";
+              craft.stage(2);
+              streamPercent = Math.max(streamPercent, 92);
+            } else if (stage) {
+              stepId = "read";
+              craft.stage(0);
+              const base = stage === "styles" ? 22 : stage === "analyze" ? 30 : stage === "sections" ? 38 : 12;
+              streamPercent = Math.max(streamPercent, done ? base + 6 : base);
+            }
+            paint();
+          },
+        }),
       },
       {
         id: "save",
@@ -1509,12 +1583,20 @@ async function driveStoredJob(retry) {
   const startedAt = Date.now();
   let stepId = "read";
   let serverElapsed = 0;
+  let streamPercent = 0;
   const paint = (job) => {
-    if (job?.step) stepId = job.step;
+    if (job?.step) {
+      stepId = job.step;
+      craft.stage(job.status === "done" ? 2 : stepId === "write" ? 1 : stepId === "save" ? 2 : 0);
+    }
     if (job && Number.isFinite(job.elapsedMs)) serverElapsed = job.elapsedMs;
+    if (job && Number.isFinite(job.progress?.percent)) {
+      streamPercent = Math.max(streamPercent, Number(job.progress.percent));
+    }
     const elapsed = Math.max(serverElapsed, Date.now() - startedAt);
+    const percent = Math.max(barPercent(elapsed), Math.min(92, streamPercent));
     if (els.upgradeStep) els.upgradeStep.textContent = progressLine(t(stepLabelKey(stepId)), elapsed);
-    if (els.upgradeBar) els.upgradeBar.style.width = `${barPercent(elapsed)}%`;
+    if (els.upgradeBar) els.upgradeBar.style.width = `${percent}%`;
   };
   paint();
   const controller = new AbortController();

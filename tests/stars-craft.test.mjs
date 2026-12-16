@@ -1,5 +1,5 @@
-// Uplift — the star field and the upgrade animation. Three depths, a 60 fps
-// cap, a still path for less motion, and words the pages already use.
+// Uplift — the star field and the upgrade animation. Three depths painted
+// once, a still frame for less motion, and words the pages already use.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -8,93 +8,97 @@ import path from "node:path";
 const root = process.cwd();
 const read = (file) => readFile(path.join(root, file), "utf8");
 
-test("the star field has 220 points in three depths and a phone count", async () => {
+test("the star field paints 120 desktop and 56 phone points in three depths", async () => {
   const stars = await read("docs/assets/js/stars.js");
-  assert.match(stars, /const WIDE = 220/);
-  assert.match(stars, /const NARROW = 110/);
+  assert.match(stars, /const WIDE = 120/);
+  assert.match(stars, /const NARROW = 56/);
   assert.match(stars, /width < 720 \? NARROW : WIDE/);
   assert.match(stars, /i % 10 < 5 \? 0 : i % 10 < 8 \? 1 : 2/);
   for (const word of ["near", "mid"]) {
     assert.ok(stars.includes(`const ${word}`), `stars.js needs a ${word} depth name`);
   }
-  assert.match(stars, /depth === 2 \? 1\.8 : depth === 1 \? 1\.0 : 0\.5/);
+  assert.match(stars, /parallax: depth === 2 \? 1\.8 : depth === 1 \? 1\.0 : 0\.5/);
   assert.match(stars, /drawImage/);
   assert.match(stars, /WARM_INK/);
+  assert.match(stars, /COOL_INK/);
 });
 
-test("the points are bold, pulsing, gold and blue, and fast enough to see", async () => {
+test("the points are bold, pulsing, gold and blue, and painted once", async () => {
   const stars = await read("docs/assets/js/stars.js");
-  // Near points: 1.6 to 2.6 px core, 6 to 14 px glow. Then mid and far.
   assert.match(stars, /core: near \? 1\.6 \+ Math\.random\(\) : mid \? 1 \+ Math\.random\(\) \* 0\.5 : 0\.5 \+ Math\.random\(\) \* 0\.4/);
   assert.match(stars, /glow: near \? 6 \+ Math\.random\(\) \* 8 : mid \? 3\.5 \+ Math\.random\(\) \* 2\.5 : 2\.2 \+ Math\.random\(\) \* 1\.4/);
   assert.match(stars, /const size = glow \* 2;/);
   assert.match(stars, /const core = Math\.max\(0\.5, point\.core/);
   assert.match(stars, /ctx\.arc\(x, y, core, 0, Math\.PI \* 2\)/);
-  // About 30 percent pulse slowly in size and brightness.
   assert.match(stars, /pulse: Math\.random\(\) < 0\.3/);
-  assert.match(stars, /breathe = point\.pulse \? 0\.78 \+ 0\.32 \* Math\.sin/);
-  // Four gold to one pale blue.
+  assert.match(stars, /const breathe = point\.pulse \? 0\.82 \+ 0\.18 \* Math\.sin/);
   assert.match(stars, /cool: i % 5 === 0/);
-  assert.match(stars, /Math\.sin\(time \* point\.tw \+ point\.phase\)/);
-  // Drift 8 to 20 px a second, and each point keeps its depth.
-  assert.match(stars, /vy: near \? 14 \+ Math\.random\(\) \* 6 : mid \? 10 \+ Math\.random\(\) \* 4 : 8 \+ Math\.random\(\) \* 2/);
+  assert.match(stars, /const warmCore = dark \? "rgb\(246,222,168\)" : "rgb\(110,68,16\)"/);
+  assert.match(stars, /ctx\.fillStyle = point\.cool \? coolCore : warmCore/);
   assert.match(stars, /parallax: depth === 2 \? 1\.8 : depth === 1 \? 1\.0 : 0\.5/);
 });
 
-test("the star field runs on the frame loop with a spring step and 30 fps skip", async () => {
+test("no frame loop, no scroll listener and no per-frame work", async () => {
   const stars = await read("docs/assets/js/stars.js");
-  assert.match(stars, /window\.requestAnimationFrame\(loop\)/);
-  assert.match(stars, /const FRAME_MS = 1000 \/ 30/);
-  assert.match(stars, /const FRAME_SKIP_MS = FRAME_MS - 1\.5/);
-  assert.match(stars, /if \(last && now - last < FRAME_SKIP_MS\) return;/);
-  // Every step comes from the frame clock, never from a fixed tick.
-  assert.match(stars, /const step = last \? now - last : 0/);
-  assert.match(stars, /const dt = step \? Math\.min\(step \/ 1000, MAX_DT\) : 1 \/ 30/);
-  // The scroll offset eases with a spring instead of using the raw scroll.
-  assert.match(stars, /const SPRING = 144/);
-  assert.match(stars, /const DAMPING = 24/);
-  assert.match(stars, /const force = \(scrollTarget - scrollSmooth\) \* SPRING/);
-  assert.match(stars, /scrollVelocity \+= \(force - scrollVelocity \* DAMPING\) \* dt/);
-  assert.match(stars, /scrollSmooth \+= scrollVelocity \* dt/);
-  assert.doesNotMatch(stars, /Math\.exp\(-dt/);
-  // The scroll listener only records the target position.
-  const handler = stars.slice(stars.indexOf('window.addEventListener("scroll"'), stars.indexOf('document.addEventListener("visibilitychange"'));
-  assert.match(handler, /scrollTarget = window\.scrollY \|\| 0;/);
-  assert.doesNotMatch(handler, /paint\(|drawImage|requestAnimationFrame/, "the scroll handler must not paint");
-  // Pure transform work: no layout property is written or read in the frame.
-  const paint = stars.slice(stars.indexOf("const paint = (now, dt)"), stars.indexOf("const thin ="));
-  assert.doesNotMatch(paint, /offsetTop|offsetLeft|getBoundingClientRect|clientHeight|innerHeight|scrollY/);
-  assert.doesNotMatch(paint, /\.style\.(top|left|margin)/);
-  assert.match(paint, /ctx\.setTransform\(dpr, 0, 0, dpr, 0, 0\)/);
-  // Any canvas effect caps the ratio at 1.5, on phone and desktop alike.
-  assert.match(stars, /dpr = Math\.min\(window\.devicePixelRatio \|\| 1, 1\.5\)/);
-  const result = await read("docs/assets/js/result.js");
-  assert.match(result, /const dpr = Math\.min\(window\.devicePixelRatio \|\| 1, 1\.5\)/);
-  assert.match(stars, /document\.addEventListener\("visibilitychange"/);
-  assert.match(stars, /if \(document\.hidden\) stop\(\)/);
-  assert.match(stars, /if \(!onScreen \|\| document\.hidden \|\| still\(\)\)/);
-  assert.match(stars, /if \(still\(\)\) \{\n      if \(onScreen && !document\.hidden\) paint\(performance\.now\(\), 0\);\n      return;/);
-  assert.match(stars, /prefers-reduced-motion: reduce/);
-  assert.match(stars, /prefers-color-scheme: light/);
-  // Off-screen canvases are observed and the loop is gated by that state.
-  assert.match(stars, /if \("IntersectionObserver" in window\) \{\n    onScreen = false;/);
-  assert.match(stars, /const observer = new IntersectionObserver/);
-  assert.match(stars, /observer\.observe\(canvas\)/);
-  assert.match(stars, /onScreen = entry\.isIntersecting/);
-  assert.match(stars, /if \(onScreen\) run\(\);\n          else stop\(\);/);
-  // The stars are made once, never per frame.
+  assert.doesNotMatch(stars, /requestAnimationFrame/);
+  assert.doesNotMatch(stars, /setInterval/);
+  assert.doesNotMatch(stars, /IntersectionObserver/);
+  assert.doesNotMatch(stars, /addEventListener\("scroll"/);
+  assert.doesNotMatch(stars, /const SLOW_MS|FRAME_MS|SPRING|DAMPING|scrollSmooth/);
+  assert.match(stars, /dpr = Math\.min\(window\.devicePixelRatio \|\| 1, 1\.25\)/);
+  assert.match(stars, /window\.addEventListener\(\s*"resize"/);
+  assert.match(stars, /window\.clearTimeout\(resize\)/);
+  assert.match(stars, /makePoints\(width < 720 \? NARROW : WIDE\)/);
   assert.equal((stars.match(/makePoints\(/g) || []).length, 2, "one definition, one call in fit");
+  assert.match(stars, /prefers-color-scheme: light/);
+  assert.match(stars, /"uplift:theme"/);
 });
 
-test("the field thins on a slow device instead of dropping frames", async () => {
+test("the canvas is painted once and the compositor keeps it alive by opacity", async () => {
   const stars = await read("docs/assets/js/stars.js");
   const css = await read("docs/assets/css/uplift.css");
-  assert.match(stars, /const SLOW_MS = 50/);
-  assert.match(stars, /if \(slow >= SLOW_FRAMES\) \{\n        thin\(\);/);
-  assert.match(stars, /points = points\.slice\(0, Math\.max\(MIN_POINTS, Math\.floor\(points\.length \* 0\.6\)\)\)/);
-  // The canvas keeps its own layer, and no node is added or removed.
-  assert.match(css, /\.aura__stars\{[^}]*will-change:transform\}/);
-  assert.doesNotMatch(stars, /appendChild|removeChild|\.remove\(\)/);
+  assert.match(stars, /const fit = \(\) => \{/);
+  assert.match(stars, /fit\(\);\s*\n\s*\/\/ Kept so callers/);
+  assert.match(css, /\.aura__stars\{position:fixed;inset:0;z-index:1;width:100%;height:100%;pointer-events:none;contain:strict;animation:stars-breathe 14s/);
+  assert.match(css, /@keyframes stars-breathe\{from\{opacity:\.76\}to\{opacity:1\}\}/);
+  assert.match(css, /\.aura__stars \{ z-index: 1; animation: stars-breathe 14s/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\.aura__stars \{ animation: none !important; \}/);
+  // No full-screen dark blend mode or will-change canvas.
+  assert.doesNotMatch(css, /\.aura__stars\{[^}]*mix-blend-mode:screen/);
+  assert.doesNotMatch(css, /\.aura__stars\{[^}]*will-change/);
+});
+
+test("the field thins and glass loses its backdrop blur on a phone", async () => {
+  const css = await read("docs/assets/css/uplift.css");
+  assert.match(css, /@media \(max-width: 719px\) \{[\s\S]*?\.aura__three \{ display: none; \}/);
+  assert.match(css, /\.aura__sweep, \.hero__sweep, \.grain \{ display: none; \}/);
+  assert.match(css, /\.glass, \.hero__panel,[\s\S]*?backdrop-filter: none !important;/);
+  assert.match(css, /\.aura span \{ width: 94vmax; height: 94vmax; \}/);
+});
+
+test("the three aura layers still drift in 6 to 12 second cycles", async () => {
+  const css = await read("docs/assets/css/uplift.css");
+  const block = /\/\* Live background[\s\S]*?html\.is-paused \.aura span\{animation-play-state:paused\}/.exec(css)?.[0] || "";
+  assert.ok(block, "the aura block must exist");
+  const durations = [...block.matchAll(/animation:[^;}]*?(\d+(?:\.\d+)?)s/g)].map((m) => Number(m[1]));
+  assert.ok(durations.length >= 3, "every aura layer needs an animation");
+  for (const seconds of durations) {
+    assert.ok(seconds >= 6 && seconds <= 12, `aura cycle ${seconds}s must sit between 6s and 12s`);
+  }
+  assert.match(css, /@keyframes aura-breathe/);
+  assert.match(css, /animation:wash-drift 11s/);
+});
+
+test("the scroll moves each layer at its own speed and shifts the glow", async () => {
+  const css = await read("docs/assets/css/uplift.css");
+  // The depth runs on compositor scroll timelines, not root custom properties.
+  assert.doesNotMatch(css, /var\(--sy|var\(--bgp/);
+  for (const layer of ["one", "two", "three"]) {
+    assert.match(css, new RegExp(`\\.aura__${layer}\\{[^}]*aura-par-${layer} linear both;animation-timeline:auto,auto,scroll\\(root block\\)`));
+    assert.match(css, new RegExp(`@keyframes aura-par-${layer}\\{from\\{translate:[^}]+\\}to\\{translate:[^}]+\\}\\}`));
+  }
+  assert.match(css, /\.scene__wash\{[^}]*animation:wash-drift 11s var\(--ease-in-out\) infinite alternate,wash-scroll linear both;animation-timeline:auto,scroll\(root block\)/);
+  assert.match(css, /@keyframes wash-scroll\{from\{opacity:\.82;translate:0 0\}to\{opacity:1;translate:0 -4vh\}\}/);
 });
 
 test("a static CSS gradient stays under the canvas for the no-canvas case", async () => {
@@ -113,9 +117,7 @@ test("the stars sit above the photo and under the text, in both themes", async (
   assert.match(ui, /import \{ initStars \} from "\.\/stars\.js\?v=1\.\d+\.\d+"/);
   assert.match(ui, /initStars\(aura\)/);
   assert.match(ui, /aura\.append\(make\("span", "aura__sweep"\)\)/);
-  // The canvas leaves the contained aura layer, so the screen blend reaches
-  // the hero picture. It is fixed above the photo and under the text.
-  assert.match(css, /\.aura__stars\{position:fixed;inset:0;z-index:1;[^}]*mix-blend-mode:screen/);
+  assert.match(css, /\.aura__stars\{position:fixed;inset:0;z-index:1;/);
   assert.match(css, /\.hero__media \{[^}]*z-index: 0;/);
   assert.match(css, /\.hero--photo \{[^}]*isolation: auto;/);
   assert.match(css, /\.hero \.wrap \{ position: relative; z-index: 2; \}/);
@@ -125,9 +127,14 @@ test("the stars sit above the photo and under the text, in both themes", async (
   assert.match(css, /:root\[data-theme="light"\] \.aura \.aura__veil\{opacity:1\}/);
   assert.match(css, /\.aura \.aura__veil\{[^}]*background:rgba\(26,20,12,\.1\)\}/);
   assert.match(ui, /aura\.prepend\(veil\)/);
-  assert.match(css, /\.aura__sweep\{[^}]*animation:aura-sweep 42s/);
-  assert.match(css, /@keyframes aura-sweep\{from\{transform:translate3d\(-26%,0,0\)\}to\{transform:translate3d\(26%,0,0\)\}\}/);
-  assert.match(css, /html\.is-paused \.aura__sweep\{animation-play-state:paused\}/);
+  // The sweep and hero light are static layers now, never looping paint.
+  const sweep = /\.aura__sweep\{([^}]*)\}/.exec(css)?.[1] || "";
+  assert.ok(sweep);
+  assert.doesNotMatch(sweep, /animation:/);
+  assert.match(sweep, /opacity:\.55/);
+  const heroSweep = /\.hero__sweep\{([^}]*)\}/.exec(css)?.[1] || "";
+  assert.ok(heroSweep);
+  assert.doesNotMatch(heroSweep, /animation:/);
 });
 
 test("the upgrade animation breaks the old page and assembles the new one", async () => {
@@ -139,6 +146,7 @@ test("the upgrade animation breaks the old page and assembles the new one", asyn
   assert.match(craft, /blocks\(NEW, "new"\)/);
   assert.match(craft, /craft__glint/);
   assert.match(craft, /craft__steps/);
+  assert.match(craft, /stage/);
   assert.match(css, /\.craft\{[^}]*pointer-events:none/);
   assert.match(css, /@keyframes craft-break\{to\{opacity:0;translate:[\s\S]*?rotate:/);
   assert.match(css, /@keyframes craft-build\{from\{opacity:0;translate:0 14px;scale:\.94\}/);
@@ -157,6 +165,7 @@ test("build and result run the animation with their own words", async () => {
   assert.match(build, /startCraft\(els\.craft, \[t\("build\.brief"\), t\("build\.style"\), t\("build\.resultEyebrow"\)\]\)/);
   assert.match(build, /craft\.done\(\)/);
   assert.match(build, /craft\.fail\(\)/);
+  assert.match(build, /craft\.stage\(index\)/);
   assert.match(result, /startCraft\(els\.upgradeCraft, \[t\("upgrade\.before"\), t\("upgrade\.building"\), t\("upgrade\.after"\)\]\)/);
   assert.match(result, /craft\.done\(\)/);
   assert.match(result, /craft\.fail\(\)/);
@@ -166,7 +175,6 @@ test("build and result run the animation with their own words", async () => {
 });
 
 test("the step words exist in English and German", async () => {
-  // One pack per language now. Two packs hold the English and German words.
   const files = ["docs/assets/js/i18n.js", "docs/assets/js/i18n-de.js"];
   let text = "";
   for (const file of files) text += await read(file);

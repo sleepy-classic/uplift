@@ -1,0 +1,206 @@
+{
+  "capturedAt": "2026-12-16T20:26:04.309Z",
+  "profile": {
+    "viewport": "390x844",
+    "deviceScaleFactor": 2,
+    "cpuThrottle": "4x",
+    "browser": "Chromium headless shell",
+    "runs": 2
+  },
+  "summary": {
+    "home": {
+      "fcpMs": 556,
+      "tbtMs": 16780,
+      "maxLongTaskMs": 445,
+      "avgFrameMs": 162.4,
+      "p95FrameMs": 283.4,
+      "fps": 6.3,
+      "jankFrames": 184,
+      "scrollHeight": 11170
+    },
+    "pricing": {
+      "fcpMs": 2020,
+      "tbtMs": 2764,
+      "maxLongTaskMs": 186,
+      "avgFrameMs": 95.8,
+      "p95FrameMs": 166.7,
+      "fps": 10.7,
+      "jankFrames": 87,
+      "scrollHeight": 3994
+    },
+    "build": {
+      "fcpMs": 600,
+      "tbtMs": 2603,
+      "maxLongTaskMs": 317,
+      "avgFrameMs": 80.6,
+      "p95FrameMs": 183.3,
+      "fps": 13.8,
+      "jankFrames": 85,
+      "scrollHeight": 2265
+    },
+    "result": {
+      "fcpMs": 1204,
+      "tbtMs": 10571,
+      "maxLongTaskMs": 2092,
+      "avgFrameMs": 130,
+      "p95FrameMs": 200,
+      "fps": 8,
+      "jankFrames": 178,
+      "scrollHeight": 9856
+    }
+  },
+  "runs": [
+    {
+      "page": "home",
+      "run": 1,
+      "fcpMs": 556,
+      "tbtMs": 16675,
+      "longTasks": 191,
+      "maxLongTaskMs": 445,
+      "scroll": {
+        "frames": 184,
+        "avgFrameMs": 158.6,
+        "p95FrameMs": 266.7,
+        "maxFrameMs": 333.3,
+        "fps": 6.3,
+        "jankFrames": 184,
+        "scrollHeight": 11170
+      },
+      "loadMs": 33433,
+      "wallMs": 33470
+    },
+    {
+      "page": "home",
+      "run": 2,
+      "fcpMs": 416,
+      "tbtMs": 16780,
+      "longTasks": 191,
+      "maxLongTaskMs": 367,
+      "scroll": {
+        "frames": 180,
+        "avgFrameMs": 162.4,
+        "p95FrameMs": 283.4,
+        "maxFrameMs": 416.6,
+        "fps": 6.2,
+        "jankFrames": 180,
+        "scrollHeight": 11170
+      },
+      "loadMs": 33558,
+      "wallMs": 33656
+    },
+    {
+      "page": "pricing",
+      "run": 1,
+      "fcpMs": 1616,
+      "tbtMs": 2607,
+      "longTasks": 73,
+      "maxLongTaskMs": 186,
+      "scroll": {
+        "frames": 100,
+        "avgFrameMs": 95.8,
+        "p95FrameMs": 166.7,
+        "maxFrameMs": 266.7,
+        "fps": 10.4,
+        "jankFrames": 87,
+        "scrollHeight": 3994
+      },
+      "loadMs": 13313,
+      "wallMs": 13397
+    },
+    {
+      "page": "pricing",
+      "run": 2,
+      "fcpMs": 2020,
+      "tbtMs": 2764,
+      "longTasks": 79,
+      "maxLongTaskMs": 113,
+      "scroll": {
+        "frames": 105,
+        "avgFrameMs": 93.6,
+        "p95FrameMs": 166.7,
+        "maxFrameMs": 200,
+        "fps": 10.7,
+        "jankFrames": 84,
+        "scrollHeight": 3994
+      },
+      "loadMs": 14016,
+      "wallMs": 14024
+    },
+    {
+      "page": "build",
+      "run": 1,
+      "fcpMs": 508,
+      "tbtMs": 2093,
+      "longTasks": 54,
+      "maxLongTaskMs": 317,
+      "scroll": {
+        "frames": 117,
+        "avgFrameMs": 72.5,
+        "p95FrameMs": 166.7,
+        "maxFrameMs": 200,
+        "fps": 13.8,
+        "jankFrames": 76,
+        "scrollHeight": 2265
+      },
+      "loadMs": 12023,
+      "wallMs": 12093
+    },
+    {
+      "page": "build",
+      "run": 2,
+      "fcpMs": 600,
+      "tbtMs": 2603,
+      "longTasks": 64,
+      "maxLongTaskMs": 213,
+      "scroll": {
+        "frames": 117,
+        "avgFrameMs": 80.6,
+        "p95FrameMs": 183.3,
+        "maxFrameMs": 300,
+        "fps": 12.4,
+        "jankFrames": 85,
+        "scrollHeight": 2265
+      },
+      "loadMs": 13137,
+      "wallMs": 13204
+    },
+    {
+      "page": "result",
+      "run": 1,
+      "fcpMs": 1204,
+      "tbtMs": 10571,
+      "longTasks": 169,
+      "maxLongTaskMs": 2092,
+      "scroll": {
+        "frames": 186,
+        "avgFrameMs": 130,
+        "p95FrameMs": 200,
+        "maxFrameMs": 300,
+        "fps": 7.7,
+        "jankFrames": 178,
+        "scrollHeight": 9856
+      },
+      "loadMs": 31097,
+      "wallMs": 31107
+    },
+    {
+      "page": "result",
+      "run": 2,
+      "fcpMs": 1112,
+      "tbtMs": 9906,
+      "longTasks": 160,
+      "maxLongTaskMs": 1779,
+      "scroll": {
+        "frames": 185,
+        "avgFrameMs": 125.5,
+        "p95FrameMs": 200,
+        "maxFrameMs": 299.9,
+        "fps": 8,
+        "jankFrames": 177,
+        "scrollHeight": 9856
+      },
+      "loadMs": 29885,
+      "wallMs": 29902
+    }
+  ]
+}

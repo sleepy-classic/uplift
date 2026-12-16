@@ -1,15 +1,15 @@
 // Uplift — before/after slider. Direct manipulation with Pointer Events.
 // The split follows the finger 1:1, works with a mouse, a finger and a keyboard.
 // It drifts a little while scrolling past, then settles to the middle.
-import { t } from "./i18n.js?v=1.49.0";
-import { paintFirst } from "./paint.js?v=1.49.0";
+import { t } from "./i18n.js?v=1.50.0";
+import { paintFirst } from "./paint.js?v=1.50.0";
 import {
   KEY_STEP,
   compareMode,
   nextSplit,
   scrollSplit,
   splitFromPointer,
-} from "../../lib/compare.js?v=1.49.0";
+} from "../../lib/compare.js?v=1.50.0";
 
 const PAGE_WIDTH = 1280;
 const SETTLE_MS = 160;

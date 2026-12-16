@@ -249,73 +249,17 @@ function makeCaller(deadline: number) {
   return caller;
 }
 
-const STYLE_TOTAL_CHARS = 400_000;
+type ProgressEvent = { stage: string; status: string };
+type ProgressFn = (event: ProgressEvent) => void;
 
-/**
- * Read the page's own stylesheets so the palette and fonts are real.
- * Same origin only, three files, four seconds each, and a failure is silent:
- * a missing stylesheet must never stop an upgrade.
- */
-async function inlinePageStyles(html: string, base: string): Promise<string> {
-  let css = "";
-  let count = 0;
-  let origin = "";
-  try {
-    origin = new URL(base).origin;
-  } catch {
-    return html;
-  }
-  for (const tag of html.match(/<link\b[^>]*>/gi) || []) {
-    const attrs = parseAttributes(tag);
-    if (!/stylesheet/i.test(attrs.rel || "") || !attrs.href) continue;
-    let url: URL;
+async function executeUpgrade(body: { url?: unknown; html?: unknown; style?: unknown; answers?: unknown }, onProgress: ProgressFn | null = null) {
+  const send = (stage: string, status: string) => {
     try {
-      url = new URL(attrs.href, base);
+      onProgress?.({ stage, status });
     } catch {
-      continue;
+      /* progress must never stop an upgrade */
     }
-    if (url.origin !== origin || !/^https?:$/.test(url.protocol)) continue;
-    count += 1;
-    if (count > 3) break;
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 4000);
-    try {
-      const response = await fetch(url.toString(), {
-        signal: controller.signal,
-        redirect: "follow",
-        headers: { "user-agent": "Mozilla/5.0 (compatible; Uplift/1.17)" },
-      });
-      if (response.ok) css += `\n${(await response.text()).slice(0, 300_000)}`;
-    } catch {
-      /* a stylesheet that will not load changes nothing */
-    } finally {
-      clearTimeout(timer);
-    }
-    if (css.length > STYLE_TOTAL_CHARS) break;
-  }
-  if (!css.trim()) return html;
-  const block = `<style data-uplift-source>${css.slice(0, STYLE_TOTAL_CHARS)}</style>`;
-  return /<\/head>/i.test(html) ? html.replace(/<\/head>/i, `${block}</head>`) : `${block}${html}`;
-}
-
-async function handle(request: Request) {
-  if (request.method === "OPTIONS") {
-    return new Response(null, { status: 204, headers: CORS });
-  }
-  if (request.method === "GET" && new URL(request.url).searchParams.get("action") === "health") {
-    return json({ ok: true, version: VERSION });
-  }
-  if (request.method !== "POST") {
-    return failure(405, "METHOD", "Use POST with { \"url\": \"your-shop.de\" }.");
-  }
-
-  let body: { url?: unknown; html?: unknown; style?: unknown; answers?: unknown } = {};
-  try {
-    body = await request.json();
-  } catch {
-    return failure(400, "BAD_BODY", "Send a JSON body like { \"url\": \"your-shop.de\" }.");
-  }
-
+  };
   const rawUrl = typeof body?.url === "string" ? body.url.trim() : "";
   const givenHtml = typeof body?.html === "string" ? body.html : "";
   const styleRaw = typeof body?.style === "string" ? body.style.trim().toLowerCase() : "brand";
@@ -326,13 +270,13 @@ async function handle(request: Request) {
   let target = "";
   if (rawUrl) {
     const checked = validateTargetUrl(rawUrl);
-    if (!checked.ok) return failure(400, checked.code, checked.message);
+    if (!checked.ok) throw new HttpError(400, checked.code, checked.message);
     target = checked.url;
   } else if (!givenHtml || givenHtml.length < 200) {
-    return failure(400, "NO_INPUT", "Send the address of a page, or the HTML of the page you just checked.");
+    throw new HttpError(400, "NO_INPUT", "Send the address of a page, or the HTML of the page you just checked.");
   }
   if (givenHtml.length > MAX_HTML_BYTES) {
-    return failure(413, "TOO_LARGE", "That page is larger than 2 MB of HTML, so Uplift stops before it gets slow.");
+    throw new HttpError(413, "TOO_LARGE", "That page is larger than 2 MB of HTML, so Uplift stops before it gets slow.");
   }
 
   const cacheKey = target ? `${target}|${style}|${VERSION}|${modelKeyTag()}|${answersTag}` : "";
@@ -340,7 +284,8 @@ async function handle(request: Request) {
   if (cacheKey) {
     const cached = cache.get(cacheKey);
     if (cached && cached.expires > now) {
-      return json(JSON.parse(cached.body), 200, { "x-uplift-cache": "hit" });
+      send("done", "cached");
+      return { payload: JSON.parse(cached.body), cacheHit: true };
     }
   }
 
@@ -348,6 +293,7 @@ async function handle(request: Request) {
   let finalUrl = target;
   let bytes = givenHtml.length;
   if (!html) {
+    send("read", "start");
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
     try {
@@ -358,11 +304,18 @@ async function handle(request: Request) {
     } finally {
       clearTimeout(timer);
     }
+    send("read", "done");
   }
 
   const base = finalUrl || target;
-  if (!givenHtml) html = await inlinePageStyles(html, base);
+  if (!givenHtml) {
+    send("styles", "start");
+    html = await inlinePageStyles(html, base, fetch, { cache: true });
+    send("styles", "done");
+  }
+  send("analyze", "start");
   const before = analyzeHtml(html, { url: target || base, finalUrl: base, bytes });
+  send("analyze", "done");
   const caller = makeCaller(now + TOTAL_BUDGET_MS);
   const result = await upgradeWithAi({
     html,
@@ -372,6 +325,8 @@ async function handle(request: Request) {
     version: VERSION,
     answers,
     callModel: caller,
+    beforeAnalysis: before,
+    onProgress: onProgress ? (event: ProgressEvent) => send(event.stage, event.status) : null,
   });
   if (caller?.engine) result.engineDetail = caller.engine;
 
@@ -420,8 +375,78 @@ async function handle(request: Request) {
     pruneCache(now);
     cache.set(cacheKey, { expires: now + CACHE_TTL_MS, body: JSON.stringify(payload) });
   }
+  send("done", "done");
+  return { payload, cacheHit: false };
+}
 
-  return json(payload, 200, { "x-uplift-cache": "miss" });
+/** Stream progress as NDJSON lines, then the final payload. */
+function streamUpgrade(body: { url?: unknown; html?: unknown; style?: unknown; answers?: unknown }) {
+  const encoder = new TextEncoder();
+  const stream = new ReadableStream({
+    async start(controller) {
+      let open = true;
+      const send = (event: Record<string, unknown>) => {
+        if (!open) return;
+        try {
+          controller.enqueue(encoder.encode(`${JSON.stringify(event)}\n`));
+        } catch {
+          open = false;
+        }
+      };
+      send({ type: "progress", stage: "queued", status: "start" });
+      try {
+        const out = await executeUpgrade(body, (event) => send({ type: "progress", ...event }));
+        send({ type: "done", payload: out.payload });
+      } catch (error) {
+        if (error instanceof HttpError) {
+          send({ type: "error", error: { code: error.code, message: error.message } });
+        } else {
+          console.error("upl-upgrade stream failed", error);
+          send({ type: "error", error: { code: "INTERNAL", message: "Something broke on our side. Try again in a minute." } });
+        }
+      } finally {
+        open = false;
+        try {
+          controller.close();
+        } catch {
+          /* the client may already be gone */
+        }
+      }
+    },
+  });
+  return new Response(stream, {
+    status: 200,
+    headers: {
+      ...CORS,
+      "content-type": "application/x-ndjson; charset=utf-8",
+      "cache-control": "no-store",
+      "x-accel-buffering": "no",
+    },
+  });
+}
+
+async function handle(request: Request) {
+  if (request.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: CORS });
+  }
+  if (request.method === "GET" && new URL(request.url).searchParams.get("action") === "health") {
+    return json({ ok: true, version: VERSION });
+  }
+  if (request.method !== "POST") {
+    return failure(405, "METHOD", "Use POST with { \"url\": \"your-shop.de\" }.");
+  }
+
+  let body: { url?: unknown; html?: unknown; style?: unknown; answers?: unknown; stream?: unknown } = {};
+  try {
+    body = await request.json();
+  } catch {
+    return failure(400, "BAD_BODY", "Send a JSON body like { \"url\": \"your-shop.de\" }.");
+  }
+  const wantsStream = body?.stream === true || (request.headers.get("accept") || "").includes("application/x-ndjson");
+  if (wantsStream) return streamUpgrade(body);
+
+  const out = await executeUpgrade(body, null);
+  return json(out.payload, 200, { "x-uplift-cache": out.cacheHit ? "hit" : "miss" });
 }
 
 Deno.serve(async (request: Request) => {

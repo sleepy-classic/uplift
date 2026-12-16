@@ -2,12 +2,12 @@
 // The statement says what the page is, how to use it, the standard, the gaps
 // and how to report a problem. It never claims more than the automatic check
 // can support. Missing contact details stay blank.
-import { extractContact, extractSummary, hostFromUrl } from "./statement-data.js?v=1.49.0";
-import { STATEMENT_GAP_TITLES } from "./statement-gap-words.js?v=1.49.0";
-import { STATEMENT_WORDS, statementWords } from "./statement-words.js?v=1.49.0";
-import { foundWords } from "./found.js?v=1.49.0";
-import { accessibilityWords } from "./a11y.js?v=1.49.0";
-import { phoneWords } from "./phone.js?v=1.49.0";
+import { extractContact, extractSummary, hostFromUrl } from "./statement-data.js?v=1.50.0";
+import { STATEMENT_GAP_TITLES } from "./statement-gap-words.js?v=1.50.0";
+import { STATEMENT_WORDS, statementWords } from "./statement-words.js?v=1.50.0";
+import { foundWords } from "./found.js?v=1.50.0";
+import { accessibilityWords } from "./a11y.js?v=1.50.0";
+import { phoneWords } from "./phone.js?v=1.50.0";
 
 const BLANK_LINE = "______________________________";
 const LANGS = Object.keys(STATEMENT_WORDS);

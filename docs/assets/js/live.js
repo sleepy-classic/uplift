@@ -1,5 +1,6 @@
 // Uplift — the desktop life layer: words, scroll reveals, pointer tilt and a
 // score count. Nothing runs when the system asks for less motion.
+import { attachScrollReveal } from "./ui.js?v=1.50.0";
 
 const reduced = () => Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 const finePointer = () => Boolean(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
@@ -45,24 +46,24 @@ export function initWords(element) {
   walk(element, { index: 0 });
 }
 
-/** Sections and cards come in as they reach the screen. */
+/** Sections and cards come in glued to the scroll position; nothing runs on
+ *  the main thread in engines with CSS view timelines. */
 export function initReveals(root = document) {
   if (reduced()) return;
-  const items = [...root.querySelectorAll("main > section:not(.hero):not(.for-hero), main .glass:not(.hero__panel), main .result-panel")].slice(0, 30);
+  const candidates = [...root.querySelectorAll(
+    "main .glass:not(.hero__panel), main .result-panel, main .section__head, main .best-item, main .demo-card, main .step, main .faq, main .offer, main .quality, main .finding, main .plan, main .for-band__head, main .for-line, main .for-example, main .for-absent",
+  )].slice(0, 40);
+  const fold = (window.innerHeight || 0) * 0.68;
+  const items = candidates.filter((item) => {
+    if (candidates.some((other) => other !== item && other.contains(item))) return false;
+    if (item.classList.contains("reveal") || item.hasAttribute("data-reveal")) return true;
+    return item.getBoundingClientRect().top > fold;
+  });
   if (!items.length) return;
-  items.forEach((item) => item.setAttribute("data-reveal", ""));
-  if (!("IntersectionObserver" in window)) {
-    items.forEach((item) => item.classList.add("is-in"));
-    return;
-  }
-  const observer = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      entry.target.classList.add("is-in");
-      observer.unobserve(entry.target);
-    }
-  }, { rootMargin: "0px 0px -6% 0px", threshold: 0.04 });
-  items.forEach((item) => observer.observe(item));
+  items.forEach((item) => {
+    if (!item.classList.contains("reveal")) item.setAttribute("data-reveal", "");
+  });
+  attachScrollReveal(items);
 }
 
 /** A small tilt toward the pointer, desktop only. */

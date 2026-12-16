@@ -1,7 +1,8 @@
 // Uplift — the browser side of the upgrade. The model key lives only in the
 // Supabase function. This file sends a page address and a style seed, and gets
 // back a real page written by the model, with its proof of kept facts.
-import { UPGRADE_ENDPOINT, UPGRADE_JOB_ENDPOINT, VERSION } from "../assets/js/config.js?v=1.49.0";
+import { UPGRADE_ENDPOINT, UPGRADE_JOB_ENDPOINT, VERSION } from "../assets/js/config.js?v=1.50.0";
+import { readNdjson } from "./ndjson.js?v=1.50.0";
 
 export class UpgradeError extends Error {}
 
@@ -64,41 +65,7 @@ export function getUpgradeJob(jobId, { signal } = {}) {
  * @param {{url?: string, html?: string|null, style?: string, answers?: object|null, signal?: AbortSignal}} input
  * @returns {Promise<object>} the page, the changes, the scores and the kept facts.
  */
-export async function generateUpgrade({ url = "", html = "", style = "brand", answers = null, signal } = {}) {
-  if (!url && !html) {
-    throw new UpgradeError("We need the address of a page first.");
-  }
-
-  let response;
-  try {
-    response = await fetch(UPGRADE_ENDPOINT, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ url, html: html || undefined, style, answers: answers || undefined }),
-      signal,
-      credentials: "omit",
-    });
-  } catch (error) {
-    if (error?.name === "AbortError") throw error;
-    throw new UpgradeError("We could not reach the upgrade service. Check your connection and try again.");
-  }
-
-  let payload = null;
-  try {
-    payload = await response.json();
-  } catch {
-    payload = null;
-  }
-
-  if (!response.ok || !payload?.ok || typeof payload.html !== "string" || !payload.html) {
-    const failure = new UpgradeError(
-      payload?.error?.message || "The upgrade did not finish. Try again in a minute.",
-    );
-    // The page needs the real status to tell a too-large page from a failure.
-    failure.status = response.status;
-    throw failure;
-  }
-
+function normaliseUpgrade(payload, style) {
   return {
     html: payload.html,
     beforeHtml: typeof payload.beforeHtml === "string" ? payload.beforeHtml : "",
@@ -128,4 +95,52 @@ export async function generateUpgrade({ url = "", html = "", style = "brand", an
     style: payload.style || style,
     version: payload.version || VERSION,
   };
+}
+
+export async function generateUpgrade({ url = "", html = "", style = "brand", answers = null, signal, onProgress = null } = {}) {
+  if (!url && !html) {
+    throw new UpgradeError("We need the address of a page first.");
+  }
+
+  let response;
+  try {
+    response = await fetch(UPGRADE_ENDPOINT, {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/x-ndjson, application/json" },
+      body: JSON.stringify({ url, html: html || undefined, style, answers: answers || undefined, stream: true }),
+      signal,
+      credentials: "omit",
+    });
+  } catch (error) {
+    if (error?.name === "AbortError") throw error;
+    throw new UpgradeError("We could not reach the upgrade service. Check your connection and try again.");
+  }
+
+  let payload = null;
+  try {
+    // Newer deployments stream progress lines then one final payload; older
+    // ones answer with a single JSON body and the same shape.
+    payload = await readNdjson(response, onProgress);
+    if (payload === null) payload = await response.json();
+  } catch (error) {
+    if (error?.name === "AbortError") throw error;
+    if (error?.stream) {
+      const failure = new UpgradeError(error.message || "The upgrade did not finish. Try again in a minute.");
+      failure.status = error.status || response.status;
+      failure.code = error.code || "";
+      throw failure;
+    }
+    payload = null;
+  }
+
+  if (!response.ok || !payload?.ok || typeof payload.html !== "string" || !payload.html) {
+    const failure = new UpgradeError(
+      payload?.error?.message || "The upgrade did not finish. Try again in a minute.",
+    );
+    // The page needs the real status to tell a too-large page from a failure.
+    failure.status = response.status;
+    throw failure;
+  }
+
+  return normaliseUpgrade(payload, style);
 }

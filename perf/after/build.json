@@ -1,0 +1,80 @@
+{
+  "capturedAt": "2026-12-16T20:15:19.026Z",
+  "fixture": {
+    "url": "https://bakery.example/",
+    "htmlBytes": 915,
+    "modelLatencyMs": {
+      "sections": 600,
+      "write": 900,
+      "buildCopy": 500
+    },
+    "dbLatencyMs": 60
+  },
+  "upgradeWithAi": [
+    {
+      "ms": 974,
+      "mode": "ai",
+      "repairs": 0,
+      "reportedCalls": 1,
+      "modelCalls": 2,
+      "modelKinds": {
+        "sections": 1,
+        "write": 1,
+        "repair": 0
+      },
+      "maxParallelModelCalls": 2
+    },
+    {
+      "ms": 919,
+      "mode": "ai",
+      "repairs": 0,
+      "reportedCalls": 1,
+      "modelCalls": 2,
+      "modelKinds": {
+        "sections": 1,
+        "write": 1,
+        "repair": 0
+      },
+      "maxParallelModelCalls": 2
+    },
+    {
+      "ms": 914,
+      "mode": "ai",
+      "repairs": 0,
+      "reportedCalls": 1,
+      "modelCalls": 2,
+      "modelKinds": {
+        "sections": 1,
+        "write": 1,
+        "repair": 0
+      },
+      "maxParallelModelCalls": 2
+    }
+  ],
+  "cpuReuse": {
+    "firstMs": 20.08,
+    "warmMedianMs": 20.94,
+    "times": [
+      20.08,
+      32.63,
+      25.67,
+      14.87,
+      13.27,
+      20.94
+    ],
+    "modelCalls": 12
+  },
+  "styles": {
+    "sequentialMs": 643,
+    "parallelMs": 207,
+    "cachedRepeatMs": 0,
+    "cssLength": 288
+  },
+  "build": {
+    "ms": 656,
+    "status": 200,
+    "ok": true,
+    "dbCalls": 3,
+    "score": 100
+  }
+}

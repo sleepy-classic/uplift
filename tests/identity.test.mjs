@@ -11,7 +11,7 @@ const page = ({ css = "", body = "", head = "" } = {}) => `<!doctype html>
 <main>${body}</main></body></html>`;
 
 const build = (html, url = "https://testbakery.co.uk/") =>
-  buildUpgradeReport({ html, url, finalUrl: url, engine: "rules", version: "1.49.0", answers: null });
+  buildUpgradeReport({ html, url, finalUrl: url, engine: "rules", version: "1.50.0", answers: null });
 
 test("the accent comes from the owner's own button colour, not Uplift's", () => {
   const report = build(page({

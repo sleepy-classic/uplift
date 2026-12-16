@@ -37,17 +37,60 @@ test("the home hero pushes in for 20 seconds and lets the field show", async () 
   assert.match(css, /\.hero__media \{[^}]*mask-image: linear-gradient\(180deg, transparent 0, #000 9%, #000 88%, transparent 100%\)/);
   assert.match(forCss, /@keyframes hero-drift \{ from \{ transform: scale\(1\.005\); \} to \{ transform: scale\(1\.02\); \} \}/);
   assert.match(forCss, /animation: hero-drift 20s ease-in-out infinite alternate/);
-  assert.match(css, /min\(calc\(var\(--sy, 0\) \* 0\.1px\), 40px\)/);
-  assert.match(forCss, /min\(calc\(var\(--sy, 0\) \* 0\.1px\), 40px\)/);
+  assert.match(css, /animation: hero-scroll linear both;\n  animation-timeline: scroll\(root block\);/);
+  assert.match(css, /@keyframes hero-scroll \{[\s\S]*?translate3d\(0, -1\.4%, 0\)[\s\S]*?translate3d\(0, 2\.2%, 0\)/);
+  assert.match(forCss, /animation: for-hero-scroll linear both;\n  animation-timeline: scroll\(root block\);/);
+  assert.match(forCss, /@keyframes for-hero-scroll \{[\s\S]*?translate3d\(0, -1\.4%, 0\)[\s\S]*?translate3d\(0, 2\.2%, 0\)/);
 });
 
-test("sections reveal once in 360 ms and stay visible", async () => {
+test("reveals follow the scroll position with transform and opacity only", async () => {
   const css = await read("docs/assets/css/uplift.css");
+  const ui = await read("docs/assets/js/ui.js");
   const live = await read("docs/assets/js/live.js");
-  assert.match(css, /\.js \.reveal \{[\s\S]*?filter: blur\(6px\)[\s\S]*?360ms/);
-  assert.match(css, /\[data-reveal\]\{[^}]*opacity:1[^}]*\.36s/);
-  assert.doesNotMatch(css, /\[data-reveal\]\{[^}]*filter:blur\(6px\)/);
-  assert.match(live, /observer\.unobserve\(entry\.target\)/);
+  // Modern engines run view-timeline reveals on the compositor, glued to scroll.
+  assert.match(css, /animation-timeline: view\(\);/);
+  assert.match(css, /animation-range: entry 0% cover 34%;/);
+  assert.match(css, /@keyframes scroll-reveal \{\s*from \{ opacity: 0; transform: translate3d\(0, 22px, 0\); \}\s*to \{ opacity: 1; transform: translate3d\(0, 0, 0\); \}\s*\}/);
+  assert.doesNotMatch(css, /\.js \.reveal \{[^}]*filter: blur\(6px\)/);
+  const keys = /@keyframes scroll-reveal \{([\s\S]*?)\n\}/.exec(css)?.[1] || "";
+  assert.ok(keys, "the reveal keyframes must exist");
+  assert.doesNotMatch(keys, /width:|height:|margin:|padding:/, "reveals never change layout");
+  // Older engines get a direct scroll fallback that writes only opacity/transform.
+  assert.match(ui, /export function attachScrollReveal/);
+  assert.match(ui, /el\.style\.opacity = String/);
+  assert.match(ui, /el\.style\.transform = `translate3d\(0, \$\{/);
+  assert.match(ui, /window\.addEventListener\("scroll", schedule, \{ passive: true \}\)/);
+  assert.match(ui, /prefers-reduced-motion: reduce/);
+  assert.match(ui, /root\.classList\.add\("reveal-fallback"\)/);
+  assert.match(live, /attachScrollReveal\(items\)/);
+  const revealBlock = live.slice(live.indexOf("export function initReveals"), live.indexOf("/** A small tilt"));
+  assert.ok(revealBlock.length > 0);
+  assert.doesNotMatch(revealBlock, /IntersectionObserver/);
+  // A scroll progress line tracks the page (not a layout box).
+  assert.match(css, /\.page::after \{[\s\S]*?animation-timeline: scroll\(root block\)/);
+  assert.match(css, /\.page::after \{[\s\S]*?height: 2px/);
+});
+
+test("less motion turns the scroll reveals into a still, visible page", async () => {
+  const css = await read("docs/assets/css/uplift.css");
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\.js \.reveal, \.js \[data-reveal\],[\s\S]*?animation: none !important;/);
+  assert.match(css, /\.js \.reveal, \.js \[data-reveal\],\s*\n\s*\.js \.section__glow \{ transform: none !important; opacity: 1 !important; \}/);
+  assert.match(css, /\.page::after \{ display: none !important; animation: none !important; \}/);
+});
+
+test("scroll depth runs on CSS timelines, never on a root property write", async () => {
+  const ui = await read("docs/assets/js/ui.js");
+  const css = await read("docs/assets/css/uplift.css");
+  assert.doesNotMatch(ui, /current \+= \(target - current\)/);
+  assert.doesNotMatch(ui, /setProperty\("--sy"/);
+  assert.doesNotMatch(ui, /setProperty\("--bgp"/);
+  assert.match(css, /animation-timeline:auto,auto,scroll\(root block\)/);
+  assert.match(css, /animation-timeline: scroll\(root block\);/);
+  assert.match(css, /@keyframes hero-scroll/);
+  assert.match(css, /@keyframes wash-scroll/);
+  // Scene colours touch only the small wash layer, so style invalidation stays tiny.
+  assert.match(ui, /wash\.dataset\.scene = scene/);
+  assert.doesNotMatch(ui, /root\.dataset\.scene/);
 });
 
 test("counters count on view and add the gold sweep", async () => {

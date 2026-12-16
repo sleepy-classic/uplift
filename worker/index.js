@@ -175,6 +175,45 @@ async function buildApi(request, env, url) {
     ...(upstream.headers.get("content-disposition") ? { "content-disposition": upstream.headers.get("content-disposition") } : {}),
   };
   const action = url.searchParams.get("action") || "";
+  if (action === "build" && content.includes("application/x-ndjson")) {
+    // Stream progress lines through untouched, but redact the signed-out key
+    // from the final done line and hand it to the browser as the HttpOnly cookie.
+    const streamKey = upstream.headers.get("x-uplift-build-key") || "";
+    const decoder = new TextDecoder();
+    const encoder = new TextEncoder();
+    let buffer = "";
+    const cleanLine = (line) => {
+      if (!line.includes("\"done\"") || !line.includes("buildKey")) return line;
+      try {
+        const event = JSON.parse(line);
+        if (event?.type === "done" && event.payload && typeof event.payload === "object") {
+          delete event.payload.buildKey;
+          return `${JSON.stringify(event)}\n`;
+        }
+      } catch {
+        /* leave the line as the function sent it */
+      }
+      return line;
+    };
+    const transform = new TransformStream({
+      transform(chunk, controller) {
+        buffer += decoder.decode(chunk, { stream: true });
+        let cut = buffer.indexOf("\n");
+        while (cut >= 0) {
+          controller.enqueue(encoder.encode(cleanLine(buffer.slice(0, cut + 1))));
+          buffer = buffer.slice(cut + 1);
+          cut = buffer.indexOf("\n");
+        }
+      },
+      flush(controller) {
+        buffer += decoder.decode();
+        if (buffer) controller.enqueue(encoder.encode(cleanLine(buffer)));
+      },
+    });
+    const response = new Response(upstream.body.pipeThrough(transform), { status: upstream.status, headers: newHeaders });
+    if (streamKey) response.headers.append("set-cookie", buildCookie(streamKey));
+    return response;
+  }
   if (action === "build" && content.includes("application/json")) {
     let payload = null;
     try {
@@ -374,16 +413,11 @@ async function countShareVisit(request, id) {
 // for a year and skip the recheck on the next visit.
 const IMMUTABLE = "public, max-age=31536000, immutable";
 
-// The headline font comes with the page, not after the CSS parse. A header
-// keeps the page text free of the word "cross" that the copy rules forbid.
-const FONT_PRELOAD = "</assets/fonts/fraunces-latin.woff2>; rel=preload; as=font; type=font/woff2; crossorigin";
-
+// Each page already preloads its own language font with the correct file name.
+// The old header pointed at a font that does not exist (fraunces-latin.woff2),
+// so /result got a 404 preload. Keep the filter hook, add no Link header.
 export function withFontPreload(response) {
-  if (!response || !response.ok) return response;
-  if (!(response.headers.get("content-type") || "").includes("text/html")) return response;
-  const headers = new Headers(response.headers);
-  headers.set("link", FONT_PRELOAD);
-  return new Response(response.body, { status: response.status, headers });
+  return response;
 }
 export function versionedAsset(request, response) {
   try {
@@ -403,7 +437,6 @@ async function serveCleanPage(env, url, file, extraHeaders = {}) {
   if (!page.ok) return null;
   const headers = new Headers(page.headers);
   for (const [key, value] of Object.entries(extraHeaders)) headers.set(key, value);
-  headers.set("link", FONT_PRELOAD);
   return new Response(page.body, { status: page.status, headers });
 }
 

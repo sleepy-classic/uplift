@@ -50,12 +50,17 @@ test("the light moves within the first second", async () => {
 
 test("the scroll moves each layer at its own speed and shifts the glow", async () => {
   const css = await read("docs/assets/css/uplift.css");
-  assert.match(css, /\.aura span\{translate:calc\(var\(--sy,0\) \* var\(--par-x,0\) \* 1px\)/);
-  const speeds = [...css.matchAll(/\.aura__(one|two|three)\{--par-y:([\d.]+);/g)].map((m) => Number(m[2]));
-  assert.equal(speeds.length, 3, "each of the three layers needs a scroll speed");
-  assert.equal(new Set(speeds).size, 3, "the layers must not share one speed");
-  assert.match(css, /\.scene__wash\{[^}]*translate:0 calc\(var\(--sy,0\) \* -0\.06px\)/);
-  assert.match(css, /\.scene__wash\{[^}]*opacity:calc\(\.82 \+ var\(--bgp,0\) \* \.18\)/);
+  // The depth runs on CSS scroll timelines, not a root custom property.
+  assert.doesNotMatch(css, /var\(--sy|var\(--bgp/);
+  for (const layer of ["one", "two", "three"]) {
+    assert.match(css, new RegExp(`\\.aura__${layer}\\{[^}]*aura-par-${layer} linear both;animation-timeline:auto,auto,scroll\\(root block\\)`));
+    assert.match(css, new RegExp(`@keyframes aura-par-${layer}\\{from\\{translate:[^}]+\\}to\\{translate:[^}]+\\}\\}`));
+  }
+  assert.match(css, /\.scene__wash\{[^}]*animation:wash-drift 11s var\(--ease-in-out\) infinite alternate,wash-scroll linear both;animation-timeline:auto,scroll\(root block\)/);
+  assert.match(css, /@keyframes wash-scroll\{from\{opacity:\.82;translate:0 0\}to\{opacity:1;translate:0 -4vh\}\}/);
+  // Scene colours are written on the wash layer, never on :root.
+  assert.match(css, /\.scene__wash\[data-scene="check"\] \{ --scene-a: #cdbb9c/);
+  assert.doesNotMatch(css, /:root \{\n--scene-a: #e6d6b8;[\s\S]*?transition: --scene-a/);
 });
 
 test("less motion keeps a still picture, not a missing one", async () => {
@@ -74,7 +79,8 @@ test("a hidden tab pauses the light", async () => {
   assert.match(css, /html\.is-paused \.aura span\{animation-play-state:paused\}/);
   assert.match(ui, /root\.classList\.toggle\("is-paused", document\.hidden\)/);
   assert.match(ui, /document\.addEventListener\("visibilitychange", pause\)/);
-  assert.match(ui, /if \(!frame && !document\.hidden\) frame = window\.requestAnimationFrame\(paint\)/);
+  assert.doesNotMatch(ui, /setProperty\("--sy"/, "no root custom property is written on scroll");
+  assert.doesNotMatch(ui, /setProperty\("--bgp"/);
 });
 
 test("the photo heroes carry the same live light", async () => {
@@ -82,12 +88,11 @@ test("the photo heroes carry the same live light", async () => {
   const rule = /\.hero__media::after,\.for-hero__media::after\{([^}]*)\}/.exec(css)?.[1] || "";
   assert.ok(rule, "the photo hero needs a light layer");
   assert.match(rule, /mix-blend-mode:screen/);
-  assert.match(rule, /animation:hero-light 8s/);
-  const keys = /@keyframes hero-light\{[^\n]*/.exec(css)?.[0] || "";
-  assert.match(keys, /translate3d\(-12%,-9%,0\)/);
-  assert.match(keys, /translate3d\(14%,12%,0\)/);
+  assert.doesNotMatch(rule, /animation:/);
+  assert.match(rule, /opacity:\.52/);
+  // The hero light is a static layer now; reduced motion keeps it still and dimmer.
   assert.match(css, /html\.is-paused \.hero__media::after,/);
-  assert.match(css, /\.hero__media::after,\.for-hero__media::after\{animation:none;transform:none/);
+  assert.match(css, /\.hero__media::after,\.for-hero__media::after\{animation:none;transform:none;opacity:\.3\}/);
 });
 
 test("the background is built on every page that loads our styles", async () => {
@@ -148,7 +153,7 @@ test("the page sits above the light, so text keeps its contrast", async () => {
     assert.ok(alpha >= 0.18, `layer alpha ${alpha} is too faint to see`);
   }
   assert.match(css, /--g:150,104,44;--b:78,110,148/);
-  assert.match(css, /\.hero__media::after,\.for-hero__media::after\{[^}]*opacity:\.58/);
+  assert.match(css, /\.hero__media::after,\.for-hero__media::after\{[^}]*opacity:\.52/);
   assert.match(css, /:root\[data-theme="light"\] \.aura span\{mix-blend-mode:multiply\}/);
 });
 

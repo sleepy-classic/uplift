@@ -87,8 +87,10 @@ test("the hero does not grow past the screen and the motion is small", async () 
   const forCss = await readFile(path.join(docs, "assets/css/for.css"), "utf8");
   assert.match(css, /\.hero--photo \{[\s\S]*?max-height: 100svh/);
   assert.match(forCss, /\.for-hero \{[\s\S]*?max-height: 100svh/);
-  assert.match(css, /min\(calc\(var\(--sy, 0\) \* 0\.1px\), 40px\)/);
-  assert.match(forCss, /min\(calc\(var\(--sy, 0\) \* 0\.1px\), 40px\)/);
+  assert.match(css, /animation: hero-scroll linear both;/);
+  assert.match(forCss, /animation: for-hero-scroll linear both;/);
+  assert.doesNotMatch(css, /var\(--sy/);
+  assert.doesNotMatch(forCss, /var\(--sy/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\.hero__media img/);
   assert.match(forCss, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\.for-hero__media img/);
 });

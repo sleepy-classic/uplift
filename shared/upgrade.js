@@ -1355,3 +1355,92 @@ export function buildBeforePreview(html, finalUrl) {
   }
   return out;
 }
+
+const STYLE_LINKS_MAX = 3;
+const STYLE_FILE_MAX = 300_000;
+const STYLE_TOTAL_CHARS = 400_000;
+const STYLE_TIMEOUT_MS = 4_000;
+const STYLE_CACHE_MAX = 24;
+const STYLE_CACHE_TTL_MS = 10 * 60 * 1000;
+const styleCache = new Map();
+
+/** Clear the small same-origin stylesheet cache. Tests call this when needed. */
+export function clearStyleCache() {
+  styleCache.clear();
+}
+
+/**
+ * Read the page's own stylesheets so the palette and fonts are real. Same
+ * origin only, at most three files, fetched at the same time so three slow
+ * sheets cost one timeout, not three. A failure is silent: a missing sheet
+ * must never stop an upgrade. A small isolate cache keeps repeated jobs from
+ * downloading the same sheet again.
+ */
+export async function inlinePageStyles(html, base, fetchImpl = fetch, options = {}) {
+  const { cache = true, timeoutMs = STYLE_TIMEOUT_MS } = options;
+  let origin = "";
+  try {
+    origin = new URL(base).origin;
+  } catch {
+    return html;
+  }
+  const urls = [];
+  const seen = new Set();
+  for (const tag of String(html || "").match(/<link\b[^>]*>/gi) || []) {
+    const attrs = parseAttributes(tag);
+    if (!/stylesheet/i.test(attrs.rel || "") || !attrs.href) continue;
+    let url;
+    try {
+      url = new URL(attrs.href, base);
+    } catch {
+      continue;
+    }
+    if (url.origin !== origin || !/^https?:$/.test(url.protocol)) continue;
+    const href = url.toString();
+    if (seen.has(href)) continue;
+    seen.add(href);
+    urls.push(href);
+    if (urls.length >= STYLE_LINKS_MAX) break;
+  }
+  if (!urls.length) return html;
+  const now = Date.now();
+  const texts = await Promise.all(urls.map(async (url) => {
+    if (cache) {
+      const hit = styleCache.get(url);
+      if (hit && hit.expires > now) {
+        styleCache.delete(url);
+        styleCache.set(url, hit);
+        return hit.text;
+      }
+    }
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : 0;
+    try {
+      const response = await fetchImpl(url, {
+        signal: controller?.signal,
+        redirect: "follow",
+        headers: { "user-agent": "Mozilla/5.0 (compatible; Uplift/1.17)" },
+      });
+      if (!response.ok) return "";
+      const text = (await response.text()).slice(0, STYLE_FILE_MAX);
+      if (cache) {
+        styleCache.delete(url);
+        styleCache.set(url, { text, expires: Date.now() + STYLE_CACHE_TTL_MS });
+        while (styleCache.size > STYLE_CACHE_MAX) {
+          const oldest = styleCache.keys().next().value;
+          if (oldest === undefined) break;
+          styleCache.delete(oldest);
+        }
+      }
+      return text;
+    } catch {
+      return "";
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }));
+  const css = texts.filter(Boolean).join("\n");
+  if (!css.trim()) return html;
+  const block = `<style data-uplift-source>${css.slice(0, STYLE_TOTAL_CHARS)}</style>`;
+  return /<\/head>/i.test(html) ? html.replace(/<\/head>/i, `${block}</head>`) : `${block}${html}`;
+}
