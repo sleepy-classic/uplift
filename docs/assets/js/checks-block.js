@@ -5,6 +5,7 @@ import { checkTemplate, templateWords } from "./template.js?v=1.49.0";
 import { checkPhone, judgeImages, measureImage, phoneFindingText, phoneWords } from "./phone.js?v=1.49.0";
 import { statsSource } from "./study-stats.js?v=1.49.0";
 import { cssNotes } from "./css-read.js?v=1.49.0";
+import { renderFoundBox } from "./found.js?v=1.49.0";
 
 // Shown in a block's own text when the audit answer cut the page at 400,000
 // characters. A cut page hides problems near its end, so the block says so.
@@ -194,7 +195,7 @@ function renderTemplate(data) {
 
 
 /** Render the blocks. Missing slots are skipped. */
-export async function render(data, { lang = "en", a11y = null, template = null, phone = null, onChecks = null } = {}) {
+export async function render(data, { lang = "en", a11y = null, template = null, phone = null, google = null, onChecks = null } = {}) {
   if (!data?.html) return;
   const url = data.finalUrl || data.url;
   const found = [];
@@ -226,5 +227,7 @@ export async function render(data, { lang = "en", a11y = null, template = null, 
       if (!entry.passed) found.push({ id: entry.id, text: phoneFindingText(entry, lang) });
     }
   }
+  const googleBox = google || (typeof document !== "undefined" ? document.querySelector("[data-google]") : null);
+  if (googleBox) renderFoundBox(googleBox, data.foundByGoogle, lang);
   if (onChecks) onChecks(found);
 }
