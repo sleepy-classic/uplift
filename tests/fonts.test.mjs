@@ -118,7 +118,7 @@ test("every Uplift page references the local heading face and never Google Fonts
       assert.ok(face, `${rel} defines Fraunces ${lang.toUpperCase()} in the head`);
       assert.match(face, /url\("\/assets\/fonts\/fraunces-[a-z]{2}\.woff2"\) format\("woff2"\)/);
       assert.match(face, /font-display:\s*swap/);
-      assert.match(face, /font-weight:\s*100 900/);
+      assert.match(face, /font-weight:\s*500 600/);
     }
     const preloads = [...head.matchAll(/<link\b[^>]*rel="preload"[^>]*>/gi)].map((m) => m[0]);
     assert.equal(preloads.length, 1, `${rel} preloads one heading file`);
@@ -154,6 +154,7 @@ test("the fallback face carries the four Fraunces metric overrides", async () =>
     const fallback = faceBlock(head, "Fraunces Fallback");
     assert.ok(fallback, `${rel} defines the fallback face`);
     assert.match(fallback, /src:\s*local\("(?:Arial|system-ui)"\)/);
+    assert.match(fallback, /font-weight:\s*500 600/);
     assert.match(fallback, /size-adjust:\s*92\.95%/);
     assert.match(fallback, /ascent-override:\s*97\.8%/);
     assert.match(fallback, /descent-override:\s*25\.5%/);
@@ -183,7 +184,7 @@ test("only h1 and h2 use the display face, with two weights and a real scale", a
 test("the five language subsets are real WOFF2 files and cover their alphabets", async () => {
   const required = {
     en: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789",
-    de: "ÄÖÜäöüßẞ",
+    de: "ÄÖÜäöüßẞ„“”",
     es: "ÁÉÍÓÚÜÑáéíóúüñ¿¡",
     fr: "ÀÂÆÇÉÈÊËÎÏÔŒÙÛÜŸàâæçèéêëîïôœùûüÿ",
     tr: "İıŞşĞğÇçÖöÜüI",

@@ -51,17 +51,20 @@ on the result screen, as a 6 px dot and a small label, never as a filled block.
 
 ## Type
 
-One display face for headings. Fraunces (SIL OFL 1.1, variable weight 100–900,
-optical size 9–144) is self-hosted in five language subsets under
+One display face for headings. Fraunces (SIL OFL 1.1) is instanced to weight
+500–600 at a fixed optical size (opsz 72), then subset per language with the
+layout features `kern, liga, clig, calt, locl, mark, mkmk, ccmp`. It is
+self-hosted in five language subsets under
 `docs/assets/fonts/fraunces-{en,de,es,fr,tr}.woff2`. The licence lives at
 `docs/assets/fonts/OFL-Fraunces.txt`; the variable source is
-`scripts/fonts/fraunces-variable.ttf`. No Google Fonts and no CDN at run time.
+`scripts/fonts/fraunces-variable.ttf` and `scripts/build-fraunces.py` builds the
+subsets. No Google Fonts and no CDN at run time.
 
 Body, buttons, chips, labels and figures stay on Manrope (`manrope-latin.woff2`,
 400–800). Only `h1` and `h2` use the display face:
 
-- `h1`: weight 600, tracking `-0.035em`, optical sizing auto. Tight large type.
-- `h2`: weight 500, tracking `-0.01em`, optical sizing auto. Calm small titles.
+- `h1`: weight 600, tracking `-0.035em`, fixed optical size 72. Tight large type.
+- `h2`: weight 500, tracking `-0.01em`, fixed optical size 72. Calm small titles.
 
 Every Uplift page inlines the five `@font-face` rules in the head with the one
 file the current language needs preloaded (`as="font"`, `type="font/woff2"`,
