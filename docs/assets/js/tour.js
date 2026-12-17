@@ -103,7 +103,7 @@ export function initTour({ storage } = {}) {
     return;
   }
 
-  const reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const reducedQuery = matchMedia("(prefers-reduced-motion: reduce)");
   let reduced = reducedQuery.matches;
   let step = 0;
   let root = null;
@@ -158,8 +158,8 @@ export function initTour({ storage } = {}) {
       return;
     }
     const box = target.getBoundingClientRect();
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
+    const vw = innerWidth;
+    const vh = innerHeight;
     const cardBox = card.getBoundingClientRect();
     const width = cardBox.width;
     const height = cardBox.height;
@@ -213,7 +213,7 @@ export function initTour({ storage } = {}) {
 
   function scheduleDraw() {
     if (frame) return;
-    frame = window.requestAnimationFrame(() => {
+    frame = requestAnimationFrame(() => {
       frame = 0;
       draw();
     });
@@ -233,8 +233,8 @@ export function initTour({ storage } = {}) {
     root.classList.toggle("is-reduced", reduced);
     target.scrollIntoView({ block: "center", inline: "nearest", behavior: reduced ? "auto" : "smooth" });
     scheduleDraw();
-    window.clearTimeout(settle);
-    settle = window.setTimeout(draw, reduced ? 0 : 700);
+    clearTimeout(settle);
+    settle = setTimeout(draw, reduced ? 0 : 700);
   }
 
   function next() {
@@ -277,10 +277,10 @@ export function initTour({ storage } = {}) {
     if (!open) return;
     open = false;
     root.hidden = true;
-    window.clearTimeout(settle);
+    clearTimeout(settle);
     document.removeEventListener("keydown", onKey);
-    window.removeEventListener("scroll", scheduleDraw, true);
-    window.removeEventListener("resize", scheduleDraw);
+    removeEventListener("scroll", scheduleDraw, true);
+    removeEventListener("resize", scheduleDraw);
     if (remember) state.done();
   }
 
@@ -290,8 +290,8 @@ export function initTour({ storage } = {}) {
     if (!root) build();
     open = true;
     document.addEventListener("keydown", onKey);
-    window.addEventListener("scroll", scheduleDraw, { passive: true, capture: true });
-    window.addEventListener("resize", scheduleDraw);
+    addEventListener("scroll", scheduleDraw, { passive: true, capture: true });
+    addEventListener("resize", scheduleDraw);
     show(0);
     card.focus({ preventScroll: true });
   }
@@ -309,9 +309,9 @@ export function initTour({ storage } = {}) {
   if (auto) {
     const ready = () => {
       if (!state.canShow()) return;
-      window.requestAnimationFrame(() => window.requestAnimationFrame(start));
+      requestAnimationFrame(() => requestAnimationFrame(start));
     };
-    if (document.readyState === "complete") window.setTimeout(ready, 120);
-    else window.addEventListener("load", () => window.setTimeout(ready, 120), { once: true });
+    if (document.readyState === "complete") setTimeout(ready, 120);
+    else addEventListener("load", () => setTimeout(ready, 120), { once: true });
   }
 }

@@ -490,7 +490,7 @@ function startResend() {
     els.resend.disabled = true;
     els.resend.textContent = t("resendIn", { s: resendLeft });
   }
-  resendTimer = window.setInterval(() => {
+  resendTimer = setInterval(() => {
     resendLeft -= 1;
     if (resendLeft <= 0) {
       stopResend();
@@ -505,7 +505,7 @@ function startResend() {
 }
 
 function stopResend() {
-  if (resendTimer) window.clearInterval(resendTimer);
+  if (resendTimer) clearInterval(resendTimer);
   resendTimer = 0;
   resendLeft = 0;
 }
@@ -535,7 +535,7 @@ export function openSignIn() {
   setStatus("");
   if (typeof dialog.showModal === "function") dialog.showModal();
   else dialog.setAttribute("open", "");
-  window.setTimeout(() => els.email?.focus(), 40);
+  setTimeout(() => els.email?.focus(), 40);
 }
 
 /* ------------------------------------------------------------- header chip */
@@ -657,6 +657,7 @@ export function initSignIn() {
     if (event.key !== "Escape") return;
     for (const menu of document.querySelectorAll("[data-auth-menu]")) menu.hidden = true;
   });
+  document.addEventListener("uplift:restore", () => void refresh());
   document.addEventListener("uplift:lang", () => {
     if (!dialog) return;
     const open = dialog.open;

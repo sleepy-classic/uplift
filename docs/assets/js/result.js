@@ -205,6 +205,8 @@ const upgrade = { data: null, baseHtml: "", style: "brand", loading: false, cont
 const LAST_GOOD = "uplift:last-upgrade";
 const ANSWERS_KEY = "uplift:upgrade-answers";
 const preview = { device: "phone", hintTimer: 0 };
+let leaveCheck;
+let leaveUpgrade;
 
 initLanguage();
 await loadWords();
@@ -221,15 +223,15 @@ initMagnetic();
 registerServiceWorker();
 
 function readHash() {
-  const raw = window.location.hash.replace(/^#/, "");
+  const raw = location.hash.replace(/^#/, "");
   const fromHash = new URLSearchParams(raw).get("u");
   if (fromHash) return fromHash;
-  return new URLSearchParams(window.location.search).get("u") || "";
+  return new URLSearchParams(location.search).get("u") || "";
 }
 
 function readCategory() {
-  const raw = window.location.hash.replace(/^#/, "");
-  return categoryFromSearch(raw) || categoryFromSearch(window.location.search);
+  const raw = location.hash.replace(/^#/, "");
+  return categoryFromSearch(raw) || categoryFromSearch(location.search);
 }
 
 function hostOf(value) {
@@ -355,7 +357,7 @@ function drawRing(score) {
   const accent = styles.getPropertyValue("--accent").trim() || "#e6d6b8";
   const track = styles.getPropertyValue("--line").trim() || "rgba(255,255,255,.1)";
   const size = canvas.clientWidth || 220;
-  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  const dpr = Math.min(devicePixelRatio || 1, 1.5);
   canvas.width = Math.round(size * dpr);
   canvas.height = Math.round(size * dpr);
   const ctx = canvas.getContext("2d");
@@ -366,7 +368,7 @@ function drawRing(score) {
   const center = size / 2;
   const radius = center - 2;
   const start = -Math.PI / 2;
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const duration = reduce ? 0 : 900;
 
   const paint = (fraction) => {
@@ -495,21 +497,21 @@ function renderChecksSoon(data) {
     void afterPaint().then(runChecksNow);
   };
   const start = () => {
-    window.clearTimeout(checksDelay);
+    clearTimeout(checksDelay);
     window.removeEventListener("scroll", bump);
-    window.removeEventListener("pointerdown", bump);
-    window.removeEventListener("keydown", bump);
+    removeEventListener("pointerdown", bump);
+    removeEventListener("keydown", bump);
     if (checksStarted) return;
     run();
   };
   const bump = () => {
-    window.clearTimeout(checksDelay);
+    clearTimeout(checksDelay);
     checksDelay = window.setTimeout(start, 700);
   };
   const arrive = () => {
     window.addEventListener("scroll", bump, { passive: true });
-    window.addEventListener("pointerdown", bump, { passive: true });
-    window.addEventListener("keydown", bump);
+    addEventListener("pointerdown", bump, { passive: true });
+    addEventListener("keydown", bump);
     bump();
   };
   if (blocks.length && "IntersectionObserver" in window) {
@@ -578,8 +580,8 @@ function showPreviewHint(message = t("preview.inert")) {
   if (!els.previewHint) return;
   els.previewHint.textContent = message;
   els.previewHint.dataset.state = "on";
-  window.clearTimeout(preview.hintTimer);
-  preview.hintTimer = window.setTimeout(() => {
+  clearTimeout(preview.hintTimer);
+  preview.hintTimer = setTimeout(() => {
     if (!els.previewHint) return;
     els.previewHint.textContent = t("preview.hint");
     delete els.previewHint.dataset.state;
@@ -588,7 +590,7 @@ function showPreviewHint(message = t("preview.inert")) {
 
 function previewReducedMotion() {
   try {
-    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    return matchMedia("(prefers-reduced-motion: reduce)").matches;
   } catch {
     return false;
   }
@@ -826,7 +828,7 @@ function bindPreview() {
       if (scrollTick) return;
       scrollTick = true;
       if (win.requestAnimationFrame) win.requestAnimationFrame(updateChrome);
-      else window.setTimeout(updateChrome, 16);
+      else setTimeout(updateChrome, 16);
     },
     { passive: true },
   );
@@ -873,17 +875,13 @@ async function openFullSite() {
   if (els.previewOpen) els.previewOpen.disabled = true;
   showPreviewHint(t("preview.open"));
   await paintFirst();
-  let tab = null;
   try {
-    tab = window.open("", "_blank");
     const share = await sharePage(html);
     upgrade.share = { html, ...share };
     noteShared(share);
-    if (tab && !tab.closed) tab.location.replace(share.url);
-    else window.location.assign(share.url);
+    window.open(share.url, "_blank", "noopener");
     showPreviewHint(t("preview.shareReady"));
   } catch (error) {
-    tab?.close();
     await showPreviewFullscreen();
     showPreviewHint(t("preview.shareFallback"));
     announce(error?.message || t("preview.shareFallback"));
@@ -928,7 +926,7 @@ function applyStyle(key, silent = false) {
   };
   if (previewDoc?.documentElement && previewDoc.documentElement.dataset.style !== key) {
     els.previewFrame?.classList.add("is-switching");
-    window.setTimeout(applyPreview, 120);
+    setTimeout(applyPreview, 120);
   } else {
     applyPreview();
   }
@@ -955,7 +953,7 @@ function initStyles() {
     if (!upgrade.data) return;
     bindPreview();
     applyStyle(upgrade.style, true);
-    window.setTimeout(measureFill, 300);
+    setTimeout(measureFill, 300);
   });
   els.previewStyles.forEach((button) => {
     button.addEventListener("click", () => applyStyle(button.getAttribute("data-preview-style")));
@@ -1092,7 +1090,7 @@ function saveBlob(html, name) {
   document.body.append(link);
   link.click();
   link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
 function downloadOriginal() {
@@ -1357,8 +1355,8 @@ function renderUpgrade(data, { save = true } = {}) {
   if (els.upgradeSaveNote) els.upgradeSaveNote.hidden = true;
   const saving = save ? afterUpgrade(data) : Promise.resolve(null);
   // Both pictures now exist: turn the single frame into the real slider.
-  window.requestAnimationFrame(() => initAllCompare());
-  window.setTimeout(measureFill, 500);
+  requestAnimationFrame(() => initAllCompare());
+  setTimeout(measureFill, 500);
   announce(
     t("upgrade.eyebrow") + ": " + data.scoreBefore + " → " + data.scoreAfter + " · " + data.changes.length,
   );
@@ -1415,11 +1413,11 @@ async function startUpgrade(answers, { old = false } = {}) {
     if (els.upgradeBar) els.upgradeBar.style.width = `${percent}%`;
   };
   paint();
-  const ticker = window.setInterval(() => {
+  const ticker = setInterval(() => {
     if (upgrade.controller === controller) paint();
   }, 1000);
   // The job stops itself at fifteen minutes; this cap waits a little longer.
-  const timeout = window.setTimeout(() => controller.abort("timeout"), 900000);
+  const timeout = setTimeout(() => controller.abort("timeout"), 900000);
   try {
     await paintFirst();
     if (upgrade.controller !== controller) return;
@@ -1537,8 +1535,8 @@ async function startUpgrade(answers, { old = false } = {}) {
     craft.fail();
     progressStop();
   } finally {
-    window.clearInterval(ticker);
-    window.clearTimeout(timeout);
+    clearInterval(ticker);
+    clearTimeout(timeout);
     if (upgrade.controller === controller) {
       upgrade.controller = null;
       upgrade.loading = false;
@@ -1612,10 +1610,10 @@ async function driveStoredJob(retry) {
   paint();
   const controller = new AbortController();
   upgrade.controller = controller;
-  const ticker = window.setInterval(() => {
+  const ticker = setInterval(() => {
     if (upgrade.controller === controller) paint();
   }, 1000);
-  const timeout = window.setTimeout(() => controller.abort("timeout"), 900000);
+  const timeout = setTimeout(() => controller.abort("timeout"), 900000);
   try {
     await paintFirst();
     if (upgrade.controller !== controller) return;
@@ -1646,8 +1644,8 @@ async function driveStoredJob(retry) {
     craft.fail();
     progressStop();
   } finally {
-    window.clearInterval(ticker);
-    window.clearTimeout(timeout);
+    clearInterval(ticker);
+    clearTimeout(timeout);
     if (upgrade.controller === controller) {
       upgrade.controller = null;
       upgrade.loading = false;
@@ -1698,7 +1696,7 @@ async function downloadUpgrade() {
   document.body.append(link);
   link.click();
   link.remove();
-  if (temporary) window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+  if (temporary) setTimeout(() => URL.revokeObjectURL(url), 4000);
   if (els.upgradeCopied) els.upgradeCopied.textContent = t("upgrade.saved");
   announce(t("upgrade.saved"));
   void afterDownload();
@@ -1813,7 +1811,7 @@ function updateBadge({ host, score }) {
     fetch(url, { method: "HEAD" })
       .then((response) => {
         if (response.ok) show();
-        else if (attempt < 2) window.setTimeout(() => check(attempt + 1), 1200 + attempt * 1200);
+        else if (attempt < 2) setTimeout(() => check(attempt + 1), 1200 + attempt * 1200);
       })
       .catch(() => {});
   };
@@ -1934,7 +1932,7 @@ function openShare(kind) {
   }
   if (kind === "email") {
     if (!state.share.post) return;
-    window.location.href = mailtoUrl({ subject: state.share.subject, body: state.share.post });
+    location.href = mailtoUrl({ subject: state.share.subject, body: state.share.post });
   }
 }
 
@@ -2140,6 +2138,18 @@ async function relocalize() {
   applyPlanGates();
 }
 document.addEventListener("uplift:lang", relocalize);
+document.addEventListener("uplift:leave", () => {
+  if (state.controller) leaveCheck = 1, state.controller.abort();
+  if (upgrade.controller) leaveUpgrade = 1, stopUpgrade();
+});
+document.addEventListener("uplift:restore", () => {
+  if (leaveCheck) leaveCheck = 0, run(state.url);
+  else refreshPlan(), state.data && relocalize();
+  if (leaveUpgrade) {
+    leaveUpgrade = 0;
+    loadStoredJob(sessionStorage, state.url) ? resumeUpgradeJob() : startUpgrade(upgrade.answers);
+  }
+});
 
 async function run(url) {
   const runId = (state.checkRun += 1);
@@ -2169,7 +2179,7 @@ async function run(url) {
 
   const controller = new AbortController();
   state.controller = controller;
-  const timeout = window.setTimeout(() => controller.abort(), 22000);
+  const timeout = setTimeout(() => controller.abort(), 22000);
 
   try {
     const response = await fetch(ANALYZE_ENDPOINT, {
@@ -2200,7 +2210,7 @@ async function run(url) {
       offline ? t("error.offlineHint") : t("error.hint"),
     );
   } finally {
-    window.clearTimeout(timeout);
+    clearTimeout(timeout);
     if (state.controller === controller) state.controller = null;
   }
 }
@@ -2209,7 +2219,7 @@ function go(value) {
   const clean = String(value || "").trim();
   if (!clean) return;
   const hash = `#${withCategory(`u=${encodeURIComponent(clean)}`, readCategory())}`;
-  if (window.location.hash !== hash) window.history.replaceState(null, "", hash);
+  if (location.hash !== hash) window.history.replaceState(null, "", hash);
   run(clean);
 }
 
@@ -2244,7 +2254,7 @@ els.keepUpgrade?.addEventListener("click", () => {
   if (!upgrade.data?.html) return;
   try {
     sessionStorage.setItem("uplift:keep:html", upgrade.data.html);
-    window.location.href = "/keep";
+    location.href = "/keep";
   } catch {
     announce(t("freeKeep.error"));
   }
@@ -2305,7 +2315,7 @@ if (initial) {
   showError(t("error.noUrl"), t("error.noUrlHint"));
 }
 
-window.addEventListener("hashchange", () => {
+addEventListener("hashchange", () => {
   const value = readHash();
   if (value && value !== state.url) go(value);
 });

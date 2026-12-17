@@ -6,7 +6,7 @@
 export function initInstall() {
   const lines = [...document.querySelectorAll("[data-install-line]")];
   if (!lines.length) return;
-  const standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  const standalone = matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
   const safari = ios && /safari/i.test(navigator.userAgent) && !/crios|fxios|edgios/i.test(navigator.userAgent);
   let deferred = null;
@@ -25,12 +25,12 @@ export function initInstall() {
 
   if (standalone) return;
   if (safari) show("ios");
-  window.addEventListener("beforeinstallprompt", (event) => {
+  addEventListener("beforeinstallprompt", (event) => {
     event.preventDefault();
     deferred = event;
     show("prompt");
   });
-  window.addEventListener("appinstalled", () => {
+  addEventListener("appinstalled", () => {
     for (const line of lines) line.hidden = true;
   });
   for (const button of document.querySelectorAll("[data-install]")) {

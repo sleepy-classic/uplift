@@ -3,8 +3,8 @@
 import { afterFirstPaint } from "./paint.js?v=1.50.0";
 import { attachScrollReveal, readyReveals, revealTargets } from "./ui.js?v=1.50.0";
 
-const reduced = () => Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-const finePointer = () => Boolean(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
+const reduced = () => Boolean(matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+const finePointer = () => Boolean(matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches);
 
 /** Split a headline into words that rise in, one after another. */
 export function initWords(element) {
@@ -105,7 +105,7 @@ export function initCountUp(element) {
     }
     if (box) {
       box.classList.add("is-counting");
-      window.setTimeout(() => box.classList.remove("is-counting"), 900);
+      setTimeout(() => box.classList.remove("is-counting"), 900);
     }
     const start = performance.now();
     const tick = (now) => {

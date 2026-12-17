@@ -160,7 +160,7 @@ function renderNumbers(data) {
 
 async function loadNumbers() {
   const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), 9000);
+  const timeout = setTimeout(() => controller.abort(), 9000);
   try {
     const response = await fetch(API, {
       headers: { accept: "application/json" },
@@ -175,7 +175,7 @@ async function loadNumbers() {
   } catch {
     showNumbersError();
   } finally {
-    window.clearTimeout(timeout);
+    clearTimeout(timeout);
   }
 }
 

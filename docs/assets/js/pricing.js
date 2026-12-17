@@ -79,7 +79,7 @@ function openPlan(plan) {
   setDialogCopy();
   if (typeof dialog.showModal === "function") dialog.showModal();
   else dialog.setAttribute("open", "");
-  window.setTimeout(() => email?.focus(), 40);
+  setTimeout(() => email?.focus(), 40);
 }
 
 function closeDialog() {

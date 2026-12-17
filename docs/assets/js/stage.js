@@ -2,8 +2,8 @@
 // slab, and a password reveal. Small, interruptible, and still for less motion.
 import { paintFirst } from "./paint.js?v=1.50.0";
 
-const reduceQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-const fineQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
+const reduceQuery = matchMedia("(prefers-reduced-motion: reduce)");
+const fineQuery = matchMedia("(hover: hover) and (pointer: fine)");
 
 /* ------------------------------------------------------------------- menu */
 
@@ -61,7 +61,7 @@ function initNav() {
     }
   });
 
-  const wide = window.matchMedia("(min-width: 901px)");
+  const wide = matchMedia("(min-width: 901px)");
   const onChange = () => {
     if (wide.matches) setOpen(false);
   };
@@ -94,7 +94,7 @@ function initPortal() {
       if (!rect.width || !rect.height) return;
       x = (event.clientX - rect.left) / rect.width - 0.5;
       y = (event.clientY - rect.top) / rect.height - 0.5;
-      if (!frame) frame = window.requestAnimationFrame(paint);
+      if (!frame) frame = requestAnimationFrame(paint);
     },
     { passive: true },
   );
@@ -102,10 +102,10 @@ function initPortal() {
   const reset = () => {
     x = 0;
     y = 0;
-    if (!frame) frame = window.requestAnimationFrame(paint);
+    if (!frame) frame = requestAnimationFrame(paint);
   };
   hero.addEventListener("pointerleave", reset);
-  window.addEventListener("blur", reset);
+  addEventListener("blur", reset);
 }
 
 /* ------------------------------------------------------- password reveal */

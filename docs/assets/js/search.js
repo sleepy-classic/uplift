@@ -40,6 +40,7 @@ const el = {
 
 const state = { ...readSearch(location.search), limit: PAGE_SIZE };
 let sites = [];
+let controller = null;
 let styles = [];
 let timer = 0;
 let observer = null;
@@ -89,7 +90,7 @@ function syncPills() {
 function update(patch, { immediate = false } = {}) {
   Object.assign(state, patch);
   state.limit = PAGE_SIZE;
-  window.clearTimeout(timer);
+  clearTimeout(timer);
   // A chosen chip or Clear gets its pressed state on this frame; the list
   // rebuild follows after the paint. Typing waits for a quiet moment too.
   if (immediate) syncPills();
@@ -100,7 +101,7 @@ function update(patch, { immediate = false } = {}) {
   };
   const later = () => void afterPaint().then(run);
   if (immediate) later();
-  else timer = window.setTimeout(later, 120);
+  else timer = setTimeout(later, 120);
 }
 
 function writeUrl() {
@@ -227,7 +228,7 @@ function row(site, index) {
 }
 
 function observeRows(rows) {
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reduced || !("IntersectionObserver" in window)) {
     rows.forEach((item) => item.classList.add("is-in"));
     return;
@@ -284,10 +285,13 @@ function showError() {
 }
 
 async function load() {
+  controller?.abort();
+  const current = new AbortController();
+  controller = current;
   if (el.loading) el.loading.hidden = false;
   if (el.error) el.error.hidden = true;
   try {
-    const response = await fetch("./search-index.json", { cache: "no-store" });
+    const response = await fetch("./search-index.json", { cache: "no-store", signal: current.signal });
     if (!response.ok) throw new Error("index");
     const data = await response.json();
     if (!Array.isArray(data?.sites)) throw new Error("index");
@@ -295,7 +299,9 @@ async function load() {
     renderPills();
     render();
   } catch {
-    showError();
+    if (controller === current) showError();
+  } finally {
+    if (controller === current) controller = null;
   }
 }
 
@@ -315,12 +321,23 @@ el.more?.addEventListener("click", () => {
   render();
 });
 el.retry?.addEventListener("click", () => void load());
-window.addEventListener("popstate", () => {
+addEventListener("popstate", () => {
   Object.assign(state, readSearch(location.search));
   if (el.input) el.input.value = state.q;
   state.limit = PAGE_SIZE;
   syncPills();
   render();
+});
+document.addEventListener("uplift:leave", () => {
+  controller?.abort();
+  controller = null;
+});
+document.addEventListener("uplift:restore", () => {
+  Object.assign(state, readSearch(location.search));
+  if (el.input) el.input.value = state.q;
+  state.limit = PAGE_SIZE;
+  if (sites.length) { syncPills(); render(); }
+  else void load();
 });
 document.addEventListener("uplift:lang", () => {
   renderPills();

@@ -166,7 +166,7 @@ function build() {
       first.focus();
     }
   });
-  window.matchMedia("(min-width: 901px)").addEventListener?.("change", (event) => {
+  matchMedia("(min-width: 901px)").addEventListener?.("change", (event) => {
     if (event.matches) setOpen(false);
   });
 }

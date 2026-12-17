@@ -32,6 +32,41 @@
     if (["en", "de", "es", "fr", "tr"].includes(lang)) document.documentElement.lang = lang;
   } catch (e) {}
   document.documentElement.classList.add("js");
+  addEventListener("pagehide", function () {
+    var a = document.activeElement;
+    if (a && a.blur) a.blur();
+    document.documentElement.classList.add("is-paused");
+    document.dispatchEvent(new CustomEvent("uplift:leave"));
+  });
+  addEventListener("pageshow", function (event) {
+    if (!event.persisted) return;
+    var root = document.documentElement;
+    root.classList.remove("is-paused");
+    try {
+      var theme = localStorage.getItem("uplift:theme");
+      var toggle = document.querySelector("[data-theme-toggle]");
+      if (theme === "light" || theme === "dark") {
+        if (toggle && root.dataset.theme && root.dataset.theme !== theme) toggle.click();
+        else if (root.dataset.theme !== theme) {
+          root.dataset.theme = theme;
+          document.dispatchEvent(new CustomEvent("uplift:theme"));
+          document.dispatchEvent(new CustomEvent("uplift:lang"));
+        }
+      } else if (root.dataset.theme) {
+        root.removeAttribute("data-theme");
+        document.dispatchEvent(new CustomEvent("uplift:theme"));
+        document.dispatchEvent(new CustomEvent("uplift:lang"));
+      }
+      var lang = localStorage.getItem("uplift:lang");
+      if (lang && ["en", "de", "es", "fr", "tr"].indexOf(lang) > -1 && root.lang !== lang) {
+        var buttons = document.querySelectorAll("[data-lang-switch]");
+        for (var i = 0; i < buttons.length; i++) {
+          if (buttons[i].getAttribute("data-lang-switch") === lang) buttons[i].click();
+        }
+      }
+    } catch (e) {}
+    document.dispatchEvent(new CustomEvent("uplift:restore"));
+  });
   var u=navigator.userAgent;if(!/iPhone|iPad|iPod/.test(u)){var d=navigator.userAgentData;if((d&&d.brands&&d.brands.some(function(b){return/Chromium/.test(b.brand)}))||/Chrome\/|Chromium\//.test(u))document.documentElement.classList.add("cv");}
 </script>
 <script type="module" src="assets/js/pages/status.min.js?v=1.50.0"></script>

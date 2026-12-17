@@ -86,14 +86,17 @@ function showError() {
 }
 
 let sites = null;
+let wallController = null;
 
 async function load() {
   if (!slug) {
     showError();
     return;
   }
+  wallController?.abort();
   const controller = new AbortController();
-  const timer = window.setTimeout(() => controller.abort(), 12000);
+  wallController = controller;
+  const timer = setTimeout(() => controller.abort(), 12000);
   try {
     const response = await fetch(WALL_ENDPOINT, {
       headers: { accept: "application/json" },
@@ -104,17 +107,27 @@ async function load() {
     if (!response.ok) throw new Error("wall");
     const payload = await response.json();
     if (!Array.isArray(payload?.sites)) throw new Error("shape");
+    if (wallController !== controller) return;
     sites = payload.sites;
     render(sites);
   } catch {
-    showError();
+    if (wallController === controller) showError();
   } finally {
-    window.clearTimeout(timer);
+    clearTimeout(timer);
+    if (wallController === controller) wallController = null;
   }
 }
 
 document.addEventListener("uplift:lang", () => {
   if (sites) render(sites);
+});
+document.addEventListener("uplift:leave", () => {
+  wallController?.abort();
+  wallController = null;
+});
+document.addEventListener("uplift:restore", () => {
+  if (sites) render(sites);
+  else void load();
 });
 
 document.querySelectorAll("[data-version]").forEach((node) => {

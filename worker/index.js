@@ -143,7 +143,7 @@ async function ownerPage(env, url, request) {
   html = html.replaceAll(/__OWNER_[A-Z_]+__/g, "—");
   const headers = new Headers(page.headers);
   headers.set("x-robots-tag", "noindex, nofollow");
-  headers.set("cache-control", "no-store");
+  headers.set("cache-control", "private, no-cache");
   return new Response(html, { status: page.status, headers });
 }
 

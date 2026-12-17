@@ -91,7 +91,7 @@ function initCounter() {
   const node = document.querySelector("[data-checks-count]");
   if (!node) return;
   const total = Number(node.getAttribute("data-total")) || 12;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
     node.textContent = String(total);
     return;
   }
@@ -99,9 +99,9 @@ function initCounter() {
   const step = (now) => {
     const p = Math.min((now - start) / 900, 1);
     node.textContent = String(Math.round(total * (1 - (1 - p) ** 3)));
-    if (p < 1) window.requestAnimationFrame(step);
+    if (p < 1) requestAnimationFrame(step);
   };
-  window.requestAnimationFrame(step);
+  requestAnimationFrame(step);
 }
 
 /* ---------- Designs: coarse / fine filter ---------- */
@@ -213,15 +213,15 @@ function initPlayer() {
   const steps = Array.from(player.querySelectorAll("[data-step]"));
   const bar = player.querySelector("[data-player-bar]");
   if (!steps.length) return;
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let index = 0;
   let timer = 0;
   let visible = false;
 
   const schedule = () => {
-    window.clearTimeout(timer);
+    clearTimeout(timer);
     if (reduce || !visible) return;
-    timer = window.setTimeout(() => set(index + 1), 4200);
+    timer = setTimeout(() => set(index + 1), 4200);
   };
   const set = (next, restart = true) => {
     index = (next + steps.length) % steps.length;
@@ -236,14 +236,14 @@ function initPlayer() {
       (entries) => {
         visible = entries[0]?.isIntersecting || false;
         if (visible) schedule();
-        else window.clearTimeout(timer);
+        else clearTimeout(timer);
       },
       { threshold: 0.3 },
     );
     observer.observe(player);
   }
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) window.clearTimeout(timer);
+    if (document.hidden) clearTimeout(timer);
     else schedule();
   });
   set(0, false);

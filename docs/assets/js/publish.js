@@ -182,10 +182,10 @@ async function checkSlug() {
 }
 
 function scheduleCheck() {
-  window.clearTimeout(checkTimer);
+  clearTimeout(checkTimer);
   checkRun += 1;
   ready = false;
-  checkTimer = window.setTimeout(() => void checkSlug(), 260);
+  checkTimer = setTimeout(() => void checkSlug(), 260);
 }
 
 function lineNode(label, text) {
@@ -219,7 +219,7 @@ function lineNode(label, text) {
     }
     if (!copied) return;
     button.textContent = "Copied";
-    window.setTimeout(() => {
+    setTimeout(() => {
       button.textContent = "Copy";
     }, 1600);
   });
@@ -352,7 +352,7 @@ export function openPublish(options = {}) {
   }).catch(() => {});
   if (typeof dialog.showModal === "function") dialog.showModal();
   else dialog.setAttribute("open", "");
-  window.setTimeout(() => {
+  setTimeout(() => {
     els.input.focus();
     els.input.select();
     if (suggestion) void checkSlug();

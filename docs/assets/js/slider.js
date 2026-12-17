@@ -17,7 +17,7 @@ const QUIET_MS = 1800;
 
 function reducedMotion() {
   try {
-    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    return matchMedia("(prefers-reduced-motion: reduce)").matches;
   } catch {
     return false;
   }
@@ -73,7 +73,7 @@ export function fitCompare(root, measured = null) {
     frame.__fitObserver.observe(frame);
   }
   if (!frame.__fitBound) {
-    window.addEventListener("resize", apply, { passive: true });
+    addEventListener("resize", apply, { passive: true });
     frame.__fitBound = true;
   }
   return apply;
@@ -218,22 +218,22 @@ export function initCompare(root, measured = null) {
   const onScroll = () => {
     if (dragging || reducedMotion() || Date.now() - lastInput < QUIET_MS) return;
     if (scrollFrame) return;
-    scrollFrame = window.requestAnimationFrame(() => {
+    scrollFrame = requestAnimationFrame(() => {
       scrollFrame = 0;
       const rect = frame.getBoundingClientRect();
-      const height = window.innerHeight || 1;
+      const height = innerHeight || 1;
       if (rect.bottom < 0 || rect.top > height) return;
       const progress = (height - rect.top) / (height + rect.height);
       setValue(scrollSplit(progress));
-      window.clearTimeout(settleTimer);
-      settleTimer = window.setTimeout(() => {
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(() => {
         if (!dragging && Date.now() - lastInput > QUIET_MS) setValue(50);
       }, SETTLE_MS);
     });
   };
 
   if (!frame.__scrollBound) {
-    window.addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("scroll", onScroll, { passive: true });
     frame.__scrollBound = onScroll;
   }
 

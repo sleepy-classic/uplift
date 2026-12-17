@@ -180,7 +180,7 @@ function lock(message = "") {
   if (message) setMessage(els.keyMsg, message, "error");
   if (els.key) {
     els.key.value = "";
-    window.setTimeout(() => els.key?.focus(), 40);
+    setTimeout(() => els.key?.focus(), 40);
   }
 }
 
@@ -268,7 +268,7 @@ function tabKeys(event) {
 
 function reducedMotion() {
   try {
-    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    return matchMedia("(prefers-reduced-motion: reduce)").matches;
   } catch {
     return false;
   }
@@ -288,10 +288,10 @@ function animateNumber(node, target) {
     const t = Math.min(1, (now - start) / 900);
     const eased = 1 - (1 - t) ** 3;
     node.textContent = formatNumber(Math.round(from + (to - from) * eased));
-    if (t < 1) window.requestAnimationFrame(tick);
+    if (t < 1) requestAnimationFrame(tick);
     else node.dataset.value = String(to);
   };
-  window.requestAnimationFrame(tick);
+  requestAnimationFrame(tick);
 }
 
 function paintKpis(room) {
@@ -692,7 +692,7 @@ function openSiteDialog(id) {
   setMessage(els.siteMsg, "");
   if (typeof els.siteDialog.showModal === "function") els.siteDialog.showModal();
   else els.siteDialog.setAttribute("open", "");
-  window.setTimeout(() => els.siteTitle?.focus(), 30);
+  setTimeout(() => els.siteTitle?.focus(), 30);
 }
 
 function closeSiteDialog() {
@@ -1093,6 +1093,13 @@ function bind() {
   els.settingsForm?.addEventListener("submit", saveSettings);
 }
 
+function watchDashboard() {
+  clearInterval(state.refreshTimer);
+  state.refreshTimer = setInterval(() => {
+    if (!document.hidden && state.unlocked) void refreshDashboard();
+  }, 60_000);
+}
+
 async function boot() {
   bind();
   const version = document.querySelector("[data-owner-version]");
@@ -1101,13 +1108,31 @@ async function boot() {
   try {
     await api("session");
     unlock();
-    state.refreshTimer = window.setInterval(() => {
-      if (!document.hidden && state.unlocked) void refreshDashboard();
-    }, 60_000);
+    watchDashboard();
   } catch {
     lock();
   }
 }
+
+document.addEventListener("uplift:leave", () => {
+  clearInterval(state.refreshTimer);
+  state.refreshTimer = 0;
+});
+document.addEventListener("uplift:restore", async () => {
+  if (!state.unlocked) {
+    try {
+      await api("session");
+      unlock();
+      watchDashboard();
+    } catch {
+      /* still locked */
+    }
+    return;
+  }
+  watchDashboard();
+  state.loaded[state.active] = false;
+  setTab(state.active);
+});
 
 initAura();
 void boot();

@@ -39,7 +39,7 @@ function blocks(list, kind) {
 export function startCraft(host, steps = []) {
   const idle = { done() {}, fail() {} };
   if (!host) return idle;
-  const still = Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+  const still = Boolean(matchMedia?.("(prefers-reduced-motion: reduce)").matches);
 
   // A second build cancels the first one's timers, so a retry never hides itself.
   host.__craftStop?.();
@@ -71,27 +71,27 @@ export function startCraft(host, steps = []) {
   let timer = 0;
   let hideTimer = 0;
   if (items.length > 1) {
-    timer = window.setInterval(() => {
+    timer = setInterval(() => {
       step = Math.min(items.length - 1, step + 1);
       paint(step);
     }, STEP_MS);
   }
 
   const stop = (ok) => {
-    window.clearInterval(timer);
-    window.clearTimeout(hideTimer);
+    clearInterval(timer);
+    clearTimeout(hideTimer);
     timer = 0;
     paint(items.length - 1);
     host.classList.add(ok ? "is-done" : "is-failed");
-    hideTimer = window.setTimeout(() => {
+    hideTimer = setTimeout(() => {
       host.hidden = true;
       host.classList.remove("is-done", "is-failed");
     }, 900);
   };
 
   host.__craftStop = () => {
-    window.clearInterval(timer);
-    window.clearTimeout(hideTimer);
+    clearInterval(timer);
+    clearTimeout(hideTimer);
   };
 
   const stage = (index) => {

@@ -15,9 +15,9 @@ export function yieldBudget(ms = 40) {
 }
 
 const THEME_KEY = "uplift:theme";
-const reduceMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+const reduceMotion = () => matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 const canTilt = () =>
-  !reduceMotion() && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  !reduceMotion() && matchMedia("(hover: hover) and (pointer: fine)").matches;
 
 export function initTheme() {
   const root = document.documentElement;
@@ -26,7 +26,7 @@ export function initTheme() {
 
   const isLight = () =>
     root.dataset.theme === "light" ||
-    (!root.dataset.theme && window.matchMedia("(prefers-color-scheme: light)").matches);
+    (!root.dataset.theme && matchMedia("(prefers-color-scheme: light)").matches);
 
   const sync = () => {
     const light = isLight();
@@ -56,7 +56,7 @@ export function initTheme() {
     });
   }
 
-  const media = window.matchMedia("(prefers-color-scheme: light)");
+  const media = matchMedia("(prefers-color-scheme: light)");
   if (typeof media.addEventListener === "function") {
     media.addEventListener("change", () => {
       if (!root.dataset.theme) sync();
@@ -107,7 +107,7 @@ export function attachScrollReveal(items) {
     list.forEach((el) => el.classList.add("is-in"));
     return;
   }
-  if (window.CSS?.supports?.("animation-timeline: view()")) {
+  if (CSS?.supports?.("animation-timeline: view()")) {
     // The CSS view timeline is glued to scroll position by the browser. Once
     // a block reaches the end, keep it finished so scrolling back up never
     // replays the move.
@@ -123,7 +123,7 @@ export function attachScrollReveal(items) {
   let frame = 0;
   const update = () => {
     frame = 0;
-    const vh = window.innerHeight || 1;
+    const vh = innerHeight || 1;
     const start = vh * 0.94;
     const span = Math.max(1, vh * 0.36);
     const next = [];
@@ -155,15 +155,15 @@ export function attachScrollReveal(items) {
     }
     active = next;
     if (!active.length) {
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
+      removeEventListener("scroll", schedule);
+      removeEventListener("resize", schedule);
     }
   };
   const schedule = () => {
-    if (!frame) frame = window.requestAnimationFrame(update);
+    if (!frame) frame = requestAnimationFrame(update);
   };
   window.addEventListener("scroll", schedule, { passive: true });
-  window.addEventListener("resize", schedule, { passive: true });
+  addEventListener("resize", schedule, { passive: true });
   update();
 }
 
@@ -231,7 +231,7 @@ export function initMagnetic() {
     let frame = 0;
     const move = (event) => {
       if (frame) return;
-      frame = window.requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
         frame = 0;
         const rect = button.getBoundingClientRect();
         const x = Math.max(-1, Math.min(1, (event.clientX - rect.left - rect.width / 2) / (rect.width / 2)));
@@ -241,7 +241,7 @@ export function initMagnetic() {
       });
     };
     const reset = () => {
-      if (frame) window.cancelAnimationFrame(frame);
+      if (frame) cancelAnimationFrame(frame);
       frame = 0;
       button.style.setProperty("--mx", "0px");
       button.style.setProperty("--my", "0px");
@@ -261,17 +261,17 @@ export function progressStart() {
   bar.hidden = false;
   bar.dataset.state = "running";
   document.documentElement.dataset.busy = "true";
-  window.clearTimeout(progressTimer);
-  progressTimer = window.setTimeout(() => progressStop(), 45000);
+  clearTimeout(progressTimer);
+  progressTimer = setTimeout(() => progressStop(), 45000);
 }
 
 export function progressStop() {
   const bar = document.querySelector("[data-progress]");
-  window.clearTimeout(progressTimer);
+  clearTimeout(progressTimer);
   delete document.documentElement.dataset.busy;
   if (!bar) return;
   bar.dataset.state = "done";
-  window.setTimeout(() => {
+  setTimeout(() => {
     bar.hidden = true;
     bar.dataset.state = "";
   }, 320);
@@ -313,7 +313,7 @@ export function initScrollScene() {
   }
   let tops = [];
   const measure = () => {
-    const y = window.scrollY || 0;
+    const y = scrollY || 0;
     tops = sections.map((section) => section.getBoundingClientRect().top + y);
   };
   measure();
@@ -322,7 +322,7 @@ export function initScrollScene() {
   let frame = 0;
   const check = () => {
     frame = 0;
-    const mid = window.scrollY + window.innerHeight * 0.45;
+    const mid = scrollY + innerHeight * 0.45;
     let index = 0;
     for (let i = 0; i < tops.length; i += 1) {
       if (mid >= tops[i]) index = i;
@@ -333,15 +333,15 @@ export function initScrollScene() {
     }
   };
   const onScroll = () => {
-    if (!frame) frame = window.requestAnimationFrame(check);
+    if (!frame) frame = requestAnimationFrame(check);
   };
   const remeasure = () => {
     measure();
     onScroll();
   };
-  window.addEventListener("scroll", onScroll, { passive: true });
-  window.addEventListener("resize", remeasure, { passive: true });
-  window.addEventListener("load", remeasure, { passive: true });
+  addEventListener("scroll", onScroll, { passive: true });
+  addEventListener("resize", remeasure, { passive: true });
+  addEventListener("load", remeasure, { passive: true });
   check();
 }
 
@@ -386,10 +386,10 @@ export function initTilt() {
       rx = (0.5 - y) * 2 * MAX;
       ry = (x - 0.5) * 2 * MAX;
       card.classList.add("is-tilting");
-      if (!frame) frame = window.requestAnimationFrame(apply);
+      if (!frame) frame = requestAnimationFrame(apply);
     });
     const reset = () => {
-      if (frame) window.cancelAnimationFrame(frame);
+      if (frame) cancelAnimationFrame(frame);
       frame = 0;
       rx = 0;
       ry = 0;
@@ -445,7 +445,7 @@ export function initCatbar() {
     nav.classList.remove("is-pop");
     void nav.offsetWidth;
     nav.classList.add("is-pop");
-    window.setTimeout(() => nav.classList.remove("is-pop"), 300);
+    setTimeout(() => nav.classList.remove("is-pop"), 300);
   };
 
   const jump = (link) => {
@@ -488,8 +488,8 @@ export function initCatbar() {
   const byHash = location.hash && links.find((link) => link.getAttribute("href") === location.hash);
   setActive(byHash || links[0], false);
 
-  window.addEventListener("resize", () => place(currentLink), { passive: true });
-  document.addEventListener("uplift:lang", () => window.setTimeout(() => place(currentLink), 60));
+  addEventListener("resize", () => place(currentLink), { passive: true });
+  document.addEventListener("uplift:lang", () => setTimeout(() => place(currentLink), 60));
 
   // Swipe the bar: one category left or right. Vertical panning still scrolls.
   let startX = 0;
@@ -535,8 +535,8 @@ export function initTicker() {
       "pointerdown",
       () => {
         ticker.classList.add("is-paused");
-        window.clearTimeout(timer);
-        timer = window.setTimeout(() => ticker.classList.remove("is-paused"), 2600);
+        clearTimeout(timer);
+        timer = setTimeout(() => ticker.classList.remove("is-paused"), 2600);
       },
       { passive: true },
     );
@@ -691,7 +691,7 @@ export function initWaitlist() {
 
 export function registerServiceWorker() {
   if (!("serviceWorker" in navigator)) return;
-  window.addEventListener("load", () => {
+  addEventListener("load", () => {
     navigator.serviceWorker.register("sw.js?v=1.50.0", { updateViaCache: "none" }).then((registration) => {
       // Ask for a new worker now, and again when the tab comes back. A deploy
       // then reaches the phone without a manual cache clear.

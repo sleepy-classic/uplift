@@ -316,7 +316,7 @@ function paint() {
 }
 
 function scrollToEnd() {
-  window.requestAnimationFrame(() => {
+  requestAnimationFrame(() => {
     els.thread?.lastElementChild?.scrollIntoView({ block: "nearest" });
   });
 }
@@ -397,7 +397,7 @@ async function ask(question, attachment = state.attachment) {
 
   const controller = new AbortController();
   state.controller = controller;
-  const timeout = window.setTimeout(() => controller.abort("timeout"), REQUEST_TIMEOUT);
+  const timeout = setTimeout(() => controller.abort("timeout"), REQUEST_TIMEOUT);
 
   try {
     await paintFirst();
@@ -457,7 +457,7 @@ async function ask(question, attachment = state.attachment) {
     showFailure("The AI took too long or the connection dropped. Try again.");
     say(t("ai.failed"));
   } finally {
-    window.clearTimeout(timeout);
+    clearTimeout(timeout);
     if (state.controller === controller) {
       state.controller = null;
       if (file && state.attachment === file) clearAttachment();
@@ -465,6 +465,21 @@ async function ask(question, attachment = state.attachment) {
     }
   }
 }
+
+document.addEventListener("uplift:leave", () => {
+  const controller = state.controller;
+  if (!controller) return;
+  state.controller = null;
+  controller.abort("leave");
+  document.querySelectorAll(".ai-msg--thinking").forEach((node) => node.remove());
+  setBusy(false);
+  say(t("ai.stopped"));
+});
+document.addEventListener("uplift:restore", () => {
+  if (state.controller) return;
+  document.querySelectorAll(".ai-msg--thinking").forEach((node) => node.remove());
+  setBusy(false);
+});
 
 if (els.input) {
   els.input.addEventListener("input", () => {
@@ -553,7 +568,7 @@ if (els.empty && state.messages.length) els.empty.hidden = true;
 paint();
 if (state.messages.length) {
   // Keep the latest answer in view when the page opens again.
-  window.requestAnimationFrame(() => {
+  requestAnimationFrame(() => {
     if (state.messages.length) els.thread?.lastElementChild?.scrollIntoView({ block: "nearest" });
   });
 }

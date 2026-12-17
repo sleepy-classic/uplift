@@ -170,6 +170,16 @@ bindAuth();
 bindTabs();
 bindAccount();
 void loadAccount();
+document.addEventListener("uplift:leave", () => {
+  if (state.discord.timer) clearInterval(state.discord.timer);
+  state.discord.timer = 0;
+});
+document.addEventListener("uplift:restore", async () => {
+  if (state.discord.linked || state.discord.code) { renderDiscordTimer(); startDiscordTimer(); }
+  const session = await getSession().catch(() => null);
+  if ((session?.user?.id || "") !== (state.user?.id || "")) return void loadAccount();
+  if (state.user) { renderProfile(); showSignedIn(); }
+});
 void prepareGithub();
 void populateDeletedState();
 
@@ -526,7 +536,7 @@ async function onSignOut() {
   state.referrals = [];
   state.builds = [];
   state.published = [];
-  if (state.discord.timer) window.clearInterval(state.discord.timer);
+  if (state.discord.timer) clearInterval(state.discord.timer);
   state.discord = {
     linked: false,
     name: "",
@@ -932,8 +942,8 @@ function renderDiscordTimer() {
 }
 
 function startDiscordTimer() {
-  if (state.discord.timer) window.clearInterval(state.discord.timer);
-  state.discord.timer = window.setInterval(renderDiscordTimer, 1000);
+  if (state.discord.timer) clearInterval(state.discord.timer);
+  state.discord.timer = setInterval(renderDiscordTimer, 1000);
 }
 
 function setDiscordStatus(message = "") {
@@ -972,7 +982,7 @@ async function onDiscordDisconnect() {
   setDiscordStatus("Disconnecting…");
   try {
     await discordApi("link-disconnect", "POST");
-    if (state.discord.timer) window.clearInterval(state.discord.timer);
+    if (state.discord.timer) clearInterval(state.discord.timer);
     state.discord = {
       linked: false,
       name: "",
@@ -1184,7 +1194,7 @@ async function onBuildAction(event) {
     document.body.append(link);
     link.click();
     link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
     if (els.buildsStatus) els.buildsStatus.textContent = "The zip is ready.";
   } catch (error) {
     if (els.buildsStatus) els.buildsStatus.textContent = error?.message || "The zip could not be downloaded.";
@@ -1396,7 +1406,7 @@ async function onWorkAction(event) {
   }
   downloadBlob(item.html, "text/html;charset=utf-8", fileName(item.host, item.style));
   button.textContent = "Downloaded";
-  window.setTimeout(() => {
+  setTimeout(() => {
     button.textContent = "Download again";
   }, 1800);
   void recordEvent("download", { host: item.host, style: item.style });
@@ -1418,7 +1428,7 @@ function downloadBlob(text, type, name) {
   document.body.append(link);
   link.click();
   link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
 let dynamicRun = 0;

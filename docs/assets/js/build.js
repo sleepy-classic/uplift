@@ -105,6 +105,8 @@ const state = {
 
 const WAIT_STEP_KEYS = ["build.waitReading", "build.waitWords", "build.waitRestyle", "build.waitFast"];
 let activeWait = null;
+let buildAbort = null;
+let cutBuild = false;
 let scoreFrame = 0;
 
 document.querySelectorAll("span[data-version]").forEach((node) => {
@@ -120,7 +122,7 @@ const exampleFrame = document.querySelector(".build-example__frame iframe[data-s
 if (exampleFrame) {
   const showExample = () => { exampleFrame.src = exampleFrame.dataset.src; };
   // Wait for the first paint, then load the sticky example after a short pause.
-  void paintFirst().then(() => window.setTimeout(showExample, 300));
+  void paintFirst().then(() => setTimeout(showExample, 300));
 }
 initGlassLit();
 registerServiceWorker();
@@ -359,8 +361,10 @@ async function api(action, options = {}) {
       headers,
       body: options.body ? JSON.stringify(options.body) : undefined,
       credentials: "same-origin",
+      signal: options.signal,
     });
-  } catch {
+  } catch (error) {
+    if (error?.name === "AbortError") throw error;
     throw new Error("No network. The builder needs a connection to build a new site.");
   }
   let payload = null;
@@ -370,6 +374,7 @@ async function api(action, options = {}) {
     payload = options.stream ? await readNdjson(response, options.onProgress) : null;
     if (payload === null) payload = await response.json();
   } catch (error) {
+    if (error?.name === "AbortError") throw error;
     if (error?.stream) {
       const failure = new Error(error.message || "That did not work. Try again.");
       failure.code = error.code || "";
@@ -389,9 +394,13 @@ async function api(action, options = {}) {
 }
 
 async function restore() {
+  const was = state.build ? `${state.build.id}:${state.build.version}` : "";
   try {
     const payload = await api("get");
-    if (payload?.build) applyPayload(payload);
+    if (payload?.build) {
+      applyPayload(payload);
+      return `${payload.build.id}:${payload.build.version}` !== was;
+    }
   } catch {
     // No network? The last build on this phone still has a readable page.
     try {
@@ -417,6 +426,7 @@ async function restore() {
       // A first visit with no connection has nothing to show yet.
     }
   }
+  return false;
 }
 
 function progressStep(event) {
@@ -454,9 +464,9 @@ function startBuildWait() {
     setStatus(t(key));
   };
   const clear = () => {
-    window.clearTimeout(revealTimer);
-    window.clearTimeout(slowTimer);
-    window.clearTimeout(hideTimer);
+    clearTimeout(revealTimer);
+    clearTimeout(slowTimer);
+    clearTimeout(hideTimer);
   };
   const reset = () => {
     if (host) {
@@ -472,7 +482,7 @@ function startBuildWait() {
     host.classList.add("is-on");
     paint(current);
     announce();
-    slowTimer = window.setTimeout(() => {
+    slowTimer = setTimeout(() => {
       if (finished) return;
       host.classList.add("is-slow");
       if (slow) slow.hidden = false;
@@ -482,7 +492,7 @@ function startBuildWait() {
   reset();
   paint(0);
   // A fast build never flashes a loader: the wait panel appears after 300 ms.
-  revealTimer = window.setTimeout(show, 300);
+  revealTimer = setTimeout(show, 300);
 
   const controller = {
     step(index) {
@@ -503,7 +513,7 @@ function startBuildWait() {
       }
       paint(steps.length);
       host.classList.add("is-done");
-      hideTimer = window.setTimeout(reset, 220);
+      hideTimer = setTimeout(reset, 220);
     },
     fail() {
       finished = true;
@@ -525,7 +535,7 @@ function animateScore(value) {
   const target = Number.isFinite(Number(value)) ? Math.max(0, Math.min(100, Math.round(Number(value)))) : 100;
   if (scoreFrame) cancelAnimationFrame(scoreFrame);
   scoreFrame = 0;
-  const reduce = Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+  const reduce = Boolean(matchMedia?.("(prefers-reduced-motion: reduce)").matches);
   if (reduce) {
     els.score.textContent = String(target);
     return;
@@ -560,12 +570,15 @@ async function onBuild(event) {
   if (els.submitLabel) els.submitLabel.textContent = t("build.waitButton");
   els.form?.setAttribute("aria-busy", "true");
   setStatus("");
+  const controller = new AbortController();
+  buildAbort = controller;
   const wait = startBuildWait();
   await paintFirst();
   try {
     const payload = await api("build", {
       method: "POST",
       stream: true,
+      signal: controller.signal,
       onProgress: (event) => {
         if (event?.type === "progress") wait.step(progressStep(event));
       },
@@ -581,18 +594,44 @@ async function onBuild(event) {
     applyPayload(payload, false, true);
     wait.finish();
     setStatus(t("build.statusReady"), "ok");
-    const reduce = Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+    const reduce = Boolean(matchMedia?.("(prefers-reduced-motion: reduce)").matches);
     els.result?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
   } catch (error) {
     wait.fail();
-    setStatus(error?.message || t("build.statusFailed"), "error");
+    if (error?.name === "AbortError") setStatus(t("build.waitButton"));
+    else setStatus(error?.message || t("build.statusFailed"), "error");
   } finally {
+    if (buildAbort === controller) buildAbort = null;
     state.busy = false;
     els.form?.removeAttribute("aria-busy");
     if (els.submit) els.submit.disabled = false;
     if (els.submitLabel) els.submitLabel.textContent = t("build.buildIt");
   }
 }
+
+document.addEventListener("uplift:leave", () => {
+  if (!buildAbort) return;
+  cutBuild = true;
+  buildAbort.abort();
+});
+document.addEventListener("uplift:restore", () => {
+  if (cutBuild || state.busy) {
+    cutBuild = false;
+    state.busy = false;
+    activeWait?.stop();
+    els.form?.removeAttribute("aria-busy");
+    if (els.submit) els.submit.disabled = false;
+    if (els.relook) els.relook.disabled = false;
+    if (els.changeSubmit) els.changeSubmit.disabled = false;
+    if (els.submitLabel) els.submitLabel.textContent = t("build.buildIt");
+    setStatus(t("build.waitButton"));
+    void restore().then((fresh) => {
+      if (fresh) setStatus(t("build.statusReady"), "ok");
+    });
+    return;
+  }
+  void restore();
+});
 
 async function onRelook() {
   if (state.busy || !state.build) return;
@@ -624,7 +663,7 @@ function applyPayload(payload, cached = false, reveal = false) {
   state.build = payload.build;
   state.versions = Array.isArray(payload.versions) ? payload.versions : [{ version: payload.build.version, score: payload.build.score }];
   state.page = "index.html";
-  const reduce = Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+  const reduce = Boolean(matchMedia?.("(prefers-reduced-motion: reduce)").matches);
   const shouldReveal = Boolean(reveal && !cached && !reduce);
   if (shouldReveal) {
     els.result.classList.remove("is-revealed");
@@ -829,7 +868,7 @@ async function downloadZip() {
     document.body.append(link);
     link.click();
     link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
     if (els.keepStatus) els.keepStatus.textContent = t("build.statusZip");
   } catch (error) {
     if (els.keepStatus) els.keepStatus.textContent = error?.message || "The files could not be downloaded.";

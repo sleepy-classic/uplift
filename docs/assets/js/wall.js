@@ -63,6 +63,7 @@ const state = {
   sort: "new",
   loading: false,
   session: null,
+  controller: null,
 };
 
 initLanguage();
@@ -550,7 +551,8 @@ async function load() {
   state.loading = true;
   setState("loading");
   const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), 12000);
+  state.controller = controller;
+  const timeout = setTimeout(() => controller.abort(), 12000);
   try {
     const session = await ensureSession();
     const wallHeaders = { accept: "application/json" };
@@ -582,9 +584,10 @@ async function load() {
     await paintFirst();
     renderAll();
   } catch {
-    showError();
+    if (state.controller === controller) showError();
   } finally {
-    window.clearTimeout(timeout);
+    clearTimeout(timeout);
+    if (state.controller === controller) state.controller = null;
     state.loading = false;
   }
 }
@@ -618,9 +621,20 @@ el.clear?.addEventListener("click", () => {
   });
 });
 
-window.addEventListener("popstate", () => {
+addEventListener("popstate", () => {
   applyStateFromAddress();
   if (state.sites.length || state.totals) renderAll();
+});
+
+document.addEventListener("uplift:leave", () => {
+  state.controller?.abort();
+  state.controller = null;
+  state.loading = false;
+});
+document.addEventListener("uplift:restore", () => {
+  applyStateFromAddress();
+  if (state.sites.length || state.totals) renderAll();
+  else void load();
 });
 
 document.addEventListener("uplift:lang", renderAll);

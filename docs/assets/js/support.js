@@ -227,7 +227,7 @@ function mount() {
         if (target) {
           event.preventDefault();
           close();
-          target.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+          target.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
         }
       }
     });
@@ -264,7 +264,7 @@ function mount() {
   }
 
   function scrollToEnd() {
-    window.requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
       els.thread.lastElementChild?.scrollIntoView({ block: "nearest" });
     });
   }
@@ -318,7 +318,7 @@ function mount() {
     setBusy(true);
     const controller = new AbortController();
     state.controller = controller;
-    const timeout = window.setTimeout(() => controller.abort("timeout"), 18000);
+    const timeout = setTimeout(() => controller.abort("timeout"), 18000);
 
     try {
       await paintFirst();
@@ -352,7 +352,7 @@ function mount() {
       if (error?.name === "AbortError" && controller.signal.reason !== "timeout") return;
       failureMessage("");
     } finally {
-      window.clearTimeout(timeout);
+      clearTimeout(timeout);
       if (state.controller === controller) {
         state.controller = null;
         setBusy(false);
@@ -370,7 +370,7 @@ function mount() {
       state.lastFocus = document.activeElement;
       els.panel.hidden = false;
       if (els.scrim) els.scrim.hidden = false;
-      window.requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
         els.panel.classList.add("is-open");
         els.close?.focus({ preventScroll: true });
       });
@@ -379,7 +379,7 @@ function mount() {
     state.controller?.abort("closed");
     els.panel.classList.remove("is-open");
     if (els.scrim) els.scrim.hidden = true;
-    window.setTimeout(() => {
+    setTimeout(() => {
       if (!state.open) els.panel.hidden = true;
     }, 180);
     const returnTo = state.lastFocus && document.contains(state.lastFocus) ? state.lastFocus : els.bubble;
@@ -493,7 +493,7 @@ function mount() {
 
   paintThread();
   applyTranslations(root);
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) root.dataset.reduce = "true";
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) root.dataset.reduce = "true";
 }
 
 if (document.readyState === "loading") {

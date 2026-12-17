@@ -60,20 +60,20 @@ function animateNumber(node, target, duration = 900) {
   const box = node.closest(".live-numbers__item, .number-card");
   if (box) {
     box.classList.add("is-counting");
-    window.setTimeout(() => box.classList.remove("is-counting"), 900);
+    setTimeout(() => box.classList.remove("is-counting"), 900);
   }
   const start = performance.now();
   const step = (now) => {
     const p = Math.min((now - start) / duration, 1);
     node.textContent = formatCount(countAt(target, p));
-    if (p < 1) window.requestAnimationFrame(step);
+    if (p < 1) requestAnimationFrame(step);
   };
-  window.requestAnimationFrame(step);
+  requestAnimationFrame(step);
 }
 
 async function readNumbers() {
   const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), 8000);
+  const timeout = setTimeout(() => controller.abort(), 8000);
   try {
     const response = await fetch(API, {
       headers: { accept: "application/json" },
@@ -87,7 +87,7 @@ async function readNumbers() {
   } catch {
     return null;
   } finally {
-    window.clearTimeout(timeout);
+    clearTimeout(timeout);
   }
 }
 
@@ -110,7 +110,7 @@ function initLiveNumbers() {
       upgrades: strip.querySelector('[data-number="upgrades"]'),
       published: strip.querySelector('[data-number="published"]'),
     };
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const run = () => {
       if (reduced) {
         setNumber(nodes.checks, numbers.checks);
@@ -176,7 +176,7 @@ function initNumbersPage() {
       [page.querySelector('[data-number="published"]'), numbers.published],
     ];
     const showCounts = () => {
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
         countNodes.forEach(([node, value]) => setNumber(node, value));
       } else {
         countNodes.forEach(([node, value]) => animateNumber(node, value));

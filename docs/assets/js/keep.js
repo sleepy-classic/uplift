@@ -37,7 +37,7 @@ if (!html) {
   if (els.ui) els.ui.hidden = true;
   if (els.empty) els.empty.hidden = false;
 } else if (els.input) {
-  window.setTimeout(() => els.input.focus(), 40);
+  setTimeout(() => els.input.focus(), 40);
 }
 
 function slugify(value) {
