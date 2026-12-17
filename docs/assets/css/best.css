@@ -184,7 +184,7 @@
 .best-more { display: flex; align-items: center; gap: 14px; margin-top: 20px; }
 .best-more .small { margin: 0; }
 
-.best-home { position: relative; overflow: hidden; }
+.best-home { position: relative; overflow: clip; }
 .best-home::before {
   content: "";
   position: absolute;

@@ -61,8 +61,8 @@ export function initStars(host) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
 
-  const lightQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : { matches: false, addEventListener: null };
-  const stillQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false, addEventListener: null };
+  const lightQuery = window.matchMedia("(prefers-color-scheme: light)");
+  const stillQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
   const isLight = () => root.dataset.theme === "light" || (!root.dataset.theme && lightQuery.matches);
 
   let width = 0;

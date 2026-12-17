@@ -2697,6 +2697,12 @@ html.is-paused .aura__stars { animation-play-state: paused; }
     }
   }
 }
+.js.reveal-ready [data-reveal][data-on] {
+  animation: none !important;
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
 
 /* Compositor-only life: the star field breathes by opacity instead of being
    repainted, and the three light layers keep their slow drift. */
@@ -2712,10 +2718,12 @@ html.is-paused .aura__stars { animation-play-state: paused; }
   .nav-toggle, .site-header, .catbar, .result-toolbar, .decision-bar, .site-search,
   .search-form, .ai-strength, .ai-composer, .signin-card, .build-lang,
   .site-nav, .for-chip, .hero__score, .hero__chips li, .compare__handle,
-  .compare__tag, .compare__nudge, .support__scrim {
+  .compare__tag, .compare__nudge, .wall-controls, .compare-table th,
+  .support__scrim {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
+  .score-ring::before { filter: none; }
   .site-header { background: color-mix(in srgb, var(--bg) 92%, transparent); }
   .nav-toggle { background: rgba(9, 10, 13, 0.84); }
   .aura span { width: 94vmax; height: 94vmax; }

@@ -5,6 +5,9 @@ import { initStars } from "./stars.js?v=1.50.0";
 import { afterFirstPaint, paintFirst } from "./paint.js?v=1.50.0";
 
 const THEME_KEY = "uplift:theme";
+const reduceMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+const canTilt = () =>
+  !reduceMotion() && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
 export function initTheme() {
   const root = document.documentElement;
@@ -81,9 +84,6 @@ export function readyReveals(targets) {
   return items;
 }
 
-const revealSupported = () =>
-  Boolean(window.CSS && typeof CSS.supports === "function" && CSS.supports("animation-timeline: view()"));
-
 /** Scroll-driven reveal. Modern engines run it on the compositor through
  *  CSS animation-timeline: view(); older ones get a direct, scroll-glued
  *  transform/opacity fallback. Only transform and opacity ever change. */
@@ -91,13 +91,18 @@ export function attachScrollReveal(items) {
   const list = Array.from(items || []).filter((el) => el && el.dataset.revealBound !== "1");
   if (!list.length) return;
   list.forEach((el) => { el.dataset.revealBound = "1"; });
-  const still = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const still = reduceMotion();
   if (still) {
     list.forEach((el) => el.classList.add("is-in"));
     return;
   }
-  if (revealSupported()) {
-    // The CSS view timeline is glued to scroll position by the browser.
+  if (window.CSS?.supports?.("animation-timeline: view()")) {
+    // The CSS view timeline is glued to scroll position by the browser. Once
+    // a block reaches the end, keep it finished so scrolling back up never
+    // replays the move.
+    for (const el of list) {
+      el.onanimationend = (event) => event.target == el && (el.dataset.on = 1);
+    }
     return;
   }
   const root = document.documentElement;
@@ -209,8 +214,7 @@ export function initAura() {
 export function initMagnetic() {
   const buttons = Array.from(document.querySelectorAll("[data-magnetic]"));
   if (!buttons.length) return;
-  if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!canTilt()) return;
 
   for (const button of buttons) {
     let frame = 0;
@@ -292,7 +296,7 @@ export function initScrollScene() {
     const scene = sections[index]?.dataset.section || "";
     if (scene && wash.dataset.scene !== scene) wash.dataset.scene = scene;
   };
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (reduceMotion()) {
     apply(0);
     return;
   }
@@ -351,8 +355,7 @@ export function initGlassLit() {
 export function initTilt() {
   const cards = Array.from(document.querySelectorAll("[data-tilt]"));
   if (!cards.length) return;
-  if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!canTilt()) return;
   const MAX = 6;
 
   for (const card of cards) {
@@ -394,7 +397,7 @@ export function initCatbar() {
   const links = Array.from(document.querySelectorAll(".catbar a[href^='#']"));
   if (!bar || !links.length) return;
   const nav = bar.closest(".catbar") || bar;
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduce = reduceMotion();
 
   const pill = document.createElement("span");
   pill.className = "catbar__pill";

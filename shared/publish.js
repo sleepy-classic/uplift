@@ -255,7 +255,7 @@ function withHead(html, { url, title, description, image, base }) {
   return next;
 }
 
-function plainText(value) {
+function publishPlainText(value) {
   return pubClean(String(value ?? "")
     .replace(/<[^>]*>/g, " ")
     .replace(/&amp;/g, "&")
@@ -308,8 +308,8 @@ export function readColors(html) {
 /** The editable words on a page: its one headline and its short line. */
 export function editFromHtml(html) {
   const source = String(html || "");
-  const headline = plainText(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i.exec(source)?.[1] || "");
-  const line = plainText(/<p\b[^>]*class=["'][^"']*(?:hero-lede|lede)[^"']*["'][^>]*>([\s\S]*?)<\/p>/i.exec(source)?.[1] || "");
+  const headline = publishPlainText(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i.exec(source)?.[1] || "");
+  const line = publishPlainText(/<p\b[^>]*class=["'][^"']*(?:hero-lede|lede)[^"']*["'][^>]*>([\s\S]*?)<\/p>/i.exec(source)?.[1] || "");
   return {
     headline: cleanEditText(headline, HEADLINE_MAX),
     line: cleanEditText(line, LINE_MAX),
