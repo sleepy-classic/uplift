@@ -24,7 +24,7 @@ import { addLife } from "./life.js";
 import { addWidgets, pickWidgets } from "./widgets.js";
 import { normalizeAnswers } from "./answers.js";
 import { detectFeatures, verifyFeatures } from "./features.js";
-import { DESIGN_SYSTEM_PROMPT } from "./design-system.js";
+import { DESIGN_SYSTEM_PROMPT, MODEL_PROMPT_PREFIX } from "./design-system.js";
 import {
   SECTION_TIMEOUT_MS,
   applySections,
@@ -772,6 +772,8 @@ export function buildWritePrompt(facts, options = {}) {
     ? `Body font ${identity.fonts.body.stack}. Heading font ${identity.fonts.heading.stack}.`
     : "";
   return [
+    MODEL_PROMPT_PREFIX,
+    "",
     "You are a senior web designer who writes production HTML and CSS for small business pages.",
     "Rewrite the page described by FACTS as one complete, self-contained HTML document.",
     "",
@@ -784,7 +786,7 @@ export function buildWritePrompt(facts, options = {}) {
     "6. Mobile first: the page must fit 390 px with no sideways scroll. Big type on the main action, generous spacing, readable contrast.",
     "7. Keep all real links from FACTS (menu, phone, mail, contact). Use tel: and mailto: links for phone and mail.",
     "8. Build a full page, never a quarter page: a hero that fills the first phone screen, at least six real sections, a questions section, a contact form and a footer. No empty column and no large blank area.",
-    `9. Keep every working part in FEATURES (${featureList}): menu, tabs, gallery, play control, list, settings, form, filters, search and external links. If a part cannot be rebuilt, say so in a comment; never drop it silently.`,
+    "9. Keep every working part in FEATURES: menu, tabs, gallery, play control, list, settings, form, filters, search and external links. If a part cannot be rebuilt, say so in a comment; never drop it silently.",
     "10. If FACTS are thin, write the missing parts from the business type and mark them as a starting point. Never invent a price, a time, an address, a person, a review or an award.",
     "11. Output raw HTML only. No markdown, no code fences, no explanation.",
     "12. When FACTS.phones has a number, put a tap-to-call tel: link with the number in the page header. Add a small sticky call button with a tel: link that shows only on phones (max-width: 640px), stays at the bottom, and is small enough not to cover content. Hide it on desktop and on print. When FACTS.phones is empty, add no call button and no tel: link.",
@@ -801,6 +803,8 @@ export function buildWritePrompt(facts, options = {}) {
     "- Write at least 2.5 KB of CSS. Use the customer's own colours and logo. Do not copy the Uplift site.",
     "",
     DESIGN_SYSTEM_PROMPT,
+    "",
+    `Feature kinds in FACTS: ${featureList}.`,
     "",
     "THE OWNER'S ANSWERS — these win over the style seed:",
     `- Colours: ${answers.colours === "new" ? "use a new palette with one accent, not the old colours" : "keep the owner's own colours"}.`,
@@ -823,24 +827,56 @@ export function buildWritePrompt(facts, options = {}) {
   ].join("\n");
 }
 
+/** Compact repair context: design tokens, class names, existing headings and
+ * only the markup near the insertion point. Never resend the whole page. */
+function repairPageContext(pageHtml) {
+  const source = String(pageHtml || "");
+  const css = [...source.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((match) => match[1]).join("\n");
+  const body = source.match(/<body[^>]*>([\s\S]*?)<\/body>/i)?.[1] || source;
+  const markup = body
+    .replace(/<(script|style|noscript|template|svg)\b[\s\S]*?<\/\1>/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const headings = [...markup.matchAll(/<h[1-3]\b[^>]*>([\s\S]*?)<\/h[1-3]>/gi)]
+    .map((match) => aiClean(stripTags(match[1])).slice(0, 90))
+    .filter(Boolean)
+    .slice(0, 24);
+  const classNames = [
+    ...markup.matchAll(/class\s*=\s*["']([^"']+)["']/gi),
+  ].flatMap((match) => match[1].split(/\s+/)).filter(Boolean);
+  for (const match of css.matchAll(/\.([a-zA-Z_][\w-]*)/g)) classNames.push(match[1]);
+  const classes = [...new Set(classNames)].slice(0, 120);
+  const tokens = (css.match(/:root\s*\{[^}]*\}/g) || []).join(" ").slice(0, 1200);
+  const head = markup.slice(0, 600);
+  const tail = markup.slice(-1200);
+  return [
+    tokens ? `Root tokens:\n${tokens}` : "",
+    headings.length ? `Existing headings: ${headings.join(" | ")}` : "",
+    classes.length ? `Existing classes: ${classes.join(", ")}` : "",
+    markup ? `Markup start:\n${head}\nMarkup near the insertion point:\n${tail}` : "",
+  ].filter(Boolean).join("\n");
+}
+
 /** The repair prompt: only the missing blocks, in the page's own design. */
 export function buildRepairPrompt(facts, missing, after, pageHtml, options = {}) {
   const list = missing.map((item) => " - " + item.label).join("\n");
   const findings = (after?.findings || []).map((finding) => ` - ${finding.title}`).join("\n");
-  const excerpt = String(pageHtml || "").slice(0, 30_000);
   return [
+    MODEL_PROMPT_PREFIX,
+    "",
     "You wrote an HTML page. It is missing facts from the original page. This is not allowed.",
     "Return ONLY a JSON object, no markdown, of this exact shape:",
     '{"html":"<section>...</section>"}',
     "The html value is one or more blocks that add the missing facts. Use the same language, the same CSS classes and the same visual style as the page below. Add only what is missing. Do not repeat facts that are already there. Do not add new facts.",
-    "Missing facts:",
-    list || " - none",
-    findings ? "Also fix these checks:\n" + findings : "",
     "",
     `STYLE SEED: ${(STYLE_SEEDS[options.style] || STYLE_SEEDS.brand).name}.`,
     "",
-    "The page you wrote:",
-    excerpt,
+    "Page style and relevant fragments (not the whole page):",
+    repairPageContext(pageHtml),
+    "",
+    "Missing facts:",
+    list || " - none",
+    findings ? "Also fix these checks:\n" + findings : "",
   ].join("\n");
 }
 
@@ -1011,13 +1047,19 @@ export async function upgradeWithAi({ html, url = "", finalUrl = "", style = "br
     : { ...ownerBrand };
   const identity = extractIdentity(source, facts, base, brand);
   const imageCacheMap = imageCache instanceof Map ? imageCache : new Map();
-  const imageUrls = [...new Set([
-    ...(facts.images || []).map((image) => image?.src),
-    ...(page.images || []).map((image) => image?.src),
-    page.logo?.src,
-    facts.logo?.src,
-    page.ogImage?.src,
-  ].filter(Boolean).map((src) => String(src).trim()))];
+  // Only fetch dimensions for pictures that do not already carry both numbers.
+  // Known width and height never change, so skipping the fetch keeps output exact.
+  const missingDimensions = [];
+  const needDimensions = (image) => {
+    if (image?.src && !(Number(image.width) > 0 && Number(image.height) > 0)) missingDimensions.push(image.src);
+  };
+  (facts.images || []).forEach(needDimensions);
+  (page.images || []).forEach(needDimensions);
+  needDimensions(page.logo);
+  needDimensions(facts.logo);
+  needDimensions(page.ogImage);
+  needDimensions(brand.logo);
+  const imageUrls = [...new Set(missingDimensions.map((src) => String(src).trim()).filter(Boolean))];
   const imageDimensionsTask = imageUrls.length && typeof fetchImpl === "function"
     ? fetchImageDimensions(imageUrls, {
         base,

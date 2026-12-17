@@ -419,6 +419,9 @@ async function handle(request) {
     const style = STYLES.includes(styleRaw) ? styleRaw : "brand";
     const answers = body?.answers && typeof body.answers === "object" ? body.answers : null;
 
+    // The page read and the job row insert do not depend on each other.
+    const pageTask = fetchPage(checked.url);
+    pageTask.catch(() => {});
     let row;
     try {
       row = await createJob({ url: checked.url, style, answers });
@@ -428,7 +431,9 @@ async function handle(request) {
     if (!row?.id) return failure(503, "STORE", "The job was not saved.");
 
     try {
-      const { patch, steps } = await runStep(row, "read");
+      const page = await pageTask;
+      const patch = { html: trimHtml(page.html) };
+      const steps = applyStepResult(row.steps, "read", true);
       const saved = await saveJob(row.id, { ...patch, steps, status: "running", error: null });
       return json({ ok: true, job: jobView(saved || { ...row, ...patch, steps }) });
     } catch (error) {

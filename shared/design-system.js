@@ -25,6 +25,14 @@ export const DESIGN_SYSTEM_CSS = `
 :root{--step--1:.84rem;--step-0:1rem;--step-1:clamp(1.06rem,2vw,1.22rem);--step-2:clamp(1.3rem,2.6vw,1.6rem);--step-3:clamp(1.8rem,4.3vw,3.2rem);--step-4:clamp(2.55rem,8.8vw,5.4rem);--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--space-7:48px;--space-8:72px;--space-9:96px;--measure:66ch;--target:44px}
 `;
 
+// Fixed opening block shared by every model prompt. Never put a date, a random
+// id or per-build data in it: providers cache this exact prefix.
+export const MODEL_PROMPT_PREFIX = [
+  "You are Uplift's website writer for small business pages.",
+  "Use only the facts in the customer page. Never invent a price, time, address, person, review or award.",
+  "Keep every fact and every working part exact. Write in the page's own language.",
+].join("\n");
+
 export const DESIGN_SYSTEM_PROMPT = [
   "DESIGN SYSTEM — every built page follows this, without exception:",
   "- Type scale: body 1rem to 1.08rem, h1 clamp(2.55rem, 8.8vw, 5.4rem), h2 clamp(1.8rem, 4.3vw, 3.2rem), h3 1.02rem to 1.22rem. Line height 1.6 for body, 1.04 for headings.",

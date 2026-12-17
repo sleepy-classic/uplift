@@ -1251,6 +1251,14 @@ const DESIGN_SYSTEM_CSS = `
 :root{--step--1:.84rem;--step-0:1rem;--step-1:clamp(1.06rem,2vw,1.22rem);--step-2:clamp(1.3rem,2.6vw,1.6rem);--step-3:clamp(1.8rem,4.3vw,3.2rem);--step-4:clamp(2.55rem,8.8vw,5.4rem);--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--space-7:48px;--space-8:72px;--space-9:96px;--measure:66ch;--target:44px}
 `;
 
+// Fixed opening block shared by every model prompt. Never put a date, a random
+// id or per-build data in it: providers cache this exact prefix.
+const MODEL_PROMPT_PREFIX = [
+  "You are Uplift's website writer for small business pages.",
+  "Use only the facts in the customer page. Never invent a price, time, address, person, review or award.",
+  "Keep every fact and every working part exact. Write in the page's own language.",
+].join("\n");
+
 const DESIGN_SYSTEM_PROMPT = [
   "DESIGN SYSTEM — every built page follows this, without exception:",
   "- Type scale: body 1rem to 1.08rem, h1 clamp(2.55rem, 8.8vw, 5.4rem), h2 clamp(1.8rem, 4.3vw, 3.2rem), h3 1.02rem to 1.22rem. Line height 1.6 for body, 1.04 for headings.",
@@ -4413,6 +4421,7 @@ async function inlinePageStyles(html, base, fetchImpl = fetch, options = {}) {
 // section classes, so the style, colours and fonts stay from the page.
 
 
+
 const SECTION_TYPES = ["services", "hours", "steps", "reviews", "location", "cta"];
 const SECTION_LIMIT = 6;
 const MAX_LINES = 6;
@@ -4627,9 +4636,11 @@ function buildSectionsPrompt(facts, options = {}) {
     menu: (facts.menu || []).slice(0, 12),
   };
   return [
+    MODEL_PROMPT_PREFIX,
+    "",
     "You write small business web sections. Answer with JSON only. No markdown, no HTML.",
     "Use ONLY the facts in TRUTH. Never invent a price, a time, an address, a person, a review, an award or a claim.",
-    `Write every word in this language: ${lang}. Never use English on a German page.`,
+    "Write every word in the page's language from TRUTH. Never use English on a German page.",
     "Choose at most 6 section types the facts support. Do not repeat a heading that is already on the page.",
     "Allowed types and what each line means:",
     "- services: one line is a service and, only when TRUTH has it, its price (\"Hausbrot — 4,20 €\").",
@@ -4643,6 +4654,7 @@ function buildSectionsPrompt(facts, options = {}) {
     '{"sections":[{"type":"services","label":"short small label","headline":"short headline","lines":["line 1","line 2"]}]}',
     "A label is optional. A section with no true line is left out. An empty list is a correct answer.",
     "",
+    `LANGUAGE: ${lang}`,
     "TRUTH:",
     JSON.stringify(truth),
   ].join("\n");
@@ -7278,6 +7290,8 @@ function buildWritePrompt(facts, options = {}) {
     ? `Body font ${identity.fonts.body.stack}. Heading font ${identity.fonts.heading.stack}.`
     : "";
   return [
+    MODEL_PROMPT_PREFIX,
+    "",
     "You are a senior web designer who writes production HTML and CSS for small business pages.",
     "Rewrite the page described by FACTS as one complete, self-contained HTML document.",
     "",
@@ -7290,7 +7304,7 @@ function buildWritePrompt(facts, options = {}) {
     "6. Mobile first: the page must fit 390 px with no sideways scroll. Big type on the main action, generous spacing, readable contrast.",
     "7. Keep all real links from FACTS (menu, phone, mail, contact). Use tel: and mailto: links for phone and mail.",
     "8. Build a full page, never a quarter page: a hero that fills the first phone screen, at least six real sections, a questions section, a contact form and a footer. No empty column and no large blank area.",
-    `9. Keep every working part in FEATURES (${featureList}): menu, tabs, gallery, play control, list, settings, form, filters, search and external links. If a part cannot be rebuilt, say so in a comment; never drop it silently.`,
+    "9. Keep every working part in FEATURES: menu, tabs, gallery, play control, list, settings, form, filters, search and external links. If a part cannot be rebuilt, say so in a comment; never drop it silently.",
     "10. If FACTS are thin, write the missing parts from the business type and mark them as a starting point. Never invent a price, a time, an address, a person, a review or an award.",
     "11. Output raw HTML only. No markdown, no code fences, no explanation.",
     "12. When FACTS.phones has a number, put a tap-to-call tel: link with the number in the page header. Add a small sticky call button with a tel: link that shows only on phones (max-width: 640px), stays at the bottom, and is small enough not to cover content. Hide it on desktop and on print. When FACTS.phones is empty, add no call button and no tel: link.",
@@ -7307,6 +7321,8 @@ function buildWritePrompt(facts, options = {}) {
     "- Write at least 2.5 KB of CSS. Use the customer's own colours and logo. Do not copy the Uplift site.",
     "",
     DESIGN_SYSTEM_PROMPT,
+    "",
+    `Feature kinds in FACTS: ${featureList}.`,
     "",
     "THE OWNER'S ANSWERS — these win over the style seed:",
     `- Colours: ${answers.colours === "new" ? "use a new palette with one accent, not the old colours" : "keep the owner's own colours"}.`,
@@ -7329,24 +7345,56 @@ function buildWritePrompt(facts, options = {}) {
   ].join("\n");
 }
 
+/** Compact repair context: design tokens, class names, existing headings and
+ * only the markup near the insertion point. Never resend the whole page. */
+function repairPageContext(pageHtml) {
+  const source = String(pageHtml || "");
+  const css = [...source.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((match) => match[1]).join("\n");
+  const body = source.match(/<body[^>]*>([\s\S]*?)<\/body>/i)?.[1] || source;
+  const markup = body
+    .replace(/<(script|style|noscript|template|svg)\b[\s\S]*?<\/\1>/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const headings = [...markup.matchAll(/<h[1-3]\b[^>]*>([\s\S]*?)<\/h[1-3]>/gi)]
+    .map((match) => aiClean(stripTags(match[1])).slice(0, 90))
+    .filter(Boolean)
+    .slice(0, 24);
+  const classNames = [
+    ...markup.matchAll(/class\s*=\s*["']([^"']+)["']/gi),
+  ].flatMap((match) => match[1].split(/\s+/)).filter(Boolean);
+  for (const match of css.matchAll(/\.([a-zA-Z_][\w-]*)/g)) classNames.push(match[1]);
+  const classes = [...new Set(classNames)].slice(0, 120);
+  const tokens = (css.match(/:root\s*\{[^}]*\}/g) || []).join(" ").slice(0, 1200);
+  const head = markup.slice(0, 600);
+  const tail = markup.slice(-1200);
+  return [
+    tokens ? `Root tokens:\n${tokens}` : "",
+    headings.length ? `Existing headings: ${headings.join(" | ")}` : "",
+    classes.length ? `Existing classes: ${classes.join(", ")}` : "",
+    markup ? `Markup start:\n${head}\nMarkup near the insertion point:\n${tail}` : "",
+  ].filter(Boolean).join("\n");
+}
+
 /** The repair prompt: only the missing blocks, in the page's own design. */
 function buildRepairPrompt(facts, missing, after, pageHtml, options = {}) {
   const list = missing.map((item) => " - " + item.label).join("\n");
   const findings = (after?.findings || []).map((finding) => ` - ${finding.title}`).join("\n");
-  const excerpt = String(pageHtml || "").slice(0, 30_000);
   return [
+    MODEL_PROMPT_PREFIX,
+    "",
     "You wrote an HTML page. It is missing facts from the original page. This is not allowed.",
     "Return ONLY a JSON object, no markdown, of this exact shape:",
     '{"html":"<section>...</section>"}',
     "The html value is one or more blocks that add the missing facts. Use the same language, the same CSS classes and the same visual style as the page below. Add only what is missing. Do not repeat facts that are already there. Do not add new facts.",
-    "Missing facts:",
-    list || " - none",
-    findings ? "Also fix these checks:\n" + findings : "",
     "",
     `STYLE SEED: ${(STYLE_SEEDS[options.style] || STYLE_SEEDS.brand).name}.`,
     "",
-    "The page you wrote:",
-    excerpt,
+    "Page style and relevant fragments (not the whole page):",
+    repairPageContext(pageHtml),
+    "",
+    "Missing facts:",
+    list || " - none",
+    findings ? "Also fix these checks:\n" + findings : "",
   ].join("\n");
 }
 
@@ -7517,13 +7565,19 @@ async function upgradeWithAi({ html, url = "", finalUrl = "", style = "brand", c
     : { ...ownerBrand };
   const identity = extractIdentity(source, facts, base, brand);
   const imageCacheMap = imageCache instanceof Map ? imageCache : new Map();
-  const imageUrls = [...new Set([
-    ...(facts.images || []).map((image) => image?.src),
-    ...(page.images || []).map((image) => image?.src),
-    page.logo?.src,
-    facts.logo?.src,
-    page.ogImage?.src,
-  ].filter(Boolean).map((src) => String(src).trim()))];
+  // Only fetch dimensions for pictures that do not already carry both numbers.
+  // Known width and height never change, so skipping the fetch keeps output exact.
+  const missingDimensions = [];
+  const needDimensions = (image) => {
+    if (image?.src && !(Number(image.width) > 0 && Number(image.height) > 0)) missingDimensions.push(image.src);
+  };
+  (facts.images || []).forEach(needDimensions);
+  (page.images || []).forEach(needDimensions);
+  needDimensions(page.logo);
+  needDimensions(facts.logo);
+  needDimensions(page.ogImage);
+  needDimensions(brand.logo);
+  const imageUrls = [...new Set(missingDimensions.map((src) => String(src).trim()).filter(Boolean))];
   const imageDimensionsTask = imageUrls.length && typeof fetchImpl === "function"
     ? fetchImageDimensions(imageUrls, {
         base,
@@ -7884,66 +7938,92 @@ function modelRank(name: string): number {
 }
 
 let discoveredModels: string[] = [];
+let discoveryPromise: Promise<string[]> | null = null;
 
 /** Ask Google which models this key may use, so a rename never breaks the page. */
 async function discoverGeminiModels(key: string, signal: AbortSignal): Promise<string[]> {
   if (discoveredModels.length) return discoveredModels;
-  try {
-    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", {
-      headers: { "x-goog-api-key": key },
-      signal,
-    });
-    if (!response.ok) return [];
-    const data = await response.json();
-    discoveredModels = (data?.models || [])
-      .filter((model: { supportedGenerationMethods?: string[] }) => (model.supportedGenerationMethods || []).includes("generateContent"))
-      .map((model: { name?: string }) => String(model.name || "").replace(/^models\//, ""))
-      .filter((name: string) => /flash/i.test(name) && !/image|tts|audio|embedding|veo|lite/i.test(name))
-      .sort((a: string, b: string) => modelRank(b) - modelRank(a));
-    return discoveredModels;
-  } catch {
-    return [];
+  if (!discoveryPromise) {
+    discoveryPromise = (async () => {
+      try {
+        const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", {
+          headers: { "x-goog-api-key": key },
+          signal,
+        });
+        if (!response.ok) return [];
+        const data = await response.json();
+        discoveredModels = (data?.models || [])
+          .filter((model: { supportedGenerationMethods?: string[] }) => (model.supportedGenerationMethods || []).includes("generateContent"))
+          .map((model: { name?: string }) => String(model.name || "").replace(/^models\//, ""))
+          .filter((name: string) => /flash/i.test(name) && !/image|tts|audio|embedding|veo|lite/i.test(name))
+          .sort((a: string, b: string) => modelRank(b) - modelRank(a));
+        return discoveredModels;
+      } catch {
+        return [];
+      } finally {
+        discoveryPromise = null;
+      }
+    })();
   }
+  return discoveryPromise;
+}
+
+async function callGeminiModel(
+  key: string,
+  model: string,
+  prompt: string,
+  signal: AbortSignal,
+  errors: string[],
+): Promise<string> {
+  const baseConfig: Record<string, unknown> = {
+    temperature: 0.55,
+    maxOutputTokens: 16384,
+    responseMimeType: "text/plain",
+  };
+  // Gemini 3 thinks before it writes. Low thinking keeps the page fast.
+  const variants = /^gemini-3/.test(model) ? [{ ...baseConfig, thinkingLevel: "low" }, baseConfig] : [baseConfig];
+  for (const generationConfig of variants) {
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+      {
+        method: "POST",
+        signal,
+        headers: { "content-type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: prompt }] }],
+          generationConfig,
+        }),
+      },
+    );
+    if (response.ok) {
+      const data = await response.json();
+      const parts = data?.candidates?.[0]?.content?.parts;
+      const text = Array.isArray(parts) ? parts.map((part: { text?: string }) => part.text || "").join("") : "";
+      if (text.trim()) return text;
+      errors.push(`${model} empty (${data?.candidates?.[0]?.finishReason || "no reason"})`);
+      return "";
+    }
+    const detail = (await response.text()).slice(0, 120).replace(/\s+/g, " ");
+    errors.push(`${model} ${response.status} ${detail}`);
+    if (response.status === 401 || response.status === 403) throw new Error(errors.join(" | "));
+    if (response.status !== 400) return "";
+  }
+  return "";
 }
 
 async function callGemini(key: string, prompt: string, signal: AbortSignal): Promise<string> {
   const errors: string[] = [];
   const models = geminiModels();
+  // Try the configured and known models first. Model discovery is only needed
+  // when all of them fail, so the normal path saves one network round trip.
+  for (const model of models) {
+    const text = await callGeminiModel(key, model, prompt, signal, errors);
+    if (text) return text;
+  }
   const listed = await discoverGeminiModels(key, signal);
-  for (const model of [...models, ...listed.filter((name) => !models.includes(name)).slice(0, 3)]) {
-    const baseConfig: Record<string, unknown> = {
-      temperature: 0.55,
-      maxOutputTokens: 16384,
-      responseMimeType: "text/plain",
-    };
-    // Gemini 3 thinks before it writes. Low thinking keeps the page fast.
-    const variants = /^gemini-3/.test(model) ? [{ ...baseConfig, thinkingLevel: "low" }, baseConfig] : [baseConfig];
-    for (const generationConfig of variants) {
-      const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-        {
-          method: "POST",
-          signal,
-          headers: { "content-type": "application/json", "x-goog-api-key": key },
-          body: JSON.stringify({
-            contents: [{ role: "user", parts: [{ text: prompt }] }],
-            generationConfig,
-          }),
-        },
-      );
-      if (response.ok) {
-        const data = await response.json();
-        const parts = data?.candidates?.[0]?.content?.parts;
-        const text = Array.isArray(parts) ? parts.map((part: { text?: string }) => part.text || "").join("") : "";
-        if (text.trim()) return text;
-        errors.push(`${model} empty (${data?.candidates?.[0]?.finishReason || "no reason"})`);
-        break;
-      }
-      const detail = (await response.text()).slice(0, 120).replace(/\s+/g, " ");
-      errors.push(`${model} ${response.status} ${detail}`);
-      if (response.status === 401 || response.status === 403) throw new Error(errors.join(" | "));
-      if (response.status !== 400) break;
-    }
+  for (const model of listed.filter((name) => !models.includes(name)).slice(0, 3)) {
+    const text = await callGeminiModel(key, model, prompt, signal, errors);
+    if (text) return text;
   }
   throw new Error(errors.slice(0, 4).join(" | ") || "gemini");
 }

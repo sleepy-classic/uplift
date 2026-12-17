@@ -93,66 +93,92 @@ function modelRank(name: string): number {
 }
 
 let discoveredModels: string[] = [];
+let discoveryPromise: Promise<string[]> | null = null;
 
 /** Ask Google which models this key may use, so a rename never breaks the page. */
 async function discoverGeminiModels(key: string, signal: AbortSignal): Promise<string[]> {
   if (discoveredModels.length) return discoveredModels;
-  try {
-    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", {
-      headers: { "x-goog-api-key": key },
-      signal,
-    });
-    if (!response.ok) return [];
-    const data = await response.json();
-    discoveredModels = (data?.models || [])
-      .filter((model: { supportedGenerationMethods?: string[] }) => (model.supportedGenerationMethods || []).includes("generateContent"))
-      .map((model: { name?: string }) => String(model.name || "").replace(/^models\//, ""))
-      .filter((name: string) => /flash/i.test(name) && !/image|tts|audio|embedding|veo|lite/i.test(name))
-      .sort((a: string, b: string) => modelRank(b) - modelRank(a));
-    return discoveredModels;
-  } catch {
-    return [];
+  if (!discoveryPromise) {
+    discoveryPromise = (async () => {
+      try {
+        const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", {
+          headers: { "x-goog-api-key": key },
+          signal,
+        });
+        if (!response.ok) return [];
+        const data = await response.json();
+        discoveredModels = (data?.models || [])
+          .filter((model: { supportedGenerationMethods?: string[] }) => (model.supportedGenerationMethods || []).includes("generateContent"))
+          .map((model: { name?: string }) => String(model.name || "").replace(/^models\//, ""))
+          .filter((name: string) => /flash/i.test(name) && !/image|tts|audio|embedding|veo|lite/i.test(name))
+          .sort((a: string, b: string) => modelRank(b) - modelRank(a));
+        return discoveredModels;
+      } catch {
+        return [];
+      } finally {
+        discoveryPromise = null;
+      }
+    })();
   }
+  return discoveryPromise;
+}
+
+async function callGeminiModel(
+  key: string,
+  model: string,
+  prompt: string,
+  signal: AbortSignal,
+  errors: string[],
+): Promise<string> {
+  const baseConfig: Record<string, unknown> = {
+    temperature: 0.55,
+    maxOutputTokens: 16384,
+    responseMimeType: "text/plain",
+  };
+  // Gemini 3 thinks before it writes. Low thinking keeps the page fast.
+  const variants = /^gemini-3/.test(model) ? [{ ...baseConfig, thinkingLevel: "low" }, baseConfig] : [baseConfig];
+  for (const generationConfig of variants) {
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+      {
+        method: "POST",
+        signal,
+        headers: { "content-type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: prompt }] }],
+          generationConfig,
+        }),
+      },
+    );
+    if (response.ok) {
+      const data = await response.json();
+      const parts = data?.candidates?.[0]?.content?.parts;
+      const text = Array.isArray(parts) ? parts.map((part: { text?: string }) => part.text || "").join("") : "";
+      if (text.trim()) return text;
+      errors.push(`${model} empty (${data?.candidates?.[0]?.finishReason || "no reason"})`);
+      return "";
+    }
+    const detail = (await response.text()).slice(0, 120).replace(/\s+/g, " ");
+    errors.push(`${model} ${response.status} ${detail}`);
+    if (response.status === 401 || response.status === 403) throw new Error(errors.join(" | "));
+    if (response.status !== 400) return "";
+  }
+  return "";
 }
 
 async function callGemini(key: string, prompt: string, signal: AbortSignal): Promise<string> {
   const errors: string[] = [];
   const models = geminiModels();
+  // Try the configured and known models first. Model discovery is only needed
+  // when all of them fail, so the normal path saves one network round trip.
+  for (const model of models) {
+    const text = await callGeminiModel(key, model, prompt, signal, errors);
+    if (text) return text;
+  }
   const listed = await discoverGeminiModels(key, signal);
-  for (const model of [...models, ...listed.filter((name) => !models.includes(name)).slice(0, 3)]) {
-    const baseConfig: Record<string, unknown> = {
-      temperature: 0.55,
-      maxOutputTokens: 16384,
-      responseMimeType: "text/plain",
-    };
-    // Gemini 3 thinks before it writes. Low thinking keeps the page fast.
-    const variants = /^gemini-3/.test(model) ? [{ ...baseConfig, thinkingLevel: "low" }, baseConfig] : [baseConfig];
-    for (const generationConfig of variants) {
-      const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-        {
-          method: "POST",
-          signal,
-          headers: { "content-type": "application/json", "x-goog-api-key": key },
-          body: JSON.stringify({
-            contents: [{ role: "user", parts: [{ text: prompt }] }],
-            generationConfig,
-          }),
-        },
-      );
-      if (response.ok) {
-        const data = await response.json();
-        const parts = data?.candidates?.[0]?.content?.parts;
-        const text = Array.isArray(parts) ? parts.map((part: { text?: string }) => part.text || "").join("") : "";
-        if (text.trim()) return text;
-        errors.push(`${model} empty (${data?.candidates?.[0]?.finishReason || "no reason"})`);
-        break;
-      }
-      const detail = (await response.text()).slice(0, 120).replace(/\s+/g, " ");
-      errors.push(`${model} ${response.status} ${detail}`);
-      if (response.status === 401 || response.status === 403) throw new Error(errors.join(" | "));
-      if (response.status !== 400) break;
-    }
+  for (const model of listed.filter((name) => !models.includes(name)).slice(0, 3)) {
+    const text = await callGeminiModel(key, model, prompt, signal, errors);
+    if (text) return text;
   }
   throw new Error(errors.slice(0, 4).join(" | ") || "gemini");
 }

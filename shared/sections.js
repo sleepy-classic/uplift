@@ -3,6 +3,7 @@
 // section classes, so the style, colours and fonts stay from the page.
 
 import { escapeHtml } from "./upgrade.js";
+import { MODEL_PROMPT_PREFIX } from "./design-system.js";
 
 export const SECTION_TYPES = ["services", "hours", "steps", "reviews", "location", "cta"];
 const SECTION_LIMIT = 6;
@@ -218,9 +219,11 @@ export function buildSectionsPrompt(facts, options = {}) {
     menu: (facts.menu || []).slice(0, 12),
   };
   return [
+    MODEL_PROMPT_PREFIX,
+    "",
     "You write small business web sections. Answer with JSON only. No markdown, no HTML.",
     "Use ONLY the facts in TRUTH. Never invent a price, a time, an address, a person, a review, an award or a claim.",
-    `Write every word in this language: ${lang}. Never use English on a German page.`,
+    "Write every word in the page's language from TRUTH. Never use English on a German page.",
     "Choose at most 6 section types the facts support. Do not repeat a heading that is already on the page.",
     "Allowed types and what each line means:",
     "- services: one line is a service and, only when TRUTH has it, its price (\"Hausbrot — 4,20 €\").",
@@ -234,6 +237,7 @@ export function buildSectionsPrompt(facts, options = {}) {
     '{"sections":[{"type":"services","label":"short small label","headline":"short headline","lines":["line 1","line 2"]}]}',
     "A label is optional. A section with no true line is left out. An empty list is a correct answer.",
     "",
+    `LANGUAGE: ${lang}`,
     "TRUTH:",
     JSON.stringify(truth),
   ].join("\n");
