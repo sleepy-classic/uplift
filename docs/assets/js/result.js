@@ -22,7 +22,6 @@ import {
   formatBytes,
   formatDate,
   formatNumber,
-  yieldBudget,
 } from "./ui.js?v=1.50.0";
 import { fitCompare, initAllCompare } from "./slider.js?v=1.50.0";
 import { initCountUp, initPageLife } from "./live.js?v=1.50.0";
@@ -405,6 +404,7 @@ function drawRing(score) {
 }
 
 function renderMeta(data) {
+  if (els.checked) els.checked.textContent = formatDate(data.checkedAt);
   if (!els.meta) return;
   const m = data.metrics || {};
   const parts = [
@@ -532,7 +532,6 @@ let findingsRun = 0;
 async function renderFindings(findings) {
   if (!els.findings) return;
   const run = (findingsRun += 1);
-  const slice = yieldBudget();
   els.findings.replaceChildren();
   const list = Array.isArray(findings) ? findings : [];
 
@@ -563,12 +562,10 @@ async function renderFindings(findings) {
     for (const finding of group) {
       if (run !== findingsRun) return;
       cards.append(findingCard(finding));
-      await slice();
     }
     if (run !== findingsRun) return;
     section.append(head, cards);
     els.findings.append(section);
-    await slice();
   }
 }
 
@@ -2033,7 +2030,6 @@ async function render(data, cached = false) {
     els.score.dataset.tier = tier;
   }
   if (els.summary) els.summary.textContent = summaryText(data);
-  if (els.checked) els.checked.textContent = formatDate(data.checkedAt);
   renderMeta(data);
   await renderFindings(data.findings);
   if (run !== renderRun) return;
@@ -2116,10 +2112,13 @@ let relocalizeRun = 0;
 
 async function relocalize() {
   const run = (relocalizeRun += 1);
-  await loadWords();
-  // The selected language lands on this paint; the rebuilt cards follow.
-  await paintFirst();
-  if (run !== relocalizeRun) return;
+  const lang = getLang();
+  if (lang !== "en" && lang !== "de" && !TABLES.findings[lang]) {
+    await loadWords();
+    // A cold language pack lands on the next paint; ready words rebuild at once.
+    await paintFirst();
+    if (run !== relocalizeRun) return;
+  }
   if (state.data) {
     if (els.summary) els.summary.textContent = summaryText(state.data);
     renderMeta(state.data);

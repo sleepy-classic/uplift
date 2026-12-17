@@ -14,13 +14,9 @@ let state = {
   loaded: false,
 };
 
-function isGerman() {
-  return getLang() === "de";
-}
-
 function paint() {
   const price = document.querySelectorAll("[data-price-line]");
-  if (state.priceLine !== DEFAULT_PRICE || !isGerman()) {
+  if (state.priceLine !== DEFAULT_PRICE || getLang() !== "de") {
     for (const node of price) node.textContent = state.priceLine;
   }
 
@@ -76,6 +72,4 @@ export function settings() {
   return { ...state };
 }
 
-document.addEventListener("uplift:lang", () => {
-  window.requestAnimationFrame(paint);
-});
+document.addEventListener("uplift:lang", paint);

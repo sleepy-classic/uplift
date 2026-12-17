@@ -83,11 +83,12 @@ var(--panel-tint);
 }
 
 /* One self-hosted display face per served language. The inline head sets
-   lang before first paint, so only the language file the page needs loads. */
-:root:lang(de) { --font-display: "Fraunces DE", "Fraunces Fallback", Georgia, ui-serif, serif; }
-:root:lang(es) { --font-display: "Fraunces ES", "Fraunces Fallback", Georgia, ui-serif, serif; }
-:root:lang(fr) { --font-display: "Fraunces FR", "Fraunces Fallback", Georgia, ui-serif, serif; }
-:root:lang(tr) { --font-display: "Fraunces TR", "Fraunces Fallback", Georgia, ui-serif, serif; }
+   lang before first paint, so only the language file the page needs loads.
+   A plain attribute selector is cheaper to re-match on a switch than :lang(). */
+html[lang=de] h1, html[lang=de] h2 { --font-display: "Fraunces DE", "Fraunces Fallback", Georgia, ui-serif, serif; }
+html[lang=es] h1, html[lang=es] h2 { --font-display: "Fraunces ES", "Fraunces Fallback", Georgia, ui-serif, serif; }
+html[lang=fr] h1, html[lang=fr] h2 { --font-display: "Fraunces FR", "Fraunces Fallback", Georgia, ui-serif, serif; }
+html[lang=tr] h1, html[lang=tr] h2 { --font-display: "Fraunces TR", "Fraunces Fallback", Georgia, ui-serif, serif; }
 
 @media (prefers-color-scheme: light) {
 :root:not([data-theme="dark"]) {

@@ -31,14 +31,3 @@ export function debounce(fn, wait = 180) {
     timer = setTimeout(() => fn(...args), wait);
   };
 }
-
-/**
- * Build a long list in slices, so no single task holds the thread. Each slice
- * gets its own turn, and the page stays answerable between them.
- */
-export async function buildInChunks(items, render, chunk = 40) {
-  for (let index = 0; index < items.length; index += chunk) {
-    render(items.slice(index, index + chunk), index);
-    if (index + chunk < items.length) await afterPaint();
-  }
-}

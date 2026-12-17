@@ -208,15 +208,7 @@ function init() {
     button.addEventListener("click", () => openPlan(button.dataset.openPlan));
   }
   for (const button of document.querySelectorAll("[data-lang-switch]")) {
-    button.addEventListener("click", () => {
-      const next = button.dataset.langSwitch;
-      // The pressed look lands on this paint; the copy follows.
-      void paintFirst(() => {
-        for (const other of document.querySelectorAll("[data-lang-switch]")) {
-          other.setAttribute("aria-pressed", other.dataset.langSwitch === next ? "true" : "false");
-        }
-      }).then(() => setLang(next));
-    });
+    button.addEventListener("click", () => setLang(button.dataset.langSwitch));
   }
   form?.addEventListener("submit", submitPlan);
   dialog?.addEventListener("click", (event) => {
