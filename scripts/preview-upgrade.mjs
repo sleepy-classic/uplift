@@ -84,13 +84,30 @@ const PREVIEW_HEAD = `<script type="speculationrules">
 {
   "prefetch": [
     {
+      "urls": [
+        "/",
+        "/pricing",
+        "/build",
+        "/result",
+        "/wall",
+        "/ai/",
+        "/best",
+        "/status",
+        "/search",
+        "/mine",
+        "/bot"
+      ],
+      "eagerness": "moderate"
+    },
+    {
       "where": {
         "and": [
           { "href_matches": "/*" },
           {
             "not": {
               "href_matches": [
-                "/owner/api*",
+                "/owner*",
+                "/account*",
                 "/publish/api*",
                 "/build/api*",
                 "/wall/api*",
@@ -107,7 +124,7 @@ const PREVIEW_HEAD = `<script type="speculationrules">
           }
         ]
       },
-      "eagerness": "moderate"
+      "eagerness": "conservative"
     }
   ]
 }

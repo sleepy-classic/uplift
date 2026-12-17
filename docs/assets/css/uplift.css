@@ -1154,17 +1154,15 @@ background: url("/assets/img/orb.png") center / contain no-repeat;
 .btn[data-magnetic] { translate: var(--mx, 0px) var(--my, 0px); }
 .btn[data-magnetic]:active { scale: 0.97; }
 
-/* A page change fades instead of flashing white. Off when the visitor asked
-   for less motion. */
+/* A page change cross-fades instead of flashing white. Off when the visitor
+   asked for less motion. Opacity only, so phones pay almost nothing. */
 @media (prefers-reduced-motion: no-preference) {
 @view-transition { navigation: auto; }
 ::view-transition-old(root) { animation: vt-out 180ms var(--ease-out) both; }
 ::view-transition-new(root) { animation: vt-in 180ms var(--ease-out) both; }
 }
-@keyframes vt-out { to { opacity: 0; transform: translateY(-4px); } }
-@keyframes vt-in { from { opacity: 0; transform: translateY(12px); } }
-.site-header { view-transition-name: site-header; }
-.hero--photo .hero__copy h1 { view-transition-name: home-hero-title; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; } }
 .js .page { animation: page-in 220ms var(--ease-out) both; }
 @keyframes page-in { from { opacity: 0; } }
 
@@ -1207,6 +1205,7 @@ backdrop-filter: blur(12px) saturate(140%);
 .progress span { animation: none !important; }
 .hero__panel::after { opacity: 0.35; left: 20%; width: 40%; }
 .js .reveal { filter: none; transform: none; }
+.js .page { animation: none !important; }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; animation-duration: 0s; }
 }
 

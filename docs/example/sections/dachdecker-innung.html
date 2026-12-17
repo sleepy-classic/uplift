@@ -85,13 +85,30 @@ button{min-height:50px;padding:13px 22px;border:0;border-radius:var(--r-pill);ba
 {
   "prefetch": [
     {
+      "urls": [
+        "/",
+        "/pricing",
+        "/build",
+        "/result",
+        "/wall",
+        "/ai/",
+        "/best",
+        "/status",
+        "/search",
+        "/mine",
+        "/bot"
+      ],
+      "eagerness": "moderate"
+    },
+    {
       "where": {
         "and": [
           { "href_matches": "/*" },
           {
             "not": {
               "href_matches": [
-                "/owner/api*",
+                "/owner*",
+                "/account*",
                 "/publish/api*",
                 "/build/api*",
                 "/wall/api*",
@@ -108,7 +125,7 @@ button{min-height:50px;padding:13px 22px;border:0;border-radius:var(--r-pill);ba
           }
         ]
       },
-      "eagerness": "moderate"
+      "eagerness": "conservative"
     }
   ]
 }

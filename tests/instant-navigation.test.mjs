@@ -1,5 +1,6 @@
-// Instant navigation: a short cross-page fade and prefetch-only speculation
-// rules. These tests read the served pages and the shared stylesheet they load.
+// Instant navigation: a short opacity-only cross-page fade and prefetch-only
+// speculation rules. These tests read the served pages and the shared
+// stylesheet they load.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
@@ -68,7 +69,7 @@ function animationMs(css, pseudo) {
   return Number(match[1]) * (match[2] === "s" ? 1000 : 1);
 }
 
-test("every served page carries one document speculation rule and no inline transition", async () => {
+test("every served page carries the shared prefetch-only speculation rules", async () => {
   const pages = await htmlFiles(docs);
   assert.ok(pages.length >= 50, "the docs folder has the served pages");
   let baseline = null;
@@ -80,13 +81,23 @@ test("every served page carries one document speculation rule and no inline tran
     const rules = JSON.parse(scripts[0][1]);
     assert.deepEqual(Object.keys(rules), ["prefetch"], `${rel} uses prefetch only`);
     assert.equal(Object.hasOwn(rules, "prerender"), false, `${rel} never prerenders`);
-    assert.doesNotMatch(scripts[0][1], /prerender/, `${rel} has no prerender directive`);
-    assert.equal(rules.prefetch.length, 1, `${rel} has one prefetch rule`);
-    const rule = rules.prefetch[0];
-    assert.deepEqual(Object.keys(rule).sort(), ["eagerness", "where"]);
-    assert.equal(rule.eagerness, "moderate", `${rel} prefetches with moderate eagerness`);
-    assert.equal(Object.hasOwn(rule, "urls"), false, `${rel} uses a document rule, not a URL list`);
-    assert.equal(Object.hasOwn(rule, "source"), false, `${rel} uses a document rule, not a list`);
+    assert.doesNotMatch(scripts[0][1], /prerender/i, `${rel} has no prerender directive`);
+    assert.equal(rules.prefetch.length, 2, `${rel} has a list rule and a document rule`);
+    const list = rules.prefetch.find((rule) => Object.hasOwn(rule, "urls"));
+    const doc = rules.prefetch.find((rule) => Object.hasOwn(rule, "where"));
+    assert.ok(list, `${rel} has the internal nav target list`);
+    assert.ok(doc, `${rel} has the document link rule`);
+    assert.deepEqual(Object.keys(list).sort(), ["eagerness", "urls"]);
+    assert.equal(list.eagerness, "moderate", `${rel} prefetches nav targets with moderate eagerness`);
+    assert.ok(Array.isArray(list.urls) && list.urls.length > 0, `${rel} lists nav targets`);
+    for (const url of ["/pricing", "/build", "/result", "/wall", "/ai/"]) {
+      assert.ok(list.urls.includes(url), `${rel} prefetches ${url}`);
+    }
+    for (const url of list.urls) {
+      assert.doesNotMatch(url, /^\/(?:owner|account)\b|\/logout\b|logout|token=|confirm=/i, `${rel} does not prefetch ${url}`);
+    }
+    assert.deepEqual(Object.keys(doc).sort(), ["eagerness", "where"]);
+    assert.equal(doc.eagerness, "conservative", `${rel} prefetches hovered links with conservative eagerness`);
     if (baseline === null) baseline = rules;
     else assert.deepEqual(rules, baseline, `${rel} carries the shared rule`);
 
@@ -101,27 +112,40 @@ test("every served page carries one document speculation rule and no inline tran
   }
 });
 
-test("the document rule excludes state-changing GET links", async () => {
+test("the document rule excludes private and state-changing GET links", async () => {
   const html = await readFile(path.join(docs, "index.html"), "utf8");
   const script = /<script type="speculationrules">([\s\S]*?)<\/script>/.exec(html)?.[1] ?? "";
   const rules = JSON.parse(script);
-  const where = rules.prefetch[0].where;
+  const list = rules.prefetch.find((rule) => Object.hasOwn(rule, "urls"));
+  const doc = rules.prefetch.find((rule) => Object.hasOwn(rule, "where"));
+  for (const forbidden of ["/owner", "/owner/api?action=logout", "/account", "/account?token=otp123"]) {
+    assert.ok(!list.urls.includes(forbidden), `${forbidden} is not a nav target`);
+  }
+  const where = doc.where;
   assert.ok(Array.isArray(where.and), "where combines the own-route match and the not block");
   assert.ok(
     where.and.some((part) => part.href_matches === "/*"),
-    "the base pattern matches our own routes",
+    "the base pattern matches internal links on our own origin",
   );
   const not = where.and.find((part) => part.not)?.not;
   assert.ok(not && Array.isArray(not.href_matches), "a not block holds the excluded URLs");
   const patterns = not.href_matches;
   const excluded = [
+    "/owner",
+    "/owner/",
     "/owner/api?action=logout",
     "/owner/api?action=logout&next=/account",
-    "/waitlist/confirm?token=otp123",
+    "/account",
     "/account?token=otp123",
+    "/waitlist/confirm?token=otp123",
     "/reset?token=otp123",
     "/edit/abcdef0123456789",
     "/share/abc1234567",
+    "/auth/v1/verify",
+    "/publish/api",
+    "/build/api",
+    "/wall/api",
+    "/numbers/api",
   ];
   for (const url of excluded) {
     assert.ok(
@@ -129,7 +153,7 @@ test("the document rule excludes state-changing GET links", async () => {
       `${url} is in the not pattern`,
     );
   }
-  const safe = ["/", "/index.html", "/pricing", "/build", "/wall", "/numbers", "/account", "/result"];
+  const safe = ["/", "/pricing", "/build", "/result", "/wall", "/ai/", "/best", "/status", "/search", "/mine", "/bot"];
   for (const url of safe) {
     assert.equal(
       patterns.some((pattern) => globMatcher(pattern).test(url)),
@@ -139,7 +163,7 @@ test("the document rule excludes state-changing GET links", async () => {
   }
 });
 
-test("the shared stylesheet wraps a 150 to 200 ms fade in the motion guard", async () => {
+test("the shared stylesheet wraps a 150 to 200 ms opacity fade in the motion guard", async () => {
   const source = await readFile(path.join(docs, "assets/css/uplift.css"), "utf8");
   const min = await readFile(path.join(docs, "assets/css/uplift.min.css"), "utf8");
 
@@ -160,6 +184,13 @@ test("the shared stylesheet wraps a 150 to 200 ms fade in the motion guard", asy
     }
   }
 
+  const outKeys = blockAfter(source, "@keyframes vt-out {");
+  const inKeys = blockAfter(source, "@keyframes vt-in {");
+  assert.ok(outKeys && inKeys, "the cross-fade keyframes exist");
+  assert.doesNotMatch(`${outKeys} ${inKeys}`, /transform|translate|scale|rotate|filter|blur/, "the cross-fade changes opacity only");
+  assert.match(outKeys, /opacity:\s*0/, "the old page fades out by opacity");
+  assert.match(inKeys, /opacity:\s*0/, "the new page fades in by opacity");
+
   const reduceBlocks = blocksAfter(source, "@media (prefers-reduced-motion: reduce) {");
   assert.ok(reduceBlocks.length > 0, "the reduce media query exists");
   assert.ok(
@@ -167,6 +198,10 @@ test("the shared stylesheet wraps a 150 to 200 ms fade in the motion guard", asy
       /::view-transition-old\(root\), ::view-transition-new\(root\) \{ animation: none; animation-duration: 0s; \}/.test(block),
     ),
     "reduce sets the view transition animation duration to 0",
+  );
+  assert.ok(
+    reduceBlocks.some((block) => /\.js \.page \{ animation: none !important; \}/.test(block)),
+    "reduce shows the page at once without the page fade",
   );
   const minReduceBlocks = blocksAfter(min, "@media(prefers-reduced-motion:reduce){");
   assert.ok(minReduceBlocks.length > 0, "the minified reduce media query exists");
@@ -176,26 +211,26 @@ test("the shared stylesheet wraps a 150 to 200 ms fade in the motion guard", asy
     ),
     "the minified reduce rule sets the duration to 0",
   );
+  assert.ok(
+    minReduceBlocks.some((block) => /\.js \.page\{animation:none!important\}/.test(block)),
+    "the minified reduce rule stops the page fade",
+  );
 });
 
-test("only the header and home hero title carry unique view transition names", async () => {
+test("no element carries a page-level view transition name", async () => {
   const source = await readFile(path.join(docs, "assets/css/uplift.css"), "utf8");
   const min = await readFile(path.join(docs, "assets/css/uplift.min.css"), "utf8");
-  const expected = [
-    { selector: ".hero--photo .hero__copy h1", name: "home-hero-title" },
-    { selector: ".site-header", name: "site-header" },
-  ];
-  const sourceNames = transitionNames(source);
-  const minNames = transitionNames(min);
-  assert.deepEqual(sourceNames, expected, "only the header and home hero title are named");
-  assert.deepEqual(minNames, expected, "the minified names match");
-  assert.equal(new Set(sourceNames.map((entry) => entry.name)).size, sourceNames.length, "names are used once each");
+  assert.deepEqual(transitionNames(source), [], "the shared stylesheet names no element");
+  assert.deepEqual(transitionNames(min), [], "the minified stylesheet names no element");
+  assert.doesNotMatch(source, /view-transition-name/, "no root-level view transition name in source");
+  assert.doesNotMatch(min, /view-transition-name/, "no root-level view transition name in minified CSS");
 
   const pages = await htmlFiles(docs);
   let sharedPages = 0;
   for (const file of pages) {
     const rel = path.relative(docs, file);
     const html = await readFile(file, "utf8");
+    assert.doesNotMatch(html, /view-transition-name/i, `${rel} has no inline view transition name`);
     const { document } = parseHTML(html);
     const sheets = [...document.querySelectorAll('link[rel~="stylesheet"]')]
       .map((link) => link.getAttribute("href"))
@@ -214,14 +249,6 @@ test("only the header and home hero title carry unique view transition names", a
         /@media\((?:prefers-reduced-motion:no-preference)\)\{@view-transition\{navigation:auto\}|@media \(prefers-reduced-motion: no-preference\) \{\s*@view-transition \{ navigation: auto; \}/,
         `${rel} loads the shared transition rule from ${href}`,
       );
-    }
-    const headers = document.querySelectorAll(".site-header");
-    assert.ok(headers.length <= 1, `${rel} has at most one site-header view transition name`);
-    const titles = document.querySelectorAll(".hero--photo .hero__copy h1");
-    assert.ok(titles.length <= 1, `${rel} has at most one home-hero-title view transition name`);
-    if (rel === "index.html") {
-      assert.equal(headers.length, 1, "the home page has one header name");
-      assert.equal(titles.length, 1, "the home page has one hero title name");
     }
   }
   assert.ok(sharedPages >= 25, "the shared stylesheet is checked on all pages that load it");

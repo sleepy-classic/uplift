@@ -311,13 +311,30 @@ main .card,main [class*="card"]{border-radius:max(14px,0.9em)}
 {
   "prefetch": [
     {
+      "urls": [
+        "/",
+        "/pricing",
+        "/build",
+        "/result",
+        "/wall",
+        "/ai/",
+        "/best",
+        "/status",
+        "/search",
+        "/mine",
+        "/bot"
+      ],
+      "eagerness": "moderate"
+    },
+    {
       "where": {
         "and": [
           { "href_matches": "/*" },
           {
             "not": {
               "href_matches": [
-                "/owner/api*",
+                "/owner*",
+                "/account*",
                 "/publish/api*",
                 "/build/api*",
                 "/wall/api*",
@@ -334,7 +351,7 @@ main .card,main [class*="card"]{border-radius:max(14px,0.9em)}
           }
         ]
       },
-      "eagerness": "moderate"
+      "eagerness": "conservative"
     }
   ]
 }
