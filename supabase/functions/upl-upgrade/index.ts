@@ -1511,6 +1511,7 @@ function chatBody(model, prompt, maxTokens = 8192) {
 
 
 
+
 const P = {
   en: {
     about: "About", offers: "What we offer", prices: "Prices", details: "Hours & directions",
@@ -2025,9 +2026,9 @@ function renderPage(plan, page, options = {}) {
   const links = Array.isArray(page.links) ? page.links : [];
   const keepVisuals = answers.visuals !== "new";
   const images = keepVisuals
-    ? (Array.isArray(page.images) ? page.images : []).map((image, index) => ({
+    ? (Array.isArray(page.images) ? page.images : []).map((image) => ({
         ...image,
-        alt: image.alt || `Photo ${index + 1} — ${brandName}`,
+        alt: typeof image.alt === "string" ? image.alt : "",
       }))
     : [];
   const logo = keepVisuals ? brand.logo || null : null;
@@ -2158,10 +2159,10 @@ function renderPage(plan, page, options = {}) {
   const primaryText = action.text || s.call;
   const chrome = pChrome(page, brandName);
   const logoMark = logo?.src
-    ? `<img class="brand-logo" src="${pEscape(logo.src)}" alt="${pEscape(logo.alt || `${brandName} logo`)}"${logo.width ? ` width="${Math.round(Number(logo.width) || 0)}"` : ""}${logo.height ? ` height="${Math.round(Number(logo.height) || 0)}"` : ""} decoding="async">`
+    ? `<img class="brand-logo" src="${pEscape(logo.src)}" alt="${pEscape(typeof logo.alt === "string" ? logo.alt : "")}"${logo.width ? ` width="${Math.round(Number(logo.width) || 0)}"` : ""}${logo.height ? ` height="${Math.round(Number(logo.height) || 0)}"` : ""} decoding="async">`
     : `<span class="mark" aria-hidden="true">${pEscape(pInitial(brandName))}</span>`;
 
-  const root = `:root{--bg:${brand.bg || "#0d1117"};--surface:${brand.surface || "#161b22"};--ink:${brand.ink || "#f6f8fa"};--muted:${brand.muted || "#b8c0c8"};--accent:${brand.accent || "#6aa9ff"};--accent-ink:${brand.accentInk || "#08101b"};--accent-text:${brand.accentText || "#9dc7ff"};--line:${brand.line || "rgba(255,255,255,.16)"};--display:${brand.serif ? 'ui-serif, "Iowan Old Style", Georgia, serif' : 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'};--display-weight:${brand.serif ? 500 : 760};--btn-r:14px;--card-r:22px;--glass:${brand.dark === false ? "rgba(255,255,255,.64)" : "rgba(255,255,255,.075)"};--p:linear-gradient(var(--glass),color-mix(in srgb,var(--glass) 55%,transparent)),color-mix(in srgb,var(--bg) 80%,#0000);--glass-line:${brand.dark === false ? "rgba(20,24,30,.16)" : "rgba(255,255,255,.2)"};--glow:${brand.accentText || "#9dc7ff"};--scene:${brand.scene || "radial-gradient(60% 48% at 82% 0%, rgba(120,160,255,.16), transparent 70%)"};--blur:14px;--ease:cubic-bezier(.2,.7,.2,1);--shadow:0 24px 60px rgba(0,0,0,.28)}`;
+  const root = `:root{--bg:${brand.bg || "#0d1117"};--surface:${brand.surface || "#161b22"};--ink:${brand.ink || "#f6f8fa"};--muted:${brand.muted || "#b8c0c8"};--accent:${brand.accent || "#6aa9ff"};--accent-ink:${brand.accentInk || "#08101b"};--accent-text:${brand.accentText || "#9dc7ff"};--line:${brand.line || "rgba(255,255,255,.16)"};--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mo:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sr:ui-serif,"Iowan Old Style",Georgia,serif;--display:${brand.serif ? "var(--sr)" : "var(--ui)"};--display-weight:${brand.serif ? 500 : 760};--btn-r:14px;--card-r:22px;--glass:${brand.dark === false ? "rgba(255,255,255,.64)" : "rgba(255,255,255,.075)"};--p:linear-gradient(var(--glass),color-mix(in srgb,var(--glass) 55%,transparent)),color-mix(in srgb,var(--bg) 80%,#0000);--glass-line:${brand.dark === false ? "rgba(20,24,30,.16)" : "rgba(255,255,255,.2)"};--glow:${brand.accentText || "#9dc7ff"};--scene:${brand.scene || "radial-gradient(60% 48% at 82% 0%, rgba(120,160,255,.16), transparent 70%)"};--blur:14px;--ease:cubic-bezier(.2,.7,.2,1);--shadow:0 24px 60px rgba(0,0,0,.28)}`;
 
   const phoneCss = phone
     ? ".head-call{min-height:44px;padding:0 10px;font-size:.82rem;white-space:nowrap}.call-bar{display:none}@media (max-width:640px){.call-bar{display:inline-flex;position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;min-height:44px;padding:9px 14px;border-radius:999px;font-size:.86rem}body{padding-bottom:calc(58px + env(safe-area-inset-bottom))}.top-row:has(.head-call){grid-template-columns:minmax(0,1fr) auto;row-gap:8px}.top-row:has(.head-call) .brand{grid-column:1/-1;grid-row:1}.top-row:has(.head-call) .head-call{grid-column:1;grid-row:2;justify-self:start}.top-row:has(.head-call) .menu-toggle{grid-column:2;grid-row:2;justify-self:end}.top-row:has(.head-call) .nav{grid-column:1/-1;grid-row:3}}@media print{.call-bar{display:none!important}}"
@@ -2170,16 +2171,16 @@ function renderPage(plan, page, options = {}) {
   const nextCss = nextSteps.length ? ".next{margin-top:18px;padding:14px 16px}.next h2{font-size:1rem;margin-bottom:8px}.next ol{display:grid;gap:6px}.next li{display:flex;gap:8px;color:var(--muted);font-size:.88rem}.next b{color:var(--accent-text)}" : "";
 
   const styleCss = `
-html[data-style=aurora]{--bg:#061a20;--surface:#0c2a31;--ink:#f2fbfa;--muted:#c3ddd9;--accent:#7ff0d0;--accent-ink:#06231d;--accent-text:#a5f7e3;--line:rgba(210,255,246,.22);--display:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--display-weight:680;--btn-r:999px;--card-r:26px;--glass:rgba(127,240,208,.08);--glass-line:rgba(190,255,246,.24);--glow:#7ff0d0;--scene:radial-gradient(60% 50% at 80% 0%,rgba(127,240,208,.24),transparent 70%),radial-gradient(50% 40% at 10% 90%,rgba(120,160,255,.18),transparent 72%)}
-html[data-style=neon]{--bg:#05060a;--surface:#0d1018;--ink:#f5f3ff;--muted:#c9c4e0;--accent:#ff3df2;--accent-ink:#160016;--accent-text:#ff9df8;--line:#302a48;--display:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--display-weight:720;--btn-r:0px;--card-r:2px;--glass:rgba(255,61,242,.065);--glass-line:rgba(255,134,247,.34);--glow:#ff3df2;--scene:linear-gradient(rgba(255,61,242,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(61,235,255,.08) 1px,transparent 1px),radial-gradient(60% 40% at 80% 0%,rgba(255,61,242,.2),transparent 70%);background-size:44px 44px,44px 44px,auto}
-html[data-style=space]{--bg:#070b18;--surface:#101528;--ink:#eef1ff;--muted:#c4cae5;--accent:#9db4ff;--accent-ink:#081026;--accent-text:#c1d0ff;--line:#293352;--display:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--display-weight:620;--btn-r:12px;--card-r:18px;--glass:rgba(157,180,255,.08);--glass-line:rgba(180,198,255,.24);--glow:#9db4ff;--scene:radial-gradient(50% 45% at 70% 0%,rgba(120,140,255,.24),transparent 72%),radial-gradient(40% 40% at 10% 90%,rgba(80,210,255,.09),transparent 70%)}
+html[data-style=aurora]{--bg:#061a20;--surface:#0c2a31;--ink:#f2fbfa;--muted:#c3ddd9;--accent:#7ff0d0;--accent-ink:#06231d;--accent-text:#a5f7e3;--line:rgba(210,255,246,.22);--display:var(--ui);--display-weight:680;--btn-r:999px;--card-r:26px;--glass:rgba(127,240,208,.08);--glass-line:rgba(190,255,246,.24);--glow:#7ff0d0;--scene:radial-gradient(60% 50% at 80% 0%,rgba(127,240,208,.24),transparent 70%),radial-gradient(50% 40% at 10% 90%,rgba(120,160,255,.18),transparent 72%)}
+html[data-style=neon]{--bg:#05060a;--surface:#0d1018;--ink:#f5f3ff;--muted:#c9c4e0;--accent:#ff3df2;--accent-ink:#160016;--accent-text:#ff9df8;--line:#302a48;--display:var(--mo);--display-weight:720;--btn-r:0px;--card-r:2px;--glass:rgba(255,61,242,.065);--glass-line:rgba(255,134,247,.34);--glow:#ff3df2;--scene:linear-gradient(rgba(255,61,242,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(61,235,255,.08) 1px,transparent 1px),radial-gradient(60% 40% at 80% 0%,rgba(255,61,242,.2),transparent 70%);background-size:44px 44px,44px 44px,auto}
+html[data-style=space]{--bg:#070b18;--surface:#101528;--ink:#eef1ff;--muted:#c4cae5;--accent:#9db4ff;--accent-ink:#081026;--accent-text:#c1d0ff;--line:#293352;--display:var(--ui);--display-weight:620;--btn-r:12px;--card-r:18px;--glass:rgba(157,180,255,.08);--glass-line:rgba(180,198,255,.24);--glow:#9db4ff;--scene:radial-gradient(50% 45% at 70% 0%,rgba(120,140,255,.24),transparent 72%),radial-gradient(40% 40% at 10% 90%,rgba(80,210,255,.09),transparent 70%)}
 html[data-style=solar]{--bg:#170b06;--surface:#24130b;--ink:#fff3e6;--muted:#e8c7b2;--accent:#ffb347;--accent-ink:#241000;--accent-text:#ffd08a;--line:rgba(255,200,150,.24);--display:Georgia,"Iowan Old Style","Palatino Linotype",serif;--display-weight:500;--btn-r:8px;--card-r:20px;--glass:rgba(255,179,71,.07);--glass-line:rgba(255,200,150,.3);--glow:#ffb347;--scene:radial-gradient(60% 50% at 80% -5%,rgba(255,140,60,.28),transparent 68%),radial-gradient(50% 40% at 5% 90%,rgba(255,80,40,.14),transparent 72%)}
-html[data-style=chrome]{--bg:#0b0c0e;--surface:#16181c;--ink:#f4f5f7;--muted:#c4c9d1;--accent:#d7dbe2;--accent-ink:#101215;--accent-text:#eef1f5;--line:#353b45;--display:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--display-weight:820;--btn-r:0px;--card-r:1px;--glass:rgba(255,255,255,.06);--glass-line:rgba(220,228,238,.28);--glow:#d7dbe2;--scene:linear-gradient(135deg,rgba(255,255,255,.11),transparent 45%),radial-gradient(50% 40% at 80% 0%,rgba(180,195,215,.18),transparent 72%)}
-html[data-style=hologram]{--bg:#f6f2ff;--surface:#ffffff;--ink:#1b1430;--muted:#5d5572;--accent:#7c4dff;--accent-ink:#ffffff;--accent-text:#5b2fd6;--line:#d8cff0;--display:ui-serif,"Iowan Old Style",Georgia,serif;--display-weight:520;--btn-r:22px;--card-r:28px;--glass:rgba(255,255,255,.72);--glass-line:rgba(100,70,160,.2);--glow:#b59cff;--scene:linear-gradient(120deg,rgba(124,77,255,.16),rgba(0,220,255,.13) 45%,rgba(255,120,220,.15) 80%,transparent)}
-html[data-style=liquidaurora]{--bg:#04141a;--surface:#08262f;--ink:#effffb;--muted:#b7d9d4;--accent:#77f7d4;--accent-ink:#032019;--accent-text:#a9ffec;--line:rgba(168,255,236,.2);--display:ui-serif,"Iowan Old Style",Georgia,serif;--display-weight:480;--btn-r:999px;--card-r:32px;--glass:rgba(119,247,212,.14);--glass-line:rgba(190,255,246,.38);--glow:#77f7d4;--blur:22px;--shadow:0 30px 80px rgba(2,18,22,.42);--scene:radial-gradient(65% 52% at 78% -4%,rgba(119,247,212,.3),transparent 68%),radial-gradient(48% 40% at 4% 88%,rgba(91,120,255,.2),transparent 72%),linear-gradient(160deg,#04141a,#061d25)}
-html[data-style=prism]{--bg:#0d0718;--surface:#1a0f2d;--ink:#fff8ff;--muted:#d5c7e8;--accent:#ffd166;--accent-ink:#1b0b00;--accent-text:#ffe7a3;--line:#ffffff4d;--display:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--display-weight:700;--btn-r:6px;--card-r:20px;--glass:rgba(255,255,255,.14);--glass-line:#ffffff66;--glow:#ff9ff3;--blur:18px;--shadow:0 24px 64px rgba(20,4,38,.5);--scene:conic-gradient(from 140deg at 82% 4%,rgba(255,107,157,.24),rgba(255,209,102,.18),rgba(103,247,255,.2),rgba(171,130,255,.22),rgba(255,107,157,.24)),linear-gradient(150deg,#0d0718,#1a0f2d)}
-html[data-style=neonliquid]{--bg:#05060a;--surface:#0b1011;--ink:#f5ffe0;--muted:#c5d6bd;--accent:#b6ff3c;--accent-ink:#0b1400;--accent-text:#d9ff9e;--line:rgba(182,255,60,.3);--display:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--display-weight:760;--btn-r:18px;--card-r:28px;--glass:rgba(182,255,60,.13);--glass-line:rgba(217,255,158,.38);--glow:#b6ff3c;--blur:26px;--shadow:0 28px 74px rgba(0,0,0,.58);--scene:radial-gradient(58% 48% at 82% 0%,rgba(182,255,60,.26),transparent 68%),radial-gradient(44% 42% at 8% 94%,rgba(255,79,216,.2),transparent 70%),linear-gradient(150deg,#05060a,#0a1410)}
-html[data-style=obsidian]{--bg:#080706;--surface:#14100c;--ink:#fbf3e2;--muted:#cbbea9;--accent:#e8c37a;--accent-ink:#1a1000;--accent-text:#f0d9a6;--line:rgba(232,195,122,.28);--display:ui-serif,"Iowan Old Style",Georgia,serif;--display-weight:420;--btn-r:2px;--card-r:8px;--glass:rgba(232,195,122,.055);--glass-line:rgba(232,195,122,.3);--glow:#e8c37a;--blur:10px;--shadow:0 32px 90px rgba(0,0,0,.66);--scene:radial-gradient(58% 46% at 80% -8%,rgba(232,195,122,.22),transparent 66%),radial-gradient(38% 34% at 8% 92%,rgba(116,74,28,.2),transparent 72%),linear-gradient(160deg,#080706,#12100c)}
+html[data-style=chrome]{--bg:#0b0c0e;--surface:#16181c;--ink:#f4f5f7;--muted:#c4c9d1;--accent:#d7dbe2;--accent-ink:#101215;--accent-text:#eef1f5;--line:#353b45;--display:var(--ui);--display-weight:820;--btn-r:0px;--card-r:1px;--glass:rgba(255,255,255,.06);--glass-line:rgba(220,228,238,.28);--glow:#d7dbe2;--scene:linear-gradient(135deg,rgba(255,255,255,.11),transparent 45%),radial-gradient(50% 40% at 80% 0%,rgba(180,195,215,.18),transparent 72%)}
+html[data-style=hologram]{--bg:#f6f2ff;--surface:#ffffff;--ink:#1b1430;--muted:#5d5572;--accent:#7c4dff;--accent-ink:#ffffff;--accent-text:#5b2fd6;--line:#d8cff0;--display:var(--sr);--display-weight:520;--btn-r:22px;--card-r:28px;--glass:rgba(255,255,255,.72);--glass-line:rgba(100,70,160,.2);--glow:#b59cff;--scene:linear-gradient(120deg,rgba(124,77,255,.16),rgba(0,220,255,.13) 45%,rgba(255,120,220,.15) 80%,transparent)}
+html[data-style=liquidaurora]{--bg:#04141a;--surface:#08262f;--ink:#effffb;--muted:#b7d9d4;--accent:#77f7d4;--accent-ink:#032019;--accent-text:#a9ffec;--line:rgba(168,255,236,.2);--display:var(--sr);--display-weight:480;--btn-r:999px;--card-r:32px;--glass:rgba(119,247,212,.14);--glass-line:rgba(190,255,246,.38);--glow:#77f7d4;--blur:22px;--shadow:0 30px 80px rgba(2,18,22,.42);--scene:radial-gradient(65% 52% at 78% -4%,rgba(119,247,212,.3),transparent 68%),radial-gradient(48% 40% at 4% 88%,rgba(91,120,255,.2),transparent 72%),linear-gradient(160deg,#04141a,#061d25)}
+html[data-style=prism]{--bg:#0d0718;--surface:#1a0f2d;--ink:#fff8ff;--muted:#d5c7e8;--accent:#ffd166;--accent-ink:#1b0b00;--accent-text:#ffe7a3;--line:#ffffff4d;--display:var(--ui);--display-weight:700;--btn-r:6px;--card-r:20px;--glass:rgba(255,255,255,.14);--glass-line:#ffffff66;--glow:#ff9ff3;--blur:18px;--shadow:0 24px 64px rgba(20,4,38,.5);--scene:conic-gradient(from 140deg at 82% 4%,rgba(255,107,157,.24),rgba(255,209,102,.18),rgba(103,247,255,.2),rgba(171,130,255,.22),rgba(255,107,157,.24)),linear-gradient(150deg,#0d0718,#1a0f2d)}
+html[data-style=neonliquid]{--bg:#05060a;--surface:#0b1011;--ink:#f5ffe0;--muted:#c5d6bd;--accent:#b6ff3c;--accent-ink:#0b1400;--accent-text:#d9ff9e;--line:rgba(182,255,60,.3);--display:var(--mo);--display-weight:760;--btn-r:18px;--card-r:28px;--glass:rgba(182,255,60,.13);--glass-line:rgba(217,255,158,.38);--glow:#b6ff3c;--blur:26px;--shadow:0 28px 74px rgba(0,0,0,.58);--scene:radial-gradient(58% 48% at 82% 0%,rgba(182,255,60,.26),transparent 68%),radial-gradient(44% 42% at 8% 94%,rgba(255,79,216,.2),transparent 70%),linear-gradient(150deg,#05060a,#0a1410)}
+html[data-style=obsidian]{--bg:#080706;--surface:#14100c;--ink:#fbf3e2;--muted:#cbbea9;--accent:#e8c37a;--accent-ink:#1a1000;--accent-text:#f0d9a6;--line:rgba(232,195,122,.28);--display:var(--sr);--display-weight:420;--btn-r:2px;--card-r:8px;--glass:rgba(232,195,122,.055);--glass-line:rgba(232,195,122,.3);--glow:#e8c37a;--blur:10px;--shadow:0 32px 90px rgba(0,0,0,.66);--scene:radial-gradient(58% 46% at 80% -8%,rgba(232,195,122,.22),transparent 66%),radial-gradient(38% 34% at 8% 92%,rgba(116,74,28,.2),transparent 72%),linear-gradient(160deg,#080706,#12100c)}
 html[data-style=velvet]{--bg:#060507;--surface:#120e14;--ink:#fbf4ee;--muted:#c9b8b0;--accent:#e7b48c;--accent-ink:#1c0e06;--accent-text:#f4c7a4;--line:#f0c4a442;--display:serif;--display-weight:430;--btn-r:6px;--card-r:18px;--glass:#e7b48c12;--glass-line:#f0c4a44d;--glow:#e7b48c;--blur:18px;--shadow:0 26px 76px #000a;--scene:radial-gradient(60% 48% at 80% 0,#e7b48c38,transparent 68%),linear-gradient(160deg,#060507,#120e14)}
 html[data-style=linen]{--bg:#fbf4e8;--surface:#fffaf2;--ink:#241a12;--muted:#6b5747;--accent:#a3542c;--accent-ink:#fffaf4;--accent-text:#964922;--line:#5a3c2829;--display:serif;--display-weight:560;--btn-r:16px;--card-r:26px;--glass:#fffaf2b8;--glass-line:#78503233;--glow:#e8a06b;--blur:16px;--shadow:0 22px 60px #50321429;--scene:radial-gradient(60% 48% at 82% 0,#e8a06b38,transparent 68%),linear-gradient(160deg,#fbf4e8,#f4e7d6)}
 `;
@@ -2187,7 +2188,7 @@ html[data-style=linen]{--bg:#fbf4e8;--surface:#fffaf2;--ink:#241a12;--muted:#6b5
   const css = `
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:clip;scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:clamp(1rem,.96rem + .16vw,1.08rem);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:clip;transition:background-color .3s var(--ease),color .3s var(--ease)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:clamp(1rem,.96rem + .16vw,1.08rem);line-height:1.6;overflow-wrap:break-word;-webkit-font-smoothing:antialiased;overflow-x:clip;transition:background-color .3s var(--ease),color .3s var(--ease)}
 body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:var(--scene);background-size:cover}
 .wash{position:fixed;inset:-20% -10%;z-index:-1;pointer-events:none;opacity:.9;transform:translate3d(0,0,0);will-change:transform;background:radial-gradient(52% 52% at var(--wx,50%) var(--wy,42%),color-mix(in srgb,var(--glow) 20%,transparent),transparent 70%);transition:background .28s var(--ease)}
 .wash span{position:absolute;border-radius:50%;filter:blur(16px);opacity:.5}
@@ -2218,8 +2219,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .hero{padding-block:clamp(38px,8vw,90px) clamp(42px,8vw,88px);position:relative}
 .hero-grid{display:grid;gap:clamp(28px,5vw,54px);align-items:center}
 .eyebrow{margin:0 0 14px;font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;color:var(--accent-text);font-weight:750}
-h1{font-family:var(--display);font-weight:var(--display-weight);font-size:clamp(2.55rem,8.8vw,5.4rem);line-height:.96;letter-spacing:-.035em;text-wrap:balance;overflow-wrap:break-word}
-.w{display:inline-block;animation:word-in .4s var(--ease) both;animation-delay:calc(var(--i) * 45ms)}
+h1{font-family:var(--display);font-weight:var(--display-weight);font-size:clamp(2.55rem,8.8vw,5.4rem);line-height:.96;letter-spacing:-.035em;text-wrap:balance}
+.w{display:inline-block;max-width:100%;animation:word-in .4s var(--ease) both;animation-delay:calc(var(--i) * 45ms)}
 @keyframes word-in{from{opacity:0;transform:translateY(.3em)}to{opacity:1;transform:none}}
 .hero-lede{max-width:40ch;margin:18px 0 26px;color:var(--muted);font-size:clamp(1.02rem,2vw,1.24rem)}
 .actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -2252,6 +2253,9 @@ button:active{transform:scale(.97)}
 .sec-index{font-family:var(--display);font-size:.9rem;letter-spacing:.08em;color:var(--accent-text);line-height:1.6;font-variant-numeric:tabular-nums}
 .sec-head .eyebrow{margin:0}
 h2{font-family:var(--display);font-size:clamp(1.8rem,4.3vw,3.2rem);font-weight:var(--display-weight);line-height:1.04;letter-spacing:-.03em;text-wrap:balance;overflow-wrap:anywhere}
+h4,h5,h6{font:var(--display-weight) 1.05rem/1.3 var(--display)}
+pre,table{display:block;max-width:100%;overflow-x:auto}
+main,section,div,form,ul,ol,li,figure,dl,a,button{min-width:0}
 .sec-body{display:grid;gap:18px;max-width:66ch}
 .sec-body p{color:var(--muted)}
 .sec-body p:first-child{color:var(--ink);font-size:clamp(1.06rem,2vw,1.22rem)}
@@ -2286,7 +2290,7 @@ h2{font-family:var(--display);font-size:clamp(1.8rem,4.3vw,3.2rem);font-weight:v
 .quote blockquote{font-family:var(--display);font-size:clamp(1.5rem,3.5vw,2.35rem);line-height:1.18;letter-spacing:-.02em;font-weight:var(--display-weight);color:var(--ink);text-wrap:balance}
 .quote cite{display:block;margin-top:18px;font-style:normal;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-text)}
 .contact-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
-.contact-grid>*{min-width:0}
+.contact-grid>main,section,div,form,ul,ol,li,figure,dl,a,button{min-width:0}
 .contact-list{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0}
 .contact-list a{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;min-width:0;overflow-wrap:anywhere}
 .contact-list a span:first-child{display:grid;place-items:center;flex:none;width:30px;height:30px;border:1px solid var(--glass-line);border-radius:50%;color:var(--accent-text);font-size:.85rem}
@@ -2295,7 +2299,8 @@ form{display:grid;gap:14px;padding:clamp(18px,3vw,28px);min-width:0}
 .field{display:grid;gap:6px;min-width:0}
 label{font-size:.84rem;color:var(--muted)}
 input,select,textarea{width:100%;min-height:48px;padding:12px 14px;border:1px solid var(--glass-line);border-bottom-color:color-mix(in srgb,var(--glass-line) 55%,#000);border-radius:10px;background:color-mix(in srgb,var(--bg) 74%,transparent);color:var(--ink);font-size:16px;box-shadow:inset 0 1px 0 #ffffff1f,inset 0 2px 6px #00000059}
-input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:inset 0 1px 0 #ffffff1f,inset 0 2px 6px #00000047,0 0 0 3px color-mix(in srgb,var(--accent) 24%,#0000);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:inset 0 1px 0 #ffffff1f,inset 0 2px 6px #00000047,0 0 0 3px color-mix(in srgb,var(--accent) 24%,#0000)}
+::placeholder{color:var(--muted)}
 textarea{min-height:108px;resize:vertical}
 button{min-height:50px;padding:12px 20px;border:1px solid transparent;border-bottom-color:color-mix(in srgb,var(--accent) 65%,#000);border-radius:var(--btn-r);background:var(--accent);color:var(--accent-ink);font-weight:750;cursor:pointer;box-shadow:inset 0 1px 0 #ffffff59,inset 0 -2px 0 #00000038,0 1px 2px #00000047;transition:transform .18s var(--ease)}
 button:active{transform:translateY(1px) scale(.99)}
@@ -2307,7 +2312,7 @@ button:active{transform:translateY(1px) scale(.99)}
 .foot-links{display:grid;gap:2px}
 .foot-links a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);text-decoration:none}
 .site-foot .small{border-top:1px solid var(--line);margin-top:24px;padding-top:18px}
-:focus-visible{outline:2px solid var(--accent-text);outline-offset:3px;border-radius:4px}
+:focus-visible{outline:3px solid var(--accent-text);outline-offset:3px;border-radius:4px}
 @keyframes page-reveal{from{opacity:0;translate:0 16px}to{opacity:1;translate:0 0}}
 @keyframes page-progress{to{transform:scaleX(1)}}
 @supports (animation-timeline: view()){
@@ -2473,7 +2478,7 @@ var contactForm=document.querySelector("[data-contact-form]");if(contactForm&&!c
     }
     if (section.kind === "gallery") {
       const gallery = section.images.length
-        ? `<div class="gallery-wrap" data-gallery-slider><div class="gallery" data-gallery-track>${section.images.map((img) => `<figure data-tilt><img src="${pEscape(img.src)}" alt="${pEscape(img.alt)}" ${pImageAttrs(img, { aspect: 4 / 3 })} data-gallery-img><figcaption>${pEscape(img.alt)}</figcaption></figure>`).join("")}</div><div class="gallery-nav"><button type="button" data-gallery-prev aria-label="${pEscape(s.prevPhoto)}">←</button><button type="button" data-gallery-next aria-label="${pEscape(s.nextPhoto)}">→</button></div></div>`
+        ? `<div class="gallery-wrap" data-gallery-slider><div class="gallery" data-gallery-track>${section.images.map((img) => `<figure data-tilt><img src="${pEscape(img.src)}" alt="${pEscape(img.alt)}" ${pImageAttrs(img, { aspect: 4 / 3 })} data-gallery-img>${img.alt ? `<figcaption>${pEscape(img.alt)}</figcaption>` : ""}</figure>`).join("")}</div><div class="gallery-nav"><button type="button" data-gallery-prev aria-label="${pEscape(s.prevPhoto)}">←</button><button type="button" data-gallery-next aria-label="${pEscape(s.nextPhoto)}">→</button></div></div>`
         : `<div class="art-gallery" data-gallery>${(offerTitles.length ? offerTitles : [s.about, s.offers, s.find]).slice(0, 3).map((title, index) => `<div class="art-card" style="--i:${index}"><span>${pEscape(title)}</span></div>`).join("")}</div>`;
       body = `${gallery}${section.player ? pMediaHtml(page, s) : ""}`;
     }
@@ -2500,7 +2505,8 @@ var contactForm=document.querySelector("[data-contact-form]");if(contactForm&&!c
         let input = `<input id="${id}" type="${["email", "tel", "number", "date", "search", "url", "text"].includes(field.type) ? field.type : "text"}"${field.name ? ` name="${pEscape(field.name)}"` : ""}${field.placeholder ? ` placeholder="${pEscape(field.placeholder)}"` : ""}${req}>`;
         if (field.type === "textarea") input = `<textarea id="${id}"${field.name ? ` name="${pEscape(field.name)}"` : ""}${field.placeholder ? ` placeholder="${pEscape(field.placeholder)}"` : ""}${req}></textarea>`;
         if (field.type === "select") input = `<select id="${id}"${field.name ? ` name="${pEscape(field.name)}"` : ""}${req}>${(field.options || []).map((option) => `<option value="${pEscape(option.value)}">${pEscape(option.text || option.value)}</option>`).join("")}</select>`;
-        return `<div class="field"><label for="${id}">${pEscape(field.label)}</label>${input}</div>`;
+        const clearLabel = pClean(field.label);
+        return `<div class="field">${clearLabel ? `<label for="${id}">${pEscape(clearLabel)}</label>` : ""}${input}</div>`;
       }).join("")}<button type="submit">${pEscape(s.send)}</button><p class="small" data-form-note hidden data-thanks="${pEscape(s.thanks)}"></p></form>`;
       const settingsPanel = section.settings
         ? `<div class="settings-panel glass" data-settings><p class="foot-title">${pEscape(s.settings)}</p><button type="button" data-setting="is-large" aria-pressed="false">${pEscape(s.larger)}</button><button type="button" data-setting="is-contrast" aria-pressed="false">${pEscape(s.contrast)}</button></div>`
@@ -2576,7 +2582,7 @@ ${phone ? `<a class="btn call-bar" href="${pEscape(phone.href)}" data-call-bar a
 <script>${script.replace(/\n+/g, "")}</script>
 </body>
 </html>`;
-  return { html, title, description, engine: options.engine || "rules", brand: { ...brand, name: brandName } };
+  return { html: normalizeHeadingsHtml(html), title, description, engine: options.engine || "rules", brand: { ...brand, name: brandName } };
 }
 
 // The chrome varies a little per site, so two rebuilds do not look the same.
@@ -2847,6 +2853,7 @@ function guardPlan(plan, page) {
 // form fields and images come from the original page. The design is Uplift's.
 //
 // Runs in Deno (edge function) and Node (tests). No dependencies.
+
 
 
 
@@ -3136,12 +3143,14 @@ function extractPage(html, url = "", finalUrl = "") {
     if (!src || seenSrc.has(src)) continue;
     seenSrc.add(src);
     const name = humanize(src.split("/").pop() || "");
-    const provided = "alt" in attrs;
+    const altMatch = /\salt\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/i.exec(match[0]);
+    const provided = Boolean(altMatch);
+    const altValue = provided ? decodeEntities(altMatch[1] ?? altMatch[2] ?? altMatch[3] ?? "") : "";
     const srcset = srcsetCandidates(attrs.srcset, base);
     const dims = imageDimensions(attrs, srcset);
     images.push({
       src,
-      alt: provided ? cleanText(attrs.alt) : "",
+      alt: altValue,
       name,
       hasAlt: provided,
       srcset,
@@ -3173,40 +3182,39 @@ function extractPage(html, url = "", finalUrl = "") {
   } : null;
 
   const labelsById = new Map();
+  const wrappingLabels = [];
   for (const match of cleaned.matchAll(/<label\b[^>]*>([\s\S]*?)<\/label>/gi)) {
     const open = match[0].match(/^<label\b[^>]*>/i);
     const attrs = open ? parseAttributes(open[0]) : {};
     const text = cleanText(stripTags(match[1]));
     if (attrs.for && text) labelsById.set(attrs.for, text);
+    if (text && /<(?:input|select|textarea)\b/i.test(match[1])) {
+      wrappingLabels.push({ start: match.index || 0, end: (match.index || 0) + match[0].length, text });
+    }
   }
 
-  const typeLabels = {
-    email: "Email",
-    tel: "Phone",
-    search: "Search",
-    number: "Number",
-    date: "Date",
-    password: "Password",
-    textarea: "Message",
-  };
   const fields = [];
   const fieldTags = [
     ...cleaned.matchAll(/<input\b[^>]*>/gi),
     ...cleaned.matchAll(/<textarea\b[^>]*>([\s\S]*?)<\/textarea>/gi),
     ...cleaned.matchAll(/<select\b[^>]*>([\s\S]*?)<\/select>/gi),
-  ];
+  ].sort((a, b) => (a.index || 0) - (b.index || 0));
   for (const match of fieldTags) {
     const attrs = parseAttributes(match[0]);
     const tag = (match[0].match(/^<\s*([a-z]+)/i) || [])[1]?.toLowerCase() || "input";
     const type = tag === "input" ? (attrs.type || "text").toLowerCase() : tag;
     if (["hidden", "submit", "button", "reset", "image", "file"].includes(type)) continue;
+    const at = match.index || 0;
+    const wrapped = wrappingLabels.find((label) => at > label.start && at < label.end);
+    // Only the field's own words count as a label. Never invent one.
     const label =
       labelsById.get(attrs.id) ||
+      wrapped?.text ||
       cleanText(attrs["aria-label"]) ||
+      cleanText(attrs.title) ||
       cleanText(attrs.placeholder) ||
-      humanize(attrs.name) ||
-      typeLabels[type] ||
-      strings(lang).field;
+      cleanText(attrs["aria-placeholder"]) ||
+      "";
     const options = [];
     if (tag === "select") {
       for (const option of match[1].matchAll(/<option\b[^>]*>([\s\S]*?)<\/option>/gi)) {
@@ -3216,6 +3224,8 @@ function extractPage(html, url = "", finalUrl = "") {
     }
     fields.push({
       label,
+      needsLabel: !label,
+      hint: cleanText(attrs.name) || cleanText(attrs.id) || type,
       type: tag === "select" ? "select" : tag === "textarea" ? "textarea" : type,
       name: cleanText(attrs.name) || "",
       placeholder: cleanText(attrs.placeholder) || "",
@@ -3406,14 +3416,9 @@ function fitDescription(candidate, page) {
   return description;
 }
 
-function altFor(image, page, index) {
-  if (image.alt) return image.alt;
-  const s = strings(page.lang);
-  const name = cleanText(image.name);
-  if (name && !/^(img|image|dsc|dscn|photo|bild|untitled)[\s-]*\d*$/i.test(name)) {
-    return `${s.image}: ${name}`;
-  }
-  return `${s.photo} ${index + 1} — ${page.siteName || page.host}`;
+function altFor(image) {
+  // Keep the customer's alt exactly. Empty and missing stay empty; never invent.
+  return typeof image?.alt === "string" ? image.alt : "";
 }
 
 /* ---------- Brand reading: palette, logo, type ---------- */
@@ -3488,9 +3493,10 @@ function rgbToHsl(c) {
   return { h: hueOf(c), s, l };
 }
 
-function readable(accent, bg, lighten) {
+function readable(accent, bg, lighten, extra = []) {
   let color = hexOf(accent);
-  for (let step = 0; step < 20 && color && contrastOf(color, bg) < 4.6; step += 1) {
+  const backs = [bg, ...extra].filter(Boolean).map((back) => (typeof back === "string" ? hexOf(back) : back)).filter(Boolean);
+  for (let step = 0; step < 24 && color && backs.some((back) => contrastOf(color, back) < 4.6); step += 1) {
     const hsl = rgbToHsl(color);
     color = hexOf(hslToHex(hsl.h, hsl.s, lighten ? Math.min(1, hsl.l + 0.045) : Math.max(0, hsl.l - 0.045)));
   }
@@ -3519,6 +3525,13 @@ function hashHue(text) {
   let h = 0;
   for (const ch of String(text || "site")) h = (h * 31 + ch.charCodeAt(0)) % 360;
   return h;
+}
+
+function buttonInk(accent) {
+  const usual = contrastOf(accent, { r: 255, g: 255, b: 255, a: 1 }) >= contrastOf(accent, { r: 10, g: 10, b: 12, a: 1 }) ? "#ffffff" : "#101114";
+  const usualColor = hexOf(usual);
+  if (!usualColor || contrastOf(accent, usualColor) >= 4.5) return usual;
+  return contrastOf(accent, { r: 255, g: 255, b: 255, a: 1 }) >= contrastOf(accent, { r: 0, g: 0, b: 0, a: 1 }) ? "#ffffff" : "#000000";
 }
 
 /** A palette from the customer's own colours. Never Uplift gold and ink. */
@@ -3554,8 +3567,10 @@ function extractBrand(html, page) {
   const muted = hexOf(dark ? hslToHex(hue, 0.12, 0.72) : hslToHex(hue, 0.1, 0.34));
   const accent = hexOf(hslToHex(hue, Math.max(0.5, Math.min(0.88, accentHsl.s)), dark ? Math.max(0.55, accentHsl.l) : Math.max(0.34, Math.min(0.5, accentHsl.l))));
   const accentHex = accent ? `#${[accent.r, accent.g, accent.b].map((n) => Math.round(n).toString(16).padStart(2, "0")).join("")}` : "#3f6bd8";
-  const accentText = readable(accentHex, bg, dark);
-  const accentInk = contrastOf(accent, { r: 255, g: 255, b: 255, a: 1 }) >= contrastOf(accent, { r: 10, g: 10, b: 12, a: 1 }) ? "#ffffff" : "#101114";
+  const surfaceHex = `#${[surface.r, surface.g, surface.b].map((n) => n.toString(16).padStart(2, "0")).join("")}`;
+  const accentText = readable(accentHex, bg, dark, [surface]);
+  const mutedText = readable(`#${[muted.r, muted.g, muted.b].map((n) => n.toString(16).padStart(2, "0")).join("")}`, bg, dark, [surfaceHex]);
+  const accentInk = buttonInk(accent);
   const line = dark ? "rgba(255,255,255,.14)" : "rgba(16,18,24,.12)";
   const scene = `radial-gradient(60% 48% at 82% 0%, ${accentText}26 0%, transparent 70%)`;
 
@@ -3567,9 +3582,10 @@ function extractBrand(html, page) {
     if (!/logo|brand|mark|wappen/i.test(`${attrs.class || ""} ${attrs.id || ""} ${attrs.alt || ""} ${attrs.src}`)) continue;
     const src = absoluteUrl(attrs.src, page.url);
     if (src) {
+      const altMatch = /\salt\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/i.exec(match[0]);
       logo = {
         src,
-        alt: cleanText(attrs.alt) || `${page.siteName || page.host} logo`,
+        alt: altMatch ? decodeEntities(altMatch[1] ?? altMatch[2] ?? altMatch[3] ?? "") : "",
         width: Math.round(Number(attrs.width) || 0),
         height: Math.round(Number(attrs.height) || 0),
       };
@@ -3586,7 +3602,7 @@ function extractBrand(html, page) {
     bg: `#${[bg.r, bg.g, bg.b].map((n) => n.toString(16).padStart(2, "0")).join("")}`,
     surface: `#${[surface.r, surface.g, surface.b].map((n) => n.toString(16).padStart(2, "0")).join("")}`,
     ink: `#${[ink.r, ink.g, ink.b].map((n) => n.toString(16).padStart(2, "0")).join("")}`,
-    muted: `#${[muted.r, muted.g, muted.b].map((n) => n.toString(16).padStart(2, "0")).join("")}`,
+    muted: mutedText,
     line,
     scene,
     logo,
@@ -3607,17 +3623,19 @@ function newBrand(page) {
   const muted = hexOf(hslToHex(hue, 0.1, 0.72));
   const accent = hexOf(hslToHex((hue + 38) % 360, 0.72, 0.58));
   const accentHex = cssHex(accent);
-  const accentText = readable(accentHex, bg, true);
-  const accentInk = contrastOf(accent, { r: 255, g: 255, b: 255, a: 1 }) >= contrastOf(accent, { r: 10, g: 10, b: 12, a: 1 }) ? "#ffffff" : "#101114";
+  const bgHex = cssHex(bg);
+  const surfaceHex = cssHex(surface);
+  const accentText = readable(accentHex, bg, true, [surfaceHex]);
+  const accentInk = buttonInk(accent);
   return {
     dark: true,
     accent: accentHex,
     accentInk,
     accentText,
-    bg: cssHex(bg),
-    surface: cssHex(surface),
+    bg: bgHex,
+    surface: surfaceHex,
     ink: cssHex(ink),
-    muted: cssHex(muted),
+    muted: readable(cssHex(muted), bg, true, [surfaceHex]),
     line: "rgba(255,255,255,.16)",
     scene: `radial-gradient(60% 48% at 82% 0%, ${accentText}2e 0%, transparent 70%)`,
     logo: null,
@@ -3639,9 +3657,15 @@ const PAGE_CSS = `
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:clip;scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:clamp(1rem,.96rem + .15vw,1.0625rem);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:clip}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--scene)}
-img{max-width:100%;height:auto;display:block}
+img,video,svg,iframe,canvas{max-width:100%;height:auto;display:block}
+pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap}
+table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse}
+.wrap,.hero-grid>*,.block,.block-body,.gallery>*,.foot-grid>*,.field,form,.links a,.hero-card{min-width:0}
 a{color:var(--accent-text);text-underline-offset:3px}
-h1,h2,h3,p,ul,figure{margin:0}
+h1,h2,h3,h4,h5,h6,p,ul,figure{margin:0}
+h4{font-family:var(--display);font-weight:var(--display-weight);font-size:clamp(1.15rem,2.1vw,1.45rem);line-height:1.2;letter-spacing:-.01em}
+h5,h6{font-size:1rem;line-height:1.35;font-weight:700}
+h1,h2,h3,h4,h5,h6,p,li,a,blockquote,figcaption,label,summary,dd,dt,td,th{overflow-wrap:anywhere}
 .wrap{width:100%;max-width:1180px;margin-inline:auto;padding-inline:clamp(18px,4vw,40px)}
 .skip{position:absolute;left:-9999px;top:8px;z-index:9;background:var(--accent);color:var(--accent-ink);padding:10px 14px;border-radius:8px}
 .skip:focus{left:12px}
@@ -3687,7 +3711,7 @@ form{display:grid;gap:14px;background:var(--surface);border:1px solid var(--line
 label{font-size:.85rem;color:var(--muted)}
 input,select,textarea{width:100%;min-height:48px;padding:12px 14px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px}
 textarea{min-height:110px;resize:vertical}
-input::placeholder,textarea::placeholder{color:var(--muted);opacity:.85}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
 button{min-height:50px;padding:13px 22px;border:0;border-radius:var(--r-pill);background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:650;cursor:pointer}
 .site-foot{border-top:1px solid var(--line);padding:32px 0 40px;background:var(--surface)}
 .foot-grid{display:grid;gap:24px}
@@ -3696,7 +3720,8 @@ button{min-height:50px;padding:13px 22px;border:0;border-radius:var(--r-pill);ba
 .foot-links{display:grid;gap:2px}
 .foot-links a,.foot-contact a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);text-decoration:none;font-size:.9rem}
 .small{font-size:.75rem;color:var(--muted);margin-top:14px}
-:focus-visible{outline:2px solid var(--accent-text);outline-offset:3px;border-radius:4px}
+:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--accent-text);outline-offset:3px;border-radius:4px}
+input:focus:not(:focus-visible),select:focus:not(:focus-visible),textarea:focus:not(:focus-visible){outline:none}
 @media (min-width:720px){.foot-grid{grid-template-columns:1.25fr 1fr 1fr}}
 @media (min-width:900px){body{font-size:1.0625rem}.hero-grid{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}.block{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:clamp(28px,5vw,60px);align-items:start}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -3797,7 +3822,7 @@ function renderUpgrade(plan, page, options = {}) {
   const headline = cleanText(plan.h1) || s.yourPage;
   const title = fitTitle(page.title || headline, page);
   const description = fitDescription(page.description || plan.intro, page);
-  const images = (page.images || []).map((image, index) => ({ ...image, alt: altFor(image, page, index) }));
+  const images = (page.images || []).map((image) => ({ ...image, alt: altFor(image) }));
   const links = page.links.slice();
   const fields = page.fields.slice();
   const brandName = shortBrandName(page);
@@ -3843,7 +3868,7 @@ function renderUpgrade(plan, page, options = {}) {
     if (section.kind === "gallery") {
       blocks.push(`<div class="gallery">`);
       for (const image of section.images || []) {
-        blocks.push(`<figure><img src="${escapeHtml(image.src)}" alt="${escapeHtml(image.alt)}" loading="lazy" decoding="async"><figcaption>${escapeHtml(image.alt)}</figcaption></figure>`);
+        blocks.push(`<figure><img src="${escapeHtml(image.src)}" alt="${escapeHtml(image.alt)}" loading="lazy" decoding="async">${image.alt ? `<figcaption>${escapeHtml(image.alt)}</figcaption>` : ""}</figure>`);
       }
       blocks.push(`</div>`);
     }
@@ -3857,10 +3882,11 @@ function renderUpgrade(plan, page, options = {}) {
       fields.forEach((field, fieldIndex) => {
         const id = `f${fieldIndex + 1}`;
         const required = field.required ? " required" : "";
-        blocks.push(`<div class="field"><label for="${id}">${escapeHtml(field.label)}</label>`);
+        const clearLabel = cleanText(field.label);
+        blocks.push(`<div class="field">${clearLabel ? `<label for="${id}">${escapeHtml(clearLabel)}</label>` : ""}`);
         if (field.type === "select") {
           blocks.push(`<select id="${id}"${field.name ? ` name="${escapeHtml(field.name)}"` : ""}${required}>`);
-          if (!field.options.length) blocks.push(`<option value="">${escapeHtml(field.label)}</option>`);
+          if (!field.options.length && clearLabel) blocks.push(`<option value="">${escapeHtml(clearLabel)}</option>`);
           for (const option of field.options) blocks.push(`<option value="${escapeHtml(option.value)}">${escapeHtml(option.text || option.value)}</option>`);
           blocks.push(`</select>`);
         } else if (field.type === "textarea") {
@@ -3886,7 +3912,7 @@ function renderUpgrade(plan, page, options = {}) {
   footer.push(`<div class="foot-contact"><p>${escapeHtml(s.contact)}</p>${links.filter((link) => /^(tel|mailto):/i.test(link.href)).map((link) => `<a href="${escapeHtml(link.href)}">${escapeHtml(link.text)}</a>`).join("")}${page.url ? `<a href="${escapeHtml(page.url)}">${escapeHtml(s.original)}</a>` : ""}</div>`);
   footer.push(`</div><p class="small">${escapeHtml(s.footerNote)} · ${escapeHtml(s.rebuilt)}</p></div></footer>`);
 
-  const html = `<!doctype html>
+  const rawHtml = `<!doctype html>
 <html lang="${escapeHtml(page.lang)}" data-style="brand">
 <head>
 <meta charset="utf-8">
@@ -3905,6 +3931,7 @@ ${footer.join("")}
 </body>
 </html>`;
 
+  const html = normalizeHeadingsHtml(rawHtml);
   return { html, title, description, engine: options.engine || "rules", brand: { ...brand, name: brandName } };
 }
 
@@ -3961,18 +3988,28 @@ function buildChanges(page, before, after, options = {}) {
     });
   }
   if (beforeIds.has("images-no-alt")) {
+    const described = page.images.filter((image) => image.hasAlt && image.alt).length;
     changes.push({
       id: "alt",
-      what: `Alt text on ${after.metrics.images} ${after.metrics.images === 1 ? "image" : "images"}`,
-      why: "People who cannot see the pictures hear what they show.",
+      what: described ? `Your alt text kept on ${described} ${described === 1 ? "image" : "images"}` : `Empty alt on ${after.metrics.images} ${after.metrics.images === 1 ? "image" : "images"} without words`,
+      why: "Uplift keeps your alt text exactly and never invents a description.",
     });
   }
   if (beforeIds.has("inputs-no-label")) {
-    changes.push({
-      id: "labels",
-      what: `Labels on ${page.fields.length} form ${page.fields.length === 1 ? "field" : "fields"}`,
-      why: "Everyone can tell what to type, with a screen reader or by voice.",
-    });
+    const unclear = page.fields.filter((field) => field.needsLabel || !cleanText(field.label)).length;
+    if (unclear) {
+      changes.push({
+        id: "labels",
+        what: `${unclear} form ${unclear === 1 ? "field was" : "fields were"} left unlabelled for you`,
+        why: "The original gave no clear words for the field, so Uplift did not guess. Add a real label before you publish.",
+      });
+    } else {
+      changes.push({
+        id: "labels",
+        what: `Your form ${page.fields.length === 1 ? "label" : "labels"} kept on ${page.fields.length} ${page.fields.length === 1 ? "field" : "fields"}`,
+        why: "Everyone can tell what to type, with a screen reader or by voice.",
+      });
+    }
   }
   if (page.scriptTags > 0) {
     changes.push({
@@ -4154,6 +4191,15 @@ function buildUpgradeReport({ html, url = "", finalUrl = "", plan = null, engine
   const imagesTotal = page.images.length;
   const imagesKept = Math.min(imagesTotal, (built.html.match(/<img\b/gi) || []).length);
   const keptText = `${featureCheck.kept} of ${featureCheck.total} old functions kept`;
+  const ownerFixes = (page.fields || [])
+    .filter((field) => field.needsLabel || !cleanText(field.label))
+    .map((field, index) => ({
+      index: index + 1,
+      name: cleanText(field.hint || field.name || field.placeholder) || `field ${index + 1}`,
+      type: field.type,
+      placeholder: field.placeholder || "",
+    }));
+  const basics = generatedBasics(built.html, { sourceHtml: html, ownerFixes });
   const summary = buildUpgradeSummary({
     beforeHtml: html,
     afterHtml: built.html,
@@ -4178,6 +4224,9 @@ function buildUpgradeReport({ html, url = "", finalUrl = "", plan = null, engine
     imagesKept,
     imagesTotal,
     summary,
+    ownerFixes,
+    basics,
+    generatedChecks: basics,
   };
 }
 
@@ -5653,6 +5702,215 @@ function fixTemplateCss(css, options = {}) {
   return { css: out, changes };
 }
 
+/**
+ * Keep the headings in one clean order: one h1, then no skipped levels.
+ * The words, attributes, ids and anchors inside stay exactly as they are.
+ */
+function normalizeHeadingsHtml(html) {
+  const source = String(html ?? "");
+  const matchRe = /<h([1-6])(\b[^>]*)>([\s\S]*?)<\/h\1>/gi;
+  const found = [];
+  let match;
+  while ((match = matchRe.exec(source))) {
+    found.push({ level: Number(match[1]), attrs: match[2], inner: match[3] });
+  }
+  if (!found.length) {
+    // A page with no heading at all gets one from its own title words.
+    const title = /<title\b[^>]*>([\s\S]*?)<\/title>/i.exec(source);
+    const words = title ? title[1].replace(/\.\s*$/, "").trim() : "";
+    if (!words) return source;
+    const heading = `<h1>${words}</h1>`;
+    if (/<main\b[^>]*>/i.test(source)) return source.replace(/<main\b[^>]*>/i, (open) => `${open}${heading}`);
+    if (/<body\b[^>]*>/i.test(source)) return source.replace(/<body\b[^>]*>/i, (open) => `${open}${heading}`);
+    return source.replace(/<html\b[^>]*>/i, (open) => `${open}${heading}`);
+  }
+  const firstH1 = found.findIndex((item) => item.level === 1);
+  const mainIndex = firstH1 === -1 ? 0 : firstH1;
+  let previous = 0;
+  const levels = found.map((item, index) => {
+    let next;
+    if (index === mainIndex) next = 1;
+    else if (index < mainIndex) {
+      next = Math.max(2, Math.min(6, item.level));
+      if (previous && next > previous + 1) next = previous + 1;
+      next = Math.max(2, next);
+    } else {
+      const wanted = item.level === 1 ? 2 : Math.max(2, item.level);
+      next = Math.min(6, previous ? Math.min(wanted, previous + 1) : Math.min(wanted, 2));
+      if (next < 2) next = 2;
+    }
+    previous = next;
+    return next;
+  });
+  let index = 0;
+  return source.replace(/<h([1-6])(\b[^>]*)>([\s\S]*?)<\/h\1>/gi, (whole, _level, attrs, inner) => {
+    const next = levels[index++];
+    return `<h${next}${attrs}>${inner}</h${next}>`;
+  });
+}
+
+function tfDecode(value) {
+  return String(value ?? "")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&#x27;/g, "'").replace(/&apos;/g, "'")
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&");
+}
+
+function tfAttrs(tag) {
+  const attrs = {};
+  const body = String(tag).replace(/^<\s*[a-z0-9-]+/i, "").replace(/\/?>$/, "");
+  const re = /([a-zA-Z_:][-a-zA-Z0-9_:.]*)(?:\s*=\s*("([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+  let match;
+  while ((match = re.exec(body))) {
+    const name = match[1].toLowerCase();
+    if (name in attrs) continue;
+    const raw = match[3] ?? match[4] ?? match[5];
+    attrs[name] = raw === undefined ? "" : tfDecode(raw);
+  }
+  return attrs;
+}
+
+function tfHeadings(html) {
+  const levels = [];
+  const re = /<h([1-6])\b[^>]*>/gi;
+  let match;
+  while ((match = re.exec(String(html ?? "")))) levels.push(Number(match[1]));
+  const h1 = levels.filter((level) => level === 1).length;
+  let skipped = 0;
+  for (let index = 1; index < levels.length; index += 1) {
+    if (levels[index] - levels[index - 1] > 1) skipped += 1;
+  }
+  return { count: levels.length, h1, skipped };
+}
+
+function tfImages(html) {
+  const out = [];
+  for (const match of String(html ?? "").matchAll(/<img\b[^>]*>/gi)) {
+    const attrs = tfAttrs(match[0]);
+    out.push({ tag: match[0], src: attrs.src || "", hasAlt: Object.prototype.hasOwnProperty.call(attrs, "alt"), alt: attrs.alt ?? "" });
+  }
+  return out;
+}
+
+function tfLabelText(html) {
+  return String(html ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function tfUnlabeledFields(html) {
+  const source = String(html ?? "");
+  const labelled = new Set();
+  for (const match of source.matchAll(/<label\b[^>]*>([\s\S]*?)<\/label>/gi)) {
+    const open = match[0].match(/^<label\b[^>]*>/i)?.[0] || "";
+    const attrs = tfAttrs(open);
+    if (attrs.for) labelled.add(attrs.for);
+    for (const field of match[1].matchAll(/<(?:input|select|textarea)\b[^>]*>/gi)) {
+      const fieldAttrs = tfAttrs(field[0]);
+      if (fieldAttrs.id) labelled.add(fieldAttrs.id);
+    }
+  }
+  const out = [];
+  for (const match of source.matchAll(/<(input|select|textarea)\b[^>]*>/gi)) {
+    const tag = match[0];
+    const attrs = tfAttrs(tag);
+    const type = (attrs.type || (match[1].toLowerCase() === "input" ? "text" : match[1].toLowerCase())).toLowerCase();
+    if (["hidden", "submit", "button", "reset", "image"].includes(type)) continue;
+    if (attrs["aria-label"] || attrs["aria-labelledby"] || attrs.title) continue;
+    if (attrs.id && labelled.has(attrs.id)) continue;
+    out.push({ tag: match[1].toLowerCase(), name: attrs.name || "", id: attrs.id || "", type, placeholder: attrs.placeholder || "" });
+  }
+  return out;
+}
+
+/**
+ * A plain report of the cheap basics in one generated page. It says what was
+ * checked, not that the page is certified. Layout at 320 px needs a browser,
+ * so the phone row stays cannot-tell here and never changes any score.
+ */
+function generatedBasics(html, options = {}) {
+  const source = String(html ?? "");
+  const sourceHtml = options.sourceHtml === undefined ? null : String(options.sourceHtml);
+  const ownerFixes = Array.isArray(options.ownerFixes) ? options.ownerFixes.slice(0, 8) : [];
+  if (!source.trim()) {
+    return { checked: false, certified: false, status: "cannot-tell", ownerFixes, checks: [] };
+  }
+  const heading = tfHeadings(source);
+  const images = tfImages(source);
+  const missingAlt = images.filter((image) => !image.hasAlt);
+  const checks = [];
+
+  checks.push({
+    id: "h1",
+    title: "Exactly one h1",
+    status: heading.h1 === 1 ? "pass" : "fail",
+    detail: heading.h1 === 1 ? "The page has one h1." : `The page has ${heading.h1} h1 headings.`,
+  });
+  checks.push({
+    id: "heading-order",
+    title: "Heading order with no skipped levels",
+    status: heading.skipped === 0 ? "pass" : "fail",
+    detail: heading.skipped === 0 ? "Every heading step goes up by one level at most." : `${heading.skipped} heading ${heading.skipped === 1 ? "jump skips" : "jumps skip"} a level.`,
+  });
+  checks.push({
+    id: "image-alt",
+    title: "Every image has an alt attribute",
+    status: missingAlt.length === 0 ? "pass" : "fail",
+    detail: missingAlt.length === 0 ? `${images.length} ${images.length === 1 ? "image has" : "images have"} an alt attribute. Empty alt stays empty.` : `${missingAlt.length} ${missingAlt.length === 1 ? "image has" : "images have"} no alt attribute.`,
+  });
+
+  if (sourceHtml === null) {
+    checks.push({ id: "alt-preserved", title: "Original alt text kept exactly", status: "cannot-tell", detail: "The original page was not passed in, so this cannot be judged here." });
+  } else {
+    const original = tfImages(sourceHtml);
+    const bySrc = new Map(original.map((image) => [image.src, image]));
+    const changed = [];
+    for (const image of images) {
+      const before = bySrc.get(image.src);
+      if (!before) continue;
+      if (before.hasAlt !== image.hasAlt || before.alt !== image.alt) changed.push(image.src);
+    }
+    checks.push({
+      id: "alt-preserved",
+      title: "Original alt text kept exactly",
+      status: changed.length === 0 ? "pass" : "fail",
+      detail: changed.length === 0 ? "Images in the new page keep the customer's alt text, including empty alt." : `${changed.length} ${changed.length === 1 ? "image has" : "images have"} different alt text.`,
+    });
+  }
+
+  const focus = /:focus-visible\b/.test(source);
+  checks.push({
+    id: "focus-visible",
+    title: "A visible keyboard focus ring",
+    status: focus ? "pass" : "fail",
+    detail: focus ? "A :focus-visible rule is present." : "No :focus-visible rule was found.",
+  });
+
+  const unlabeled = tfUnlabeledFields(source);
+  const labelList = unlabeled.map((field) => field.name || field.placeholder || field.type || "field");
+  const fieldFixes = [...ownerFixes.map((item) => item.name || item.placeholder || item.type || "field")];
+  for (const item of labelList) if (!fieldFixes.includes(item)) fieldFixes.push(item);
+  checks.push({
+    id: "form-labels",
+    title: "Form fields have clear labels",
+    status: fieldFixes.length === 0 ? "pass" : "fail",
+    detail: fieldFixes.length === 0 ? "Every form field has a label or aria-label." : `${fieldFixes.length} ${fieldFixes.length === 1 ? "field needs" : "fields need"} a label from the owner: ${fieldFixes.join(", ")}.`,
+  });
+  checks.push({
+    id: "phone-320",
+    title: "No sideways scroll at 320 px",
+    status: "cannot-tell",
+    detail: "This needs a browser at 320 px. It is checked in the browser test matrix, not from HTML.",
+  });
+
+  return {
+    checked: true,
+    certified: false,
+    status: checks.some((check) => check.status === "fail") ? "fail" : "pass",
+    ownerFixes: fieldFixes.map((name) => ({ name })),
+    checks,
+  };
+}
+
 /** Fix the stylesheets and inline styles in one page. */
 function fixTemplateHtml(html, options = {}) {
   const source = String(html ?? "");
@@ -5674,6 +5932,14 @@ function fixTemplateHtml(html, options = {}) {
     changes.push(...fixed.changes.map((change) => ({ ...change, what: `inline style, ${change.what.replace(/^[^:]+: /, "")}` })));
     return `${open}${inner.trim()}${close}`;
   });
+  const headed = normalizeHeadingsHtml(out);
+  const changed = headed !== out || changes.length > 0;
+  out = headed;
+  if (changed && !/:focus-visible/.test(out)) {
+    const safe = "img,svg,video{max-width:100%;height:auto}body{overflow-wrap:break-word}pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap}table{display:block;max-width:100%;overflow-x:auto}td,th{overflow-wrap:anywhere}:focus-visible{outline:3px solid #111;outline-offset:2px;box-shadow:0 0 0 5px #fff}";
+    const block = `<style>${safe}</style>`;
+    out = /<\/head>/i.test(out) ? out.replace(/<\/head>/i, `${block}</head>`) : `${block}${out}`;
+  }
   return { html: out, changes };
 }
 
@@ -6021,7 +6287,8 @@ function extractFacts(html, url = "", finalUrl = "", knownPage = null) {
     const height = Math.round(Number(String(attrs.height || "").replace(/[^\d.]/g, "")) || 0);
     images.push({
       src,
-      alt: "alt" in attrs ? aiClean(attrs.alt) : "",
+      alt: "alt" in attrs ? attrs.alt : "",
+      hasAlt: "alt" in attrs,
       width,
       height,
       className: aiClean(attrs.class),
@@ -6224,7 +6491,7 @@ function stripExternalCss(css, facts) {
     .replace(/(^|[;{\s])(?:min-)?width\s*:\s*(\d{3,})px/gi, (match, lead, size) => (Number(size) > 360 ? `${lead}max-width:100%` : match));
 }
 
-const SAFETY_CSS = "img,svg,video{max-width:100%;height:auto}html,body{overflow-x:clip}body{overflow-wrap:break-word}table{width:100%;max-width:100%;border-collapse:collapse}td,th{overflow-wrap:anywhere}input,select,textarea,button{max-width:100%}";
+const SAFETY_CSS = "*,*::before,*::after{box-sizing:border-box}html,body{max-width:100%;overflow-x:clip}img,svg,video,iframe,canvas{max-width:100%;height:auto}h1,h2,h3,h4,h5,h6,p,li,a,blockquote,figcaption,label,summary,dd,dt,td,th{overflow-wrap:anywhere}pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap}table{display:block;width:100%;max-width:100%;overflow-x:auto;border-collapse:collapse}td,th{overflow-wrap:anywhere}input,select,textarea,button{max-width:100%}main,section,article,header,footer,nav,form,div{min-width:0}:focus-visible{outline:3px solid #111;outline-offset:2px;box-shadow:0 0 0 5px #fff}";
 
 function rebuildImageTag(tag, facts) {
   const attrs = parseAttributes(tag);
@@ -6232,7 +6499,8 @@ function rebuildImageTag(tag, facts) {
   const image = factImageFor(src, facts);
   if (!image) return "";
   const isLogo = Boolean(image.logo);
-  const alt = aiClean(attrs.alt || image.alt || (isLogo ? `${facts.siteName || facts.host} logo` : ""));
+  // Keep the customer's alt exactly. Never take an invented one from the model.
+  const alt = typeof image.alt === "string" ? image.alt : "";
   const style = String(attrs.style || "")
     .split(";")
     .map((part) => part.trim())
@@ -6251,24 +6519,10 @@ function rebuildImageTag(tag, facts) {
 }
 
 function fixHeadings(html) {
-  let first = true;
-  let previous = 0;
-  return html.replace(/<h([1-6])\b([^>]*)>([\s\S]*?)<\/h\1>/gi, (match, levelRaw, attrs, inner) => {
-    let level = Number(levelRaw);
-    if (first) {
-      level = 1;
-      first = false;
-    } else if (level > previous + 1) {
-      level = Math.min(6, previous + 1);
-    }
-    if (level < 1) level = 1;
-    previous = level;
-    return `<h${level}${attrs}>${inner}</h${level}>`;
-  });
+  return normalizeHeadingsHtml(html);
 }
 
 function fixLabels(html) {
-  let counter = 0;
   const labels = html.match(/<label\b[^>]*>[\s\S]*?<\/label>/gi) || [];
   return html.replace(/<(input|select|textarea)\b([^>]*)>/gi, (match, tag, attrsRaw) => {
     const attrs = parseAttributes(match);
@@ -6277,9 +6531,10 @@ function fixLabels(html) {
     if (attrs["aria-label"] || attrs["aria-labelledby"] || attrs.title) return match;
     if (labels.some((label) => label.includes(match))) return match;
     if (attrs.id && new RegExp(`<label[^>]*\\bfor\\s*=\\s*["']${attrs.id}["']`, "i").test(html)) return match;
-    counter += 1;
-    const label = aiClean(attrs.placeholder || attrs.name || (attrs.id ? attrs.id.replace(/[-_]+/g, " ") : "") || (tag === "textarea" ? "Message" : "Field"));
-    return `<${tag}${attrsRaw} aria-label="${escapeHtml(label || `Field ${counter}`)}">`;
+    // Only the field's own hint text can name it. Never invent a label.
+    const hint = aiClean(attrs.placeholder || attrs["aria-placeholder"] || "");
+    if (!hint) return match;
+    return `<${tag}${attrsRaw} aria-label="${escapeHtml(hint)}">`;
   });
 }
 
@@ -6466,9 +6721,9 @@ function buildWritePrompt(facts, options = {}) {
     "HARD RULES — a violation makes the whole page unusable:",
     "1. Keep every fact exactly. Every heading text, every price, every opening-hours line, every phone number, every email address, every postal address and every image URL in FACTS must appear on the new page. Do not change a number, a name, a time or a link.",
     "2. Write in the page's own language. Never translate. You may rewrite marketing sentences, but keep the same meaning and do not add claims, offers, testimonials, awards or people who are not in FACTS.",
-    "3. Use only the image URLs in FACTS. Show each picture in full frame: no cover-cropping, no stretching, no changing the aspect ratio. Give every img its width and height from FACTS when they are known. The logo keeps its own size.",
+    "3. Use only the image URLs in FACTS. Show each picture in full frame: no cover-cropping, no stretching, no changing the aspect ratio. Give every img its width and height from FACTS when they are known. The logo keeps its own size. Keep each image's alt text exactly as FACTS gives it; alt=\"\" stays empty. Never invent alt text.",
     "4. No <script>, no <iframe>, no external CSS, no web fonts, no trackers. One inline <style> block. The page must work with JavaScript off.",
-    "5. One <h1> with the strongest true headline. Then <h2> and <h3> in order, without skipping a level. Use real HTML5 landmarks: header, nav, main, section, footer.",
+    "5. One <h1> with the strongest true headline. Then <h2> and <h3> in order, without skipping a level. Use real HTML5 landmarks: header, nav, main, section, footer. Give a form field a label only from its own text; never invent a label.",
     "6. Mobile first: the page must fit 390 px with no sideways scroll. Big type on the main action, generous spacing, readable contrast.",
     "7. Keep all real links from FACTS (menu, phone, mail, contact). Use tel: and mailto: links for phone and mail.",
     "8. Build a full page, never a quarter page: a hero that fills the first phone screen, at least six real sections, a questions section, a contact form and a footer. No empty column and no large blank area.",
@@ -6783,6 +7038,10 @@ async function upgradeWithAi({ html, url = "", finalUrl = "", style = "brand", c
   progress("done", ok ? "done" : "fallback");
   const noteSections = sectionsNote(aiSections, sectionsFailed);
   if (ok) {
+    const ownerFixes = (facts.fields || [])
+      .filter((field) => field.needsLabel || !field.label)
+      .map((field, index) => ({ index: index + 1, name: field.hint || field.name || field.placeholder || `field ${index + 1}`, type: field.type, placeholder: field.placeholder || "" }));
+    const basics = generatedBasics(pageHtml, { sourceHtml: source, ownerFixes });
     return {
       mode: "ai",
       engine: "model",
@@ -6826,6 +7085,9 @@ async function upgradeWithAi({ html, url = "", finalUrl = "", style = "brand", c
       repairs,
       calls,
       modelError,
+      ownerFixes,
+      basics,
+      generatedChecks: basics,
       ms: Date.now() - started,
     };
   }
@@ -6836,6 +7098,8 @@ async function upgradeWithAi({ html, url = "", finalUrl = "", style = "brand", c
     report.html = applySections(report.html, aiSections, facts);
     report.after = analyzeHtml(report.html, { url: url || base, finalUrl: base });
     report.scoreAfter = report.after.score;
+    report.basics = generatedBasics(report.html, { sourceHtml: source, ownerFixes: report.ownerFixes });
+    report.generatedChecks = report.basics;
   }
   const fallbackCheck = keepCheck(facts, report.html);
   const lost = (check.missing || []).length;
@@ -6886,6 +7150,9 @@ async function upgradeWithAi({ html, url = "", finalUrl = "", style = "brand", c
     repairs,
     calls,
     modelError,
+    ownerFixes: report.ownerFixes || [],
+    basics: report.basics,
+    generatedChecks: report.basics,
     ms: Date.now() - started,
   };
 }

@@ -64,7 +64,8 @@ test("the builder returns a complete, valid page", () => {
   assert.ok(imgs.length > 0, "the image is kept");
   for (const tag of imgs) {
     const alt = tag.match(/\salt="([^"]*)"/i);
-    assert.ok(alt && alt[1].trim().length > 0, `image needs alt text: ${tag}`);
+    assert.ok(alt, `image needs an alt attribute: ${tag}`);
+    assert.equal(alt[1], "", "a missing alt stays empty and is never invented");
   }
 
   assert.match(html, /https:\/\/example\.org\/preise/);
@@ -83,7 +84,11 @@ test("the score is real: it uses the same rules on both pages", () => {
   assert.equal(report.after.findings.some((finding) => finding.severity === "high"), false);
   assert.equal(report.after.metrics.h1Count, 1);
   assert.equal(report.after.metrics.imagesWithoutAlt, 0);
-  assert.equal(report.after.metrics.inputsWithoutLabels, 0);
+  assert.equal(report.after.metrics.inputsWithoutLabels, 1, "an unclear field is left for the owner, not guessed");
+  assert.ok(report.ownerFixes.some((field) => field.name === "telefon"), "the owner sees the unclear field");
+  assert.equal(report.basics.checked, true);
+  assert.equal(report.basics.certified, false);
+  assert.equal(report.basics.checks.find((check) => check.id === "phone-320").status, "cannot-tell");
   assert.equal(report.after.metrics.javaScriptRequired, false);
 });
 

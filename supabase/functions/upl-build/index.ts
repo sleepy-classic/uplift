@@ -1256,6 +1256,7 @@ function designSummary(design) {
 
 
 
+
 const BUILD_VERSION = "1.40.0";
 const MAX_BRIEF_CHARS = 1200;
 const MAX_CHANGE_CHARS = 300;
@@ -1505,7 +1506,9 @@ function contrast(a, b) {
 
 function contrastInk(hex) {
   const colour = normaliseSeed(hex) || "#9a6828";
-  return contrast(colour, "#ffffff") >= contrast(colour, "#111111") ? "#ffffff" : "#111111";
+  const usual = contrast(colour, "#ffffff") >= contrast(colour, "#111111") ? "#ffffff" : "#111111";
+  if (contrast(colour, usual) >= 4.5) return usual;
+  return contrast(colour, "#ffffff") >= contrast(colour, "#000000") ? "#ffffff" : "#000000";
 }
 
 function detectCategory(brief) {
@@ -1677,7 +1680,7 @@ function pageShell({ briefInfo, copy, title, description, active, body, image, d
   const imageMarkup = image && design?.layout !== "fullbleed"
     ? `<div class="media"><img src="assets/upload.${image.ext}" alt="${esc(image.alt)}" loading="eager" decoding="async"></div>`
     : "";
-  return `<!doctype html>
+  return normalizeHeadingsHtml(`<!doctype html>
 <html lang="${briefInfo.lang}" data-design="${esc(design?.key || "")}" data-layout="${esc(design?.layout || "side")}">
 <head>
 <meta charset="utf-8">
@@ -1695,8 +1698,8 @@ ${headerHtml(briefInfo, copy, active)}
 ${imageMarkup}
 <main id="main">${body}</main>
 ${footerHtml(briefInfo, copy)}
-</body>
-</html>`;
+  </body>
+</html>`);
 }
 
 function serviceItems(briefInfo, copy) {
@@ -1890,14 +1893,21 @@ function baseCss(config, design = null) {
 html { color-scheme: ${relativeLuminance(config.paper) < 0.5 ? "dark" : "light"}; scroll-behavior: smooth; overflow-x: hidden; text-size-adjust: 100%; }
 body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--text); font-size: calc(1rem * var(--step)); line-height: 1.65; overflow-x: hidden; }
 body::before { content: ""; position: fixed; inset: 0; pointer-events: none; background: radial-gradient(55% 42% at 92% 0%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 70%); z-index: -1; }
-img { max-width: 100%; height: auto; display: block; }
+img, video, svg, iframe, canvas { max-width: 100%; height: auto; display: block; }
+table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
+pre, code { max-width: 100%; overflow-x: auto; white-space: pre-wrap; }
+h1, h2, h3, h4, h5, h6, p, li, a, blockquote, figcaption, label, summary, dd, dt, td, th { overflow-wrap: anywhere; }
+main, section, article, header, footer, nav, div, form { min-width: 0; }
 a { color: var(--ink); text-underline-offset: .22em; text-decoration-color: color-mix(in srgb, var(--ink) 45%, transparent); }
 a:hover { color: var(--accent); }
 h1, h2, h3, p, ul, ol, dl, figure { margin-top: 0; }
-h1, h2, h3 { font-family: var(--display); line-height: 1.02; letter-spacing: -.03em; }
+h1, h2, h3, h4, h5, h6 { font-family: var(--display); line-height: 1.02; letter-spacing: -.03em; }
 h1 { font-size: clamp(2.6rem, 10vw, 6.4rem); font-weight: 500; max-width: 14ch; }
 h2 { font-size: clamp(1.65rem, 4.5vw, 2.7rem); font-weight: 500; }
 h3 { font-size: 1.2rem; }
+h4, h5, h6 { font-size: 1.05rem; font-weight: 600; line-height: 1.3; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+input:focus:not(:focus-visible), select:focus:not(:focus-visible), textarea:focus:not(:focus-visible) { outline: none; }
 p { margin-bottom: 1.2em; }
 .shell { width: min(1120px, 100%); margin-inline: auto; padding-inline: max(20px, 5vw); }
 .skip { position: absolute; left: 12px; top: -80px; z-index: 10; padding: 12px 18px; background: var(--ink); color: var(--paper); }

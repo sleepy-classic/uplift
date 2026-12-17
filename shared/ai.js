@@ -17,7 +17,7 @@
 // function, so the whole path is testable in Node.
 
 import { analyzeHtml, decodeEntities, parseAttributes, stripTags } from "./audit.js";
-import { fixTemplateCss, pageBackground } from "./template-fixes.js";
+import { fixTemplateCss, generatedBasics, normalizeHeadingsHtml, pageBackground } from "./template-fixes.js";
 import { buildUpgradeReport, buildUpgradeSummary, escapeHtml, extractBrand, extractPage, newBrand, paletteKeptIn } from "./upgrade.js";
 import { applyIdentity, extractIdentity, identityReport } from "./identity.js";
 import { addLife } from "./life.js";
@@ -335,7 +335,8 @@ export function extractFacts(html, url = "", finalUrl = "", knownPage = null) {
     const height = Math.round(Number(String(attrs.height || "").replace(/[^\d.]/g, "")) || 0);
     images.push({
       src,
-      alt: "alt" in attrs ? aiClean(attrs.alt) : "",
+      alt: "alt" in attrs ? attrs.alt : "",
+      hasAlt: "alt" in attrs,
       width,
       height,
       className: aiClean(attrs.class),
@@ -538,7 +539,7 @@ function stripExternalCss(css, facts) {
     .replace(/(^|[;{\s])(?:min-)?width\s*:\s*(\d{3,})px/gi, (match, lead, size) => (Number(size) > 360 ? `${lead}max-width:100%` : match));
 }
 
-const SAFETY_CSS = "img,svg,video{max-width:100%;height:auto}html,body{overflow-x:clip}body{overflow-wrap:break-word}table{width:100%;max-width:100%;border-collapse:collapse}td,th{overflow-wrap:anywhere}input,select,textarea,button{max-width:100%}";
+const SAFETY_CSS = "*,*::before,*::after{box-sizing:border-box}html,body{max-width:100%;overflow-x:clip}img,svg,video,iframe,canvas{max-width:100%;height:auto}h1,h2,h3,h4,h5,h6,p,li,a,blockquote,figcaption,label,summary,dd,dt,td,th{overflow-wrap:anywhere}pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap}table{display:block;width:100%;max-width:100%;overflow-x:auto;border-collapse:collapse}td,th{overflow-wrap:anywhere}input,select,textarea,button{max-width:100%}main,section,article,header,footer,nav,form,div{min-width:0}:focus-visible{outline:3px solid #111;outline-offset:2px;box-shadow:0 0 0 5px #fff}";
 
 function rebuildImageTag(tag, facts) {
   const attrs = parseAttributes(tag);
@@ -546,7 +547,8 @@ function rebuildImageTag(tag, facts) {
   const image = factImageFor(src, facts);
   if (!image) return "";
   const isLogo = Boolean(image.logo);
-  const alt = aiClean(attrs.alt || image.alt || (isLogo ? `${facts.siteName || facts.host} logo` : ""));
+  // Keep the customer's alt exactly. Never take an invented one from the model.
+  const alt = typeof image.alt === "string" ? image.alt : "";
   const style = String(attrs.style || "")
     .split(";")
     .map((part) => part.trim())
@@ -565,24 +567,10 @@ function rebuildImageTag(tag, facts) {
 }
 
 function fixHeadings(html) {
-  let first = true;
-  let previous = 0;
-  return html.replace(/<h([1-6])\b([^>]*)>([\s\S]*?)<\/h\1>/gi, (match, levelRaw, attrs, inner) => {
-    let level = Number(levelRaw);
-    if (first) {
-      level = 1;
-      first = false;
-    } else if (level > previous + 1) {
-      level = Math.min(6, previous + 1);
-    }
-    if (level < 1) level = 1;
-    previous = level;
-    return `<h${level}${attrs}>${inner}</h${level}>`;
-  });
+  return normalizeHeadingsHtml(html);
 }
 
 function fixLabels(html) {
-  let counter = 0;
   const labels = html.match(/<label\b[^>]*>[\s\S]*?<\/label>/gi) || [];
   return html.replace(/<(input|select|textarea)\b([^>]*)>/gi, (match, tag, attrsRaw) => {
     const attrs = parseAttributes(match);
@@ -591,9 +579,10 @@ function fixLabels(html) {
     if (attrs["aria-label"] || attrs["aria-labelledby"] || attrs.title) return match;
     if (labels.some((label) => label.includes(match))) return match;
     if (attrs.id && new RegExp(`<label[^>]*\\bfor\\s*=\\s*["']${attrs.id}["']`, "i").test(html)) return match;
-    counter += 1;
-    const label = aiClean(attrs.placeholder || attrs.name || (attrs.id ? attrs.id.replace(/[-_]+/g, " ") : "") || (tag === "textarea" ? "Message" : "Field"));
-    return `<${tag}${attrsRaw} aria-label="${escapeHtml(label || `Field ${counter}`)}">`;
+    // Only the field's own hint text can name it. Never invent a label.
+    const hint = aiClean(attrs.placeholder || attrs["aria-placeholder"] || "");
+    if (!hint) return match;
+    return `<${tag}${attrsRaw} aria-label="${escapeHtml(hint)}">`;
   });
 }
 
@@ -780,9 +769,9 @@ export function buildWritePrompt(facts, options = {}) {
     "HARD RULES — a violation makes the whole page unusable:",
     "1. Keep every fact exactly. Every heading text, every price, every opening-hours line, every phone number, every email address, every postal address and every image URL in FACTS must appear on the new page. Do not change a number, a name, a time or a link.",
     "2. Write in the page's own language. Never translate. You may rewrite marketing sentences, but keep the same meaning and do not add claims, offers, testimonials, awards or people who are not in FACTS.",
-    "3. Use only the image URLs in FACTS. Show each picture in full frame: no cover-cropping, no stretching, no changing the aspect ratio. Give every img its width and height from FACTS when they are known. The logo keeps its own size.",
+    "3. Use only the image URLs in FACTS. Show each picture in full frame: no cover-cropping, no stretching, no changing the aspect ratio. Give every img its width and height from FACTS when they are known. The logo keeps its own size. Keep each image's alt text exactly as FACTS gives it; alt=\"\" stays empty. Never invent alt text.",
     "4. No <script>, no <iframe>, no external CSS, no web fonts, no trackers. One inline <style> block. The page must work with JavaScript off.",
-    "5. One <h1> with the strongest true headline. Then <h2> and <h3> in order, without skipping a level. Use real HTML5 landmarks: header, nav, main, section, footer.",
+    "5. One <h1> with the strongest true headline. Then <h2> and <h3> in order, without skipping a level. Use real HTML5 landmarks: header, nav, main, section, footer. Give a form field a label only from its own text; never invent a label.",
     "6. Mobile first: the page must fit 390 px with no sideways scroll. Big type on the main action, generous spacing, readable contrast.",
     "7. Keep all real links from FACTS (menu, phone, mail, contact). Use tel: and mailto: links for phone and mail.",
     "8. Build a full page, never a quarter page: a hero that fills the first phone screen, at least six real sections, a questions section, a contact form and a footer. No empty column and no large blank area.",
@@ -1097,6 +1086,10 @@ export async function upgradeWithAi({ html, url = "", finalUrl = "", style = "br
   progress("done", ok ? "done" : "fallback");
   const noteSections = sectionsNote(aiSections, sectionsFailed);
   if (ok) {
+    const ownerFixes = (facts.fields || [])
+      .filter((field) => field.needsLabel || !field.label)
+      .map((field, index) => ({ index: index + 1, name: field.hint || field.name || field.placeholder || `field ${index + 1}`, type: field.type, placeholder: field.placeholder || "" }));
+    const basics = generatedBasics(pageHtml, { sourceHtml: source, ownerFixes });
     return {
       mode: "ai",
       engine: "model",
@@ -1140,6 +1133,9 @@ export async function upgradeWithAi({ html, url = "", finalUrl = "", style = "br
       repairs,
       calls,
       modelError,
+      ownerFixes,
+      basics,
+      generatedChecks: basics,
       ms: Date.now() - started,
     };
   }
@@ -1150,6 +1146,8 @@ export async function upgradeWithAi({ html, url = "", finalUrl = "", style = "br
     report.html = applySections(report.html, aiSections, facts);
     report.after = analyzeHtml(report.html, { url: url || base, finalUrl: base });
     report.scoreAfter = report.after.score;
+    report.basics = generatedBasics(report.html, { sourceHtml: source, ownerFixes: report.ownerFixes });
+    report.generatedChecks = report.basics;
   }
   const fallbackCheck = keepCheck(facts, report.html);
   const lost = (check.missing || []).length;
@@ -1200,6 +1198,9 @@ export async function upgradeWithAi({ html, url = "", finalUrl = "", style = "br
     repairs,
     calls,
     modelError,
+    ownerFixes: report.ownerFixes || [],
+    basics: report.basics,
+    generatedChecks: report.basics,
     ms: Date.now() - started,
   };
 }

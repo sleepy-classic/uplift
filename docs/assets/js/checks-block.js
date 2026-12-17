@@ -26,7 +26,8 @@ function cutNote(data, lang = "en") {
 
 /** One card per check, in the finding style. Shared by the extra blocks. */
 export function renderChecks(box, { heading, lede, results, w, note, source }) {
-  const failed = results.filter((entry) => !entry.passed).length;
+  const statusOf = (entry) => entry.status || (entry.passed ? "pass" : "fail");
+  const failed = results.filter((entry) => statusOf(entry) === "fail").length;
 
   const head = document.createElement("h3");
   head.className = "severity-head";
@@ -48,9 +49,11 @@ export function renderChecks(box, { heading, lede, results, w, note, source }) {
   cards.style.display = "grid";
   cards.style.gap = "12px";
   for (const entry of results) {
+    const entryStatus = statusOf(entry);
     const card = document.createElement("article");
     card.className = "finding";
-    card.dataset.severity = entry.passed ? "low" : "high";
+    card.dataset.severity = entryStatus === "fail" ? "high" : entryStatus === "cannot-tell" ? "medium" : "low";
+    card.dataset.status = entryStatus;
 
     const top = document.createElement("div");
     top.className = "finding__top";
@@ -59,12 +62,19 @@ export function renderChecks(box, { heading, lede, results, w, note, source }) {
     cardDot.setAttribute("aria-hidden", "true");
     const title = document.createElement("h4");
     title.className = "finding__title";
-    title.textContent = `${entry.title} — ${entry.passed ? w.pass : w.fail}`;
+    const statusWord = entryStatus === "pass" ? w.pass : entryStatus === "cannot-tell" ? (w.cannot || w.fail) : w.fail;
+    title.textContent = `${entry.title} — ${statusWord}`;
     top.append(cardDot, title);
     card.append(top);
 
-    if (!entry.passed) {
-      for (const item of entry.items) {
+    if (entryStatus === "cannot-tell" && entry.detail) {
+      const line = document.createElement("p");
+      line.className = "finding__why";
+      line.textContent = entry.detail;
+      card.append(line);
+    }
+    if (entryStatus === "fail") {
+      for (const item of entry.items || []) {
         const line = document.createElement("p");
         line.className = "finding__why";
         const label = document.createElement("b");
@@ -85,7 +95,8 @@ export function renderChecks(box, { heading, lede, results, w, note, source }) {
       fix.className = "finding__fix";
       const bold = document.createElement("b");
       bold.textContent = `${w.fail} `;
-      fix.append(bold, document.createTextNode(entry.fix));
+      const fixText = entry.fix || entry.detail || "";
+      fix.append(bold, document.createTextNode(fixText));
       card.append(fix);
     }
     // One real number from a published study, or nothing at all.
@@ -116,6 +127,240 @@ export function renderChecks(box, { heading, lede, results, w, note, source }) {
   box.replaceChildren(...children);
   box.hidden = false;
   box.dataset.state = failed ? "fail" : "pass";
+}
+
+const GENERATED_WORDS = {
+  en: {
+    heading: "Generated page basics — checked",
+    lede: "These basics on the new page were checked from its HTML. Checked, not certified.",
+    pass: "Checked.", fail: "Fix this.", cannot: "Cannot tell.",
+    rules: {
+      h1: "One h1 on the page",
+      "heading-order": "Heading levels in order, without skips",
+      "image-alt": "Every image has an alt attribute",
+      "alt-preserved": "Original alt text kept exactly",
+      "focus-visible": "Visible keyboard focus ring",
+      "form-labels": "Clear form labels, or owner fix listed",
+      "phone-320": "No sideways scroll at 320 px",
+    },
+    fixes: {
+      h1: "Keep one h1 for the main headline.",
+      "heading-order": "Do not skip a heading level.",
+      "image-alt": "Add an alt attribute. Use alt=\"\" for decoration.",
+      "alt-preserved": "Keep the original alt text exactly.",
+      "focus-visible": "Add a :focus-visible rule.",
+      "form-labels": "The owner should add a label for this field.",
+      "phone-320": "Checked at 320 px in Chromium and WebKit in the test matrix.",
+    },
+    notYet: "No new page has been built yet. These checks run when Uplift makes it.",
+    ownerFix: "The owner should fix this field",
+  },
+  de: {
+    heading: "Grundlagen der neuen Seite — geprüft",
+    lede: "Diese Grundlagen der neuen Seite wurden am HTML geprüft. Geprüft, nicht zertifiziert.",
+    pass: "Geprüft.", fail: "So beheben Sie das:", cannot: "Nicht erkennbar.",
+    rules: {
+      h1: "Eine h1-Überschrift auf der Seite",
+      "heading-order": "Überschriften in Reihenfolge, ohne Sprünge",
+      "image-alt": "Jedes Bild hat ein alt-Attribut",
+      "alt-preserved": "Ursprünglicher Alternativtext bleibt genau erhalten",
+      "focus-visible": "Sichtbarer Fokusrahmen für die Tastatur",
+      "form-labels": "Klare Formularbeschriftungen oder Hinweis an den Inhaber",
+      "phone-320": "Kein seitliches Scrollen bei 320 px",
+    },
+    fixes: {
+      h1: "Behalten Sie eine h1 für die Hauptüberschrift.",
+      "heading-order": "Springen Sie nicht über eine Überschriftsebene.",
+      "image-alt": "Ergänzen Sie ein alt-Attribut. alt=\"\" für Dekoration.",
+      "alt-preserved": "Behalten Sie den ursprünglichen Alternativtext genau.",
+      "focus-visible": "Ergänzen Sie eine :focus-visible-Regel.",
+      "form-labels": "Der Inhaber sollte eine Beschriftung für dieses Feld ergänzen.",
+      "phone-320": "In der Testmatrix bei 320 px in Chromium und WebKit geprüft.",
+    },
+    notYet: "Es gibt noch keine neue Seite. Diese Prüfungen laufen, wenn Uplift sie baut.",
+    ownerFix: "Der Inhaber sollte dieses Feld ergänzen",
+  },
+  es: {
+    heading: "Conceptos básicos de la página nueva — comprobados",
+    lede: "Estos puntos de la página nueva se comprobaron en su HTML. Comprobado, no certificado.",
+    pass: "Comprobado.", fail: "Corregir.", cannot: "No se puede saber.",
+    rules: {
+      h1: "Un h1 en la página",
+      "heading-order": "Niveles de encabezado en orden, sin saltos",
+      "image-alt": "Cada imagen tiene un atributo alt",
+      "alt-preserved": "El texto alternativo original se conserva exacto",
+      "focus-visible": "Anillo de foco visible con el teclado",
+      "form-labels": "Etiquetas claras, o un aviso al propietario",
+      "phone-320": "Sin scroll lateral a 320 px",
+    },
+    fixes: {
+      h1: "Mantenga un solo h1 para el titular principal.",
+      "heading-order": "No salte ningún nivel de encabezado.",
+      "image-alt": "Añada un atributo alt. Use alt=\"\" para decoración.",
+      "alt-preserved": "Conserve el texto alternativo original exacto.",
+      "focus-visible": "Añada una regla :focus-visible.",
+      "form-labels": "El propietario debe añadir una etiqueta a este campo.",
+      "phone-320": "Comprobado a 320 px en Chromium y WebKit en la matriz de pruebas.",
+    },
+    notYet: "Aún no hay una página nueva. Estas comprobaciones se hacen cuando Uplift la crea.",
+    ownerFix: "El propietario debe corregir este campo",
+  },
+  fr: {
+    heading: "Bases de la nouvelle page — vérifiées",
+    lede: "Ces bases de la nouvelle page ont été vérifiées dans son HTML. Vérifié, pas certifié.",
+    pass: "Vérifié.", fail: "À corriger.", cannot: "Impossible à savoir.",
+    rules: {
+      h1: "Un seul h1 sur la page",
+      "heading-order": "Niveaux de titre dans l'ordre, sans saut",
+      "image-alt": "Chaque image a un attribut alt",
+      "alt-preserved": "Le texte alternatif d'origine est gardé à l'identique",
+      "focus-visible": "Anneau de focus visible au clavier",
+      "form-labels": "Libellés clairs, ou consigne pour le propriétaire",
+      "phone-320": "Pas de défilement latéral à 320 px",
+    },
+    fixes: {
+      h1: "Gardez un seul h1 pour le titre principal.",
+      "heading-order": "Ne sautez pas de niveau de titre.",
+      "image-alt": "Ajoutez un attribut alt. Mettez alt=\"\" pour la décoration.",
+      "alt-preserved": "Gardez le texte alternatif d'origine à l'identique.",
+      "focus-visible": "Ajoutez une règle :focus-visible.",
+      "form-labels": "Le propriétaire doit ajouter un libellé à ce champ.",
+      "phone-320": "Vérifié à 320 px dans Chromium et WebKit dans la matrice de tests.",
+    },
+    notYet: "Aucune nouvelle page n'a encore été créée. Ces contrôles tournent quand Uplift la crée.",
+    ownerFix: "Le propriétaire doit corriger ce champ",
+  },
+  tr: {
+    heading: "Yeni sayfanın temelleri — kontrol edildi",
+    lede: "Yeni sayfanın bu temelleri HTML üzerinden kontrol edildi. Kontrol edildi, sertifikalı değil.",
+    pass: "Kontrol edildi.", fail: "Bunu düzeltin.", cannot: "Söylenemez.",
+    rules: {
+      h1: "Sayfada tek bir h1",
+      "heading-order": "Başlık düzeyleri sırayla, atlama yok",
+      "image-alt": "Her resimde bir alt özniteliği var",
+      "alt-preserved": "Özgün alt metni tam olarak korunuyor",
+      "focus-visible": "Klavye için görünür odak halkası",
+      "form-labels": "Açık form etiketleri ya da sahibi için uyarı",
+      "phone-320": "320 px'te yana kaydırma yok",
+    },
+    fixes: {
+      h1: "Ana başlık için tek bir h1 tutun.",
+      "heading-order": "Başlık düzeyini atlamayın.",
+      "image-alt": "Bir alt özniteliği ekleyin. Dekorasyon için alt=\"\" kullanın.",
+      "alt-preserved": "Özgün alt metnini tam olarak koruyun.",
+      "focus-visible": "Bir :focus-visible kuralı ekleyin.",
+      "form-labels": "Sahibi bu alana bir etiket eklemelidir.",
+      "phone-320": "Test matrisinde 320 px'te Chromium ve WebKit ile kontrol edilir.",
+    },
+    notYet: "Henüz yeni bir sayfa yok. Bu kontroller Uplift sayfayı oluştururken çalışır.",
+    ownerFix: "Sahibi bu alanı düzeltmeli",
+  },
+};
+
+const generatedWords = (lang) => GENERATED_WORDS[lang] || GENERATED_WORDS.en;
+
+function generatedChecks(html, sourceHtml, url, w) {
+  const doc = new DOMParser().parseFromString(String(html || ""), "text/html");
+  const headings = [...doc.querySelectorAll("h1,h2,h3,h4,h5,h6")].map((node) => Number(node.tagName.slice(1)));
+  const h1 = headings.filter((level) => level === 1).length;
+  let skipped = 0;
+  for (let i = 1; i < headings.length; i += 1) if (headings[i] - headings[i - 1] > 1) skipped += 1;
+  const images = [...doc.querySelectorAll("img")];
+  const missingAlt = images.filter((img) => !img.hasAttribute("alt"));
+  const css = [...doc.querySelectorAll("style")].map((node) => node.textContent || "").join("\n");
+  const hasFocus = /:focus-visible\b/.test(css) || /:focus-visible\b/.test(String(html || ""));
+  const sourceDoc = sourceHtml ? new DOMParser().parseFromString(String(sourceHtml), "text/html") : null;
+  let altChanged = null;
+  if (sourceDoc) {
+    const sourceAlt = new Map();
+    const base = url || "about:blank";
+    const abs = (value) => { try { return new URL(value, base).href; } catch { return value; } };
+    for (const img of sourceDoc.querySelectorAll("img")) {
+      if (img.getAttribute("src")) sourceAlt.set(abs(img.getAttribute("src")), { has: img.hasAttribute("alt"), alt: img.getAttribute("alt") ?? "" });
+    }
+    altChanged = 0;
+    for (const img of images) {
+      const key = abs(img.getAttribute("src") || "");
+      const before = sourceAlt.get(key);
+      if (!before) continue;
+      if (before.has !== img.hasAttribute("alt") || before.alt !== (img.getAttribute("alt") ?? "")) altChanged += 1;
+    }
+  }
+  const labelled = new Set([...doc.querySelectorAll("label[for]")].map((label) => label.getAttribute("for")));
+  const labels = [...doc.querySelectorAll("label")];
+  const unlabeled = [];
+  for (const field of doc.querySelectorAll("input,select,textarea")) {
+    const tag = field.tagName.toLowerCase();
+    const type = (field.getAttribute("type") || (tag === "input" ? "text" : tag)).toLowerCase();
+    if (["hidden", "submit", "button", "reset", "image"].includes(type)) continue;
+    if (field.getAttribute("aria-label") || field.getAttribute("aria-labelledby") || field.getAttribute("title")) continue;
+    if (field.id && labelled.has(field.id)) continue;
+    if (labels.some((label) => label.contains(field))) continue;
+    unlabeled.push(field.getAttribute("name") || field.getAttribute("id") || field.getAttribute("placeholder") || type);
+  }
+  const checks = [
+    { id: "h1", title: w.rules.h1, status: h1 === 1 ? "pass" : "fail", detail: h1 === 1 ? "1 h1" : `${h1} h1`, fix: w.fixes.h1 },
+    { id: "heading-order", title: w.rules["heading-order"], status: skipped === 0 ? "pass" : "fail", detail: skipped === 0 ? "0 skips" : `${skipped} skips`, fix: w.fixes["heading-order"] },
+    { id: "image-alt", title: w.rules["image-alt"], status: missingAlt.length === 0 ? "pass" : "fail", detail: missingAlt.length === 0 ? `${images.length} / ${images.length}` : `${missingAlt.length} / ${images.length}`, fix: w.fixes["image-alt"] },
+    { id: "alt-preserved", title: w.rules["alt-preserved"], status: altChanged === null ? "cannot-tell" : altChanged === 0 ? "pass" : "fail", detail: altChanged === null ? "" : altChanged === 0 ? "same" : `${altChanged} changed`, fix: w.fixes["alt-preserved"] },
+    { id: "focus-visible", title: w.rules["focus-visible"], status: hasFocus ? "pass" : "fail", detail: hasFocus ? ":focus-visible" : "no rule", fix: w.fixes["focus-visible"] },
+    { id: "form-labels", title: w.rules["form-labels"], status: unlabeled.length ? "fail" : "pass", detail: unlabeled.length ? `${w.ownerFix}: ${unlabeled.join(", ")}` : "0", fix: w.fixes["form-labels"] },
+    { id: "phone-320", title: w.rules["phone-320"], status: "cannot-tell", detail: "320 px", fix: w.fixes["phone-320"] },
+  ];
+  return checks.map((entry) => ({ ...entry, passed: entry.status === "pass" }));
+}
+
+let generatedWatch = null;
+let generatedState = { data: null, lang: "en" };
+
+function generatedHtmlNow() {
+  for (const selector of ["[data-upgrade-frame]", "[data-preview-iframe]"]) {
+    const frame = document.querySelector(selector);
+    if (!frame) continue;
+    const html = frame.getAttribute("srcdoc") || frame.srcdoc || "";
+    if (html && html.trim()) return html;
+  }
+  try {
+    const saved = JSON.parse(localStorage.getItem("uplift:last-upgrade") || "null");
+    if (saved?.html) return saved.html;
+  } catch { /* storage may be off */ }
+  return "";
+}
+
+function renderGenerated(box, data, lang) {
+  if (!box) return;
+  const w = generatedWords(lang);
+  const html = generatedHtmlNow();
+  const list = html
+    ? generatedChecks(html, data?.html || "", data?.finalUrl || data?.url || "", w)
+    : Object.keys(w.rules).map((id) => ({ id, title: w.rules[id], status: "cannot-tell", passed: false, detail: "", fix: w.fixes[id] }));
+  renderChecks(box, {
+    heading: w.heading,
+    lede: w.lede,
+    w,
+    results: list,
+    note: html ? "" : w.notYet,
+  });
+}
+
+function watchGenerated(data, lang) {
+  generatedState = { data, lang };
+  const box = document.querySelector("[data-generated]");
+  if (!box) return;
+  renderGenerated(box, data, lang);
+  if (generatedWatch) return;
+  const rerun = () => {
+    const next = document.querySelector("[data-generated]");
+    if (next) renderGenerated(next, generatedState.data, generatedState.lang);
+  };
+  generatedWatch = new MutationObserver(rerun);
+  for (const selector of ["[data-upgrade-frame]", "[data-preview-iframe]"]) {
+    const frame = document.querySelector(selector);
+    if (frame) generatedWatch.observe(frame, { attributes: true, attributeFilter: ["srcdoc", "src"] });
+  }
+  document.addEventListener("load", (event) => {
+    if (event.target && /^(IFRAME)$/i.test(event.target.tagName || "")) rerun();
+  }, true);
 }
 
 const STATEMENT_LINK = {
@@ -214,6 +459,7 @@ function renderTemplate(data) {
 export async function render(data, { lang = "en", a11y = null, template = null, phone = null, google = null, onChecks = null } = {}) {
   localizeStatementLink(lang);
   if (!data?.html) return;
+  watchGenerated(data, lang);
   const url = data.finalUrl || data.url;
   const found = [];
   const extraChecks = [];

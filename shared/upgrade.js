@@ -8,6 +8,7 @@
 import { guardPlan } from "./copy-guard.js";
 import { analyzeHtml, decodeEntities, findPhoneNumber, parseAttributes, stripTags } from "./audit.js";
 import { renderPage } from "./page.js";
+import { generatedBasics, normalizeHeadingsHtml } from "./template-fixes.js";
 import { normalizeAnswers } from "./answers.js";
 import { detectFeatures, verifyFeatures } from "./features.js";
 
@@ -294,12 +295,14 @@ export function extractPage(html, url = "", finalUrl = "") {
     if (!src || seenSrc.has(src)) continue;
     seenSrc.add(src);
     const name = humanize(src.split("/").pop() || "");
-    const provided = "alt" in attrs;
+    const altMatch = /\salt\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/i.exec(match[0]);
+    const provided = Boolean(altMatch);
+    const altValue = provided ? decodeEntities(altMatch[1] ?? altMatch[2] ?? altMatch[3] ?? "") : "";
     const srcset = srcsetCandidates(attrs.srcset, base);
     const dims = imageDimensions(attrs, srcset);
     images.push({
       src,
-      alt: provided ? cleanText(attrs.alt) : "",
+      alt: altValue,
       name,
       hasAlt: provided,
       srcset,
@@ -331,40 +334,39 @@ export function extractPage(html, url = "", finalUrl = "") {
   } : null;
 
   const labelsById = new Map();
+  const wrappingLabels = [];
   for (const match of cleaned.matchAll(/<label\b[^>]*>([\s\S]*?)<\/label>/gi)) {
     const open = match[0].match(/^<label\b[^>]*>/i);
     const attrs = open ? parseAttributes(open[0]) : {};
     const text = cleanText(stripTags(match[1]));
     if (attrs.for && text) labelsById.set(attrs.for, text);
+    if (text && /<(?:input|select|textarea)\b/i.test(match[1])) {
+      wrappingLabels.push({ start: match.index || 0, end: (match.index || 0) + match[0].length, text });
+    }
   }
 
-  const typeLabels = {
-    email: "Email",
-    tel: "Phone",
-    search: "Search",
-    number: "Number",
-    date: "Date",
-    password: "Password",
-    textarea: "Message",
-  };
   const fields = [];
   const fieldTags = [
     ...cleaned.matchAll(/<input\b[^>]*>/gi),
     ...cleaned.matchAll(/<textarea\b[^>]*>([\s\S]*?)<\/textarea>/gi),
     ...cleaned.matchAll(/<select\b[^>]*>([\s\S]*?)<\/select>/gi),
-  ];
+  ].sort((a, b) => (a.index || 0) - (b.index || 0));
   for (const match of fieldTags) {
     const attrs = parseAttributes(match[0]);
     const tag = (match[0].match(/^<\s*([a-z]+)/i) || [])[1]?.toLowerCase() || "input";
     const type = tag === "input" ? (attrs.type || "text").toLowerCase() : tag;
     if (["hidden", "submit", "button", "reset", "image", "file"].includes(type)) continue;
+    const at = match.index || 0;
+    const wrapped = wrappingLabels.find((label) => at > label.start && at < label.end);
+    // Only the field's own words count as a label. Never invent one.
     const label =
       labelsById.get(attrs.id) ||
+      wrapped?.text ||
       cleanText(attrs["aria-label"]) ||
+      cleanText(attrs.title) ||
       cleanText(attrs.placeholder) ||
-      humanize(attrs.name) ||
-      typeLabels[type] ||
-      strings(lang).field;
+      cleanText(attrs["aria-placeholder"]) ||
+      "";
     const options = [];
     if (tag === "select") {
       for (const option of match[1].matchAll(/<option\b[^>]*>([\s\S]*?)<\/option>/gi)) {
@@ -374,6 +376,8 @@ export function extractPage(html, url = "", finalUrl = "") {
     }
     fields.push({
       label,
+      needsLabel: !label,
+      hint: cleanText(attrs.name) || cleanText(attrs.id) || type,
       type: tag === "select" ? "select" : tag === "textarea" ? "textarea" : type,
       name: cleanText(attrs.name) || "",
       placeholder: cleanText(attrs.placeholder) || "",
@@ -564,14 +568,9 @@ function fitDescription(candidate, page) {
   return description;
 }
 
-function altFor(image, page, index) {
-  if (image.alt) return image.alt;
-  const s = strings(page.lang);
-  const name = cleanText(image.name);
-  if (name && !/^(img|image|dsc|dscn|photo|bild|untitled)[\s-]*\d*$/i.test(name)) {
-    return `${s.image}: ${name}`;
-  }
-  return `${s.photo} ${index + 1} — ${page.siteName || page.host}`;
+function altFor(image) {
+  // Keep the customer's alt exactly. Empty and missing stay empty; never invent.
+  return typeof image?.alt === "string" ? image.alt : "";
 }
 
 /* ---------- Brand reading: palette, logo, type ---------- */
@@ -646,9 +645,10 @@ function rgbToHsl(c) {
   return { h: hueOf(c), s, l };
 }
 
-function readable(accent, bg, lighten) {
+function readable(accent, bg, lighten, extra = []) {
   let color = hexOf(accent);
-  for (let step = 0; step < 20 && color && contrastOf(color, bg) < 4.6; step += 1) {
+  const backs = [bg, ...extra].filter(Boolean).map((back) => (typeof back === "string" ? hexOf(back) : back)).filter(Boolean);
+  for (let step = 0; step < 24 && color && backs.some((back) => contrastOf(color, back) < 4.6); step += 1) {
     const hsl = rgbToHsl(color);
     color = hexOf(hslToHex(hsl.h, hsl.s, lighten ? Math.min(1, hsl.l + 0.045) : Math.max(0, hsl.l - 0.045)));
   }
@@ -677,6 +677,13 @@ function hashHue(text) {
   let h = 0;
   for (const ch of String(text || "site")) h = (h * 31 + ch.charCodeAt(0)) % 360;
   return h;
+}
+
+function buttonInk(accent) {
+  const usual = contrastOf(accent, { r: 255, g: 255, b: 255, a: 1 }) >= contrastOf(accent, { r: 10, g: 10, b: 12, a: 1 }) ? "#ffffff" : "#101114";
+  const usualColor = hexOf(usual);
+  if (!usualColor || contrastOf(accent, usualColor) >= 4.5) return usual;
+  return contrastOf(accent, { r: 255, g: 255, b: 255, a: 1 }) >= contrastOf(accent, { r: 0, g: 0, b: 0, a: 1 }) ? "#ffffff" : "#000000";
 }
 
 /** A palette from the customer's own colours. Never Uplift gold and ink. */
@@ -712,8 +719,10 @@ export function extractBrand(html, page) {
   const muted = hexOf(dark ? hslToHex(hue, 0.12, 0.72) : hslToHex(hue, 0.1, 0.34));
   const accent = hexOf(hslToHex(hue, Math.max(0.5, Math.min(0.88, accentHsl.s)), dark ? Math.max(0.55, accentHsl.l) : Math.max(0.34, Math.min(0.5, accentHsl.l))));
   const accentHex = accent ? `#${[accent.r, accent.g, accent.b].map((n) => Math.round(n).toString(16).padStart(2, "0")).join("")}` : "#3f6bd8";
-  const accentText = readable(accentHex, bg, dark);
-  const accentInk = contrastOf(accent, { r: 255, g: 255, b: 255, a: 1 }) >= contrastOf(accent, { r: 10, g: 10, b: 12, a: 1 }) ? "#ffffff" : "#101114";
+  const surfaceHex = `#${[surface.r, surface.g, surface.b].map((n) => n.toString(16).padStart(2, "0")).join("")}`;
+  const accentText = readable(accentHex, bg, dark, [surface]);
+  const mutedText = readable(`#${[muted.r, muted.g, muted.b].map((n) => n.toString(16).padStart(2, "0")).join("")}`, bg, dark, [surfaceHex]);
+  const accentInk = buttonInk(accent);
   const line = dark ? "rgba(255,255,255,.14)" : "rgba(16,18,24,.12)";
   const scene = `radial-gradient(60% 48% at 82% 0%, ${accentText}26 0%, transparent 70%)`;
 
@@ -725,9 +734,10 @@ export function extractBrand(html, page) {
     if (!/logo|brand|mark|wappen/i.test(`${attrs.class || ""} ${attrs.id || ""} ${attrs.alt || ""} ${attrs.src}`)) continue;
     const src = absoluteUrl(attrs.src, page.url);
     if (src) {
+      const altMatch = /\salt\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/i.exec(match[0]);
       logo = {
         src,
-        alt: cleanText(attrs.alt) || `${page.siteName || page.host} logo`,
+        alt: altMatch ? decodeEntities(altMatch[1] ?? altMatch[2] ?? altMatch[3] ?? "") : "",
         width: Math.round(Number(attrs.width) || 0),
         height: Math.round(Number(attrs.height) || 0),
       };
@@ -744,7 +754,7 @@ export function extractBrand(html, page) {
     bg: `#${[bg.r, bg.g, bg.b].map((n) => n.toString(16).padStart(2, "0")).join("")}`,
     surface: `#${[surface.r, surface.g, surface.b].map((n) => n.toString(16).padStart(2, "0")).join("")}`,
     ink: `#${[ink.r, ink.g, ink.b].map((n) => n.toString(16).padStart(2, "0")).join("")}`,
-    muted: `#${[muted.r, muted.g, muted.b].map((n) => n.toString(16).padStart(2, "0")).join("")}`,
+    muted: mutedText,
     line,
     scene,
     logo,
@@ -765,17 +775,19 @@ export function newBrand(page) {
   const muted = hexOf(hslToHex(hue, 0.1, 0.72));
   const accent = hexOf(hslToHex((hue + 38) % 360, 0.72, 0.58));
   const accentHex = cssHex(accent);
-  const accentText = readable(accentHex, bg, true);
-  const accentInk = contrastOf(accent, { r: 255, g: 255, b: 255, a: 1 }) >= contrastOf(accent, { r: 10, g: 10, b: 12, a: 1 }) ? "#ffffff" : "#101114";
+  const bgHex = cssHex(bg);
+  const surfaceHex = cssHex(surface);
+  const accentText = readable(accentHex, bg, true, [surfaceHex]);
+  const accentInk = buttonInk(accent);
   return {
     dark: true,
     accent: accentHex,
     accentInk,
     accentText,
-    bg: cssHex(bg),
-    surface: cssHex(surface),
+    bg: bgHex,
+    surface: surfaceHex,
     ink: cssHex(ink),
-    muted: cssHex(muted),
+    muted: readable(cssHex(muted), bg, true, [surfaceHex]),
     line: "rgba(255,255,255,.16)",
     scene: `radial-gradient(60% 48% at 82% 0%, ${accentText}2e 0%, transparent 70%)`,
     logo: null,
@@ -797,9 +809,15 @@ const PAGE_CSS = `
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:clip;scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:clamp(1rem,.96rem + .15vw,1.0625rem);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:clip}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--scene)}
-img{max-width:100%;height:auto;display:block}
+img,video,svg,iframe,canvas{max-width:100%;height:auto;display:block}
+pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap}
+table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse}
+.wrap,.hero-grid>*,.block,.block-body,.gallery>*,.foot-grid>*,.field,form,.links a,.hero-card{min-width:0}
 a{color:var(--accent-text);text-underline-offset:3px}
-h1,h2,h3,p,ul,figure{margin:0}
+h1,h2,h3,h4,h5,h6,p,ul,figure{margin:0}
+h4{font-family:var(--display);font-weight:var(--display-weight);font-size:clamp(1.15rem,2.1vw,1.45rem);line-height:1.2;letter-spacing:-.01em}
+h5,h6{font-size:1rem;line-height:1.35;font-weight:700}
+h1,h2,h3,h4,h5,h6,p,li,a,blockquote,figcaption,label,summary,dd,dt,td,th{overflow-wrap:anywhere}
 .wrap{width:100%;max-width:1180px;margin-inline:auto;padding-inline:clamp(18px,4vw,40px)}
 .skip{position:absolute;left:-9999px;top:8px;z-index:9;background:var(--accent);color:var(--accent-ink);padding:10px 14px;border-radius:8px}
 .skip:focus{left:12px}
@@ -845,7 +863,7 @@ form{display:grid;gap:14px;background:var(--surface);border:1px solid var(--line
 label{font-size:.85rem;color:var(--muted)}
 input,select,textarea{width:100%;min-height:48px;padding:12px 14px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px}
 textarea{min-height:110px;resize:vertical}
-input::placeholder,textarea::placeholder{color:var(--muted);opacity:.85}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
 button{min-height:50px;padding:13px 22px;border:0;border-radius:var(--r-pill);background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:650;cursor:pointer}
 .site-foot{border-top:1px solid var(--line);padding:32px 0 40px;background:var(--surface)}
 .foot-grid{display:grid;gap:24px}
@@ -854,7 +872,8 @@ button{min-height:50px;padding:13px 22px;border:0;border-radius:var(--r-pill);ba
 .foot-links{display:grid;gap:2px}
 .foot-links a,.foot-contact a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);text-decoration:none;font-size:.9rem}
 .small{font-size:.75rem;color:var(--muted);margin-top:14px}
-:focus-visible{outline:2px solid var(--accent-text);outline-offset:3px;border-radius:4px}
+:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--accent-text);outline-offset:3px;border-radius:4px}
+input:focus:not(:focus-visible),select:focus:not(:focus-visible),textarea:focus:not(:focus-visible){outline:none}
 @media (min-width:720px){.foot-grid{grid-template-columns:1.25fr 1fr 1fr}}
 @media (min-width:900px){body{font-size:1.0625rem}.hero-grid{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}.block{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:clamp(28px,5vw,60px);align-items:start}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -955,7 +974,7 @@ export function renderUpgrade(plan, page, options = {}) {
   const headline = cleanText(plan.h1) || s.yourPage;
   const title = fitTitle(page.title || headline, page);
   const description = fitDescription(page.description || plan.intro, page);
-  const images = (page.images || []).map((image, index) => ({ ...image, alt: altFor(image, page, index) }));
+  const images = (page.images || []).map((image) => ({ ...image, alt: altFor(image) }));
   const links = page.links.slice();
   const fields = page.fields.slice();
   const brandName = shortBrandName(page);
@@ -1001,7 +1020,7 @@ export function renderUpgrade(plan, page, options = {}) {
     if (section.kind === "gallery") {
       blocks.push(`<div class="gallery">`);
       for (const image of section.images || []) {
-        blocks.push(`<figure><img src="${escapeHtml(image.src)}" alt="${escapeHtml(image.alt)}" loading="lazy" decoding="async"><figcaption>${escapeHtml(image.alt)}</figcaption></figure>`);
+        blocks.push(`<figure><img src="${escapeHtml(image.src)}" alt="${escapeHtml(image.alt)}" loading="lazy" decoding="async">${image.alt ? `<figcaption>${escapeHtml(image.alt)}</figcaption>` : ""}</figure>`);
       }
       blocks.push(`</div>`);
     }
@@ -1015,10 +1034,11 @@ export function renderUpgrade(plan, page, options = {}) {
       fields.forEach((field, fieldIndex) => {
         const id = `f${fieldIndex + 1}`;
         const required = field.required ? " required" : "";
-        blocks.push(`<div class="field"><label for="${id}">${escapeHtml(field.label)}</label>`);
+        const clearLabel = cleanText(field.label);
+        blocks.push(`<div class="field">${clearLabel ? `<label for="${id}">${escapeHtml(clearLabel)}</label>` : ""}`);
         if (field.type === "select") {
           blocks.push(`<select id="${id}"${field.name ? ` name="${escapeHtml(field.name)}"` : ""}${required}>`);
-          if (!field.options.length) blocks.push(`<option value="">${escapeHtml(field.label)}</option>`);
+          if (!field.options.length && clearLabel) blocks.push(`<option value="">${escapeHtml(clearLabel)}</option>`);
           for (const option of field.options) blocks.push(`<option value="${escapeHtml(option.value)}">${escapeHtml(option.text || option.value)}</option>`);
           blocks.push(`</select>`);
         } else if (field.type === "textarea") {
@@ -1044,7 +1064,7 @@ export function renderUpgrade(plan, page, options = {}) {
   footer.push(`<div class="foot-contact"><p>${escapeHtml(s.contact)}</p>${links.filter((link) => /^(tel|mailto):/i.test(link.href)).map((link) => `<a href="${escapeHtml(link.href)}">${escapeHtml(link.text)}</a>`).join("")}${page.url ? `<a href="${escapeHtml(page.url)}">${escapeHtml(s.original)}</a>` : ""}</div>`);
   footer.push(`</div><p class="small">${escapeHtml(s.footerNote)} · ${escapeHtml(s.rebuilt)}</p></div></footer>`);
 
-  const html = `<!doctype html>
+  const rawHtml = `<!doctype html>
 <html lang="${escapeHtml(page.lang)}" data-style="brand">
 <head>
 <meta charset="utf-8">
@@ -1063,6 +1083,7 @@ ${footer.join("")}
 </body>
 </html>`;
 
+  const html = normalizeHeadingsHtml(rawHtml);
   return { html, title, description, engine: options.engine || "rules", brand: { ...brand, name: brandName } };
 }
 
@@ -1119,18 +1140,28 @@ export function buildChanges(page, before, after, options = {}) {
     });
   }
   if (beforeIds.has("images-no-alt")) {
+    const described = page.images.filter((image) => image.hasAlt && image.alt).length;
     changes.push({
       id: "alt",
-      what: `Alt text on ${after.metrics.images} ${after.metrics.images === 1 ? "image" : "images"}`,
-      why: "People who cannot see the pictures hear what they show.",
+      what: described ? `Your alt text kept on ${described} ${described === 1 ? "image" : "images"}` : `Empty alt on ${after.metrics.images} ${after.metrics.images === 1 ? "image" : "images"} without words`,
+      why: "Uplift keeps your alt text exactly and never invents a description.",
     });
   }
   if (beforeIds.has("inputs-no-label")) {
-    changes.push({
-      id: "labels",
-      what: `Labels on ${page.fields.length} form ${page.fields.length === 1 ? "field" : "fields"}`,
-      why: "Everyone can tell what to type, with a screen reader or by voice.",
-    });
+    const unclear = page.fields.filter((field) => field.needsLabel || !cleanText(field.label)).length;
+    if (unclear) {
+      changes.push({
+        id: "labels",
+        what: `${unclear} form ${unclear === 1 ? "field was" : "fields were"} left unlabelled for you`,
+        why: "The original gave no clear words for the field, so Uplift did not guess. Add a real label before you publish.",
+      });
+    } else {
+      changes.push({
+        id: "labels",
+        what: `Your form ${page.fields.length === 1 ? "label" : "labels"} kept on ${page.fields.length} ${page.fields.length === 1 ? "field" : "fields"}`,
+        why: "Everyone can tell what to type, with a screen reader or by voice.",
+      });
+    }
   }
   if (page.scriptTags > 0) {
     changes.push({
@@ -1312,6 +1343,15 @@ export function buildUpgradeReport({ html, url = "", finalUrl = "", plan = null,
   const imagesTotal = page.images.length;
   const imagesKept = Math.min(imagesTotal, (built.html.match(/<img\b/gi) || []).length);
   const keptText = `${featureCheck.kept} of ${featureCheck.total} old functions kept`;
+  const ownerFixes = (page.fields || [])
+    .filter((field) => field.needsLabel || !cleanText(field.label))
+    .map((field, index) => ({
+      index: index + 1,
+      name: cleanText(field.hint || field.name || field.placeholder) || `field ${index + 1}`,
+      type: field.type,
+      placeholder: field.placeholder || "",
+    }));
+  const basics = generatedBasics(built.html, { sourceHtml: html, ownerFixes });
   const summary = buildUpgradeSummary({
     beforeHtml: html,
     afterHtml: built.html,
@@ -1336,6 +1376,9 @@ export function buildUpgradeReport({ html, url = "", finalUrl = "", plan = null,
     imagesKept,
     imagesTotal,
     summary,
+    ownerFixes,
+    basics,
+    generatedChecks: basics,
   };
 }
 
