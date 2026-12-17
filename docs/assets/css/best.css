@@ -261,3 +261,20 @@
   .site-search { flex-direction: column; }
   .site-search .btn { width: 100%; }
 }
+/* ---- piece 34: system contrast, transparency and themed scrollbars ---- */
+@media (prefers-contrast: more) {
+  .best-hero__panel, .best-stats-panel, .best-end__panel, .best-item, .best-empty {
+    background: var(--bg-soft) !important;
+    border: 2px solid var(--text) !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .best-hero__panel, .best-stats-panel, .best-end__panel, .best-item, .best-empty {
+    background: var(--bg-soft) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}

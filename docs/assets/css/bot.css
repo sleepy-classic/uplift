@@ -495,3 +495,20 @@
     background: var(--bg-soft);
   }
 }
+/* ---- piece 34: system contrast, transparency and themed scrollbars ---- */
+@media (prefers-contrast: more) {
+  .bot-invite, .bot-command, .bot-search, .bot-step, .bot-numbers__grid {
+    background: var(--bg-soft) !important;
+    border: 2px solid var(--text) !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .bot-invite, .bot-command, .bot-search, .bot-step, .bot-numbers__grid {
+    background: var(--bg-soft) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}

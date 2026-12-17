@@ -168,3 +168,23 @@
   .search-filter__label { font-size: 0.7rem; }
   .search-pill { min-height: 36px; }
 }
+/* ---- piece 34: system contrast, transparency and themed scrollbars ---- */
+@media (prefers-contrast: more) {
+  .site-search, .search-row, .search-empty, .search-state, .search-form {
+    background: var(--bg-soft) !important;
+    border: 2px solid var(--text) !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .search-pill, .search-clear, .search-form__input { border: 2px solid var(--text) !important; }
+  .search-pill[aria-pressed="true"] { background: var(--accent) !important; color: var(--accent-ink) !important; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .site-search, .search-row, .search-empty, .search-state, .search-form {
+    background: var(--bg-soft) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .search-pill:not([aria-pressed="true"]) { background: var(--bg-soft) !important; }
+}

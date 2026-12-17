@@ -1412,4 +1412,54 @@
   :root:not([data-theme="dark"]) .hero__sweep { opacity: 0.18; }
   :root:not([data-theme="dark"]) .hero__glow { opacity: 0.35; }
 }
-
+/* ---- piece 34: system contrast, transparency and themed scrollbars ---- */
+@media (prefers-contrast: more) {
+  .intake__shell, .worked, .hero--photo .for-chip, .hero__score, .live-numbers,
+  .hero__chips li, .compare-table thead th, .plan-dialog, .account-tabs,
+  .account-plan, .account-profile, .nav-toggle, .site-nav {
+    background: var(--bg-soft) !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .account-tabs, .nav-toggle, .site-nav { background: var(--bg) !important; }
+  .intake__shell, .worked, .hero__score, .live-numbers, .hero__chips li,
+  .plan-dialog, .account-tabs, .account-plan, .account-profile {
+    border: 2px solid var(--text) !important;
+  }
+  .account-tabs button { border: 2px solid var(--text) !important; box-shadow: none !important; }
+  .account-tabs button[aria-selected="true"] {
+    background: var(--accent) !important;
+    color: var(--accent-ink) !important;
+  }
+  .compare-table thead th { border-bottom: 2px solid var(--text) !important; }
+  .compare-table [data-plan-col="premium"] { background: var(--bg-soft) !important; }
+  .hero--photo { --text-2: var(--text); --text-3: var(--text); --muted: var(--text); }
+  .intake__input, .intake__free, .live-numbers__label, .live-numbers__more,
+  .hero__score-from, .worked__row dd, .hero__chips li, .account-plan [data-plan-name],
+  .hero__sub, .hero__note, .worked__row dt, .hero__offers a, .lang-note,
+  .hero--photo .for-chip, .hero__score-note, .hero__cue, .live-numbers__value,
+  .account-auth__intro .small, .account-points li,
+  .account-switch button:not([aria-selected="true"]), .account-field .field-label,
+  .account-form__error, .account-form__hint, .account-form__status,
+  .account-alt__line, .account-fine, .password-toggle,
+  .plan__list li, .compare-tabs button, .intake__msg {
+    color: var(--text) !important;
+  }
+  .ticker__group, .ticker--hero .ticker__group, .ticker--foot .ticker__group {
+    color: var(--text) !important;
+    -webkit-text-fill-color: var(--text) !important;
+    -webkit-text-stroke: 0 !important;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .intake__shell, .worked, .hero--photo .for-chip, .hero__score, .live-numbers,
+  .hero__chips li, .plan-dialog, .account-tabs, .account-plan, .account-profile,
+  .nav-toggle, .site-nav {
+    background: var(--bg-soft) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .account-tabs, .nav-toggle, .site-nav { background: var(--bg) !important; }
+  .account-tabs button:not([aria-selected="true"]) { background: var(--bg-soft) !important; }
+}

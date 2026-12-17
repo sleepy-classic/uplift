@@ -232,6 +232,7 @@ html:not(.js) [data-wall-error] {
   flex-wrap: wrap;
   gap: 6px;
   padding-bottom: 2px;
+  scrollbar-width: none;
 }
 
 .wall-pills::-webkit-scrollbar {
@@ -1080,4 +1081,45 @@ html:not(.js) [data-wall-error] {
 html.cv .wall-card {
   content-visibility: auto;
   contain-intrinsic-size: auto 330px;
+}
+/* ---- piece 34: system contrast, transparency and themed scrollbars ---- */
+@media (prefers-contrast: more) {
+  .wall-hero, .wall-card, .wall-controls, .wall-state, .wall-end__panel,
+  .wall-sort__group, .wall-shot {
+    background: var(--bg-soft) !important;
+    border: 2px solid var(--text) !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .wall-pill, .wall-sort__btn, .wall-card__open, .wall-reaction {
+    border: 2px solid var(--text) !important;
+    box-shadow: none !important;
+  }
+  .wall-pill[aria-pressed="true"], .wall-sort__btn[aria-pressed="true"],
+  .wall-sort__btn.is-on {
+    background: var(--accent) !important;
+    color: var(--accent-ink) !important;
+    border-color: var(--accent) !important;
+  }
+  .wall-card:hover { box-shadow: none !important; transform: none !important; }
+  .wall-hero::after, .wall-shot::after, .wall-shot__mini { display: none !important; }
+  .wall-tag, .wall-badge, .wall-card__host, .wall-shown, .wall-controls__label,
+  .wall-number dt, .wall-hero__live, .wall-lede { color: var(--text) !important; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .wall-hero, .wall-card, .wall-controls, .wall-state, .wall-end__panel,
+  .wall-sort__group, .wall-shot {
+    background: var(--bg-soft) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .wall-pill:not([aria-pressed="true"]),
+  .wall-sort__btn:not([aria-pressed="true"]):not(.is-on),
+  .wall-card__open,
+  .wall-reaction:not([aria-pressed="true"]) {
+    background: var(--bg-soft) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
 }

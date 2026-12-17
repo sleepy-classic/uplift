@@ -478,3 +478,25 @@
   .ai-lede, .ai-msg__text, .ai-msg__text p { color: #222; }
   .ai-msg__body { border-color: #bbb; background: #fff; box-shadow: none; }
 }
+/* ---- piece 34: system contrast, transparency and themed scrollbars ---- */
+@media (prefers-contrast: more) {
+  .ai-composer, .ai-strength, .ai-attachment, .ai-msg__body, .ai-empty,
+  .ai-composer-wrap, .ai-strength__steps button {
+    background: var(--bg-soft) !important;
+    border: 2px solid var(--text) !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .ai-composer-wrap { border-width: 0 !important; border-top-width: 2px !important; }
+  .ai-msg__body, .ai-empty, .ai-composer, .ai-strength { border: 2px solid var(--text) !important; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .ai-composer, .ai-strength, .ai-attachment, .ai-msg__body, .ai-empty,
+  .ai-composer-wrap {
+    background: var(--bg-soft) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .ai-composer-wrap { background: var(--bg) !important; }
+}

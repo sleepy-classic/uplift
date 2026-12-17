@@ -273,3 +273,21 @@
   .for-hero__media picture { animation: none !important; }
   .for-example { transition: none; transform: none !important; }
 }
+/* ---- piece 34: system contrast, transparency and themed scrollbars ---- */
+@media (prefers-contrast: more) {
+  .for-line, .for-example, .for-hero__panel, .for-cta {
+    background: var(--bg-soft) !important;
+    border: 2px solid var(--text) !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .for-line:hover { background: var(--bg-soft) !important; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .for-line, .for-example, .for-hero__panel, .for-cta {
+    background: var(--bg-soft) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}

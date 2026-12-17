@@ -2957,3 +2957,224 @@ html.cv .site-footer {
   content-visibility: auto;
   contain-intrinsic-size: auto 800px;
 }
+
+/* ---- piece 34: system contrast, transparency and themed scrollbars ---- */
+
+/* Scrollbar colours follow the theme. Never change scrollbar-color with
+   a transition or animation: WebKit bug 311752 flashes the bar. */
+:root { --scroll-thumb: #7f8790; --scroll-track: #0d0e11; }
+:root[data-theme="light"] { --scroll-thumb: #6b7078; --scroll-track: #eae7e1; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) { --scroll-thumb: #6b7078; --scroll-track: #eae7e1; }
+}
+@supports (scrollbar-color: auto) {
+  html { scrollbar-color: var(--scroll-thumb) var(--scroll-track); scrollbar-width: thin; }
+}
+@supports not (scrollbar-color: auto) {
+  html::-webkit-scrollbar { width: 10px; height: 10px; }
+  html::-webkit-scrollbar-track { background: var(--scroll-track); }
+  html::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 999px; border: 2px solid var(--scroll-track); }
+  html::-webkit-scrollbar-thumb:hover { background: var(--text-2); }
+}
+
+@media (prefers-contrast: more) {
+  :root,
+  :root[data-theme="dark"],
+  :root[data-theme="light"],
+  :root:not([data-theme="dark"]) {
+    --text-2: var(--text);
+    --text-3: var(--text);
+    --muted: var(--text);
+    --line: var(--text);
+    --line-strong: var(--text);
+    --glass: var(--bg-soft);
+    --glass-hi: var(--bg-soft);
+    --panel-tint: var(--bg-soft);
+    --panel-bg: var(--bg-soft);
+    --glass-bg: var(--bg-soft);
+    --glass-border: var(--text);
+    --glass-shadow: none;
+    --mat-edge: var(--text);
+    --mat-shadow: none;
+    --mat-lift: none;
+    --mat-inset: none;
+    --card-shadow: none;
+    --scrim: var(--bg);
+    --scroll-thumb: var(--text);
+    --scroll-track: var(--bg);
+  }
+  :root, :root[data-theme="dark"] { --accent: #ffd98a; }
+  :root[data-theme="light"] { --accent: #5a3a04; }
+
+  *, *::before, *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  ::backdrop {
+    background: var(--bg) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .site-header, .site-footer, .catbar, .site-nav, .site-nav__close, .support__scrim {
+    background: var(--bg) !important;
+    box-shadow: none !important;
+  }
+  .site-header { border-bottom: 2px solid var(--text) !important; }
+  .site-footer { border-top: 2px solid var(--text) !important; }
+  .site-nav { border: 2px solid var(--text) !important; }
+  .account-tabs {
+    background: var(--bg) !important;
+    border: 2px solid var(--text) !important;
+    box-shadow: none !important;
+  }
+
+  .glass, .glass-quiet, .hero__panel, .price-card, .design-card, .who-card, .plan,
+  .faq, .faq-list details, .community, .demo-card, .step__hit, .install-line,
+  .live-numbers, .waitlist, .signin-card, .result-panel, .change-panel, .finding,
+  .clean-state, .plan-line, .research-report, .upgrade-progress, .upgrade-error,
+  .upgrade-summary, .offer, .quality, .share-row, .upgrade-form-card, .preview__toolbar,
+  .preview__stage, .preview-swatch, .badge-box, .upgrade-form__group, .upgrade-form-card select,
+  .wall-hero, .wall-controls, .wall-card, .wall-state, .wall-end__panel, .wall-sort__group,
+  .wall-shot, .account-plan, .account-auth, .account-auth__intro, .account-profile,
+  .account-discord, .site-card, .work-row, .settings-card, .referral-card, .referral-link,
+  .account-free, .account-empty, .account-noscript, .account-switch, .account-switch button,
+  .account-tabs button, .tabs, .field-input, .intake__shell, .btn--quiet, .icon-btn,
+  .lang-switch, .header-ai, .nav-toggle, .compare__handle, .compare__tag, .compare__nudge,
+  .hero__chips li, .panel, .filter, .player, .footer__col, .compare__glass,
+  .support__panel, .support__bubble, .support__empty, .publish-card, .publish-slug,
+  .publish-line, .plan-dialog, .signin-dialog, .owner-dialog, .owner-gate, .owner-settings,
+  .owner-noscript, .keep-dialog, .ai-msg__body, .ai-empty, .ai-composer, .ai-strength,
+  .bot-invite, .bot-command, .bot-step, .bot-search, .worked, .hero__score,
+  .search-state, .search-empty, .site-search, .for-line, .best-item, .best-hero__panel,
+  .best-stats-panel, .best-end__panel {
+    background: var(--bg-soft) !important;
+    box-shadow: none !important;
+  }
+
+  .glass, .glass-quiet, .hero__panel, .price-card, .design-card, .who-card, .plan,
+  .faq, .faq-list details, .community, .demo-card, .step__hit, .install-line,
+  .live-numbers, .waitlist, .signin-card, .result-panel, .change-panel, .finding,
+  .clean-state, .plan-line, .research-report, .upgrade-progress, .upgrade-error,
+  .upgrade-summary, .offer, .quality, .share-row, .upgrade-form-card, .preview__toolbar,
+  .preview__stage, .preview-swatch, .badge-box, .upgrade-form__group,
+  .wall-hero, .wall-controls, .wall-card, .wall-state, .wall-end__panel, .wall-sort__group,
+  .wall-shot, .account-plan, .account-auth, .account-auth__intro, .account-profile,
+  .account-discord, .site-card, .work-row, .settings-card, .referral-card, .referral-link,
+  .account-free, .account-empty, .account-noscript, .account-switch, .tabs,
+  .support__panel, .support__bubble, .support__empty, .publish-card, .publish-slug,
+  .publish-line, .plan-dialog, .signin-dialog, .owner-dialog, .owner-gate, .owner-settings,
+  .owner-noscript, .keep-dialog, .ai-msg__body, .ai-empty, .ai-composer, .ai-strength,
+  .bot-invite, .bot-command, .bot-step, .bot-search, .worked, .hero__score,
+  .search-state, .search-empty, .site-search, .for-line, .best-item, .best-hero__panel,
+  .best-stats-panel, .best-end__panel {
+    border: 2px solid var(--text) !important;
+  }
+
+  .btn, .btn--quiet, .icon-btn, .lang-switch, .header-ai, .nav-toggle, .field-input,
+  .intake__shell, .tab, .wall-pill, .wall-sort__btn, .for-chip, .filter, .share-btn,
+  .preview-tool, .support-chip, .support__bubble, .support__send, .support__next,
+  .support__human-open, .support__human-send, .account-tabs button, .account-switch button,
+  .site-card__actions a, .site-card__actions button, .text-button, .text-link,
+  .compare-tabs button, .plan-dialog__close, .search-pill, .search-form__input,
+  .upgrade-form-card select, .badge-box__code, .share-row__post, .publish-slug {
+    border: 2px solid var(--text) !important;
+    box-shadow: none !important;
+  }
+  .site-nav__note { color: var(--text) !important; }
+  .btn:not(.btn--quiet) { background: var(--accent) !important; color: var(--accent-ink) !important; }
+  .btn--quiet { background: var(--bg-soft) !important; color: var(--text) !important; }
+  .compare-tabs button[aria-selected="true"],
+  .account-tabs button[aria-selected="true"],
+  .account-switch button[aria-selected="true"] {
+    background: var(--accent) !important;
+    color: var(--accent-ink) !important;
+  }
+  .wall-pill[aria-pressed="true"], .wall-sort__btn[aria-pressed="true"], .wall-sort__btn.is-on {
+    background: var(--accent) !important;
+    color: var(--accent-ink) !important;
+    border-color: var(--accent) !important;
+  }
+  .preview-swatch[aria-pressed="true"] { border-color: var(--accent) !important; }
+  .settings-delete { background: var(--bg-soft) !important; color: var(--text) !important; }
+
+  .glass::before, .glass::after, .hero__panel::before, .hero__panel::after,
+  .wall-hero::after, .wall-shot::after, .wall-shot__mini, .preview__frame::before,
+  .compare__frame::before, .compare__frame::after, .hero__media::after,
+  .for-hero__media::after, .section__head::before, .score-block::before,
+  .upgrade-progress::before, .score-ring::before, .aura, .aura__stars,
+  .aura__sweep, .grain, .hero__glow, .section__glow { display: none !important; }
+
+  :focus-visible {
+    outline: 3px solid var(--text) !important;
+    outline-offset: 3px !important;
+    box-shadow: 0 0 0 2px var(--bg), 0 0 0 5px var(--text) !important;
+  }
+  .field-input:focus, .field-input:focus-visible {
+    outline: 3px solid var(--text) !important;
+    outline-offset: 2px !important;
+    border-color: var(--text) !important;
+    box-shadow: 0 0 0 2px var(--bg), 0 0 0 5px var(--text) !important;
+  }
+}
+
+@media (prefers-contrast: more) and (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) { --accent: #5a3a04; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  :root[data-theme="dark"],
+  :root[data-theme="light"],
+  :root:not([data-theme="dark"]) {
+    --glass: var(--bg-soft);
+    --glass-hi: var(--bg-soft);
+    --panel-tint: var(--bg-soft);
+    --panel-bg: var(--bg-soft);
+    --glass-bg: var(--bg-soft);
+    --scrim: var(--bg);
+  }
+  *, *::before, *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  ::backdrop {
+    background: var(--bg) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .site-header, .site-footer, .catbar, .site-nav, .support__scrim, .account-tabs {
+    background: var(--bg) !important;
+  }
+
+  .glass, .glass-quiet, .hero__panel, .price-card, .design-card, .who-card, .plan,
+  .faq, .faq-list details, .community, .demo-card, .step__hit, .install-line,
+  .live-numbers, .waitlist, .signin-card, .result-panel, .change-panel, .finding,
+  .clean-state, .plan-line, .research-report, .upgrade-progress, .upgrade-error,
+  .upgrade-summary, .offer, .quality, .share-row, .upgrade-form-card, .preview__toolbar,
+  .preview__stage, .preview-swatch, .badge-box, .upgrade-form__group,
+  .upgrade-form-card select, .wall-hero, .wall-controls, .wall-card, .wall-state,
+  .wall-end__panel, .wall-sort__group, .wall-shot, .account-plan, .account-auth,
+  .account-auth__intro, .account-profile, .account-discord, .site-card, .work-row,
+  .settings-card, .referral-card, .referral-link, .account-free, .account-empty,
+  .account-noscript, .account-switch, .tabs, .field-input, .intake__shell,
+  .btn--quiet, .icon-btn, .lang-switch, .header-ai, .nav-toggle, .compare__handle,
+  .compare__tag, .compare__nudge, .hero__chips li, .panel, .filter, .player,
+  .footer__col, .compare__glass, .support__panel, .support__bubble, .support__empty,
+  .publish-card, .publish-slug, .publish-line, .plan-dialog, .signin-dialog,
+  .owner-dialog, .owner-gate, .owner-settings, .owner-noscript, .keep-dialog,
+  .ai-msg__body, .ai-empty, .ai-composer, .ai-strength, .bot-invite, .bot-command,
+  .bot-step, .bot-search, .worked, .hero__score, .search-state, .search-empty,
+  .site-search, .for-line, .best-item, .best-hero__panel, .best-stats-panel,
+  .best-end__panel {
+    background: var(--bg-soft) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .wall-pill:not([aria-pressed="true"]),
+  .wall-sort__btn:not([aria-pressed="true"]):not(.is-on),
+  .wall-card__open,
+  .wall-reaction:not([aria-pressed="true"]),
+  .account-tabs button:not([aria-selected="true"]),
+  .account-switch button:not([aria-selected="true"]),
+  .compare-tabs button:not([aria-selected="true"]) {
+    background: var(--bg-soft) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}

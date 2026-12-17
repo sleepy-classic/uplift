@@ -1011,3 +1011,41 @@ html.cv .finding {
   content-visibility: auto;
   contain-intrinsic-size: auto 220px;
 }
+/* ---- piece 34: system contrast, transparency and themed scrollbars ---- */
+@media (prefers-contrast: more) {
+  .finding, .clean-state, .plan-line, .research-report, .upgrade-progress, .upgrade-error,
+  .upgrade-summary, .offer, .quality, .share-row, .upgrade-form-card, .waitlist,
+  .keep-original, .identity, .features, .fill, .ready-card, .badge-box, .share-btn,
+  .preview__toolbar, .preview__stage, .preview-swatch, .upgrade-form__group,
+  .upgrade-form-card select, .result-toolbar, .result-panel, .change-panel,
+  .offer-card, .badge-box__code, .share-row__post {
+    background: var(--bg-soft) !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .finding, .clean-state, .plan-line, .research-report, .upgrade-progress, .upgrade-error,
+  .upgrade-summary, .offer, .quality, .share-row, .upgrade-form-card, .waitlist,
+  .keep-original, .identity, .features, .fill, .ready-card, .badge-box,
+  .preview__toolbar, .result-toolbar, .result-panel, .change-panel, .offer-card,
+  .share-btn, .preview-swatch, .upgrade-form__group, .upgrade-form-card select,
+  .badge-box__code, .share-row__post {
+    border: 2px solid var(--text) !important;
+  }
+  .preview-swatch[aria-pressed="true"] { border-color: var(--accent) !important; }
+  .upgrade-progress__track { background: var(--text) !important; }
+  .share-row__post:empty { display: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .finding, .clean-state, .plan-line, .research-report, .upgrade-progress, .upgrade-error,
+  .upgrade-summary, .offer, .quality, .share-row, .upgrade-form-card, .waitlist,
+  .keep-original, .identity, .features, .fill, .ready-card, .badge-box, .share-btn,
+  .preview__toolbar, .preview__stage, .preview-swatch, .upgrade-form__group,
+  .upgrade-form-card select, .result-toolbar, .result-panel, .change-panel,
+  .offer-card, .badge-box__code, .share-row__post {
+    background: var(--bg-soft) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .upgrade-progress__track { background: var(--line); }
+}

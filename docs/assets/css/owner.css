@@ -1058,3 +1058,27 @@
 @media (prefers-reduced-motion: reduce) {
   .owner-kpi__number { text-shadow: none; }
 }
+/* ---- piece 34: system contrast, transparency and themed scrollbars ---- */
+@media (prefers-contrast: more) {
+  .owner-gate, .owner-settings, .owner-noscript, .owner-kpi, .owner-room-chart,
+  .owner-recent, .owner-waitbox, .owner-actions, .owner-empty, .owner-dialog,
+  .owner-site, .owner-link, .owner-free__row {
+    background: var(--bg-soft) !important;
+    border: 2px solid var(--text) !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .owner-dialog::backdrop { background: var(--bg) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .owner-tabs button { border: 2px solid var(--text) !important; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .owner-gate, .owner-settings, .owner-noscript, .owner-kpi, .owner-room-chart,
+  .owner-recent, .owner-waitbox, .owner-actions, .owner-empty, .owner-dialog,
+  .owner-site, .owner-link, .owner-free__row {
+    background: var(--bg-soft) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .owner-dialog::backdrop { background: var(--bg) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}

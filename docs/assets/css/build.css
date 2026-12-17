@@ -419,4 +419,22 @@
 @media (max-width: 719px) {
   .preview-frame::before { opacity: 0.6; }
 }
-
+/* ---- piece 34: system contrast, transparency and themed scrollbars ---- */
+@media (prefers-contrast: more) {
+  .keep-dialog, .keep-dialog::backdrop, .builder, .build-example__frame {
+    background: var(--bg-soft) !important;
+    border: 2px solid var(--text) !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .keep-dialog::backdrop { background: var(--bg) !important; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .keep-dialog, .keep-dialog::backdrop, .builder, .build-example__frame {
+    background: var(--bg-soft) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .keep-dialog::backdrop { background: var(--bg) !important; }
+}

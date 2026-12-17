@@ -455,3 +455,26 @@ body.ai-page .support__bubble { bottom: max(190px, calc(env(safe-area-inset-bott
 @media print {
   .support { display: none !important; }
 }
+/* ---- piece 34: system contrast, transparency and themed scrollbars ---- */
+@media (prefers-contrast: more) {
+  .support__panel, .support__bubble, .support__empty, .support-chip, .support__thread {
+    background: var(--bg-soft) !important;
+    border: 2px solid var(--text) !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .support__bubble { border-radius: 50% !important; }
+  .support__scrim { background: var(--bg) !important; }
+  .support-chip:hover { background: var(--accent) !important; color: var(--accent-ink) !important; border-color: var(--accent) !important; }
+  .support__thread { scrollbar-color: var(--text) var(--bg) !important; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .support__panel, .support__bubble, .support__empty, .support-chip, .support__thread {
+    background: var(--bg-soft) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .support__scrim { background: var(--bg) !important; }
+  .support__thread { scrollbar-color: var(--scroll-thumb) var(--scroll-track) !important; }
+}

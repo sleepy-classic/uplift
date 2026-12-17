@@ -1356,3 +1356,51 @@ html.cv .published-row {
   content-visibility: auto;
   contain-intrinsic-size: auto 120px;
 }
+/* ---- piece 34: system contrast, transparency and themed scrollbars ---- */
+@media (prefers-contrast: more) {
+  .account-plan, .account-auth, .account-auth__intro, .account-profile, .account-discord,
+  .site-card, .work-row, .settings-card, .referral-card, .referral-link, .account-free,
+  .account-empty, .account-noscript, .account-switch, .settings-notices {
+    background: var(--bg-soft) !important;
+    border: 2px solid var(--text) !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .account-tabs {
+    background: var(--bg) !important;
+    border: 2px solid var(--text) !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .account-tabs button, .account-switch button, .site-card__actions a,
+  .site-card__actions button {
+    border: 2px solid var(--text) !important;
+    box-shadow: none !important;
+  }
+  .account-tabs button[aria-selected="true"], .account-switch button[aria-selected="true"] {
+    background: var(--accent) !important;
+    color: var(--accent-ink) !important;
+  }
+  .account-empty { border-style: solid !important; }
+  .settings-delete { background: var(--bg-soft) !important; color: var(--text) !important; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .account-plan, .account-auth, .account-auth__intro, .account-profile, .account-discord,
+  .site-card, .work-row, .settings-card, .referral-card, .referral-link, .account-free,
+  .account-empty, .account-noscript, .account-switch, .settings-notices {
+    background: var(--bg-soft) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .account-tabs {
+    background: var(--bg) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .account-tabs button:not([aria-selected="true"]),
+  .account-switch button:not([aria-selected="true"]) {
+    background: var(--bg-soft) !important;
+  }
+}
