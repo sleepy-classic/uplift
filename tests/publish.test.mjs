@@ -305,7 +305,12 @@ test("a live page is served as HTML, counts one view and has the real asset", as
   const page = await handlePublish(request("serve", { query: "&slug=baeckerei-sommer&file=" }), { env: ENV, fetch: db.fetch });
   assert.equal(page.status, 200);
   assert.match(page.headers.get("content-type"), /text\/html/);
-  assert.ok(!page.headers.get("content-security-policy").includes("sandbox"));
+  const pageCsp = page.headers.get("content-security-policy");
+  assert.ok(!pageCsp.includes("sandbox"));
+  assert.equal(
+    pageCsp,
+    "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self' https://project.test; base-uri 'self'; form-action 'self'",
+  );
   assert.match(await page.text(), /Made with Uplift/);
   assert.equal(db.store.published[0].views, 1);
   assert.equal(db.store.events[0].host, "uplift.test/s/baeckerei-sommer");
@@ -332,6 +337,25 @@ test("a signed-in owner lists and publishes a single upgrade page", async () => 
   const list = await handlePublish(request("list", { token: "good-token" }), { env: ENV, fetch: db.fetch });
   assert.equal(list.status, 200);
   assert.equal((await list.json()).sites.length, 1);
+});
+
+test("the published CSP allows the project Supabase API origin and stays narrow", async () => {
+  const worker = await readFile(path.join(root, "worker/index.js"), "utf8");
+  const publish = await readFile(path.join(root, "shared/publish.js"), "utf8");
+  const fn = await readFile(path.join(root, "supabase/functions/upl-publish/index.ts"), "utf8");
+  assert.match(worker, /const SUPABASE = "https:\/\/lwxtgbleoysggleccprd\.supabase\.co";/);
+  assert.match(worker, /connect-src 'self' \$\{SUPABASE\}/);
+  assert.match(publish, /connect-src \$\{connect\}/);
+  assert.match(publish, /const api = pubEnv\(env, "SUPABASE_URL"\)\.replace\(\/\\\/\+\$\/, ""\)/);
+  assert.match(fn, /connect-src \$\{connect\}/);
+  for (const [name, source] of [["worker", worker], ["publish", publish], ["upl-publish", fn]]) {
+    const lines = source.split(/\r?\n/).filter((line) => line.includes("connect-src"));
+    assert.ok(lines.length > 0, `${name} has a connect-src directive`);
+    for (const line of lines) {
+      assert.doesNotMatch(line, /connect-src[^;]*\*/, `${name} connect-src uses no wildcard`);
+      assert.doesNotMatch(line, /unsafe-eval/, `${name} CSP uses no unsafe-eval`);
+    }
+  }
 });
 
 test("the publish surfaces, manifest, offline page and cache are wired", async () => {

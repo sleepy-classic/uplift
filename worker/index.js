@@ -23,6 +23,7 @@ const BUILD_MAX_AGE = 24 * 60 * 60;
 const FOR_SLUGS = ["gastronomie", "handwerk", "friseur", "praxis", "shop"];
 const HTML_CSP =
   "sandbox allow-scripts allow-forms allow-popups allow-top-navigation-by-user-activation; default-src 'none'; img-src https: http: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'";
+const PUBLISHED_CSP = `default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self' ${SUPABASE}; base-uri 'self'; form-action 'self'`;
 
 function hasVisitCookie(request) {
   return /(?:^|;\s*)upl_sess=1(?:;|$)/.test(request.headers.get("cookie") || "");
@@ -333,7 +334,7 @@ async function publishedSite(request, env, url) {
   const ext = (file.split(".").pop() || "").toLowerCase();
   if (ext === "html" || ext === "htm" || !file.includes(".")) {
     responseHeaders.set("content-type", "text/html; charset=utf-8");
-    responseHeaders.set("content-security-policy", "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self' data:; base-uri 'self'; form-action 'self'");
+    responseHeaders.set("content-security-policy", PUBLISHED_CSP);
   } else if (ext === "css") responseHeaders.set("content-type", "text/css; charset=utf-8");
   else if (ext === "js") responseHeaders.set("content-type", "text/javascript; charset=utf-8");
   else if (ext === "xml") responseHeaders.set("content-type", "application/xml; charset=utf-8");

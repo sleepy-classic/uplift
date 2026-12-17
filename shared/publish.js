@@ -52,6 +52,12 @@ function pubHost(value) {
   return /^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?$/.test(host) ? host : "";
 }
 
+function pubHtmlCsp(env) {
+  const api = pubEnv(env, "SUPABASE_URL").replace(/\/+$/, "");
+  const connect = api ? `'self' ${api}` : "'self'";
+  return `default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src ${connect}; base-uri 'self'; form-action 'self'`;
+}
+
 function pubCors(origin) {
   return {
     ...(origin && PUBLISH_ORIGINS.includes(origin) ? { "access-control-allow-origin": origin, vary: "Origin" } : {}),
@@ -947,7 +953,7 @@ async function serveSite(request, fetchImpl, env, url) {
     "x-content-type-options": "nosniff",
     "referrer-policy": "strict-origin-when-cross-origin",
   };
-  if (isHtml) headers["content-security-policy"] = "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self' data:; base-uri 'self'; form-action 'self'";
+  if (isHtml) headers["content-security-policy"] = pubHtmlCsp(env);
   return new Response(value, { status: 200, headers });
 }
 
