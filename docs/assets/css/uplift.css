@@ -2710,13 +2710,18 @@ html.is-paused .aura__stars { animation-play-state: paused; }
   .glass, .hero__panel, .compare__glass, .panel, .filter, .player, .footer__col,
   .intake__shell, .field-input, .price-card, .icon-btn, .lang-switch, .btn--quiet,
   .nav-toggle, .site-header, .catbar, .result-toolbar, .decision-bar, .site-search,
-  .search-form, .ai-strength, .ai-composer, .signin-card, .build-lang {
+  .search-form, .ai-strength, .ai-composer, .signin-card, .build-lang,
+  .site-nav, .for-chip, .hero__score, .hero__chips li, .compare__handle,
+  .compare__tag, .compare__nudge, .support__scrim {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
   .site-header { background: color-mix(in srgb, var(--bg) 92%, transparent); }
   .nav-toggle { background: rgba(9, 10, 13, 0.84); }
   .aura span { width: 94vmax; height: 94vmax; }
+  /* The huge blended orbs sit under every card and repaint each scroll frame.
+     The static gradient, wash and stars keep the depth on a phone. */
+  .aura span { display: none; }
   .aura__three { display: none; }
   .aura__sweep, .hero__sweep, .grain { display: none; }
   /* Phones keep the scroll depth and the reveals, but stop the endless idle
