@@ -2950,3 +2950,10 @@ html.is-paused .aura__stars { animation-play-state: paused; }
     0 0 90px rgba(242, 200, 121, 0.12);
 }
 .grain { opacity: 0.055; }
+
+/* Chromium only: off-screen sections skip layout and paint. Safari/iOS keep normal layout. */
+html.cv .section,
+html.cv .site-footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 800px;
+}

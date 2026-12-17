@@ -32,6 +32,7 @@
     if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
   } catch (e) {}
   document.documentElement.classList.add("js");
+  var u=navigator.userAgent;if(!/iPhone|iPad|iPod/.test(u)){var d=navigator.userAgentData;if((d&&d.brands&&d.brands.some(function(b){return/Chromium/.test(b.brand)}))||/Chrome\/|Chromium\//.test(u))document.documentElement.classList.add("cv");}
 </script>
 <style>
   .notfound { padding-block: clamp(64px, 16vh, 140px) var(--s-11); display: grid; gap: var(--s-5); max-width: 34ch; }

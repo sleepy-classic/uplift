@@ -20,23 +20,93 @@ async function sourceCss() {
   return out;
 }
 
-test("Uplift's own stylesheets never use content-visibility on iPhone Safari", async () => {
-  // WebKit bugs 318216 and 321501: content-visibility: auto stutters while
-  // scrolling and can leave revealed blocks with a stale zero-height layout.
+function gatedContentVisibility(css) {
+  const clean = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  const gated = [];
+  for (const [, selector, body] of clean.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const hasCv = /content-visibility\s*:/i.test(body);
+    const hasSize = /contain-intrinsic-size\s*:/i.test(body);
+    if (!hasCv && !hasSize) continue;
+    const parts = selector.split(",").map((part) => part.trim()).filter(Boolean);
+    if (!parts.every((part) => /^html\.cv\s+/.test(part))) return { error: `ungated selector: ${selector.trim()}` };
+    if (!/content-visibility\s*:\s*auto\b/i.test(body)) return { error: `content-visibility is not auto: ${selector.trim()}` };
+    if (!/contain-intrinsic-size\s*:\s*auto\s+\d+px/i.test(body)) return { error: `missing contain-intrinsic-size: ${selector.trim()}` };
+    gated.push(...parts);
+  }
+  return { gated };
+}
+
+test("own content-visibility stays behind the html.cv gate with intrinsic sizes", async () => {
+  // WebKit bugs 318216 and 321501: Safari and iOS must never get content-visibility.
   const sources = await sourceCss();
   assert.ok(sources.length > 10, "the stylesheets are scanned");
+  const all = [];
   for (const { file, css } of sources) {
-    const clean = css.replace(/\/\*[\s\S]*?\*\//g, "");
-    assert.doesNotMatch(clean, /content-visibility\s*:/i, `${file} must not use content-visibility`);
-    assert.doesNotMatch(clean, /contain-intrinsic-size\s*:/i, `${file} must not carry content-visibility sizing`);
+    const result = gatedContentVisibility(css);
+    assert.ok(!result.error, `${file}: ${result.error}`);
+    all.push(...result.gated);
   }
-  const minFiles = (await readdir(cssDir)).filter((name) => name.endsWith(".min.css"));
-  for (const name of minFiles) {
-    const css = await readFile(path.join(cssDir, name), "utf8");
-    assert.doesNotMatch(css, /content-visibility\s*:/i, `${name} must not use content-visibility`);
+  const expected = [".section", ".site-footer", ".plan-grid", ".code-line", ".compare-section", ".faq-section", ".a11y-block", ".changes", ".findings", ".finding", ".site-card", ".work-row", ".build-row", ".published-row", ".wall-card"];
+  for (const name of expected) assert.ok(all.includes(`html.cv ${name}`), `html.cv ${name} is in a gated rule`);
+  const twins = ["uplift", "pricing", "result", "account", "wall"];
+  for (const name of twins) {
+    const file = `${name}.min.css`;
+    const css = await readFile(path.join(cssDir, file), "utf8");
+    const result = gatedContentVisibility(css);
+    assert.ok(!result.error, `${file}: ${result.error}`);
+    assert.ok(result.gated.length > 0, `${file} keeps the gated rules`);
+    assert.match(css, /contain-intrinsic-size:\s*auto\s+\d+px/i, `${file} keeps intrinsic sizes`);
   }
   const page = await read("shared/page.js");
   assert.doesNotMatch(page, /content-visibility\s*:/i, "generated customer pages must not use content-visibility");
+});
+
+test("the Chromium gate excludes iPhone, iPad, iPod and plain Safari and includes Chrome, Edge and Android Chrome", async () => {
+  async function findHtml(dir = docs) {
+    const out = [];
+    for (const entry of await readdir(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) out.push(...(await findHtml(full)));
+      else if (entry.name.endsWith(".html")) out.push(full);
+    }
+    return out;
+  }
+  let gateLine = "";
+  for (const file of await findHtml()) {
+    const html = await readFile(file, "utf8");
+    if (!html.includes('classList.add("js")')) continue;
+    const line = html.split("\n").find((row) => row.includes('classList.add("cv")'));
+    assert.ok(line, `${path.relative(root, file)} has the html.cv gate`);
+    gateLine = line.trim();
+  }
+  assert.ok(gateLine, "the gate line was found");
+  const gate = (userAgent, userAgentData) => {
+    let added = null;
+    const document = { documentElement: { classList: { add: (name) => { added = name; } } } };
+    new Function("navigator", "document", gateLine)({ userAgent, userAgentData }, document);
+    return added === "cv";
+  };
+  const chrome = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36";
+  const edge = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0";
+  const safari = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15";
+  const iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
+  const ipad = "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
+  const ipod = "Mozilla/5.0 (iPod touch; CPU iPhone OS 15_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.0 Mobile/15E148 Safari/604.1";
+  const crios = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0.6778.73 Mobile/15E148 Safari/604.1";
+  const firefox = "Mozilla/5.0 (Android 14; Mobile; rv:131.0) Gecko/131.0 Firefox/131.0";
+  assert.equal(gate(chrome), true, "Android Chrome gets the gate");
+  assert.equal(gate(edge), true, "Edge gets the gate");
+  assert.equal(gate("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36"), true, "desktop Chrome gets the gate");
+  assert.equal(gate(iphone), false, "iPhone Safari is excluded");
+  assert.equal(gate(ipad), false, "iPad Safari is excluded");
+  assert.equal(gate(ipod), false, "iPod touch is excluded");
+  assert.equal(gate(crios), false, "iPhone Chrome is excluded");
+  assert.equal(gate(safari), false, "plain Safari is excluded");
+  assert.equal(gate(firefox), false, "Firefox is excluded");
+  assert.equal(gate("Mozilla/5.0", { brands: [{ brand: "Chromium", version: "131" }] }), true, "UA-CH Chromium gets the gate");
+  assert.equal(gate("Mozilla/5.0", { brands: [{ brand: "Microsoft Edge", version: "131" }, { brand: "Chromium", version: "131" }] }), true, "UA-CH Edge gets the gate");
+  assert.equal(gate(iphone, { brands: [{ brand: "Chromium", version: "131" }] }), false, "iOS stays excluded even with brands");
+  assert.equal(gate(safari, undefined), false, "Safari without brands is excluded");
 });
 
 test("generated page reveals use one IntersectionObserver class toggle on touch, iOS and long lists", async () => {

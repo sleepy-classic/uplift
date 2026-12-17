@@ -44,6 +44,7 @@
     if (lang === "de" || lang === "en") document.documentElement.lang = lang;
   } catch (e) {}
   document.documentElement.classList.add("js");
+  var u=navigator.userAgent;if(!/iPhone|iPad|iPod/.test(u)){var d=navigator.userAgentData;if((d&&d.brands&&d.brands.some(function(b){return/Chromium/.test(b.brand)}))||/Chrome\/|Chromium\//.test(u))document.documentElement.classList.add("cv");}
 </script>
 <script type="module" src="assets/js/pages/result.min.js?v=1.50.0"></script>
 <script type="speculationrules">

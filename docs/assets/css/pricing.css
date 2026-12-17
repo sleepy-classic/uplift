@@ -570,3 +570,18 @@
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) .faq-list details { border-bottom-color: rgba(60, 42, 18, 0.22); }
 }
+
+/* Chromium only: off-screen blocks skip layout and paint. Safari/iOS keep normal layout. */
+html.cv .plan-grid {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1450px;
+}
+html.cv .code-line {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 190px;
+}
+html.cv .compare-section,
+html.cv .faq-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 650px;
+}

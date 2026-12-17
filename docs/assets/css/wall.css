@@ -1075,3 +1075,9 @@ html:not(.js) [data-wall-error] {
   .site-search { flex-direction: column; }
   .site-search .btn { width: 100%; }
 }
+
+/* Chromium only: off-screen cards skip layout and paint. Safari/iOS keep normal layout. */
+html.cv .wall-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 330px;
+}

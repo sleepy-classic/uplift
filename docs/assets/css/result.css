@@ -999,3 +999,15 @@ body:has(.preview.is-expanded) { overflow: hidden; }
   :root:not([data-theme="dark"]) .upgrade-form-card,
   :root:not([data-theme="dark"]) .waitlist { border-bottom-color: rgba(60, 42, 18, 0.22); }
 }
+
+/* Chromium only: off-screen blocks skip layout and paint. Safari/iOS keep normal layout. */
+html.cv .a11y-block,
+html.cv .changes,
+html.cv .findings {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 600px;
+}
+html.cv .finding {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 220px;
+}
