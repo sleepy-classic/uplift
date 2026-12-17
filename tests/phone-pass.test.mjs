@@ -67,10 +67,8 @@ test("the result cards cannot stretch the publish control and the preview clips 
   const html = await read("docs/result.html");
   assert.match(css, /\.upgrade-result \{ display: grid; grid-template-columns: minmax\(0, 1fr\); gap: var\(--s-6\); \}/);
   assert.match(css, /\.upgrade-result > \* \{ min-width: 0; \}/);
-  assert.match(
-    css,
-    /\.a11y-block,\s*\.changes \{\s*min-width: 0;\s*content-visibility: auto;\s*contain-intrinsic-size: auto 0px auto 800px;\s*\}/,
-  );
+  assert.match(css, /\.a11y-block,\s*\.changes \{\s*min-width: 0;\s*\}/);
+  assert.doesNotMatch(css, /content-visibility/);
   assert.match(css, /\.preview__frame \{\s*width: 100%; max-width: 390px; height: clamp\(430px, 68svh, 650px\); overflow: hidden;/);
   assert.ok(html.indexOf("data-preview-iframe") < html.indexOf("data-publish-upgrade"), "the preview sits before the publish control");
 });

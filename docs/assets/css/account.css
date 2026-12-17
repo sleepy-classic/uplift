@@ -1341,21 +1341,3 @@
 .account-free .h3 { margin: 4px 0 6px; }
 .account-free .small { margin: 0; max-width: 52ch; }
 @media (max-width: 640px) { .account-free { flex-direction: column; align-items: flex-start; } }
-
-/* Long account lists: rows off screen skip their own layout and paint. */
-.site-card {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 0px auto 240px;
-}
-.work-row {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 0px auto 140px;
-}
-.build-row {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 0px auto 88px;
-}
-.published-row {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 0px auto 136px;
-}

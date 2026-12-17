@@ -837,24 +837,14 @@ body:has(.preview.is-expanded) { overflow: hidden; }
   .upgrade-form__features { grid-template-columns: 1fr 1fr; }
 }
 
-/* Card groups that are always below the first screen: the browser may skip
-   their layout until they are near the viewport. No dropdown, tooltip or
-   popover lives here, so nothing is clipped. The score card and the upgrade
-   form stay out. */
+/* Card groups that are always below the first screen. Keep them in normal layout:
+   WebKit stutters on offscreen-skip blocks and can leave a stale zero-height layout. */
 .a11y-block,
 .changes {
   min-width: 0;
-  content-visibility: auto;
-  contain-intrinsic-size: auto 0px auto 800px;
 }
 .findings {
   min-width: 0;
-  content-visibility: auto;
-  contain-intrinsic-size: auto 0px auto 800px;
-}
-.finding {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 0px auto 220px;
 }
 
 /* v1.50 — the result and upgrade preview as real lit glass. */
@@ -1009,4 +999,3 @@ body:has(.preview.is-expanded) { overflow: hidden; }
   :root:not([data-theme="dark"]) .upgrade-form-card,
   :root:not([data-theme="dark"]) .waitlist { border-bottom-color: rgba(60, 42, 18, 0.22); }
 }
-

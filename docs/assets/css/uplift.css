@@ -1411,11 +1411,6 @@ opacity: 0.95;
 
 .section--tall { padding-block: clamp(64px, 11vw, 120px); }
 .section { scroll-margin-top: 80px; overflow-x: clip; }
-.section,
-.site-footer {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 0px auto 800px;
-}
 .section__head { display: grid; gap: var(--s-3); margin-bottom: var(--s-7); }
 .section__head .h2 { max-width: 22ch; }
 .section__glow {
@@ -2955,4 +2950,3 @@ html.is-paused .aura__stars { animation-play-state: paused; }
     0 0 90px rgba(242, 200, 121, 0.12);
 }
 .grain { opacity: 0.055; }
-

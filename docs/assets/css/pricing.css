@@ -307,14 +307,6 @@
 }
 
 /* ------------------------------------------------------------------- FAQ */
-.plan-grid,
-.code-line,
-.compare-section,
-.faq-section {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 0px auto 600px;
-}
-
 .faq-section {
   margin-top: var(--s-9);
   max-width: 900px;

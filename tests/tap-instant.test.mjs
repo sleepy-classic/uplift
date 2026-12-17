@@ -11,84 +11,6 @@ const cssDir = path.join(docs, "assets/css");
 const jsDir = path.join(docs, "assets/js");
 const read = (file) => readFile(path.join(root, file), "utf8");
 
-function withoutComments(css) {
-  return css.replace(/\/\*[\s\S]*?\*\//g, "");
-}
-
-function rules(css) {
-  const clean = withoutComments(css);
-  const list = [];
-  for (const match of clean.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    const selector = match[1].trim().replace(/\s+/g, " ");
-    if (!selector || selector.startsWith("@")) continue;
-    list.push({ selector, body: match[2] });
-  }
-  return list;
-}
-
-function selectors(selector) {
-  return selector
-    .split(",")
-    .map((part) => part.trim().replace(/\s+/g, " "))
-    .filter(Boolean);
-}
-
-function classesOf(selector) {
-  return new Set([...selector.matchAll(/\.([a-zA-Z0-9_-]+)/g)].map((match) => match[1]));
-}
-
-function sharesClass(a, b) {
-  const left = classesOf(a);
-  for (const name of classesOf(b)) if (left.has(name)) return true;
-  return false;
-}
-
-/** Return every content-visibility selector that breaks a safety rule. */
-function visibilityOffenders(sources) {
-  const transition = [];
-  const sticky = [];
-  const visible = [];
-  for (const { file, css } of sources) {
-    for (const rule of rules(css)) {
-      for (const selector of selectors(rule.selector)) {
-        if (/view-transition-name\s*:/.test(rule.body)) transition.push({ file, selector });
-        if (/position\s*:\s*sticky/i.test(rule.body)) sticky.push({ file, selector });
-        if (/content-visibility\s*:\s*auto/i.test(rule.body)) {
-          visible.push({ file, selector, body: rule.body });
-        }
-      }
-    }
-  }
-
-  // The last compound of a view-transition selector carries the named element.
-  const transitionClasses = new Set();
-  const transitionTags = new Set();
-  for (const item of transition) {
-    const last = item.selector.split(/[ >+~]+/).filter(Boolean).pop() || "";
-    for (const name of classesOf(last)) transitionClasses.add(name);
-    const tag = /^([a-z][a-z0-9-]*)/i.exec(last)?.[1];
-    if (tag) transitionTags.add(tag.toLowerCase());
-  }
-
-  const bad = [];
-  for (const item of visible) {
-    const { selector } = item;
-    const classes = classesOf(selector);
-    const isHero = /\.hero(?=[^a-zA-Z0-9]|$)|#hero\b/i.test(selector);
-    const isHeader = /\.site-header\b|(?:^|[\s,>+~])header(?![a-z0-9_-])|#site-header\b/i.test(selector);
-    const hitsTransitionClass = [...classes].some((name) => transitionClasses.has(name));
-    const hitsTransitionTag = [...transitionTags].some((tag) => {
-      const local = selector.split(/[ >+~]+/).filter(Boolean).pop() || "";
-      return new RegExp(`(?:^|[^a-z0-9-])${tag}(?:$|[^a-z0-9-])`, "i").test(local);
-    });
-    const hitsSticky = sticky.some((entry) => sharesClass(selector, entry.selector));
-    if (isHero || isHeader || hitsTransitionClass || hitsTransitionTag || hitsSticky) {
-      bad.push({ ...item, isHero, isHeader, hitsTransitionClass, hitsTransitionTag, hitsSticky });
-    }
-  }
-  return bad;
-}
-
 async function sourceCss() {
   const files = (await readdir(cssDir)).filter((name) => name.endsWith(".css") && !name.endsWith(".min.css"));
   const out = [];
@@ -98,56 +20,45 @@ async function sourceCss() {
   return out;
 }
 
-test("content-visibility never lands on the hero, the header, a named view-transition element or sticky elements", async () => {
+test("Uplift's own stylesheets never use content-visibility on iPhone Safari", async () => {
+  // WebKit bugs 318216 and 321501: content-visibility: auto stutters while
+  // scrolling and can leave revealed blocks with a stale zero-height layout.
   const sources = await sourceCss();
-  const bad = visibilityOffenders(sources);
-  assert.deepEqual(
-    bad,
-    [],
-    `content-visibility must not apply to hero, header, view-transition or sticky elements: ${bad
-      .map((entry) => `${entry.file} ${entry.selector}`)
-      .join("; ")}`,
-  );
-
-  // The guard must catch the three cases it exists for.
-  const fake = [
-    { file: "fake.css", css: ".hero { content-visibility: auto; contain-intrinsic-size: auto 0px auto 300px; }" },
-    { file: "fake.css", css: ".site-header { content-visibility: auto; contain-intrinsic-size: auto 0px auto 60px; }" },
-    { file: "fake.css", css: ".site-header { view-transition-name: site-header; } .site-header { content-visibility: auto; }" },
-  ];
-  const fakeBad = visibilityOffenders(fake);
-  assert.ok(fakeBad.some((entry) => entry.isHero), "a hero rule is caught");
-  assert.ok(fakeBad.some((entry) => entry.isHeader), "a header rule is caught");
-  assert.ok(fakeBad.some((entry) => entry.hitsTransitionClass), "a view-transition target rule is caught");
-});
-
-test("every content-visibility rule names a sensible intrinsic height", async () => {
-  const sources = await sourceCss();
-  let count = 0;
+  assert.ok(sources.length > 10, "the stylesheets are scanned");
   for (const { file, css } of sources) {
-    for (const rule of rules(css)) {
-      if (!/content-visibility\s*:\s*auto/i.test(rule.body)) continue;
-      count += 1;
-      const value = /contain-intrinsic-size\s*:\s*([^;]+)/i.exec(rule.body)?.[1] || "";
-      assert.ok(value, `${file} ${rule.selector} needs contain-intrinsic-size`);
-      const heights = [...value.matchAll(/([0-9.]+)px/g)].map((match) => Number(match[1]));
-      assert.ok(heights.some((height) => height > 0), `${file} ${rule.selector} needs a positive fallback height`);
-    }
+    const clean = css.replace(/\/\*[\s\S]*?\*\//g, "");
+    assert.doesNotMatch(clean, /content-visibility\s*:/i, `${file} must not use content-visibility`);
+    assert.doesNotMatch(clean, /contain-intrinsic-size\s*:/i, `${file} must not carry content-visibility sizing`);
   }
-  assert.ok(count >= 5, "the long lists use content-visibility");
+  const minFiles = (await readdir(cssDir)).filter((name) => name.endsWith(".min.css"));
+  for (const name of minFiles) {
+    const css = await readFile(path.join(cssDir, name), "utf8");
+    assert.doesNotMatch(css, /content-visibility\s*:/i, `${name} must not use content-visibility`);
+  }
+  const page = await read("shared/page.js");
+  assert.doesNotMatch(page, /content-visibility\s*:/i, "generated customer pages must not use content-visibility");
 });
 
-test("the long result, account and wall lists skip offscreen work", async () => {
-  const result = await read("docs/assets/css/result.css");
-  const account = await read("docs/assets/css/account.css");
-  const wall = await read("docs/assets/css/wall.css");
-  assert.match(result, /\.a11y-block,\s*\.changes \{[\s\S]*?content-visibility: auto;/);
-  assert.match(result, /\.findings \{[\s\S]*?content-visibility: auto;/);
-  assert.match(result, /\.finding \{[\s\S]*?content-visibility: auto;/);
-  for (const name of ["site-card", "work-row", "build-row", "published-row"]) {
-    assert.match(account, new RegExp(`\\.${name} \\{\\s*content-visibility: auto;`), `${name} skips offscreen layout`);
-  }
-  assert.match(wall, /\.wall-card \{[\s\S]*?content-visibility: auto;/);
+test("generated page reveals use one IntersectionObserver class toggle on touch, iOS and long lists", async () => {
+  const page = await read("shared/page.js");
+  assert.match(page, /animation-timeline:view\(\)/, "small desktop lists keep the view timeline");
+  assert.match(page, /reveal\.length<=50/, "lists over 50 items leave the per-item view timeline");
+  assert.match(page, /pointer:coarse/, "touch devices leave the per-item view timeline");
+  assert.match(page, /\/iP\/\.test\(navigator\.userAgent\)/, "iPhone and iPad leave the per-item view timeline");
+  assert.match(page, /h\.classList\.add\("reveal-fallback"\)/, "the fallback class is shared");
+  assert.match(page, /e\.target\.classList\.add\("is-in"\)/, "one class toggle reveals each block");
+  assert.match(page, /\.reveal-fallback \[data-reveal\]:not\(\.is-in\)/, "the fallback hides only transform and opacity");
+});
+
+test("own pages keep per-item view timelines off long lists", async () => {
+  const live = await read("docs/assets/js/live.js");
+  const wallCss = await read("docs/assets/css/wall.css");
+  const search = await read("docs/assets/js/search.js");
+  const result = await read("docs/assets/js/result.js");
+  assert.match(live, /\.slice\(0, 40\)/, "live reveals cap at 40 items");
+  assert.doesNotMatch(wallCss, /animation-timeline/, "wall cards use a one-shot entrance, not a scroll timeline");
+  assert.match(search, /new IntersectionObserver/, "search results reveal with a class toggle");
+  assert.doesNotMatch(result, /attachScrollReveal/, "result findings are not bound to per-item view timelines");
 });
 
 test("the menu open state lives on the menu element, not on body or html", async () => {
