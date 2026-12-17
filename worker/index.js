@@ -410,9 +410,8 @@ async function countShareVisit(request, id) {
   }
 }
 
-// A file with ?v= never changes under that address. Let the browser keep it
-// for a year and skip the recheck on the next visit.
-const IMMUTABLE = "public, max-age=31536000, immutable";
+// Versioned assets stay revalidated with the upstream ETag and max-age=0.
+// A forgotten ?v= bump then cannot pin stale CSS or JS in a client or CDN.
 
 // Each page already preloads its own language font with the correct file name.
 // The old header pointed at a font that does not exist (fraunces-latin.woff2),
@@ -421,16 +420,7 @@ export function withFontPreload(response) {
   return response;
 }
 export function versionedAsset(request, response) {
-  try {
-    const url = new URL(request.url);
-    if (!url.pathname.startsWith("/assets/") || !url.searchParams.get("v")) return response;
-    if (!response.ok) return response;
-    const headers = new Headers(response.headers);
-    headers.set("cache-control", IMMUTABLE);
-    return new Response(response.body, { status: response.status, headers });
-  } catch {
-    return response;
-  }
+  return response;
 }
 
 async function serveCleanPage(env, url, file, extraHeaders = {}) {
