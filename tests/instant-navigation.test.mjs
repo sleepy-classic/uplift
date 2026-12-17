@@ -1,6 +1,7 @@
 // Instant navigation: a short opacity-only cross-page fade and prefetch-only
-// speculation rules. These tests read the served pages and the shared
-// stylesheet they load.
+// speculation rules that never touch private or state-changing URLs or
+// opted-out links. These tests read the served pages and the stylesheet they
+// load.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
@@ -69,12 +70,33 @@ function animationMs(css, pseudo) {
   return Number(match[1]) * (match[2] === "s" ? 1000 : 1);
 }
 
+const PRIVATE_PATTERNS = [
+  "/account*",
+  "/owner*",
+  "/signin*",
+  "/logout*",
+  "/api*",
+  "/s",
+  "/s/*",
+  "/publish/api*",
+  "/build/api*",
+  "/wall/api*",
+  "/numbers/api*",
+  "/auth/*",
+  "/*logout*",
+  "/waitlist/confirm*",
+  "/*confirm=*",
+  "/share/*",
+  "/edit/*",
+  "/*token=*",
+];
+
 test("every served page carries the shared prefetch-only speculation rules", async () => {
   const pages = await htmlFiles(docs);
   assert.ok(pages.length >= 50, "the docs folder has the served pages");
   let baseline = null;
   for (const file of pages) {
-    const rel = path.relative(docs, file);
+    const rel = path.relative(docs, file).split(path.sep).join("/");
     const html = await readFile(file, "utf8");
     const scripts = [...html.matchAll(/<script type="speculationrules">([\s\S]*?)<\/script>/g)];
     assert.equal(scripts.length, 1, `${rel} carries exactly one speculation rules script`);
@@ -82,14 +104,12 @@ test("every served page carries the shared prefetch-only speculation rules", asy
     assert.deepEqual(Object.keys(rules), ["prefetch"], `${rel} uses prefetch only`);
     assert.equal(Object.hasOwn(rules, "prerender"), false, `${rel} never prerenders`);
     assert.doesNotMatch(scripts[0][1], /prerender/i, `${rel} has no prerender directive`);
-    assert.equal(rules.prefetch.length, 2, `${rel} has a list rule and a document rule`);
-    const list = rules.prefetch.find((rule) => Object.hasOwn(rule, "urls"));
-    const doc = rules.prefetch.find((rule) => Object.hasOwn(rule, "where"));
-    assert.ok(list, `${rel} has the internal nav target list`);
-    assert.ok(doc, `${rel} has the document link rule`);
-    assert.deepEqual(Object.keys(list).sort(), ["eagerness", "urls"]);
-    assert.equal(list.eagerness, "moderate", `${rel} prefetches nav targets with moderate eagerness`);
-    assert.ok(Array.isArray(list.urls) && list.urls.length > 0, `${rel} lists nav targets`);
+    assert.equal(rules.prefetch.length, 2, `${rel} has a document rule and a nav target rule`);
+    const doc = rules.prefetch.find((rule) => rule.eagerness === "conservative");
+    const nav = rules.prefetch.find((rule) => rule.eagerness === "moderate");
+    assert.ok(doc && nav, `${rel} prefetches pressed links and nav targets`);
+    const navHrefs = nav.where.and.find((part) => Array.isArray(part.href_matches))?.href_matches;
+    assert.ok(navHrefs, `${rel} has the internal nav target list`);
     for (const url of [
       "/pricing",
       "/build",
@@ -106,13 +126,25 @@ test("every served page carries the shared prefetch-only speculation rules", asy
       "/bot",
       "/numbers",
     ]) {
-      assert.ok(list.urls.includes(url), `${rel} prefetches ${url}`);
+      assert.ok(navHrefs.includes(url), `${rel} prefetches ${url}`);
     }
-    for (const url of list.urls) {
-      assert.doesNotMatch(url, /^\/(?:owner|account)\b|\/logout\b|logout|token=|confirm=/i, `${rel} does not prefetch ${url}`);
+    for (const url of navHrefs) {
+      assert.doesNotMatch(url, /^\/(?:owner|account|signin|logout|api|s\/)\b|logout|token=|confirm=/i, `${rel} does not prefetch ${url}`);
     }
-    assert.deepEqual(Object.keys(doc).sort(), ["eagerness", "where"]);
-    assert.equal(doc.eagerness, "conservative", `${rel} prefetches pressed or tapped links with conservative eagerness`);
+    for (const rule of rules.prefetch) {
+      assert.deepEqual(Object.keys(rule).sort(), ["eagerness", "where"], `${rel} uses where rules only`);
+      assert.ok(Array.isArray(rule.where.and), `${rel} combines the link selectors and URL rules`);
+      const selector = rule.where.and.find((part) => typeof part.selector_matches === "string")?.selector_matches;
+      assert.ok(selector, `${rel} filters opted-out and download links`);
+      assert.match(selector, /:not\(\[data-no-prefetch\]\)/, `${rel} skips data-no-prefetch links`);
+      assert.match(selector, /:not\(\[download\]\)/, `${rel} skips download links`);
+      assert.match(selector, /:not\(\[target="_blank" i\]\)/, `${rel} skips new-tab links`);
+      const not = rule.where.and.find((part) => part.not)?.not;
+      assert.ok(Array.isArray(not?.href_matches), `${rel} has the private URL deny list`);
+      for (const pattern of PRIVATE_PATTERNS) {
+        assert.ok(not.href_matches.includes(pattern), `${rel} excludes ${pattern}`);
+      }
+    }
     if (baseline === null) baseline = rules;
     else assert.deepEqual(rules, baseline, `${rel} carries the shared rule`);
 
@@ -127,17 +159,23 @@ test("every served page carries the shared prefetch-only speculation rules", asy
   }
 });
 
-test("the document rule excludes private and state-changing GET links", async () => {
+test("the rules exclude private paths, state-changing GET links and opted-out links", async () => {
   const html = await readFile(path.join(docs, "index.html"), "utf8");
   const script = /<script type="speculationrules">([\s\S]*?)<\/script>/.exec(html)?.[1] ?? "";
   const rules = JSON.parse(script);
-  const list = rules.prefetch.find((rule) => Object.hasOwn(rule, "urls"));
-  const doc = rules.prefetch.find((rule) => Object.hasOwn(rule, "where"));
-  for (const forbidden of ["/owner", "/owner/api?action=logout", "/account", "/account?token=otp123"]) {
-    assert.ok(!list.urls.includes(forbidden), `${forbidden} is not a nav target`);
+  const doc = rules.prefetch.find((rule) => rule.eagerness === "conservative");
+  const nav = rules.prefetch.find((rule) => rule.eagerness === "moderate");
+  const navHrefs = nav.where.and.find((part) => Array.isArray(part.href_matches))?.href_matches;
+  for (const forbidden of ["/owner", "/owner/api?action=logout", "/account", "/account?token=otp123", "/signin", "/logout", "/api", "/s/example"]) {
+    assert.ok(!navHrefs.includes(forbidden), `${forbidden} is not a nav target`);
+  }
+  const selector = doc.where.and.find((part) => typeof part.selector_matches === "string")?.selector_matches;
+  assert.ok(selector, "the document rule matches links with an attribute selector");
+  for (const part of ['not([data-no-prefetch])', 'not([download])', 'not([target="_blank" i])']) {
+    assert.ok(selector.includes(part), `the selector skips ${part}`);
   }
   const where = doc.where;
-  assert.ok(Array.isArray(where.and), "where combines the own-route match and the not block");
+  assert.ok(Array.isArray(where.and), "where combines the link selector, own-route match and not block");
   assert.ok(
     where.and.some((part) => part.href_matches === "/*"),
     "the base pattern matches internal links on our own origin",
@@ -146,12 +184,21 @@ test("the document rule excludes private and state-changing GET links", async ()
   assert.ok(not && Array.isArray(not.href_matches), "a not block holds the excluded URLs");
   const patterns = not.href_matches;
   const excluded = [
+    "/account",
+    "/account?token=otp123",
     "/owner",
     "/owner/",
     "/owner/api?action=logout",
     "/owner/api?action=logout&next=/account",
-    "/account",
-    "/account?token=otp123",
+    "/signin",
+    "/signin?next=/account",
+    "/logout",
+    "/logout?next=/",
+    "/api",
+    "/api/waitlist",
+    "/s",
+    "/s/example",
+    "/s/example/index.html",
     "/waitlist/confirm?token=otp123",
     "/reset?token=otp123",
     "/edit/abcdef0123456789",
@@ -168,7 +215,7 @@ test("the document rule excludes private and state-changing GET links", async ()
       `${url} is in the not pattern`,
     );
   }
-  const safe = ["/", "/pricing", "/build", "/result", "/wall", "/ai/", "/best", "/status", "/search", "/mine", "/bot"];
+  const safe = ["/", "/pricing", "/build", "/result", "/wall", "/ai/", "/best", "/status", "/search", "/mine", "/bot", "/statement", "/signup"];
   for (const url of safe) {
     assert.equal(
       patterns.some((pattern) => globMatcher(pattern).test(url)),

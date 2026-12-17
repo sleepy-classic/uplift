@@ -84,34 +84,24 @@ const PREVIEW_HEAD = `<script type="speculationrules">
 {
   "prefetch": [
     {
-      "urls": [
-        "/",
-        "/pricing",
-        "/build",
-        "/build/",
-        "/result",
-        "/result.html",
-        "/wall",
-        "/wall/",
-        "/ai/",
-        "/best",
-        "/status",
-        "/search",
-        "/mine",
-        "/bot",
-        "/numbers"
-      ],
-      "eagerness": "moderate"
-    },
-    {
       "where": {
         "and": [
-          { "href_matches": "/*" },
+          {
+            "selector_matches": "a:not([data-no-prefetch]):not([download]):not([target=\"_blank\" i]), area:not([data-no-prefetch]):not([download]):not([target=\"_blank\" i])"
+          },
+          {
+            "href_matches": "/*"
+          },
           {
             "not": {
               "href_matches": [
-                "/owner*",
                 "/account*",
+                "/owner*",
+                "/signin*",
+                "/logout*",
+                "/api*",
+                "/s",
+                "/s/*",
                 "/publish/api*",
                 "/build/api*",
                 "/wall/api*",
@@ -129,6 +119,59 @@ const PREVIEW_HEAD = `<script type="speculationrules">
         ]
       },
       "eagerness": "conservative"
+    },
+    {
+      "where": {
+        "and": [
+          {
+            "selector_matches": "a:not([data-no-prefetch]):not([download]):not([target=\"_blank\" i]), area:not([data-no-prefetch]):not([download]):not([target=\"_blank\" i])"
+          },
+          {
+            "href_matches": [
+              "/",
+              "/pricing",
+              "/build",
+              "/build/",
+              "/result",
+              "/result.html",
+              "/wall",
+              "/wall/",
+              "/ai/",
+              "/best",
+              "/status",
+              "/search",
+              "/mine",
+              "/bot",
+              "/numbers"
+            ]
+          },
+          {
+            "not": {
+              "href_matches": [
+                "/account*",
+                "/owner*",
+                "/signin*",
+                "/logout*",
+                "/api*",
+                "/s",
+                "/s/*",
+                "/publish/api*",
+                "/build/api*",
+                "/wall/api*",
+                "/numbers/api*",
+                "/auth/*",
+                "/*logout*",
+                "/waitlist/confirm*",
+                "/*confirm=*",
+                "/share/*",
+                "/edit/*",
+                "/*token=*"
+              ]
+            }
+          }
+        ]
+      },
+      "eagerness": "moderate"
     }
   ]
 }

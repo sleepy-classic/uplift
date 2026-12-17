@@ -145,6 +145,7 @@ test("pages prefetch own links only and never prerender", async () => {
   assert.ok(block, "the page carries speculation rules");
   assert.match(block, /"prefetch":/);
   assert.doesNotMatch(block, /"prerender"/, "prefetch only for now");
+  assert.match(block, /"selector_matches":/);
   assert.match(block, /"eagerness": "moderate"/);
   assert.match(block, /"href_matches": "\/\*"/);
 });
