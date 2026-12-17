@@ -527,15 +527,20 @@ function renderTemplate(data) {
 }
 
 
-/** Render the blocks. Missing slots are skipped. */
+const breathe = () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
+
+/** Render the blocks one paint at a time. Missing slots are skipped. */
 export async function render(data, { lang = "en", a11y = null, template = null, phone = null, google = null, onChecks = null } = {}) {
+  await breathe();
   localizeStatementLink(lang);
   if (!data?.html) return;
+  await breathe();
   watchGenerated(data, lang);
   const url = data.finalUrl || data.url;
   const found = [];
   const extraChecks = [];
   if (a11y) {
+    await breathe();
     const w = accessibilityWords(lang);
     const note = ACCESSIBILITY_NOT_RUN.map((id) => `${w.rules[id]} — ${w.notRun[id]}`).join(" ");
     const css = cssNotes(data.styles);
@@ -553,6 +558,7 @@ export async function render(data, { lang = "en", a11y = null, template = null, 
     }
   }
   if (template) {
+    await breathe();
     const w = templateWords(lang);
     const tCss = cssNotes(data.styles);
     renderChecks(template, {
@@ -564,6 +570,7 @@ export async function render(data, { lang = "en", a11y = null, template = null, 
     });
   }
   if (phone) {
+    await breathe();
     const { results, unjudged } = await renderPhone(data, phone, lang);
     for (const entry of results) {
       if (unjudged?.[entry.id]) {
@@ -579,6 +586,7 @@ export async function render(data, { lang = "en", a11y = null, template = null, 
       }
     }
   }
+  await breathe();
   const googleBox = google || (typeof document !== "undefined" ? document.querySelector("[data-google]") : null);
   if (googleBox) renderFoundBox(googleBox, data.foundByGoogle, lang);
   try {
@@ -588,5 +596,6 @@ export async function render(data, { lang = "en", a11y = null, template = null, 
   } catch {
     // Private storage must not stop the result page.
   }
+  await breathe();
   if (onChecks) onChecks(found);
 }

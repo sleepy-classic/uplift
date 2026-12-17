@@ -36,20 +36,29 @@ function applyCopy() {
     const [key, attr] = String(node.getAttribute("data-copy-attr") || "").split(":");
     if (key && attr) node.setAttribute(attr, copy(key));
   }
-  for (const button of document.querySelectorAll("[data-lang-switch]")) {
-    button.setAttribute("aria-pressed", button.getAttribute("data-lang-switch") === lang ? "true" : "false");
-  }
+  pressLang();
   if (dialog?.open) setDialogCopy();
 }
 
-function setLang(next) {
-  lang = LANGS.includes(next) ? next : "en";
-  try {
-    localStorage.setItem(STORE_KEY, lang);
-  } catch {
-    /* private window */
+function pressLang() {
+  for (const button of document.querySelectorAll("[data-lang-switch]")) {
+    button.setAttribute("aria-pressed", button.getAttribute("data-lang-switch") === lang ? "true" : "false");
   }
-  applyCopy();
+}
+
+function setLang(next, { defer = false } = {}) {
+  lang = LANGS.includes(next) ? next : "en";
+  pressLang();
+  const apply = () => {
+    try {
+      localStorage.setItem(STORE_KEY, lang);
+    } catch {
+      /* private window */
+    }
+    applyCopy();
+  };
+  if (defer) void paintFirst().then(apply);
+  else apply();
 }
 
 function setDialogCopy() {
@@ -208,7 +217,7 @@ function init() {
     button.addEventListener("click", () => openPlan(button.dataset.openPlan));
   }
   for (const button of document.querySelectorAll("[data-lang-switch]")) {
-    button.addEventListener("click", () => setLang(button.dataset.langSwitch));
+    button.addEventListener("click", () => setLang(button.dataset.langSwitch, { defer: true }));
   }
   form?.addEventListener("submit", submitPlan);
   dialog?.addEventListener("click", (event) => {

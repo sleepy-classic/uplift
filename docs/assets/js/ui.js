@@ -40,17 +40,18 @@ export function initTheme() {
   for (const button of toggles) {
     button.addEventListener("click", () => {
       const next = isLight() ? "dark" : "light";
-      // The root tokens and the pressed state land on this paint; the save follows.
+      // The root tokens and the pressed state land on this paint; the save
+      // and the star repaint follow it.
       void paintFirst(() => {
         root.dataset.theme = next;
         sync();
-        document.dispatchEvent(new CustomEvent("uplift:theme"));
       }).then(() => {
         try {
           localStorage.setItem(THEME_KEY, next);
         } catch {
           /* private mode: the choice lasts for this page only */
         }
+        afterFirstPaint(() => document.dispatchEvent(new CustomEvent("uplift:theme")));
       });
     });
   }

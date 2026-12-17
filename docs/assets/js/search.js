@@ -8,7 +8,9 @@ import {
   initScrollScene,
   initTheme,
   registerServiceWorker,
+  yieldBudget,
 } from "./ui.js?v=1.50.0";
+import { afterPaint } from "./paint.js?v=1.50.0";
 import { dateLocale, initLanguage, t } from "./i18n.js?v=1.50.0";
 import { initPageView } from "./stats.js?v=1.50.0";
 import {
@@ -88,13 +90,17 @@ function update(patch, { immediate = false } = {}) {
   Object.assign(state, patch);
   state.limit = PAGE_SIZE;
   window.clearTimeout(timer);
+  // A chosen chip or Clear gets its pressed state on this frame; the list
+  // rebuild follows after the paint. Typing waits for a quiet moment too.
+  if (immediate) syncPills();
   const run = () => {
     writeUrl();
     syncPills();
-    render();
+    void render();
   };
-  if (immediate) run();
-  else timer = window.setTimeout(run, 120);
+  const later = () => void afterPaint().then(run);
+  if (immediate) later();
+  else timer = window.setTimeout(later, 120);
 }
 
 function writeUrl() {
@@ -107,11 +113,11 @@ function writeUrl() {
 
 function filterRow() {
   if (!el.stylePills) return;
-  const allStyles = pill(t("search.allStyles"), "all", state.style === "all", (value) => update({ style: value, q: state.q }));
+  const allStyles = pill(t("search.allStyles"), "all", state.style === "all", (value) => update({ style: value, q: state.q }, { immediate: true }));
   el.stylePills.replaceChildren(allStyles);
   for (const style of styles) {
     el.stylePills.append(
-      pill(style.name, style.key, state.style === style.key, (value) => update({ style: value })),
+      pill(style.name, style.key, state.style === style.key, (value) => update({ style: value }, { immediate: true })),
     );
   }
 }
@@ -119,19 +125,19 @@ function filterRow() {
 function filterBand() {
   if (!el.bandPills) return;
   el.bandPills.replaceChildren(
-    pill(t("search.allScores"), "all", state.band === "all", (value) => update({ band: value })),
-    pill(t("search.high"), "high", state.band === "high", (value) => update({ band: value })),
-    pill(t("search.mid"), "mid", state.band === "mid", (value) => update({ band: value })),
-    pill(t("search.low"), "low", state.band === "low", (value) => update({ band: value })),
+    pill(t("search.allScores"), "all", state.band === "all", (value) => update({ band: value }, { immediate: true })),
+    pill(t("search.high"), "high", state.band === "high", (value) => update({ band: value }, { immediate: true })),
+    pill(t("search.mid"), "mid", state.band === "mid", (value) => update({ band: value }, { immediate: true })),
+    pill(t("search.low"), "low", state.band === "low", (value) => update({ band: value }, { immediate: true })),
   );
 }
 
 function filterKind() {
   if (!el.kindPills) return;
   el.kindPills.replaceChildren(
-    pill(t("search.allPages"), "all", state.kind === "all", (value) => update({ kind: value })),
-    pill(t("search.upgrade"), "upgrade", state.kind === "upgrade", (value) => update({ kind: value })),
-    pill(t("search.check"), "check", state.kind === "check", (value) => update({ kind: value })),
+    pill(t("search.allPages"), "all", state.kind === "all", (value) => update({ kind: value }, { immediate: true })),
+    pill(t("search.upgrade"), "upgrade", state.kind === "upgrade", (value) => update({ kind: value }, { immediate: true })),
+    pill(t("search.check"), "check", state.kind === "check", (value) => update({ kind: value }, { immediate: true })),
   );
 }
 
@@ -240,7 +246,10 @@ function observeRows(rows) {
   rows.forEach((item) => observer.observe(item));
 }
 
-function render() {
+let renderRun = 0;
+
+async function render() {
+  const run = (renderRun += 1);
   const found = filterSites(sites, state);
   const shown = found.slice(0, state.limit);
   if (el.count) {
@@ -252,7 +261,16 @@ function render() {
   if (el.list) el.list.hidden = found.length === 0;
   if (el.moreWrap) el.moreWrap.hidden = found.length <= state.limit;
   if (!el.list) return;
-  const rows = shown.map((site, index) => row(site, index));
+  const slice = yieldBudget();
+  const rows = [];
+  for (let index = 0; index < shown.length; index += 1) {
+    rows.push(row(shown[index], index));
+    if ((index & 3) === 3) {
+      await slice();
+      if (run !== renderRun) return;
+    }
+  }
+  if (run !== renderRun) return;
   el.list.replaceChildren(...rows);
   observeRows(rows);
 }

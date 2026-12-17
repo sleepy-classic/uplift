@@ -561,24 +561,25 @@ function bindTabs() {
 function selectTab(name, { defer = false } = {}) {
   if (!name) return;
   state.tab = name;
+  const showPanel = () => {
+    els.panels.forEach((panel) => {
+      panel.hidden = panel.getAttribute("data-account-panel") !== name;
+    });
+  };
   const paintTabs = () => {
     els.tabs.forEach((tab) => {
       const on = tab.getAttribute("data-account-tab") === name;
       tab.setAttribute("aria-selected", on ? "true" : "false");
       tab.tabIndex = on ? 0 : -1;
     });
-  };
-  const showPanel = () => {
-    els.panels.forEach((panel) => {
-      panel.hidden = panel.getAttribute("data-account-panel") !== name;
-    });
+    showPanel();
   };
   if (!defer) {
     paintTabs();
     showPanel();
     return;
   }
-  // The selected tab lands on this paint; the panel swap follows.
+  // The selected tab and its panel land on this paint; heavy work can follow.
   void paintFirst(paintTabs).then(showPanel);
 }
 

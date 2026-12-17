@@ -56,7 +56,6 @@ import {
   t,
   translationsReady,
 } from "./i18n.js?v=1.50.0";
-// The audit words for five languages belong to this page only.
 
 
 const els = {
@@ -192,8 +191,6 @@ const state = {
   share: { post: "", link: "", subject: "" },
   best: null,
 };
-// The audit words load for the language in use only: Spanish, French or
-// Turkish. English comes from the audit itself, German sits in i18n.js.
 const TABLES = { findings: {}, changes: {}, summaries: {} };
 async function loadWords() {
   const lang = getLang();
@@ -463,7 +460,6 @@ let checksArmed = false;
 let checksDelay = 0;
 
 async function runChecksNow() {
-  // The page bundle lives in assets/js/pages/, the block lives in assets/js/.
   // A path from the site root works in both the source and the bundle.
   const url = new URL(`/assets/js/checks-block.min.js?v=${VERSION}`, import.meta.url).href;
   try {
@@ -476,8 +472,7 @@ async function runChecksNow() {
       onChecks,
     });
   } catch (error) {
-    // A broken block must leave a sign in the console, not vanish in silence.
-    console.warn(`Uplift: the checks block did not load from ${url}`, error);
+      console.warn(url, error);
   }
 }
 
@@ -494,8 +489,6 @@ function renderChecksSoon(data) {
   // These blocks are below the findings. Their HTML and style read is heavy on
   // a slow phone, so load them only when they come near the screen, and only
   // after the finger has stopped for a moment. A fast flick never waits on them.
-  // The check blocks stay hidden until filled, so watch the visible actions row
-  // just below them as the marker for when the reader nears this part.
   const blocks = [document.querySelector(".result-actions")].filter(Boolean);
   const run = () => {
     checksStarted = true;
@@ -504,6 +497,8 @@ function renderChecksSoon(data) {
   const start = () => {
     window.clearTimeout(checksDelay);
     window.removeEventListener("scroll", bump);
+    window.removeEventListener("pointerdown", bump);
+    window.removeEventListener("keydown", bump);
     if (checksStarted) return;
     run();
   };
@@ -513,6 +508,8 @@ function renderChecksSoon(data) {
   };
   const arrive = () => {
     window.addEventListener("scroll", bump, { passive: true });
+    window.addEventListener("pointerdown", bump, { passive: true });
+    window.addEventListener("keydown", bump);
     bump();
   };
   if (blocks.length && "IntersectionObserver" in window) {
@@ -867,15 +864,18 @@ async function openFullSite() {
   const html = upgrade.data?.html;
   if (!html) return;
   const existing = upgrade.share?.html === html ? upgrade.share.url : "";
-  // Open the tab inside the click. The real address arrives a moment later.
-  const tab = existing ? null : window.open("", "_blank");
+  if (existing) {
+    window.open(existing, "_blank", "noopener");
+    showPreviewHint(t("preview.shareReady"));
+    return;
+  }
+  // The button and hint answer on this paint; the tab and share request follow.
   if (els.previewOpen) els.previewOpen.disabled = true;
+  showPreviewHint(t("preview.open"));
+  await paintFirst();
+  let tab = null;
   try {
-    if (existing) {
-      window.open(existing, "_blank", "noopener");
-      showPreviewHint(t("preview.shareReady"));
-      return;
-    }
+    tab = window.open("", "_blank");
     const share = await sharePage(html);
     upgrade.share = { html, ...share };
     noteShared(share);
@@ -1347,7 +1347,6 @@ function renderUpgrade(data, { save = true } = {}) {
   renderIdentity(data.identity, data.widgets);
   rememberGood(data);
 
-  // A model page has its own CSS, so the style seeds ask for a new write.
   const styleGroup = document.querySelector("[data-preview-styles]");
   if (styleGroup) styleGroup.hidden = data.mode === "ai";
 
@@ -1913,20 +1912,18 @@ function updateSaveLine(saved) {
   if (els.saveLink) els.saveLink.hidden = !saved;
 }
 
-function shareLabel(button) {
-  return button?.querySelector("[data-share-label]") || button;
-}
-
 async function copyShare(kind, button) {
   const text = kind === "link" ? state.share.link : kind === "line" ? state.share.line : state.share.post;
   if (!text) return;
-  const copied = await copyText(text);
-  const label = shareLabel(button);
+  const label = button?.querySelector("[data-share-label]") || button;
   const reset = t(kind === "link" ? "result.shareCopyLink" : kind === "line" ? "result.shareCopyLine" : "result.shareCopyPost");
-  flashCopied(label, t(copied ? "result.shareCopied" : "result.shareCopyError"), reset);
-  const message = t(copied ? "result.shareCopied" : "result.shareCopyError");
-  if (els.shareStatus) els.shareStatus.textContent = message;
-  announce(message);
+  const say = (msg) => {
+    flashCopied(label, msg, reset);
+    if (els.shareStatus) els.shareStatus.textContent = msg;
+    announce(msg);
+  };
+  say(t("result.shareCopied"));
+  if (!(await copyText(text))) say(t("result.shareCopyError"));
 }
 
 function openShare(kind) {

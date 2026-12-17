@@ -9,6 +9,7 @@ const EN = {"meta.title":"Uplift — Paste your site. Get a better one.","meta.d
 // END ENGLISH WORDS
 
 import { formatDay, yieldBudget } from "./ui.js?v=1.50.0";
+import { paintFirst } from "./paint.js?v=1.50.0";
 
 export const LANGS = ["en", "de", "es", "fr", "tr"];
 export const HOME_LANGS = LANGS;
@@ -383,10 +384,10 @@ export function initLanguage() {
   press(current);
   for (const button of document.querySelectorAll("[data-lang-switch]")) {
     button.addEventListener("click", () => {
-      // The pressed look lands on this paint. The words follow.
+      // The pressed look lands on this paint. The pack and words follow.
       const next = button.getAttribute("data-lang-switch");
       press(next);
-      void setLang(next);
+      void paintFirst().then(() => setLang(next));
     });
   }
   document.addEventListener && import(WARM);

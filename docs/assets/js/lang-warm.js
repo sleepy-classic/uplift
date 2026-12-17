@@ -18,7 +18,6 @@ function preload(href, rel, low) {
 function warm(next) {
   if (WARMED.has(next)) return;
   WARMED.add(next);
-  globalThis.__upliftWarm?.(next);
   const face = `Fraunces ${next.toUpperCase()}`;
   document.fonts?.load?.(`600 16px "${face}"`)?.catch?.(() => {});
 }
