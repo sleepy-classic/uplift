@@ -183,7 +183,7 @@ test("build waits on real steps and result runs the animation with its own words
   assert.match(buildCss, /@keyframes build-wait-sheen/);
   assert.match(buildCss, /\.build-result\.is-revealed \{[^}]*transition: opacity 360ms/);
   assert.match(buildCss, /@media \(prefers-reduced-motion: reduce\)\s*\{[\s\S]*?\.build-wait__sheen\s*\{ animation: none/);
-  assert.match(result, /startCraft\(els\.upgradeCraft, \[t\("upgrade\.before"\), t\("upgrade\.building"\), t\("upgrade\.after"\)\]\)/);
+  assert.match(result, /startCraft\(els\.upgradeCraft, WAIT_KEYS\.map\(t\)\)/);
   assert.match(result, /craft\.done\(\)/);
   assert.match(result, /craft\.fail\(\)/);
   // A block layer may never take a click from the buttons below it.

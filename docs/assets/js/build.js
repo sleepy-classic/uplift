@@ -90,6 +90,7 @@ const els = {
   keepClose: document.querySelector("[data-keep-close]"),
 };
 
+const WAIT_STEP_KEYS = ["build.waitReading", "build.waitWords", "build.waitRestyle", "build.waitFast"];
 const state = {
   style: "brand",
   lang: getLang(),
@@ -103,7 +104,6 @@ const state = {
   session: null,
 };
 
-const WAIT_STEP_KEYS = ["build.waitReading", "build.waitWords", "build.waitRestyle", "build.waitFast"];
 let activeWait = null;
 let buildAbort = null;
 let cutBuild = false;

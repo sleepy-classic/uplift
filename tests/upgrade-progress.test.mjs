@@ -149,7 +149,7 @@ test("the page shows the bar, the step line and a resume button", async () => {
 
   const js = await readFile(path.join(root, "docs/assets/js/result.js"), "utf8");
   assert.match(js, /runUpgradeSteps/);
-  assert.match(js, /stepLabelKey\(stepId\)/);
+  assert.match(js, /stepLabelKey\(step\)/);
   assert.match(js, /startUpgradeJob/);
   assert.match(js, /runJobLoop/);
   assert.match(js, /progressLine/);

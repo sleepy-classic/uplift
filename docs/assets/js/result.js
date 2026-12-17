@@ -201,7 +201,32 @@ async function loadWords() {
   Object.assign(TABLES.summaries, words.SUMMARIES_MORE);
   setFindingTables(TABLES);
 }
+const WAIT_KEYS = ["upgrade.step.read", "upgrade.step.facts", "upgrade.step.write", "upgrade.step.save"];
 const upgrade = { data: null, baseHtml: "", style: "brand", loading: false, controller: null, share: null, restored: false, answers: null };
+function makeProgress(craft, startedAt) {
+  let waitIndex = 0;
+  let serverElapsed = 0;
+  let streamPercent = 0;
+  const setStream = (index, percent) => {
+    waitIndex = index;
+    streamPercent = Math.max(streamPercent, percent);
+  };
+  const paint = (job) => {
+    if (job?.step) {
+      waitIndex = job.status === "done" || job.step === "save" ? 3 : job.step === "write" ? Math.min(3, 1 + Math.floor((Date.now() - startedAt) / 6000)) : 0;
+    }
+    craft.stage(waitIndex);
+    if (job && Number.isFinite(job.elapsedMs)) serverElapsed = job.elapsedMs;
+    if (job && Number.isFinite(job.progress?.percent)) {
+      streamPercent = Math.max(streamPercent, Number(job.progress.percent));
+    }
+    const elapsed = Math.max(serverElapsed, Date.now() - startedAt);
+    const percent = Math.max(barPercent(elapsed), Math.min(92, streamPercent));
+    if (els.upgradeStep) els.upgradeStep.textContent = progressLine(t(WAIT_KEYS[waitIndex]), elapsed);
+    if (els.upgradeBar) els.upgradeBar.style.width = `${percent}%`;
+  };
+  return { paint, setStream, save: () => (waitIndex = 3) };
+}
 const LAST_GOOD = "uplift:last-upgrade";
 const ANSWERS_KEY = "uplift:upgrade-answers";
 const preview = { device: "phone", hintTimer: 0 };
@@ -1390,28 +1415,13 @@ async function startUpgrade(answers, { old = false } = {}) {
   upgradeView("progress");
   progressStart();
   announce(t("upgrade.building"));
-  const craft = startCraft(els.upgradeCraft, [t("upgrade.before"), t("upgrade.building"), t("upgrade.after")]);
+  const craft = startCraft(els.upgradeCraft, WAIT_KEYS.map(t));
 
   const controller = new AbortController();
   upgrade.controller = controller;
   const startedAt = Date.now();
-  let stepId = "read";
-  let serverElapsed = 0;
-  let streamPercent = 0;
-  const paint = (job) => {
-    if (job?.step) {
-      stepId = job.step;
-      craft.stage(job.status === "done" ? 2 : stepId === "write" ? 1 : stepId === "save" ? 2 : 0);
-    }
-    if (job && Number.isFinite(job.elapsedMs)) serverElapsed = job.elapsedMs;
-    if (job && Number.isFinite(job.progress?.percent)) {
-      streamPercent = Math.max(streamPercent, Number(job.progress.percent));
-    }
-    const elapsed = Math.max(serverElapsed, Date.now() - startedAt);
-    const percent = Math.max(barPercent(elapsed), Math.min(92, streamPercent));
-    if (els.upgradeStep) els.upgradeStep.textContent = progressLine(t(stepLabelKey(stepId)), elapsed);
-    if (els.upgradeBar) els.upgradeBar.style.width = `${percent}%`;
-  };
+  const progress = makeProgress(craft, startedAt);
+  const paint = progress.paint;
   paint();
   const ticker = setInterval(() => {
     if (upgrade.controller === controller) paint();
@@ -1460,18 +1470,12 @@ async function startUpgrade(answers, { old = false } = {}) {
             const stage = String(event.stage || "");
             const done = event.status === "done";
             if (stage === "write" || stage === "repair") {
-              stepId = "write";
-              craft.stage(1);
-              streamPercent = Math.max(streamPercent, stage === "repair" ? (done ? 90 : 86) : (done ? 82 : 45));
+              progress.setStream(stage === "repair" ? 3 : 2, stage === "repair" ? (done ? 90 : 86) : (done ? 82 : 45));
             } else if (stage === "done") {
-              stepId = "save";
-              craft.stage(2);
-              streamPercent = Math.max(streamPercent, 92);
+              progress.setStream(3, 92);
             } else if (stage) {
-              stepId = "read";
-              craft.stage(0);
               const base = stage === "styles" ? 22 : stage === "analyze" ? 30 : stage === "sections" ? 38 : 12;
-              streamPercent = Math.max(streamPercent, done ? base + 6 : base);
+              progress.setStream(stage === "sections" ? 1 : 0, done ? base + 6 : base);
             }
             paint();
           },
@@ -1493,7 +1497,7 @@ async function startUpgrade(answers, { old = false } = {}) {
     const outcome = await runUpgradeSteps(steps, {
       onStep: ({ id, running }) => {
         if (!running || upgrade.controller !== controller) return;
-        stepId = id;
+        if (id === "save") progress.save();
         paint();
       },
     });
@@ -1588,25 +1592,10 @@ async function driveStoredJob(retry) {
   upgradeView("progress");
   progressStart();
   announce(t("upgrade.building"));
-  const craft = startCraft(els.upgradeCraft, [t("upgrade.before"), t("upgrade.building"), t("upgrade.after")]);
+  const craft = startCraft(els.upgradeCraft, WAIT_KEYS.map(t));
   const startedAt = Date.now();
-  let stepId = "read";
-  let serverElapsed = 0;
-  let streamPercent = 0;
-  const paint = (job) => {
-    if (job?.step) {
-      stepId = job.step;
-      craft.stage(job.status === "done" ? 2 : stepId === "write" ? 1 : stepId === "save" ? 2 : 0);
-    }
-    if (job && Number.isFinite(job.elapsedMs)) serverElapsed = job.elapsedMs;
-    if (job && Number.isFinite(job.progress?.percent)) {
-      streamPercent = Math.max(streamPercent, Number(job.progress.percent));
-    }
-    const elapsed = Math.max(serverElapsed, Date.now() - startedAt);
-    const percent = Math.max(barPercent(elapsed), Math.min(92, streamPercent));
-    if (els.upgradeStep) els.upgradeStep.textContent = progressLine(t(stepLabelKey(stepId)), elapsed);
-    if (els.upgradeBar) els.upgradeBar.style.width = `${percent}%`;
-  };
+  const progress = makeProgress(craft, startedAt);
+  const paint = progress.paint;
   paint();
   const controller = new AbortController();
   upgrade.controller = controller;

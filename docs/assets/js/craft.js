@@ -24,8 +24,6 @@ const NEW = [
   [2, 10],
 ];
 
-const STEP_MS = 2600;
-
 function blocks(list, kind) {
   return list
     .map(([span, height], index) => `<span class="craft__block craft__block--${kind}" style="--i:${index};--span:${span};--h:${height}"></span>`)
@@ -37,7 +35,7 @@ function blocks(list, kind) {
  * Steps are plain strings from the page's own words, in the page language.
  */
 export function startCraft(host, steps = []) {
-  const idle = { done() {}, fail() {} };
+  const idle = { done() {}, fail() {}, stage() {} };
   if (!host) return idle;
   const still = Boolean(matchMedia?.("(prefers-reduced-motion: reduce)").matches);
 
@@ -68,20 +66,11 @@ export function startCraft(host, steps = []) {
   };
   paint(0);
 
-  let timer = 0;
   let hideTimer = 0;
-  if (items.length > 1) {
-    timer = setInterval(() => {
-      step = Math.min(items.length - 1, step + 1);
-      paint(step);
-    }, STEP_MS);
-  }
-
   const stop = (ok) => {
-    clearInterval(timer);
     clearTimeout(hideTimer);
-    timer = 0;
-    paint(items.length - 1);
+    step = Math.max(0, items.length - 1);
+    paint(step);
     host.classList.add(ok ? "is-done" : "is-failed");
     hideTimer = setTimeout(() => {
       host.hidden = true;
@@ -90,7 +79,6 @@ export function startCraft(host, steps = []) {
   };
 
   host.__craftStop = () => {
-    clearInterval(timer);
     clearTimeout(hideTimer);
   };
 
