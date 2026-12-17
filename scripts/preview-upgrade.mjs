@@ -88,14 +88,18 @@ const PREVIEW_HEAD = `<script type="speculationrules">
         "/",
         "/pricing",
         "/build",
+        "/build/",
         "/result",
+        "/result.html",
         "/wall",
+        "/wall/",
         "/ai/",
         "/best",
         "/status",
         "/search",
         "/mine",
-        "/bot"
+        "/bot",
+        "/numbers"
       ],
       "eagerness": "moderate"
     },

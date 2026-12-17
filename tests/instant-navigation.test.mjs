@@ -90,14 +90,29 @@ test("every served page carries the shared prefetch-only speculation rules", asy
     assert.deepEqual(Object.keys(list).sort(), ["eagerness", "urls"]);
     assert.equal(list.eagerness, "moderate", `${rel} prefetches nav targets with moderate eagerness`);
     assert.ok(Array.isArray(list.urls) && list.urls.length > 0, `${rel} lists nav targets`);
-    for (const url of ["/pricing", "/build", "/result", "/wall", "/ai/"]) {
+    for (const url of [
+      "/pricing",
+      "/build",
+      "/build/",
+      "/result",
+      "/result.html",
+      "/wall",
+      "/wall/",
+      "/ai/",
+      "/best",
+      "/status",
+      "/search",
+      "/mine",
+      "/bot",
+      "/numbers",
+    ]) {
       assert.ok(list.urls.includes(url), `${rel} prefetches ${url}`);
     }
     for (const url of list.urls) {
       assert.doesNotMatch(url, /^\/(?:owner|account)\b|\/logout\b|logout|token=|confirm=/i, `${rel} does not prefetch ${url}`);
     }
     assert.deepEqual(Object.keys(doc).sort(), ["eagerness", "where"]);
-    assert.equal(doc.eagerness, "conservative", `${rel} prefetches hovered links with conservative eagerness`);
+    assert.equal(doc.eagerness, "conservative", `${rel} prefetches pressed or tapped links with conservative eagerness`);
     if (baseline === null) baseline = rules;
     else assert.deepEqual(rules, baseline, `${rel} carries the shared rule`);
 
