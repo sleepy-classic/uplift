@@ -160,7 +160,7 @@ test("the page sits above the light, so text keeps its contrast", async () => {
 test("the background fills the phone and keeps the safe areas", async () => {
   const css = await read("docs/assets/css/uplift.css");
   assert.match(css, /\.aura\{position:fixed;inset:0;height:100lvh;/);
-  assert.match(css, /body \{\n[^}]*min-height: 100dvh;/);
+  assert.match(css, /body \{\n[^}]*min-height: 100vh;\s*\nmin-height: 100svh;/);
   assert.match(css, /padding-top: max\(var\(--s-5\), env\(safe-area-inset-top\)\)/);
   assert.match(css, /env\(safe-area-inset-bottom\)/);
 });

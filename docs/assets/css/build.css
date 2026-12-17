@@ -278,7 +278,7 @@
   .style-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .style-chip { min-height: 56px; font-size: .84rem; }
   .builder__options { grid-template-columns: 1fr 1.15fr .5fr; gap: 12px; }
-  .build-example { display: block; min-width: 0; position: sticky; top: 96px; align-self: start; }
+  .build-example { display: block; min-width: 0; position: sticky; top: calc(96px + env(safe-area-inset-top)); align-self: start; }
   .build-example__frame {
     height: min(80vh, 780px);
     border-radius: var(--r-xl);

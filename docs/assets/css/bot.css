@@ -12,6 +12,7 @@
   position: relative;
   display: flex;
   align-items: stretch;
+  min-height: calc(100vh - 92px);
   min-height: calc(100svh - 92px);
   overflow: clip;
   background: #08090b;
@@ -434,6 +435,7 @@
 
 @media (max-width: 520px) {
   .bot-hero {
+    min-height: calc(100vh - 172px);
     min-height: calc(100svh - 172px);
   }
 

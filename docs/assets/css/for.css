@@ -14,6 +14,8 @@
   --line-strong: rgba(255, 255, 255, 0.22);
   color: var(--text);
   position: relative;
+  min-height: 100vh;
+  max-height: 100vh;
   min-height: 100svh;
   max-height: 100svh;
   display: flex;

@@ -541,12 +541,12 @@
 
 .account-tabs {
   position: sticky;
-  top: 0;
+  top: max(0px, env(safe-area-inset-top));
   z-index: 10;
   display: flex;
   gap: 2px;
   margin-inline: calc(var(--gutter) * -1);
-  padding: 6px var(--gutter);
+  padding: 6px max(var(--gutter), env(safe-area-inset-right)) 6px max(var(--gutter), env(safe-area-inset-left));
   overflow-x: auto;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);

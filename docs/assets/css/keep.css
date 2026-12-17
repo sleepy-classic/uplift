@@ -169,13 +169,14 @@
 }
 
 /* The unknown key: one line and nothing else. */
-body.is-unknown { min-height: 100svh; }
+body.is-unknown { min-height: 100vh; min-height: 100svh; }
 body.is-unknown .aura,
 body.is-unknown .scene,
 body.is-unknown .grain,
 body.is-unknown .skip-link,
 body.is-unknown [data-edit-ui] { display: none; }
 .edit-unknown {
+  min-height: 100vh;
   min-height: 100svh;
   display: grid;
   place-items: center;

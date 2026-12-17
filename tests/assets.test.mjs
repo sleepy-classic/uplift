@@ -146,7 +146,8 @@ test("every interface key exists in English and German", async () => {
 test("the shipped page assets stay inside the weight budget", async () => {
   // Raw bytes, measured before deploy; gzip lands far below this.
   // 1.41 adds the avatar picker, the star field and the upgrade animation.
-  const budget = 560 * 1024;
+  // 1.50 piece 36 adds the 100svh hero fallbacks and safe-area insets.
+  const budget = 562 * 1024;
   const assets = [
     "assets/css/uplift.css",
     "assets/css/result.css",
