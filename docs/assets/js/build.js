@@ -4,7 +4,7 @@ import { debounce, paintFirst } from "./paint.js?v=1.50.0";
 import { VERSION } from "./config.js?v=1.50.0";
 import { getSession } from "./auth.js?v=1.50.0";
 import { initAura, initGlassLit, initTheme, registerServiceWorker } from "./ui.js?v=1.50.0";
-import { addStrings, getLang, initLanguage, t } from "./i18n.js?v=1.50.0";
+import { addStrings, getLang, initLanguage, t, translationsReady } from "./i18n.js?v=1.50.0";
 import { BUILD_EXTRA } from "./i18n-build-extra.js?v=1.50.0";
 
 addStrings(BUILD_EXTRA);
@@ -115,7 +115,7 @@ state.lang = getLang();
 setLanguage(state.lang);
 initTheme();
 initAura();
-initPageLife({ words: document.querySelector(".build-intro h1") });
+void translationsReady().then(() => initPageLife({ words: document.querySelector(".build-intro h1") }));
 const exampleFrame = document.querySelector(".build-example__frame iframe[data-src]");
 if (exampleFrame) {
   const showExample = () => { exampleFrame.src = exampleFrame.dataset.src; };

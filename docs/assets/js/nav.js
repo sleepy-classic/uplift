@@ -2,6 +2,7 @@
 // has, so the menu never drifts from the header. Pages with their own
 // #site-nav (home) keep it and get the same language and theme controls.
 import { paintFirst } from "./paint.js?v=1.50.0";
+import { translationsReady } from "./i18n.js?v=1.50.0";
 
 const panelId = "site-nav";
 
@@ -170,4 +171,4 @@ function build() {
   });
 }
 
-build();
+void translationsReady().then(build);

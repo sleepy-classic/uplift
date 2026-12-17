@@ -4,6 +4,16 @@ import { dateLocale, numberLocale, t } from "./i18n.js?v=1.50.0";
 import { initStars } from "./stars.js?v=1.50.0";
 import { afterFirstPaint, paintFirst } from "./paint.js?v=1.50.0";
 
+/** Yield to the next task only when the current slice passes its budget. */
+export function yieldBudget(ms = 40) {
+  let deadline = performance.now() + ms;
+  return async () => {
+    if (performance.now() < deadline) return;
+    await (globalThis.scheduler && globalThis.scheduler.yield ? globalThis.scheduler.yield() : new Promise(r => setTimeout(r, 0)));
+    deadline = performance.now() + ms;
+  };
+}
+
 const THEME_KEY = "uplift:theme";
 const reduceMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 const canTilt = () =>
@@ -547,14 +557,47 @@ export function formatBytes(bytes) {
   return `${(value / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-export function formatNumber(value) {
-  return new Intl.NumberFormat(numberLocale()).format(Number(value) || 0);
+const MONTHS = {
+  "en-GB": "Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept|Oct|Nov|Dec",
+  "de-DE": "Jan.|Feb.|März|Apr.|Mai|Juni|Juli|Aug.|Sept.|Okt.|Nov.|Dez.",
+  "es-ES": "ene|feb|mar|abr|may|jun|jul|ago|sept|oct|nov|dic",
+  "fr-FR": "janv.|févr.|mars|avr.|mai|juin|juil.|août|sept.|oct.|nov.|déc.",
+  "tr-TR": "Oca|Şub|Mar|Nis|May|Haz|Tem|Ağu|Eyl|Eki|Kas|Ara",
+};
+
+export function formatDay(date, locale = dateLocale(), utc = false) {
+  const month = utc ? date.getUTCMonth() : date.getMonth();
+  const day = utc ? date.getUTCDate() : date.getDate();
+  const year = utc ? date.getUTCFullYear() : date.getFullYear();
+  const name = (MONTHS[locale] || MONTHS["en-GB"]).split("|")[month];
+  return `${day}${locale === "de-DE" ? "." : ""} ${name} ${year}`;
 }
 
 export function formatDate(value) {
   const date = value ? new Date(value) : new Date();
   if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleDateString(dateLocale(), { day: "numeric", month: "short", year: "numeric" });
+  return formatDay(date, dateLocale());
+}
+
+export function formatNumber(value, locale = numberLocale(), digits = 3) {
+  const number = Number(value) || 0;
+  if (!Number.isFinite(number)) return String(number);
+  const marks = {
+    "en-GB": [",", "."],
+    "de-DE": [".", ","],
+    "es-ES": [".", ","],
+    "fr-FR": ["\u202f", ","],
+    "tr-TR": [".", ","],
+  }[locale] || [",", "."];
+  const factor = 10 ** digits;
+  const scaled = Math.round(Math.abs(number) * factor + 1e-9);
+  const wholeRaw = String(Math.floor(scaled / factor));
+  const frac = digits ? String(scaled % factor).padStart(digits, "0").replace(/0+$/, "") : "";
+  const whole = wholeRaw.length >= (locale === "es-ES" ? 5 : 4)
+    ? wholeRaw.replace(/\B(?=(\d{3})+(?!\d))/g, marks[0])
+    : wholeRaw;
+  const out = whole + (frac ? marks[1] + frac : "");
+  return (number < 0 && out !== "0" ? "-" : "") + out;
 }
 
 export function isEmail(value) {

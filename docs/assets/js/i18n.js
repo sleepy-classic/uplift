@@ -9,6 +9,7 @@ const EN = {"meta.title":"Uplift — Paste your site. Get a better one.","meta.d
 // END ENGLISH WORDS
 
 import { afterPaint } from "./paint.js?v=1.50.0";
+import { formatDay, yieldBudget } from "./ui.js?v=1.50.0";
 
 export const LANGS = ["en", "de", "es", "fr", "tr"];
 export const HOME_LANGS = LANGS;
@@ -285,38 +286,41 @@ export function langFromLocation(extended = true) {
   return normalize(docLang, extended);
 }
 
-function applyAttributes(root) {
+async function applyAttributes(root, slice) {
   for (const node of root.querySelectorAll("[data-i18n-attr]")) {
     for (const pair of node.getAttribute("data-i18n-attr").split(";")) {
       const [attr, key] = pair.split(":").map((part) => part && part.trim());
-      if (attr && key) node.setAttribute(attr, t(key));
+      if (attr && key && node.getAttribute(attr) !== t(key)) node.setAttribute(attr, t(key));
     }
+    await slice();
   }
 }
 
-export function applyTranslations(root = document) {
+export async function applyTranslations(root = document) {
+  const slice = yieldBudget();
+  document.documentElement.lang = current;
   for (const node of root.querySelectorAll("[data-i18n]")) {
     const count = node.getAttribute("data-i18n-count");
     const text = t(node.getAttribute("data-i18n"));
-    node.textContent = count === null ? text : text.replace("{count}", count);
+    const next = count === null ? text : text.replace("{count}", count);
+    if (node.textContent !== next) node.textContent = next;
+    await slice();
   }
-  const dateLocales = { en: "en-GB", de: "de-DE", es: "es-ES", fr: "fr-FR", tr: "tr-TR" };
   for (const node of root.querySelectorAll("time[data-date]")) {
     const date = new Date(node.getAttribute("data-date"));
     if (!Number.isNaN(date.getTime())) {
-      node.textContent = new Intl.DateTimeFormat(dateLocales[current] || "en-GB", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-        timeZone: "UTC",
-      }).format(date);
+      const next = formatDay(date, dateLocale(), true);
+      if (node.textContent !== next) node.textContent = next;
     }
+    await slice();
   }
   for (const node of root.querySelectorAll("[data-i18n-html]")) {
-    node.innerHTML = t(node.getAttribute("data-i18n-html"));
+    const next = t(node.getAttribute("data-i18n-html"));
+    const words = node.dataset?.words === "done" && node.textContent === next.replace(/<[^>]*>/g, "");
+    if (!words && node.innerHTML !== next) node.innerHTML = next;
+    await slice();
   }
-  applyAttributes(root);
-  document.documentElement.lang = current;
+  await applyAttributes(root, slice);
   const titleNode = root === document ? document.querySelector("title[data-i18n]") : null;
   if (titleNode) document.title = t(titleNode.getAttribute("data-i18n"));
   const titleKey = root === document ? document.querySelector("meta[name='uplift-title']")?.getAttribute("content") : null;
@@ -343,13 +347,19 @@ export async function setLang(lang, options = {}) {
     url.searchParams.set("lang", next);
     window.history.replaceState(null, "", url);
   }
-  applyTranslations(document);
+  await applyTranslations(document);
   for (const button of document.querySelectorAll("[data-lang-switch]")) {
     const active = button.getAttribute("data-lang-switch") === next;
     button.setAttribute("aria-pressed", active ? "true" : "false");
   }
   document.dispatchEvent(new CustomEvent("uplift:lang", { detail: { lang: next } }));
   return next;
+}
+
+let translated = Promise.resolve();
+
+export function translationsReady() {
+  return translated;
 }
 
 export function initLanguage() {
@@ -360,7 +370,8 @@ export function initLanguage() {
   } catch {
     /* private mode */
   }
-  applyTranslations(document);
+  translated = applyTranslations(document);
+  void translated;
   for (const button of document.querySelectorAll("[data-lang-switch]")) {
     button.setAttribute("aria-pressed", button.getAttribute("data-lang-switch") === current ? "true" : "false");
     button.addEventListener("click", () => {

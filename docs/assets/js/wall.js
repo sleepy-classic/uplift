@@ -11,10 +11,13 @@ import {
   initScrollScene,
   initTheme,
   registerServiceWorker,
+  yieldBudget,
+  formatDay,
+  formatNumber,
 } from "./ui.js?v=1.50.0";
 import { dateLocale, getLang, initLanguage, numberLocale, t } from "./i18n.js?v=1.50.0";
 import { speedChip } from "./speed.js?v=1.50.0";
-import { buildInChunks, paintFirst } from "./paint.js?v=1.50.0";
+import { paintFirst } from "./paint.js?v=1.50.0";
 import { initPageView } from "./stats.js?v=1.50.0";
 import {
   WALL_FILTERS,
@@ -73,14 +76,15 @@ registerServiceWorker();
 initPageView();
 
 function formatScore(value) {
-  const number = Number(value) || 0;
-  return new Intl.NumberFormat(numberLocale(), {
-    maximumFractionDigits: 1,
-  }).format(number);
+  return formatNumber(value, numberLocale(), 1);
 }
 
 function formatCount(value) {
-  return new Intl.NumberFormat(numberLocale()).format(Number(value) || 0);
+  return formatNumber(value, numberLocale(), 0);
+}
+
+function formatWallDate(when) {
+  return formatDay(when, dateLocale());
 }
 
 function categoryLabel(key) {
@@ -274,11 +278,7 @@ function siteCard(site, index) {
   if (!Number.isNaN(when.getTime())) {
     const time = document.createElement("time");
     time.dateTime = when.toISOString();
-    time.textContent = new Intl.DateTimeFormat(dateLocale(), {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    }).format(when);
+    time.textContent = formatWallDate(when);
     meta.append(time);
   }
   if (site.visits > 0) {
@@ -408,8 +408,9 @@ function syncUrl() {
 
 let gridRun = 0;
 
-function renderGrid() {
+async function renderGrid() {
   const run = (gridRun += 1);
+  const slice = yieldBudget();
   const sites = filtered();
   if (!sites.length) {
     el.grid?.replaceChildren();
@@ -428,17 +429,12 @@ function renderGrid() {
             .replace("{count}", formatCount(sites.length))
             .replace("{total}", formatCount(state.sites.length));
   }
-  // Build in slices so a filter tap never holds the thread for the whole list.
-  void buildInChunks(
-    sites,
-    (batch, start) => {
-      if (run !== gridRun) return;
-      const fragment = document.createDocumentFragment();
-      batch.forEach((site, offset) => fragment.append(siteCard(site, start + offset)));
-      if (run === gridRun) el.grid.append(fragment);
-    },
-    12,
-  );
+  // Build in time slices so a filter tap never holds the thread for the whole list.
+  for (let index = 0; index < sites.length; index += 1) {
+    if (run !== gridRun) return;
+    el.grid.append(siteCard(sites[index], index));
+    await slice();
+  }
 }
 
 function renderHeadline() {
@@ -451,10 +447,7 @@ function renderHeadline() {
     const when = new Date(totals.updatedAt);
     const time = Number.isNaN(when.getTime())
       ? t("wall.justNow")
-      : new Intl.DateTimeFormat(dateLocale(), {
-          hour: "2-digit",
-          minute: "2-digit",
-        }).format(when);
+      : `${String(when.getHours()).padStart(2, "0")}:${String(when.getMinutes()).padStart(2, "0")}`;
     el.updated.textContent = `${t("wall.updated")} ${time}`;
   }
 }
@@ -586,6 +579,7 @@ async function load() {
       (site) => site && typeof site.host === "string" && site.host.length > 0,
     );
     applyStateFromAddress();
+    await paintFirst();
     renderAll();
   } catch {
     showError();

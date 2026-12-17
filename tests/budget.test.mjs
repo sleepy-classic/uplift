@@ -15,10 +15,13 @@ const gz = (buf) => gzipSync(buf, { level: 9 }).length;
 // images and fonts. Every page counts the one WOFF2 heading file it preloads
 // and the WOFF2 body face its stylesheet names.
 const BUDGET = {
-  "index.html": { js: 43369, total: 210000 },
-  "pricing.html": { js: 28211, total: 173000 },
+  // Time-sliced language, wall grid, result and account rendering adds the
+  // shared 40 ms yield helper, manual locale formats and boot ordering:
+  // +927 B index, +6 B pricing, +1109 B result. Account stays inside its limit.
+  "index.html": { js: 44296, total: 210000 },
+  "pricing.html": { js: 28217, total: 173000 },
   "account.html": { js: 31850, total: 182000 },
-  "result.html": { js: 71800, total: 220000 },
+  "result.html": { js: 72909, total: 220000 },
 };
 
 async function moduleFiles(files, seen = new Set()) {

@@ -34,6 +34,7 @@ import {
   initAura,
   initGlassLit,
   initTheme,
+  yieldBudget,
 } from "./ui.js?v=1.50.0";
 
 const els = {
@@ -250,7 +251,7 @@ async function loadAccount() {
     state.downloads = Array.isArray(downloads) ? downloads : [];
     state.referrals = Array.isArray(referrals) ? referrals : [];
 
-    renderAccount();
+    await renderAccount();
     showSignedIn();
     void loadBuilds();
     void loadPublished();
@@ -605,12 +606,12 @@ function bindAccount() {
   document.addEventListener("uplift:lang", () => renderFreeSite(state.freeSite));
 }
 
-function renderAccount() {
+async function renderAccount() {
   renderProfile();
   renderPlan();
-  renderSites();
-  renderWork(els.upgrades, els.upgradesEmpty, state.upgrades, "upgrade");
-  renderWork(els.downloads, els.downloadsEmpty, state.downloads, "download");
+  await renderSites();
+  await renderWork(els.upgrades, els.upgradesEmpty, state.upgrades, "upgrade");
+  await renderWork(els.downloads, els.downloadsEmpty, state.downloads, "download");
   renderReferrals();
   renderSettings();
   if (els.countSites) els.countSites.textContent = String(state.sites.length);
@@ -1193,13 +1194,18 @@ async function onBuildAction(event) {
 
 /* ------------------------------------------------------------- saved sites */
 
-function renderSites() {
+let sitesRun = 0;
+
+async function renderSites() {
   if (!els.sites) return;
+  const run = (sitesRun += 1);
+  const slice = yieldBudget();
   els.sites.replaceChildren();
   if (els.sitesEmpty) els.sitesEmpty.hidden = state.sites.length > 0;
   if (els.countSites) els.countSites.textContent = String(state.sites.length);
 
   for (const site of state.sites) {
+    if (run !== sitesRun) return;
     const card = document.createElement("article");
     card.className = "site-card glass";
     card.dataset.siteId = site.id;
@@ -1248,7 +1254,9 @@ function renderSites() {
     meta.append(count, actions);
 
     card.append(top, spark, meta);
+    if (run !== sitesRun) return;
     els.sites.append(card);
+    await slice();
   }
 }
 
@@ -1296,7 +1304,7 @@ async function onSiteAction(event) {
   try {
     await accountRequest(`/upl_saved_sites?id=eq.${encodeURIComponent(id)}`, { method: "DELETE" });
     state.sites = state.sites.filter((site) => site.id !== id);
-    renderSites();
+    await renderSites();
     if (els.countSites) els.countSites.textContent = String(state.sites.length);
     setAccountStatus("Site removed from your list.");
   } catch (error) {
@@ -1307,14 +1315,20 @@ async function onSiteAction(event) {
 
 /* ------------------------------------------------------ upgrades/downloads */
 
-function renderWork(target, empty, items, kind) {
+const workRuns = new WeakMap();
+
+async function renderWork(target, empty, items, kind) {
   if (!target) return;
+  const run = (workRuns.get(target) || 0) + 1;
+  workRuns.set(target, run);
+  const slice = yieldBudget();
   target.replaceChildren();
   if (empty) empty.hidden = items.length > 0;
   if (kind === "upgrade" && els.countUpgrades) els.countUpgrades.textContent = String(items.length);
   if (kind === "download" && els.countDownloads) els.countDownloads.textContent = String(items.length);
 
   for (const item of items) {
+    if (workRuns.get(target) !== run) return;
     const row = document.createElement("article");
     row.className = "work-row glass";
     row.dataset.workId = item.id;
@@ -1355,7 +1369,9 @@ function renderWork(target, empty, items, kind) {
     row.append(text);
     if (jump) row.append(jump);
     row.append(download);
+    if (workRuns.get(target) !== run) return;
     target.append(row);
+    await slice();
   }
 }
 
@@ -1404,12 +1420,16 @@ function downloadBlob(text, type, name) {
   window.setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
-function renderDynamicDates() {
-  if (state.user) {
-    renderSites();
-    renderWork(els.upgrades, els.upgradesEmpty, state.upgrades, "upgrade");
-    renderWork(els.downloads, els.downloadsEmpty, state.downloads, "download");
-  }
+let dynamicRun = 0;
+
+async function renderDynamicDates() {
+  const run = (dynamicRun += 1);
+  if (!state.user) return;
+  await renderSites();
+  if (run !== dynamicRun) return;
+  await renderWork(els.upgrades, els.upgradesEmpty, state.upgrades, "upgrade");
+  if (run !== dynamicRun) return;
+  await renderWork(els.downloads, els.downloadsEmpty, state.downloads, "download");
 }
 
 /* -------------------------------------------------------------- referrals */

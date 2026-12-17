@@ -22,7 +22,7 @@ import {
   registerServiceWorker,
 } from "./ui.js?v=1.50.0";
 import { initAllCompare } from "./slider.js?v=1.50.0";
-import { addStrings, initLanguage, t } from "./i18n.js?v=1.50.0";
+import { addStrings, initLanguage, t, translationsReady } from "./i18n.js?v=1.50.0";
 
 addStrings({ en: EN_HOME });
 import { demoUrl, initDesigns } from "./design.js?v=1.50.0";
@@ -35,7 +35,7 @@ import { afterFirstPaint, paintFirst } from "./paint.js?v=1.50.0";
 // Only what the first screen needs runs before paint. Everything else waits
 // until the browser has painted the hero, so first paint is not delayed.
 initLanguage();
-initWords(document.querySelector(".hero h1"));
+void translationsReady().then(() => initWords(document.querySelector(".hero h1")));
 initTheme();
 initAura();
 initReveal();

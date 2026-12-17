@@ -1,7 +1,7 @@
 // Uplift — the full AI chat. The key stays on the server; this page only talks
 // to the open upl-assistant endpoint and keeps the conversation in this browser.
 import { AI_STRENGTHS, ASSISTANT_ENDPOINT, VERSION } from "./config.js?v=1.50.0";
-import { addStrings, initLanguage, t } from "./i18n.js?v=1.50.0";
+import { addStrings, initLanguage, t, translationsReady } from "./i18n.js?v=1.50.0";
 import { AI_EXTRA } from "./i18n-ai.js?v=1.50.0";
 
 addStrings(AI_EXTRA);
@@ -48,7 +48,7 @@ const state = {
 
 initLanguage();
 initAura();
-initWords(document.querySelector(".ai-title"));
+void translationsReady().then(() => initWords(document.querySelector(".ai-title")));
 initReveals();
 initTheme();
 initPageView();

@@ -210,7 +210,7 @@ test("tap handlers paint the visible state before the heavy work", async () => {
   assert.match(build, /function fillExample\(name\)[\s\S]*?void paintFirst\(/);
   assert.match(build, /function setDevice\(device\)[\s\S]*?void paintFirst\(/);
   assert.match(wall, /function pickFilter\(value\)[\s\S]*?void paintFirst\(\)/);
-  assert.match(wall, /void buildInChunks\(/);
+  assert.match(wall, /const slice = yieldBudget\(\);[\s\S]*?await slice\(\);/);
   assert.match(account, /void paintFirst\(paintTabs\)\.then\(showPanel\)/);
   assert.match(slider, /void paintFirst\(\)\.then\(syncValue\)/);
   assert.match(nav, /void paintFirst\(\(\) => \{[\s\S]*?panel\.classList\.toggle\("is-open", open\)/);

@@ -22,6 +22,7 @@ import {
   formatBytes,
   formatDate,
   formatNumber,
+  yieldBudget,
 } from "./ui.js?v=1.50.0";
 import { fitCompare, initAllCompare } from "./slider.js?v=1.50.0";
 import { initCountUp, initPageLife } from "./live.js?v=1.50.0";
@@ -54,6 +55,7 @@ import {
   severityLabels,
   summaryText,
   t,
+  translationsReady,
 } from "./i18n.js?v=1.50.0";
 // The audit words for five languages belong to this page only.
 
@@ -214,7 +216,7 @@ void initSettings();
 initTheme();
 initPageView();
 initReveal();
-initPageLife({ words: document.querySelector("[data-words]") });
+void translationsReady().then(() => initPageLife({ words: document.querySelector("[data-words]") }));
 initWaitlist();
 initAllCompare();
 initStyles();
@@ -525,8 +527,12 @@ function renderChecksSoon(data) {
   }
 }
 
-function renderFindings(findings) {
+let findingsRun = 0;
+
+async function renderFindings(findings) {
   if (!els.findings) return;
+  const run = (findingsRun += 1);
+  const slice = yieldBudget();
   els.findings.replaceChildren();
   const list = Array.isArray(findings) ? findings : [];
 
@@ -554,10 +560,15 @@ function renderFindings(findings) {
     const cards = document.createElement("div");
     cards.style.display = "grid";
     cards.style.gap = "12px";
-    group.forEach((finding) => cards.append(findingCard(finding)));
-
+    for (const finding of group) {
+      if (run !== findingsRun) return;
+      cards.append(findingCard(finding));
+      await slice();
+    }
+    if (run !== findingsRun) return;
     section.append(head, cards);
     els.findings.append(section);
+    await slice();
   }
 }
 
@@ -2002,7 +2013,10 @@ async function afterDownload() {
   }
 }
 
-function render(data, cached = false) {
+let renderRun = 0;
+
+async function render(data, cached = false) {
+  const run = (renderRun += 1);
   state.data = data;
   fillUpgradeForm(data);
   const score = Number(data.score) || 0;
@@ -2021,7 +2035,8 @@ function render(data, cached = false) {
   if (els.summary) els.summary.textContent = summaryText(data);
   if (els.checked) els.checked.textContent = formatDate(data.checkedAt);
   renderMeta(data);
-  renderFindings(data.findings);
+  await renderFindings(data.findings);
+  if (run !== renderRun) return;
   renderChecksSoon(data);
   updateScoreCard({
     host: data.host || hostOf(data.url),
@@ -2079,7 +2094,7 @@ function rememberCheck(data) {
   }
 }
 
-function showCachedCheck() {
+async function showCachedCheck() {
   let saved = null;
   try {
     saved = JSON.parse(localStorage.getItem("uplift:last-check") || "null");
@@ -2087,7 +2102,7 @@ function showCachedCheck() {
     saved = null;
   }
   if (!saved || (!saved.host && !saved.url)) return false;
-  render(saved, true);
+  await render(saved, true);
   const note = document.createElement("p");
   note.className = "offline-note glass";
   note.setAttribute("role", "status");
@@ -2097,14 +2112,19 @@ function showCachedCheck() {
   return true;
 }
 
+let relocalizeRun = 0;
+
 async function relocalize() {
+  const run = (relocalizeRun += 1);
   await loadWords();
   // The selected language lands on this paint; the rebuilt cards follow.
   await paintFirst();
+  if (run !== relocalizeRun) return;
   if (state.data) {
     if (els.summary) els.summary.textContent = summaryText(state.data);
     renderMeta(state.data);
-    renderFindings(state.data.findings);
+    await renderFindings(state.data.findings);
+    if (run !== relocalizeRun) return;
     renderChecksSoon(state.data);
     state.best = null;
     for (const finding of Array.isArray(state.data.findings) ? state.data.findings : []) {
@@ -2127,6 +2147,8 @@ document.addEventListener("uplift:lang", relocalize);
 
 async function run(url) {
   const runId = (state.checkRun += 1);
+  renderRun += 1;
+  relocalizeRun += 1;
   state.url = url;
   state.data = null;
   updateSaveLine(null);
@@ -2172,11 +2194,11 @@ async function run(url) {
       showError(payload?.error?.message || t("error.message"));
       return;
     }
-    render(payload);
+    await render(payload);
   } catch (error) {
     if (runId !== state.checkRun || state.controller !== controller) return;
     const offline = navigator.onLine === false || error?.name === "TypeError";
-    if (offline && showCachedCheck()) return;
+    if (offline && (await showCachedCheck())) return;
     showError(
       offline ? t("error.offline") : error?.name === "AbortError" ? t("error.slow") : t("error.network"),
       offline ? t("error.offlineHint") : t("error.hint"),
