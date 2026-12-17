@@ -138,6 +138,7 @@ const GENERATED_WORDS = {
       h1: "One h1 on the page",
       "heading-order": "Heading levels in order, without skips",
       "image-alt": "Every image has an alt attribute",
+      "hero-image": "Hero image loads first",
       "alt-preserved": "Original alt text kept exactly",
       "focus-visible": "Visible keyboard focus ring",
       "form-labels": "Clear form labels, or owner fix listed",
@@ -147,6 +148,7 @@ const GENERATED_WORDS = {
       h1: "Keep one h1 for the main headline.",
       "heading-order": "Do not skip a heading level.",
       "image-alt": "Add an alt attribute. Use alt=\"\" for decoration.",
+      "hero-image": "Mark the hero image eager and high priority, never lazy.",
       "alt-preserved": "Keep the original alt text exactly.",
       "focus-visible": "Add a :focus-visible rule.",
       "form-labels": "The owner should add a label for this field.",
@@ -163,6 +165,7 @@ const GENERATED_WORDS = {
       h1: "Eine h1-Überschrift auf der Seite",
       "heading-order": "Überschriften in Reihenfolge, ohne Sprünge",
       "image-alt": "Jedes Bild hat ein alt-Attribut",
+      "hero-image": "Hero-Bild lädt zuerst",
       "alt-preserved": "Ursprünglicher Alternativtext bleibt genau erhalten",
       "focus-visible": "Sichtbarer Fokusrahmen für die Tastatur",
       "form-labels": "Klare Formularbeschriftungen oder Hinweis an den Inhaber",
@@ -172,6 +175,7 @@ const GENERATED_WORDS = {
       h1: "Behalten Sie eine h1 für die Hauptüberschrift.",
       "heading-order": "Springen Sie nicht über eine Überschriftsebene.",
       "image-alt": "Ergänzen Sie ein alt-Attribut. alt=\"\" für Dekoration.",
+      "hero-image": "Das Hero-Bild mit loading=\"eager\" und hoher Priorität laden, nie lazy.",
       "alt-preserved": "Behalten Sie den ursprünglichen Alternativtext genau.",
       "focus-visible": "Ergänzen Sie eine :focus-visible-Regel.",
       "form-labels": "Der Inhaber sollte eine Beschriftung für dieses Feld ergänzen.",
@@ -188,6 +192,7 @@ const GENERATED_WORDS = {
       h1: "Un h1 en la página",
       "heading-order": "Niveles de encabezado en orden, sin saltos",
       "image-alt": "Cada imagen tiene un atributo alt",
+      "hero-image": "La imagen principal carga primero",
       "alt-preserved": "El texto alternativo original se conserva exacto",
       "focus-visible": "Anillo de foco visible con el teclado",
       "form-labels": "Etiquetas claras, o un aviso al propietario",
@@ -197,6 +202,7 @@ const GENERATED_WORDS = {
       h1: "Mantenga un solo h1 para el titular principal.",
       "heading-order": "No salte ningún nivel de encabezado.",
       "image-alt": "Añada un atributo alt. Use alt=\"\" para decoración.",
+      "hero-image": "Marcar la imagen principal como eager y prioridad alta, nunca lazy.",
       "alt-preserved": "Conserve el texto alternativo original exacto.",
       "focus-visible": "Añada una regla :focus-visible.",
       "form-labels": "El propietario debe añadir una etiqueta a este campo.",
@@ -213,6 +219,7 @@ const GENERATED_WORDS = {
       h1: "Un seul h1 sur la page",
       "heading-order": "Niveaux de titre dans l'ordre, sans saut",
       "image-alt": "Chaque image a un attribut alt",
+      "hero-image": "L’image principale se charge en premier",
       "alt-preserved": "Le texte alternatif d'origine est gardé à l'identique",
       "focus-visible": "Anneau de focus visible au clavier",
       "form-labels": "Libellés clairs, ou consigne pour le propriétaire",
@@ -222,6 +229,7 @@ const GENERATED_WORDS = {
       h1: "Gardez un seul h1 pour le titre principal.",
       "heading-order": "Ne sautez pas de niveau de titre.",
       "image-alt": "Ajoutez un attribut alt. Mettez alt=\"\" pour la décoration.",
+      "hero-image": "Marquer l’image principale en eager et haute priorité, jamais lazy.",
       "alt-preserved": "Gardez le texte alternatif d'origine à l'identique.",
       "focus-visible": "Ajoutez une règle :focus-visible.",
       "form-labels": "Le propriétaire doit ajouter un libellé à ce champ.",
@@ -238,6 +246,7 @@ const GENERATED_WORDS = {
       h1: "Sayfada tek bir h1",
       "heading-order": "Başlık düzeyleri sırayla, atlama yok",
       "image-alt": "Her resimde bir alt özniteliği var",
+      "hero-image": "Ana görsel ilk yüklenir",
       "alt-preserved": "Özgün alt metni tam olarak korunuyor",
       "focus-visible": "Klavye için görünür odak halkası",
       "form-labels": "Açık form etiketleri ya da sahibi için uyarı",
@@ -247,6 +256,7 @@ const GENERATED_WORDS = {
       h1: "Ana başlık için tek bir h1 tutun.",
       "heading-order": "Başlık düzeyini atlamayın.",
       "image-alt": "Bir alt özniteliği ekleyin. Dekorasyon için alt=\"\" kullanın.",
+      "hero-image": "Ana görseli eager ve yüksek öncelikli yap, asla lazy değil.",
       "alt-preserved": "Özgün alt metnini tam olarak koruyun.",
       "focus-visible": "Bir :focus-visible kuralı ekleyin.",
       "form-labels": "Sahibi bu alana bir etiket eklemelidir.",
@@ -269,6 +279,67 @@ function generatedChecks(html, sourceHtml, url, w) {
   const missingAlt = images.filter((img) => !img.hasAttribute("alt"));
   const css = [...doc.querySelectorAll("style")].map((node) => node.textContent || "").join("\n");
   const hasFocus = /:focus-visible\b/.test(css) || /:focus-visible\b/.test(String(html || ""));
+  let hero = null;
+  let explicitHero = false;
+  if (images.length) {
+    const hint = (img) => {
+      if (img.hasAttribute("data-hero") || img.hasAttribute("data-hero-img")) return 100;
+      if (/hero|banner|masthead|cover|splash/i.test(`${img.className || ""} ${img.id || ""}`)) return 50;
+      for (let node = img.parentElement; node; node = node.parentElement) {
+        if (/hero|banner|masthead|cover|splash/i.test(`${node.tagName || ""} ${node.className || ""} ${node.id || ""}`)) return 20;
+      }
+      return 0;
+    };
+    const galleryish = (img) => {
+      if (img.hasAttribute("data-gallery-img")) return true;
+      for (let node = img; node && node.nodeType === 1; node = node.parentElement) {
+        if (/gallery|carousel|slider|lightbox|thumbnail/i.test(`${node.className || ""} ${node.id || ""}`)) return true;
+      }
+      return false;
+    };
+    const scored = images.map((img, index) => ({ img, index, hint: hint(img) }));
+    const explicit = scored.filter((entry) => entry.hint > 0);
+    explicitHero = explicit.length > 0;
+    if (explicit.length) {
+      hero = explicit.sort((a, b) => (b.hint - a.hint) || (a.index - b.index))[0].img;
+    } else {
+      const textBefore = (img) => {
+        try {
+          if (!doc.body) return 0;
+          const range = doc.createRange();
+          range.setStart(doc.body, 0);
+          range.setEndBefore(img);
+          return range.toString().replace(/\s+/g, " ").trim().length;
+        } catch { return 0; }
+      };
+      const content = scored.filter((entry) => {
+        const text = `${entry.img.getAttribute("src") || ""} ${entry.img.getAttribute("alt") || ""} ${entry.img.className || ""} ${entry.img.id || ""}`;
+        const logoish = /(^|[\s._/-])(logo|logotype|favicon|sprite|avatar|icon)([\s._/-]|$)/i.test(text) || Boolean(entry.img.closest("header"));
+        return !galleryish(entry.img) && (!logoish || /hero|banner/i.test(text));
+      });
+      const firstScreen = content.filter((entry) => textBefore(entry.img) <= 500);
+      const logo = scored.find((entry) => /(^|[\s._/-])(logo|logotype|favicon|sprite|avatar|icon)([\s._/-]|$)/i.test(`${entry.img.getAttribute("src") || ""} ${entry.img.getAttribute("alt") || ""} ${entry.img.className || ""} ${entry.img.id || ""}`) || entry.img.closest("header"));
+      if (firstScreen.length) hero = firstScreen[0].img;
+      else if (logo) hero = logo.img;
+      else if (content.length) hero = content[0].img;
+      else hero = scored[0].img;
+    }
+  }
+  let heroStatus = "cannot-tell";
+  let heroDetail = "no image";
+  const heroBackground = /(?:hero|banner|masthead|cover|splash)[^{}]*\{[^{}]*background(?:-image)?\s*:[^{}]*url\s*\(/i.test(css)
+    || [...doc.querySelectorAll("[class*=hero],[class*=banner],[class*=masthead],[class*=cover],[class*=splash],#hero,#banner")]
+      .some((node) => /background(?:-image)?\s*:[^;]*url\s*\(/i.test(node.getAttribute("style") || ""));
+  if (heroBackground && !explicitHero) {
+    heroDetail = "CSS background";
+  } else if (hero) {
+    const loading = (hero.getAttribute("loading") || "").toLowerCase();
+    const priority = (hero.getAttribute("fetchpriority") || "").toLowerCase();
+    const decoding = (hero.getAttribute("decoding") || "").toLowerCase();
+    const good = loading === "eager" && priority === "high" && decoding !== "async";
+    heroStatus = good ? "pass" : "fail";
+    heroDetail = good ? "eager, high" : loading === "lazy" ? "lazy" : "eager/high missing";
+  }
   const sourceDoc = sourceHtml ? new DOMParser().parseFromString(String(sourceHtml), "text/html") : null;
   let altChanged = null;
   if (sourceDoc) {
@@ -302,6 +373,7 @@ function generatedChecks(html, sourceHtml, url, w) {
     { id: "h1", title: w.rules.h1, status: h1 === 1 ? "pass" : "fail", detail: h1 === 1 ? "1 h1" : `${h1} h1`, fix: w.fixes.h1 },
     { id: "heading-order", title: w.rules["heading-order"], status: skipped === 0 ? "pass" : "fail", detail: skipped === 0 ? "0 skips" : `${skipped} skips`, fix: w.fixes["heading-order"] },
     { id: "image-alt", title: w.rules["image-alt"], status: missingAlt.length === 0 ? "pass" : "fail", detail: missingAlt.length === 0 ? `${images.length} / ${images.length}` : `${missingAlt.length} / ${images.length}`, fix: w.fixes["image-alt"] },
+    { id: "hero-image", title: w.rules["hero-image"], status: heroStatus, detail: heroDetail, fix: w.fixes["hero-image"] },
     { id: "alt-preserved", title: w.rules["alt-preserved"], status: altChanged === null ? "cannot-tell" : altChanged === 0 ? "pass" : "fail", detail: altChanged === null ? "" : altChanged === 0 ? "same" : `${altChanged} changed`, fix: w.fixes["alt-preserved"] },
     { id: "focus-visible", title: w.rules["focus-visible"], status: hasFocus ? "pass" : "fail", detail: hasFocus ? ":focus-visible" : "no rule", fix: w.fixes["focus-visible"] },
     { id: "form-labels", title: w.rules["form-labels"], status: unlabeled.length ? "fail" : "pass", detail: unlabeled.length ? `${w.ownerFix}: ${unlabeled.join(", ")}` : "0", fix: w.fixes["form-labels"] },

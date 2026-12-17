@@ -8,7 +8,7 @@
 import { guardPlan } from "./copy-guard.js";
 import { analyzeHtml, decodeEntities, findPhoneNumber, parseAttributes, stripTags } from "./audit.js";
 import { renderPage } from "./page.js";
-import { generatedBasics, normalizeHeadingsHtml } from "./template-fixes.js";
+import { generatedBasics, normalizeHeadingsHtml, normalizeImagesHtml } from "./template-fixes.js";
 import { normalizeAnswers } from "./answers.js";
 import { detectFeatures, verifyFeatures } from "./features.js";
 
@@ -1083,7 +1083,15 @@ ${footer.join("")}
 </body>
 </html>`;
 
-  const html = normalizeHeadingsHtml(rawHtml);
+  const dims = new Map();
+  if (options.imageDimensions) {
+    const entries = options.imageDimensions instanceof Map ? options.imageDimensions.entries() : Object.entries(options.imageDimensions);
+    for (const [src, value] of entries) dims.set(src, value);
+  }
+  for (const item of [brand.logo, ...(page.images || [])]) {
+    if (item?.src && item.width && item.height && !dims.has(item.src)) dims.set(item.src, { width: item.width, height: item.height });
+  }
+  const html = normalizeImagesHtml(normalizeHeadingsHtml(rawHtml), { baseUrl: page.url || "", dimensions: dims });
   return { html, title, description, engine: options.engine || "rules", brand: { ...brand, name: brandName } };
 }
 
@@ -1324,7 +1332,35 @@ export function buildUpgradeSummary(input = {}) {
 /**
  * Full report: old score, new page, new score, and the changes.
  */
-export function buildUpgradeReport({ html, url = "", finalUrl = "", plan = null, engine = "rules", version = "1.40.0", answers = null }) {
+function applyImageDimensions(page, brand, dimensions, base = "") {
+  if (!dimensions) return;
+  const keys = (src) => {
+    const list = [src];
+    try { list.push(new URL(src, base || undefined).href); } catch { /* relative source */ }
+    return list;
+  };
+  const lookup = (src) => {
+    for (const key of keys(src)) {
+      const value = dimensions instanceof Map ? (dimensions.has(key) ? dimensions.get(key) : null) : dimensions[key];
+      if (value && typeof value === "object") {
+        const width = Math.round(Number(value.width) || 0);
+        const height = Math.round(Number(value.height) || 0);
+        if (width > 0 && height > 0) return { width, height };
+      }
+    }
+    return null;
+  };
+  const apply = (image) => {
+    if (!image?.src || (image.width && image.height)) return;
+    const dims = lookup(image.src);
+    if (dims) { image.width = dims.width; image.height = dims.height; }
+  };
+  for (const image of page.images || []) apply(image);
+  apply(page.ogImage);
+  if (brand?.logo) apply(brand.logo);
+}
+
+export function buildUpgradeReport({ html, url = "", finalUrl = "", plan = null, engine = "rules", version = "1.40.0", answers = null, imageDimensions = null }) {
   const page = extractPage(html, url, finalUrl);
   const merged = normalizeAnswers({ ...(page.savedAnswers || {}), ...(answers || {}) }, page);
   const rulesPlan = buildRulesPlan(page);
@@ -1334,8 +1370,10 @@ export function buildUpgradeReport({ html, url = "", finalUrl = "", plan = null,
   const brand = merged.colours === "new"
     ? { ...newBrand(page), logo: merged.visuals === "new" ? null : ownerBrand.logo }
     : ownerBrand;
+  applyImageDimensions(page, brand, imageDimensions, finalUrl || url);
   const beforeFeatures = detectFeatures(html, finalUrl || url);
-  const built = renderPage(usedPlan, page, { engine, version, brand, answers: merged, features: beforeFeatures });
+  const rawBuilt = renderPage(usedPlan, page, { engine, version, brand, answers: merged, features: beforeFeatures, imageDimensions });
+  const built = { ...rawBuilt, html: normalizeImagesHtml(rawBuilt.html, { baseUrl: finalUrl || url, dimensions: imageDimensions }) };
   const afterFeatures = detectFeatures(built.html, finalUrl || url);
   const featureCheck = verifyFeatures(beforeFeatures, built.html);
   const before = analyzeHtml(html, { url, finalUrl });

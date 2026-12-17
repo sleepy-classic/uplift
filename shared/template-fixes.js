@@ -388,6 +388,482 @@ function tfImages(html) {
   return out;
 }
 
+/* ---------- image loading and dimensions ---------- */
+
+const TF_VOID_TAGS = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"]);
+
+/** Read pixel dimensions from PNG, JPEG, WebP or GIF header bytes only. */
+export function readImageDimensions(input) {
+  let bytes = null;
+  if (typeof input === "string") {
+    const raw = input.replace(/^data:[^;]+;base64,/i, "").replace(/\s+/g, "");
+    if (!raw || /^data:/i.test(input) && !/;base64,/i.test(input)) return null;
+    try {
+      const binary = atob(raw);
+      bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+    } catch {
+      return null;
+    }
+  } else if (input instanceof ArrayBuffer) {
+    bytes = new Uint8Array(input);
+  } else if (ArrayBuffer.isView(input)) {
+    bytes = new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
+  }
+  if (!bytes || bytes.length < 10) return null;
+  const ascii = (start, end) => String.fromCharCode(...bytes.slice(start, end));
+
+  // PNG: IHDR width and height are big-endian 32-bit at offsets 16 and 20.
+  if (bytes.length >= 24 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47 && bytes[4] === 0x0d && bytes[5] === 0x0a && bytes[6] === 0x1a && bytes[7] === 0x0a) {
+    const width = ((bytes[16] << 24) | (bytes[17] << 16) | (bytes[18] << 8) | bytes[19]) >>> 0;
+    const height = ((bytes[20] << 24) | (bytes[21] << 16) | (bytes[22] << 8) | bytes[23]) >>> 0;
+    return width > 0 && height > 0 ? { width, height } : null;
+  }
+
+  // GIF: logical screen width and height are little-endian 16-bit at 6 and 8.
+  const sig = ascii(0, 6);
+  if ((sig === "GIF87a" || sig === "GIF89a") && bytes.length >= 10) {
+    const width = bytes[6] | (bytes[7] << 8);
+    const height = bytes[8] | (bytes[9] << 8);
+    return width > 0 && height > 0 ? { width, height } : null;
+  }
+
+  // WebP: VP8X, VP8 (lossy) and VP8L (lossless) carry the frame size.
+  if (bytes.length >= 16 && ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP") {
+    const kind = ascii(12, 16);
+    if (kind === "VP8X" && bytes.length >= 30) {
+      const width = 1 + (bytes[24] | (bytes[25] << 8) | (bytes[26] << 16));
+      const height = 1 + (bytes[27] | (bytes[28] << 8) | (bytes[29] << 16));
+      return width > 0 && height > 0 ? { width, height } : null;
+    }
+    if (kind === "VP8 " && bytes.length >= 30 && bytes[23] === 0x9d && bytes[24] === 0x01 && bytes[25] === 0x2a) {
+      const width = (bytes[26] | (bytes[27] << 8)) & 0x3fff;
+      const height = (bytes[28] | (bytes[29] << 8)) & 0x3fff;
+      return width > 0 && height > 0 ? { width, height } : null;
+    }
+    if (kind === "VP8L" && bytes.length >= 25 && bytes[20] === 0x2f) {
+      const bits = (bytes[21] | (bytes[22] << 8) | (bytes[23] << 16) | (bytes[24] << 24)) >>> 0;
+      const width = (bits & 0x3fff) + 1;
+      const height = ((bits >> 14) & 0x3fff) + 1;
+      return width > 0 && height > 0 ? { width, height } : null;
+    }
+    return null;
+  }
+
+  // JPEG: walk markers to the first SOF frame and read its width and height.
+  if (bytes[0] === 0xff && bytes[1] === 0xd8) {
+    let pos = 2;
+    while (pos + 4 <= bytes.length) {
+      if (bytes[pos] !== 0xff) { pos += 1; continue; }
+      while (pos < bytes.length && bytes[pos] === 0xff) pos += 1;
+      const marker = bytes[pos]; pos += 1;
+      if (marker === undefined) break;
+      if (marker === 0xd8 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) continue;
+      if (marker === 0xd9 || marker === 0xda) break;
+      if (pos + 2 > bytes.length) break;
+      const length = (bytes[pos] << 8) | bytes[pos + 1];
+      if (length < 2 || pos + length > bytes.length) break;
+      const isSof = (marker >= 0xc0 && marker <= 0xc3) || (marker >= 0xc5 && marker <= 0xc7) || (marker >= 0xc9 && marker <= 0xcb) || (marker >= 0xcd && marker <= 0xcf);
+      if (isSof) {
+        if (pos + 7 > bytes.length) break;
+        const height = (bytes[pos + 3] << 8) | bytes[pos + 4];
+        const width = (bytes[pos + 5] << 8) | bytes[pos + 6];
+        return width > 0 && height > 0 ? { width, height } : null;
+      }
+      pos += length;
+    }
+  }
+  return null;
+}
+
+async function tfReadResponseDimensions(response, maxBytes) {
+  if (!response) return null;
+  if (response.body && typeof response.body.getReader === "function") {
+    const reader = response.body.getReader();
+    const chunks = [];
+    let total = 0;
+    let result = null;
+    try {
+      while (total < maxBytes) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (!value) continue;
+        const chunk = value instanceof Uint8Array ? value : new Uint8Array(value);
+        chunks.push(chunk);
+        total += chunk.length;
+        const merged = new Uint8Array(total);
+        let offset = 0;
+        for (const part of chunks) { merged.set(part, offset); offset += part.length; }
+        result = readImageDimensions(merged);
+        if (result) break;
+      }
+    } finally {
+      try { await reader.cancel(); } catch { /* stream already closed */ }
+      try { reader.releaseLock?.(); } catch { /* nothing to release */ }
+    }
+    return result;
+  }
+  if (typeof response.arrayBuffer === "function") {
+    const buffer = await response.arrayBuffer();
+    return readImageDimensions(new Uint8Array(buffer, 0, Math.min(buffer.byteLength, maxBytes)));
+  }
+  return null;
+}
+
+/**
+ * Fetch real image dimensions within one short, shared budget. Cache by URL
+ * per build so repeated images cost nothing. Failures stay silent.
+ */
+export async function fetchImageDimensions(urls, options = {}) {
+  const base = options.base || options.baseUrl || options.url || "";
+  const fetchImpl = options.fetchImpl === undefined ? (typeof fetch === "function" ? fetch : null) : options.fetchImpl;
+  const cache = options.cache instanceof Map ? options.cache : new Map();
+  const timeoutMs = Math.max(50, Number(options.timeoutMs) || 700);
+  const budgetMs = Math.max(1, Number(options.budgetMs) || 1500);
+  const maxBytes = Math.max(1024, Number(options.maxBytes) || 262144);
+  const out = new Map();
+  const list = Array.isArray(urls) ? urls : urls instanceof Set ? [...urls] : [urls];
+  const unique = [...new Set(list.map((value) => String(value || "").trim()).filter(Boolean))];
+  const started = Date.now();
+  const work = unique.map(async (raw) => {
+    if (/^data:image\//i.test(raw)) {
+      const dims = readImageDimensions(raw);
+      if (dims) out.set(raw, dims);
+      return;
+    }
+    let resolved;
+    try {
+      resolved = new URL(raw, base || undefined).href;
+    } catch {
+      return;
+    }
+    if (!/^https?:/i.test(resolved)) return;
+    if (cache.has(resolved)) {
+      const hit = cache.get(resolved);
+      if (hit) { out.set(raw, hit); if (resolved !== raw) out.set(resolved, hit); }
+      return;
+    }
+    if (typeof fetchImpl !== "function") return;
+    const remaining = budgetMs - (Date.now() - started);
+    if (remaining <= 0) return;
+    const controller = typeof AbortController === "function" ? new AbortController() : null;
+    let timer = 0;
+    let timedOut = false;
+    const timeout = Math.min(timeoutMs, remaining);
+    const timerPromise = new Promise((resolve) => {
+      timer = setTimeout(() => {
+        timedOut = true;
+        try { controller?.abort(); } catch { /* no abort needed */ }
+        resolve(null);
+      }, timeout);
+    });
+    try {
+      const request = Promise.resolve().then(() => fetchImpl(resolved, {
+        signal: controller?.signal,
+        redirect: "follow",
+        headers: { accept: "image/*" },
+      }));
+      const response = await Promise.race([request, timerPromise]);
+      if (!response || !response.ok) throw new Error("image response is not usable");
+      const dims = await Promise.race([tfReadResponseDimensions(response, maxBytes), timerPromise]);
+      if (dims) {
+        cache.set(resolved, dims);
+        out.set(raw, dims);
+        if (resolved !== raw) out.set(resolved, dims);
+      } else if (!timedOut) {
+        cache.set(resolved, null);
+      }
+    } catch {
+      if (!timedOut) cache.set(resolved, null);
+    } finally {
+      clearTimeout(timer);
+    }
+  });
+  await Promise.all(work);
+  return out;
+}
+
+function tfAttrsOfTag(tag) {
+  return tfAttrs(tag);
+}
+
+function tfImageItems(html) {
+  const source = String(html ?? "");
+  const items = [];
+  const stack = [];
+  const tagRe = /<\s*(\/?)\s*([a-z][a-z0-9:-]*)((?:"[^"]*"|'[^']*'|[^'">])*)>/gi;
+  let match;
+  while ((match = tagRe.exec(source))) {
+    const closing = match[1] === "/";
+    const name = match[2].toLowerCase();
+    const full = match[0];
+    if (!closing && (name === "script" || name === "style" || name === "template")) {
+      const closeRe = new RegExp(`<\\/\\s*${name}\\s*>`, "ig");
+      closeRe.lastIndex = tagRe.lastIndex;
+      const close = closeRe.exec(source);
+      if (close) tagRe.lastIndex = close.index + close[0].length;
+      continue;
+    }
+    if (closing) {
+      for (let index = stack.length - 1; index >= 0; index -= 1) {
+        if (stack[index].name === name) { stack.length = index; break; }
+      }
+      continue;
+    }
+    if (name === "img") {
+      items.push({
+        tag: full,
+        start: match.index,
+        end: match.index + full.length,
+        attrs: tfAttrs(full),
+        ancestors: stack.map((item) => item.full),
+        inHeader: stack.some((item) => item.name === "header"),
+        inMain: stack.some((item) => item.name === "main"),
+        order: items.length,
+      });
+    }
+    if (!TF_VOID_TAGS.has(name) && !/\/\s*>$/.test(full)) stack.push({ name, full });
+  }
+  return items;
+}
+
+function tfPositiveNumber(value) {
+  const number = Math.round(Number(String(value ?? "").replace(/px$/i, "")));
+  return Number.isFinite(number) && number > 0 ? Math.min(12000, number) : 0;
+}
+
+function tfLookupDimensions(dimensions, src, baseUrl) {
+  if (!dimensions || !src) return null;
+  const keys = [src];
+  try { keys.push(new URL(src).href); } catch { /* relative URL */ }
+  if (baseUrl) {
+    try { keys.push(new URL(src, baseUrl).href); } catch { /* unusable base */ }
+  }
+  for (const key of keys) {
+    const value = dimensions instanceof Map
+      ? (dimensions.has(key) ? dimensions.get(key) : null)
+      : (Object.prototype.hasOwnProperty.call(dimensions, key) ? dimensions[key] : null);
+    if (value && typeof value === "object") {
+      const width = tfPositiveNumber(value.width ?? value.w);
+      const height = tfPositiveNumber(value.height ?? value.h);
+      if (width && height) return { width, height };
+    }
+  }
+  return null;
+}
+
+function tfDimensionsFor(item, options = {}) {
+  const attrs = item.attrs || {};
+  const width = tfPositiveNumber(attrs.width);
+  const height = tfPositiveNumber(attrs.height);
+  if (width && height) return { width, height };
+  const src = String(attrs.src || "").trim();
+  let found = null;
+  if (/^data:image\//i.test(src) && /;base64,/i.test(src)) found = readImageDimensions(src);
+  if (!found) {
+    const dimensions = options.dimensions || options.imageDimensions || null;
+    found = tfLookupDimensions(dimensions, src, options.baseUrl || options.base || options.url || "");
+  }
+  if (found) {
+    const fw = tfPositiveNumber(found.width);
+    const fh = tfPositiveNumber(found.height);
+    if (fw && fh) return { width: width || fw, height: height || fh };
+  }
+  return null;
+}
+
+function tfIsLogoish(item) {
+  const attrs = item.attrs || {};
+  const text = `${attrs.src || ""} ${attrs.alt || ""} ${attrs.class || ""} ${attrs.id || ""} ${item.ancestors.join(" ")}`.toLowerCase();
+  if (/(?:^|[\s._/-])(?:logo|logotype|favicon|sprite|avatar|icon)(?:[\s._/-]|$)/.test(text)) return true;
+  if (item.inHeader && !/hero|banner|masthead|cover|splash/.test(text)) return true;
+  return false;
+}
+
+function tfGalleryish(item) {
+  const attrs = item.attrs || {};
+  if (Object.prototype.hasOwnProperty.call(attrs, "data-gallery-img")) return true;
+  const own = `${attrs.class || ""} ${attrs.id || ""}`;
+  if (/gallery|carousel|slider|lightbox|thumbnail/i.test(own)) return true;
+  return item.ancestors.some((tag) => /(?:class|id|data-[a-z-]+)\s*=\s*["'][^"']*(?:gallery|carousel|slider|lightbox|thumbnail)/i.test(tag));
+}
+
+function tfHeroIndex(items, options = {}) {
+  if (!items.length) return -1;
+  const info = items.map((item) => {
+    const attrs = item.attrs || {};
+    const own = `${attrs.class || ""} ${attrs.id || ""} ${Object.prototype.hasOwnProperty.call(attrs, "data-hero") || Object.prototype.hasOwnProperty.call(attrs, "data-hero-img") ? " data-hero-img" : ""}`;
+    const context = `${item.ancestors.join(" ")} ${own}`;
+    const explicit = /hero|banner|masthead|cover|splash/i.test(context) || Object.prototype.hasOwnProperty.call(attrs, "data-hero") || Object.prototype.hasOwnProperty.call(attrs, "data-hero-img");
+    const dims = tfDimensionsFor(item, options);
+    const area = dims ? dims.width * dims.height : 0;
+    let score = 0;
+    if (Object.prototype.hasOwnProperty.call(attrs, "data-hero-img") || Object.prototype.hasOwnProperty.call(attrs, "data-hero")) score += 100;
+    if (/hero|banner|masthead|cover|splash/i.test(own)) score += 50;
+    if (/hero|banner|masthead|cover|splash/i.test(item.ancestors.join(" "))) score += 20;
+    if (String(attrs.fetchpriority || "").toLowerCase() === "high") score += 8;
+    if (String(attrs.loading || "").toLowerCase() === "eager") score += 2;
+    if (item.inMain) score += 3;
+    const galleryish = tfGalleryish(item);
+    return { item, attrs, explicit, logoish: tfIsLogoish(item) && !galleryish, galleryish, dims, area, score };
+  });
+  const explicit = info.filter((entry) => entry.explicit);
+  if (explicit.length) {
+    return explicit
+      .sort((a, b) => (b.score - a.score) || (b.area - a.area) || (a.item.order - b.item.order))[0].item.order;
+  }
+  const source = String(options.sourceHtml || "");
+  const textBefore = (item) => {
+    if (!source) return 0;
+    return source.slice(0, item.start)
+      .replace(/<(script|style|noscript|template)\b[\s\S]*?<\/\1>/gi, " ")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim().length;
+  };
+  const logo = info.find((entry) => entry.logoish);
+  const content = info.filter((entry) => !entry.logoish && !entry.galleryish);
+  if (!content.length) {
+    if (logo) return logo.item.order;
+    return info[0].item.order;
+  }
+  const firstScreen = content.filter((entry) => textBefore(entry.item) <= 500);
+  if (!firstScreen.length && logo) return logo.item.order;
+  const poolBase = firstScreen.length ? firstScreen : content;
+  const large = poolBase.filter((entry) => !entry.dims || entry.dims.width >= 400 || entry.dims.height >= 300 || entry.area >= 180000);
+  const pool = large.length ? large : poolBase;
+  return pool.sort((a, b) => a.item.order - b.item.order)[0].item.order;
+}
+
+function tfHasResponsiveImageCss(html) {
+  const source = String(html ?? "");
+  const css = [...source.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((match) => match[1]).join("\n");
+  if (!css) return false;
+  for (const rule of tplRules(css)) {
+    if (!/\bimg\b/i.test(rule.selector)) continue;
+    const map = tplDecls(rule.body);
+    const maxWidth = String(map.get("max-width") || "").replace(/\s+/g, "");
+    const height = String(map.get("height") || "").replace(/\s+/g, "");
+    if (maxWidth === "100%" && height === "auto") return true;
+  }
+  return /img[^{}]*\{[^{}]*(?:max-width\s*:\s*100%[^{}]*height\s*:\s*auto|height\s*:\s*auto[^{}]*max-width\s*:\s*100%)/i.test(css);
+}
+
+function tfSetAttr(tag, name, value) {
+  const clean = String(value).replace(/"/g, "&quot;");
+  const withValue = new RegExp(`(\\s+${name}\\s*=\\s*)(?:"[^"]*"|'[^']*'|[^\\s"'=<>\`]+)`, "i");
+  if (withValue.test(tag)) return tag.replace(withValue, (whole, lead) => `${lead}"${clean}"`);
+  const bare = new RegExp(`\\s+${name}(?=\\s|/?>|$)`, "i");
+  if (bare.test(tag)) return tag.replace(bare, ` ${name}="${clean}"`);
+  return tag.replace(/\s*(\/?)>\s*$/, (whole, slash) => ` ${name}="${clean}"${slash ? " />" : ">"}`);
+}
+
+function tfRemoveAttr(tag, name) {
+  const re = new RegExp(`\\s+${name}(?:\\s*=\\s*(?:"[^"]*"|'[^']*'|[^\\s"'=<>\`]+))?(?=\\s|/?>|$)`, "i");
+  return tag.replace(re, "");
+}
+
+/**
+ * Normalize every img on a page: one eager, high-priority hero; all other
+ * images lazy with async decoding. Known dimensions become width and height,
+ * and a missing responsive image rule is added. Customer attributes stay.
+ */
+function tfExplicitImageHero(items) {
+  return items.some((item) => {
+    const attrs = item.attrs || {};
+    if (Object.prototype.hasOwnProperty.call(attrs, "data-hero") || Object.prototype.hasOwnProperty.call(attrs, "data-hero-img")) return true;
+    if (/hero|banner|masthead|cover|splash/i.test(`${attrs.class || ""} ${attrs.id || ""}`)) return true;
+    return item.ancestors.some((tag) => /(?:class|id)\s*=\s*["'][^"']*(?:hero|banner|masthead|cover|splash)/i.test(tag));
+  });
+}
+
+export function normalizeImagesHtml(html, options = {}) {
+  const source = String(html ?? "");
+  const items = tfImageItems(source);
+  if (!items.length) return source;
+  let heroOrder = Number.isInteger(options.heroIndex) ? options.heroIndex : tfHeroIndex(items, { ...options, sourceHtml: source });
+  if (options.heroIndex === undefined && tfHasHeroBackgroundCss(source) && !tfExplicitImageHero(items)) {
+    heroOrder = -1;
+  }
+  let out = source;
+  for (let index = items.length - 1; index >= 0; index -= 1) {
+    const item = items[index];
+    const attrs = item.attrs || {};
+    const isHero = item.order === heroOrder;
+    let tag = item.tag;
+    const width = tfPositiveNumber(attrs.width);
+    const height = tfPositiveNumber(attrs.height);
+    if (!(width && height)) {
+      const dims = tfDimensionsFor(item, options);
+      if (dims?.width && dims?.height) {
+        if (!width) tag = tfSetAttr(tag, "width", String(dims.width));
+        if (!height) tag = tfSetAttr(tag, "height", String(dims.height));
+      }
+    }
+    if (isHero) {
+      tag = tfSetAttr(tag, "loading", "eager");
+      tag = tfSetAttr(tag, "fetchpriority", "high");
+      tag = tfRemoveAttr(tag, "decoding");
+    } else {
+      if (String(attrs.loading || "").trim().toLowerCase() !== "eager") tag = tfSetAttr(tag, "loading", "lazy");
+      tag = tfSetAttr(tag, "decoding", "async");
+    }
+    if (tag !== item.tag) out = out.slice(0, item.start) + tag + out.slice(item.end);
+  }
+  if (options.ensureCss !== false && !tfHasResponsiveImageCss(out)) {
+    const rule = "img{max-width:100%;height:auto}";
+    out = /<\/head>/i.test(out) ? out.replace(/<\/head>/i, `<style>${rule}</style></head>`) : `${out}<style>${rule}</style>`;
+  }
+  return out;
+}
+
+/** Fetch dimensions for every img in one page using the build's fetch. */
+export async function fetchHtmlImageDimensions(html, base = "", options = {}) {
+  const items = tfImageItems(html);
+  const urls = items.map((item) => item.attrs?.src).filter((src) => src && !/^data:/i.test(src));
+  return fetchImageDimensions(urls, { ...options, base: base || options.base || options.baseUrl || "" });
+}
+
+/** Async template fix: fetch image dimensions first, then fix as usual. */
+export async function fixTemplateHtmlAsync(html, options = {}) {
+  const dims = options.dimensions || await fetchHtmlImageDimensions(html, options.baseUrl || options.base || options.url || "", options);
+  return fixTemplateHtml(html, { ...options, dimensions: dims });
+}
+
+function tfHasHeroBackgroundCss(html) {
+  const source = String(html ?? "");
+  const css = [...source.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((match) => match[1]).join("\n");
+  if (/(?:hero|banner|masthead|cover|splash)[^{}]*\{[^{}]*(?:background(?:-image)?\s*:[^{}]*url\s*\()/i.test(css)) return true;
+  if (/class\s*=\s*["'][^"']*(?:hero|banner|masthead|cover|splash)[^"']*["'][^>]*style\s*=\s*["'][^"']*background[^"']*url\s*\(/i.test(source)) return true;
+  if (/style\s*=\s*["'][^"']*background[^"']*url\s*\([^"']*["'][^>]*class\s*=\s*["'][^"']*(?:hero|banner|masthead|cover|splash)/i.test(source)) return true;
+  return false;
+}
+
+function tfHeroCheck(html) {
+  const items = tfImageItems(html);
+  if (tfHasHeroBackgroundCss(html) && !tfExplicitImageHero(items)) {
+    return {
+      status: "cannot-tell",
+      detail: "The hero may be a CSS background image. Image loading attributes cannot change it.",
+    };
+  }
+  if (!items.length) return { status: "cannot-tell", detail: "No image was found to check." };
+  const heroIndex = tfHeroIndex(items, { sourceHtml: html });
+  const hero = items.find((item) => item.order === heroIndex) || items[0];
+  const attrs = hero.attrs || {};
+  const loading = String(attrs.loading || "").trim().toLowerCase();
+  const priority = String(attrs.fetchpriority || "").trim().toLowerCase();
+  const decoding = String(attrs.decoding || "").trim().toLowerCase();
+  if (loading !== "eager" || priority !== "high" || decoding === "async") {
+    return {
+      status: "fail",
+      detail: loading === "lazy"
+        ? "The hero image uses loading=\"lazy\". It should be eager and high priority."
+        : "The hero image should use loading=\"eager\" and fetchpriority=\"high\", with no decoding=\"async\".",
+    };
+  }
+  return { status: "pass", detail: "The hero image is eager and high priority." };
+}
+
 function tfLabelText(html) {
   return String(html ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 }
@@ -452,6 +928,9 @@ export function generatedBasics(html, options = {}) {
     status: missingAlt.length === 0 ? "pass" : "fail",
     detail: missingAlt.length === 0 ? `${images.length} ${images.length === 1 ? "image has" : "images have"} an alt attribute. Empty alt stays empty.` : `${missingAlt.length} ${missingAlt.length === 1 ? "image has" : "images have"} no alt attribute.`,
   });
+
+  const hero = tfHeroCheck(source);
+  checks.push({ id: "hero-image", title: "Hero image loads first", status: hero.status, detail: hero.detail });
 
   if (sourceHtml === null) {
     checks.push({ id: "alt-preserved", title: "Original alt text kept exactly", status: "cannot-tell", detail: "The original page was not passed in, so this cannot be judged here." });
@@ -527,11 +1006,15 @@ export function fixTemplateHtml(html, options = {}) {
     changes.push(...fixed.changes.map((change) => ({ ...change, what: `inline style, ${change.what.replace(/^[^:]+: /, "")}` })));
     return `${open}${inner.trim()}${close}`;
   });
-  const headed = normalizeHeadingsHtml(out);
+  const headed = normalizeImagesHtml(normalizeHeadingsHtml(out), { ...options, ensureCss: false });
   const changed = headed !== out || changes.length > 0;
   out = headed;
-  if (changed && !/:focus-visible/.test(out)) {
-    const safe = "img,svg,video{max-width:100%;height:auto}body{overflow-wrap:break-word}pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap}table{display:block;max-width:100%;overflow-x:auto}td,th{overflow-wrap:anywhere}:focus-visible{outline:3px solid #111;outline-offset:2px;box-shadow:0 0 0 5px #fff}";
+  const needsFocus = !/:focus-visible/.test(out);
+  const needsImageCss = /<img\b/i.test(out) && !tfHasResponsiveImageCss(out);
+  if (changed && (needsFocus || needsImageCss)) {
+    const safe = needsFocus
+      ? "img,svg,video{max-width:100%;height:auto}body{overflow-wrap:break-word}pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap}table{display:block;max-width:100%;overflow-x:auto}td,th{overflow-wrap:anywhere}:focus-visible{outline:3px solid #111;outline-offset:2px;box-shadow:0 0 0 5px #fff}"
+      : "img{max-width:100%;height:auto}";
     const block = `<style>${safe}</style>`;
     out = /<\/head>/i.test(out) ? out.replace(/<\/head>/i, `${block}</head>`) : `${block}${out}`;
   }

@@ -1676,11 +1676,17 @@ function footerHtml(briefInfo, copy) {
   return `<footer class="site-footer"><div class="shell footer-inner"><p>© <span data-year>2026</span> ${esc(briefInfo.name)}. ${esc(copy.year)}</p><nav aria-label="${briefInfo.lang === "de" ? "Rechtliches" : "Legal"}"><a href="imprint.html">${esc(copy.nav.imprint)}</a><a href="privacy.html">${esc(copy.nav.privacy)}</a></nav></div></footer>`;
 }
 
+function imageSizeAttrs(image) {
+  const width = Math.round(Number(image?.width) || 0);
+  const height = Math.round(Number(image?.height) || 0);
+  return width > 0 && height > 0 ? ` width="${width}" height="${height}"` : "";
+}
+
 function pageShell({ briefInfo, copy, title, description, active, body, image, design }) {
   const imageMarkup = image && design?.layout !== "fullbleed"
-    ? `<div class="media"><img src="assets/upload.${image.ext}" alt="${esc(image.alt)}" loading="eager" decoding="async"></div>`
+    ? `<div class="media"><img src="assets/upload.${image.ext}" alt="${esc(image.alt)}"${imageSizeAttrs(image)} loading="eager" fetchpriority="high"></div>`
     : "";
-  return normalizeHeadingsHtml(`<!doctype html>
+  return normalizeImagesHtml(normalizeHeadingsHtml(`<!doctype html>
 <html lang="${briefInfo.lang}" data-design="${esc(design?.key || "")}" data-layout="${esc(design?.layout || "side")}">
 <head>
 <meta charset="utf-8">
@@ -1699,7 +1705,7 @@ ${imageMarkup}
 <main id="main">${body}</main>
 ${footerHtml(briefInfo, copy)}
   </body>
-</html>`);
+</html>`), { ensureCss: false });
 }
 
 function serviceItems(briefInfo, copy) {
@@ -1766,7 +1772,7 @@ function heroHtml(briefInfo, copy, style, aiCopy, design, image) {
   }
   if (design.layout === "fullbleed") {
     const bleed = image
-      ? `<div class="hero-bleed"><img src="assets/upload.${image.ext}" alt="${esc(image.alt)}" loading="eager" decoding="async"></div>`
+      ? `<div class="hero-bleed"><img src="assets/upload.${image.ext}" alt="${esc(image.alt)}"${imageSizeAttrs(image)} loading="eager" fetchpriority="high"></div>`
       : `<div class="hero-bleed hero-bleed--colour" aria-hidden="true"></div>`;
     return `<section class="${base}">${bleed}<div class="shell hero-bleed__copy">${copyBlock}${facts}</div></section>`;
   }
@@ -2026,8 +2032,15 @@ function scoreFiles(files) {
 
 function imageFile(image) {
   if (!image) return null;
-  const ext = image.mime === "image/png" ? "png" : image.mime === "image/webp" ? "webp" : "jpg";
-  return { ext, key: `assets/upload.${ext}`, alt: image.name || "Uploaded logo or picture" };
+  const mime = image.mime || image.type;
+  const ext = mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : "jpg";
+  let width = Math.round(Number(image.width) || 0);
+  let height = Math.round(Number(image.height) || 0);
+  if ((!width || !height) && image.data) {
+    const dims = readImageDimensions(String(image.data));
+    if (dims) { width = dims.width; height = dims.height; }
+  }
+  return { ext, key: `assets/upload.${ext}`, alt: image.name || "Uploaded logo or picture", ...(width && height ? { width, height } : {}) };
 }
 
 function createSite(input = {}) {
@@ -2079,7 +2092,7 @@ function createSite(input = {}) {
     language: lang,
     brief: briefInfo.brief,
     name: briefInfo.name,
-    image: img ? { mime: input.image.mime, name: input.image.name || "picture", ext: img.ext, palette } : null,
+    image: img ? { mime: input.image.mime || input.image.type, name: input.image.name || "picture", ext: img.ext, palette } : null,
     source: "rules",
   };
 }
@@ -2353,7 +2366,7 @@ async function verifyUser(request, fetchImpl, env) {
 
 function decodeImage(value) {
   if (!value || typeof value !== "object") return { ok: true, image: null };
-  const type = String(value.type || "").toLowerCase();
+  const type = String(value.mime || value.type || "").toLowerCase();
   const raw = String(value.data || "").replace(/^data:[^;]+;base64,/i, "").replace(/\s+/g, "");
   if (!raw) return { ok: false, message: "That picture is empty. Choose another one." };
   if (!["image/jpeg", "image/png", "image/webp"].includes(type)) return { ok: false, message: "Use a JPG, PNG or WebP picture." };
@@ -2372,12 +2385,14 @@ function decodeImage(value) {
   if (!((type === "image/jpeg" && jpeg) || (type === "image/png" && png) || (type === "image/webp" && webp))) {
     return { ok: false, message: "Use a real JPG, PNG or WebP picture." };
   }
+  const dims = readImageDimensions(bytes);
   return {
     ok: true,
     image: {
       name: clean(value.name || "Logo or picture").slice(0, 120),
       mime: type,
       data: raw,
+      ...(dims ? { width: dims.width, height: dims.height } : {}),
       palette: normalisePalette(value.palette),
     },
   };

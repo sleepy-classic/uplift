@@ -1851,7 +1851,7 @@ function pSrcsetAttrs(image, sizes) {
 
 function pImageAttrs(image, { hero = false, aspect = 3 / 2 } = {}) {
   const dims = pImageDims(image, aspect);
-  return `width="${dims.width}" height="${dims.height}"${pSrcsetAttrs(image, hero ? "(max-width: 760px) 100vw, 50vw" : "(max-width: 600px) 100vw, 33vw")}${hero ? ' fetchpriority="high" loading="eager"' : ' loading="lazy"'} decoding="async"`;
+  return `width="${dims.width}" height="${dims.height}"${pSrcsetAttrs(image, hero ? "(max-width: 760px) 100vw, 50vw" : "(max-width: 600px) 100vw, 33vw")}${hero ? ' fetchpriority="high" loading="eager"' : ' loading="lazy" decoding="async"'}`;
 }
 
 function pContactLinks(links) {
@@ -2008,6 +2008,30 @@ function pFaq(page, s, answers, has, address, hours, offerTitles) {
   return items.filter(([, a]) => a).map(([q, a]) => `<details><summary>${pEscape(q)}</summary><p>${pEscape(a)}</p></details>`).join("");
 }
 
+function pLookupDims(dimensions, src) {
+  if (!dimensions || !src) return null;
+  const value = dimensions instanceof Map
+    ? (dimensions.has(src) ? dimensions.get(src) : null)
+    : (Object.prototype.hasOwnProperty.call(dimensions, src) ? dimensions[src] : null);
+  if (!value) return null;
+  const width = Math.round(Number(value.width) || 0);
+  const height = Math.round(Number(value.height) || 0);
+  return width > 0 && height > 0 ? { width, height } : null;
+}
+
+function pDimensionMap(page, logo, extra) {
+  const map = new Map();
+  if (extra) {
+    const entries = extra instanceof Map ? extra.entries() : Object.entries(extra);
+    for (const [src, dims] of entries) map.set(src, dims);
+  }
+  for (const image of [logo, ...(page.images || [])]) {
+    if (!image?.src || !image.width || !image.height) continue;
+    if (!map.has(image.src)) map.set(image.src, { width: image.width, height: image.height });
+  }
+  return map;
+}
+
 /**
  * Render the finished customer site.
  * @param {object} plan copy plan
@@ -2026,12 +2050,20 @@ function renderPage(plan, page, options = {}) {
   const links = Array.isArray(page.links) ? page.links : [];
   const keepVisuals = answers.visuals !== "new";
   const images = keepVisuals
-    ? (Array.isArray(page.images) ? page.images : []).map((image) => ({
-        ...image,
-        alt: typeof image.alt === "string" ? image.alt : "",
-      }))
+    ? (Array.isArray(page.images) ? page.images : []).map((image) => {
+        const dims = (!image.width || !image.height) ? pLookupDims(options.imageDimensions, image.src) : null;
+        return {
+          ...image,
+          ...(dims && (!image.width || !image.height) ? dims : null),
+          alt: typeof image.alt === "string" ? image.alt : "",
+        };
+      })
     : [];
-  const logo = keepVisuals ? brand.logo || null : null;
+  let logo = keepVisuals ? brand.logo || null : null;
+  if (logo && (!logo.width || !logo.height)) {
+    const dims = pLookupDims(options.imageDimensions, logo.src);
+    if (dims) logo = { ...logo, ...dims };
+  }
   const image = chooseHeroImage(images, keepVisuals ? page.ogImage : null, logo);
   const galleryImages = images.filter((item) => item.src !== image?.src && !pImageIsLogo(item));
   const phone = pPhone(page);
@@ -2162,7 +2194,7 @@ function renderPage(plan, page, options = {}) {
     ? `<img class="brand-logo" src="${pEscape(logo.src)}" alt="${pEscape(typeof logo.alt === "string" ? logo.alt : "")}"${logo.width ? ` width="${Math.round(Number(logo.width) || 0)}"` : ""}${logo.height ? ` height="${Math.round(Number(logo.height) || 0)}"` : ""} decoding="async">`
     : `<span class="mark" aria-hidden="true">${pEscape(pInitial(brandName))}</span>`;
 
-  const root = `:root{--bg:${brand.bg || "#0d1117"};--surface:${brand.surface || "#161b22"};--ink:${brand.ink || "#f6f8fa"};--muted:${brand.muted || "#b8c0c8"};--accent:${brand.accent || "#6aa9ff"};--accent-ink:${brand.accentInk || "#08101b"};--accent-text:${brand.accentText || "#9dc7ff"};--line:${brand.line || "rgba(255,255,255,.16)"};--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mo:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sr:ui-serif,"Iowan Old Style",Georgia,serif;--display:${brand.serif ? "var(--sr)" : "var(--ui)"};--display-weight:${brand.serif ? 500 : 760};--btn-r:14px;--card-r:22px;--glass:${brand.dark === false ? "rgba(255,255,255,.64)" : "rgba(255,255,255,.075)"};--p:linear-gradient(var(--glass),color-mix(in srgb,var(--glass) 55%,transparent)),color-mix(in srgb,var(--bg) 80%,#0000);--glass-line:${brand.dark === false ? "rgba(20,24,30,.16)" : "rgba(255,255,255,.2)"};--glow:${brand.accentText || "#9dc7ff"};--scene:${brand.scene || "radial-gradient(60% 48% at 82% 0%, rgba(120,160,255,.16), transparent 70%)"};--blur:14px;--ease:cubic-bezier(.2,.7,.2,1);--shadow:0 24px 60px rgba(0,0,0,.28)}`;
+  const root = `:root{--bg:${brand.bg || "#0d1117"};--surface:${brand.surface || "#161b22"};--ink:${brand.ink || "#f6f8fa"};--muted:${brand.muted || "#b8c0c8"};--accent:${brand.accent || "#6aa9ff"};--accent-ink:${brand.accentInk || "#08101b"};--accent-text:${brand.accentText || "#9dc7ff"};--line:${brand.line || "rgba(255,255,255,.16)"};--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mo:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sr:ui-serif,"Iowan Old Style",Georgia,serif;--display:${brand.serif ? "var(--sr)" : "var(--ui)"};--display-weight:${brand.serif ? 500 : 760};--btn-r:14px;--card-r:22px;--glass:${brand.dark === false ? "rgba(255,255,255,.64)" : "rgba(255,255,255,.075)"};--p:linear-gradient(var(--glass),color-mix(in srgb,var(--glass) 55%,transparent)),color-mix(in srgb,var(--bg) 80%,#0000);--glass-line:${brand.dark === false ? "rgba(20,24,30,.16)" : "rgba(255,255,255,.2)"};--bd:1px solid var(--glass-line);--ge:color-mix(in srgb,var(--glass-line) 55%,#000);--glow:${brand.accentText || "#9dc7ff"};--scene:${brand.scene || "radial-gradient(60% 48% at 82% 0%, rgba(120,160,255,.16), transparent 70%)"};--blur:14px;--ease:cubic-bezier(.2,.7,.2,1);--shadow:0 24px 60px rgba(0,0,0,.28)}`;
 
   const phoneCss = phone
     ? ".head-call{min-height:44px;padding:0 10px;font-size:.82rem;white-space:nowrap}.call-bar{display:none}@media (max-width:640px){.call-bar{display:inline-flex;position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;min-height:44px;padding:9px 14px;border-radius:999px;font-size:.86rem}body{padding-bottom:calc(58px + env(safe-area-inset-bottom))}.top-row:has(.head-call){grid-template-columns:minmax(0,1fr) auto;row-gap:8px}.top-row:has(.head-call) .brand{grid-column:1/-1;grid-row:1}.top-row:has(.head-call) .head-call{grid-column:1;grid-row:2;justify-self:start}.top-row:has(.head-call) .menu-toggle{grid-column:2;grid-row:2;justify-self:end}.top-row:has(.head-call) .nav{grid-column:1/-1;grid-row:3}}@media print{.call-bar{display:none!important}}"
@@ -2227,13 +2259,13 @@ h1{font-family:var(--display);font-weight:var(--display-weight);font-size:clamp(
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:52px;padding:13px 23px;border:1px solid transparent;border-bottom-color:color-mix(in srgb,var(--accent) 65%,#000);border-radius:var(--btn-r);background:linear-gradient(180deg,#ffffff2e,transparent 55%),var(--accent);color:var(--accent-ink);font-weight:750;text-decoration:none;font-size:.98rem;box-shadow:inset 0 1px 0 #ffffff66,inset 0 -2px 0 #00000038,0 1px 2px #00000059,0 10px 24px -12px color-mix(in srgb,var(--accent) 55%,#0000);transform:translate3d(var(--mag-x,0),var(--mag-y,0),0);transition:transform .22s var(--ease),background-color .25s var(--ease),box-shadow .25s var(--ease)}
 .btn:active{transform:translate3d(var(--mag-x,0),var(--mag-y,0),0) scale(.97)}
 button:active{transform:scale(.97)}
-.btn-quiet{background:var(--p);color:var(--ink);border-color:var(--glass-line);border-bottom-color:color-mix(in srgb,var(--glass-line) 55%,#000);-webkit-backdrop-filter:blur(var(--blur));backdrop-filter:blur(var(--blur))}
-.hero-art{position:relative;min-height:clamp(260px,52vw,470px);overflow:hidden;border:1px solid var(--glass-line);border-bottom-color:color-mix(in srgb,var(--glass-line) 55%,#000);border-radius:var(--card-r);background:radial-gradient(80% 70% at 20% 12%,color-mix(in srgb,var(--accent) 35%,transparent),transparent 64%),linear-gradient(150deg,var(--surface),var(--bg));box-shadow:var(--mat-shadow),inset 0 1px 0 #ffffff4d,inset 0 -1px 0 #00000059;isolation:isolate}
+.btn-quiet{background:var(--p);color:var(--ink);border-color:var(--glass-line);border-bottom-color:var(--ge);-webkit-backdrop-filter:blur(var(--blur));backdrop-filter:blur(var(--blur))}
+.hero-art{position:relative;min-height:clamp(260px,52vw,470px);overflow:hidden;border:var(--bd);border-bottom-color:var(--ge);border-radius:var(--card-r);background:radial-gradient(80% 70% at 20% 12%,color-mix(in srgb,var(--accent) 35%,transparent),transparent 64%),linear-gradient(150deg,var(--surface),var(--bg));box-shadow:var(--mat-shadow),inset 0 1px 0 #ffffff4d,inset 0 -1px 0 #00000059;isolation:isolate}
 .hero-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%;animation:hero-drift 28s var(--ease) infinite alternate;will-change:transform}
 .hero-art--wide img{object-fit:contain;object-position:center;animation:none;background:color-mix(in srgb,var(--surface) 72%,transparent)}
 [data-eyebrow=rule] .eyebrow{display:inline-flex;align-items:center;gap:10px}
 [data-eyebrow=rule] .eyebrow::before{content:"";width:26px;height:1px;background:currentColor;opacity:.7}
-[data-eyebrow=pill] .eyebrow{display:inline-block;padding:5px 11px;border:1px solid var(--glass-line);border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,transparent);letter-spacing:.12em}
+[data-eyebrow=pill] .eyebrow{display:inline-block;padding:5px 11px;border:var(--bd);border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,transparent);letter-spacing:.12em}
 @media (max-width:759px){.hero-art{min-height:clamp(210px,58vw,320px)}.hero-art--wide{min-height:0;aspect-ratio:16/9}}
 @media (max-width:640px){.top .menu-toggle{display:inline-flex}.nav{display:none;grid-column:1/-1;grid-row:2;flex-direction:column;align-items:flex-start;padding:6px 0 4px;border-top:1px solid var(--line)}.nav[data-open]{display:flex}.nav a{width:100%;min-height:44px}}
 @media (max-width:340px){.top-row{grid-template-columns:minmax(0,1fr) auto;row-gap:8px}.top-row .brand{grid-column:1/-1;grid-row:1;gap:8px;font-size:.92rem}.top-row .brand img{max-width:60px;height:30px;padding:2px 4px}.top-row .menu-toggle{grid-column:2;grid-row:2;justify-self:end}.nav{grid-column:1/-1;grid-row:3}}
@@ -2247,7 +2279,7 @@ button:active{transform:scale(.97)}
 .ticker__item span{color:var(--accent-text);font-size:.7rem}
 @keyframes ticker-drift{to{transform:translate3d(-50%,0,0)}}
 .hero-art .hero-mono{position:absolute;left:clamp(18px,4vw,34px);bottom:clamp(18px,4vw,34px);z-index:2;font-family:var(--display);font-size:clamp(3rem,12vw,6rem);font-weight:var(--display-weight);line-height:.8;letter-spacing:-.06em;color:var(--ink);opacity:.9}
-.hero-art .hero-tag{position:absolute;right:18px;top:18px;z-index:2;max-width:calc(100% - 36px);padding:6px 10px;border:1px solid var(--glass-line);border-radius:999px;background:var(--p);-webkit-backdrop-filter:blur(var(--blur));backdrop-filter:blur(var(--blur));font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero-art .hero-tag{position:absolute;right:18px;top:18px;z-index:2;max-width:calc(100% - 36px);padding:6px 10px;border:var(--bd);border-radius:999px;background:var(--p);-webkit-backdrop-filter:blur(var(--blur));backdrop-filter:blur(var(--blur));font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sec{padding-block:clamp(48px,9vw,92px);border-top:1px solid var(--line);scroll-margin-top:78px}
 .sec-head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 14px;align-items:start;margin-bottom:clamp(22px,4vw,38px)}
 .sec-index{font-family:var(--display);font-size:.9rem;letter-spacing:.08em;color:var(--accent-text);line-height:1.6;font-variant-numeric:tabular-nums}
@@ -2259,7 +2291,7 @@ main,section,div,form,ul,ol,li,figure,dl,a,button{min-width:0}
 .sec-body{display:grid;gap:18px;max-width:66ch}
 .sec-body p{color:var(--muted)}
 .sec-body p:first-child{color:var(--ink);font-size:clamp(1.06rem,2vw,1.22rem)}
-.glass{background:var(--p);border:1px solid var(--glass-line);border-bottom-color:color-mix(in srgb,var(--glass-line) 55%,#000);border-radius:var(--card-r);box-shadow:var(--mat-shadow);-webkit-backdrop-filter:blur(var(--blur)) saturate(1.1);backdrop-filter:blur(var(--blur)) saturate(1.1)}
+.glass{background:var(--p);border:var(--bd);border-bottom-color:var(--ge);border-radius:var(--card-r);box-shadow:var(--mat-shadow);-webkit-backdrop-filter:blur(var(--blur)) saturate(1.1);backdrop-filter:blur(var(--blur)) saturate(1.1)}
 .offer-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
 .offer-link{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:64px;padding:16px 18px;text-decoration:none;color:var(--ink);font-weight:650;transition:transform .25s var(--ease),border-color .25s var(--ease)}
 .offer-link span:last-child{color:var(--accent-text);font-size:1.2rem}
@@ -2278,9 +2310,9 @@ main,section,div,form,ul,ol,li,figure,dl,a,button{min-width:0}
 .fact p,.fact li{color:var(--muted);font-size:.95rem}
 .fact ul{display:grid;gap:4px}
 .gallery{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:thin;overscroll-behavior-x:contain}
-.gallery figure{flex:0 0 min(78vw,340px);scroll-snap-align:start;overflow:hidden;background:var(--p);border:1px solid var(--glass-line);border-radius:var(--card-r);box-shadow:var(--mat-shadow);transform-style:preserve-3d;touch-action:pan-x pan-y;transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .45s cubic-bezier(.2,1.12,.3,1),border-color .25s var(--ease)}
+.gallery figure{flex:0 0 min(78vw,340px);scroll-snap-align:start;overflow:hidden;background:var(--p);border:var(--bd);border-radius:var(--card-r);box-shadow:var(--mat-shadow);transform-style:preserve-3d;touch-action:pan-x pan-y;transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .45s cubic-bezier(.2,1.12,.3,1),border-color .25s var(--ease)}
 .gallery-nav{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
-.gallery-nav button{min-width:44px;min-height:44px;border:1px solid var(--glass-line);border-radius:999px;background:var(--glass);color:var(--ink);font-size:1.1rem;cursor:pointer}
+.gallery-nav button{min-width:44px;min-height:44px;border:var(--bd);border-radius:999px;background:var(--glass);color:var(--ink);font-size:1.1rem;cursor:pointer}
 @media (min-width:760px){.gallery figure{flex-basis:calc((100% - 24px)/3)}}
 .gallery img{width:100%;aspect-ratio:4/3;object-fit:cover;transition:transform .45s var(--ease),filter .45s var(--ease)}
 .gallery figure.is-missing img{display:none}
@@ -2293,12 +2325,12 @@ main,section,div,form,ul,ol,li,figure,dl,a,button{min-width:0}
 .contact-grid>main,section,div,form,ul,ol,li,figure,dl,a,button{min-width:0}
 .contact-list{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0}
 .contact-list a{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;min-width:0;overflow-wrap:anywhere}
-.contact-list a span:first-child{display:grid;place-items:center;flex:none;width:30px;height:30px;border:1px solid var(--glass-line);border-radius:50%;color:var(--accent-text);font-size:.85rem}
+.contact-list a span:first-child{display:grid;place-items:center;flex:none;width:30px;height:30px;border:var(--bd);border-radius:50%;color:var(--accent-text);font-size:.85rem}
 .contact-list a span:last-child{margin-left:auto;flex:none;color:var(--accent-text)}
 form{display:grid;gap:14px;padding:clamp(18px,3vw,28px);min-width:0}
 .field{display:grid;gap:6px;min-width:0}
 label{font-size:.84rem;color:var(--muted)}
-input,select,textarea{width:100%;min-height:48px;padding:12px 14px;border:1px solid var(--glass-line);border-bottom-color:color-mix(in srgb,var(--glass-line) 55%,#000);border-radius:10px;background:color-mix(in srgb,var(--bg) 74%,transparent);color:var(--ink);font-size:16px;box-shadow:inset 0 1px 0 #ffffff1f,inset 0 2px 6px #00000059}
+input,select,textarea{width:100%;min-height:48px;padding:12px 14px;border:var(--bd);border-bottom-color:var(--ge);border-radius:10px;background:color-mix(in srgb,var(--bg) 74%,transparent);color:var(--ink);font-size:16px;box-shadow:inset 0 1px 0 #ffffff1f,inset 0 2px 6px #00000059}
 input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:inset 0 1px 0 #ffffff1f,inset 0 2px 6px #00000047,0 0 0 3px color-mix(in srgb,var(--accent) 24%,#0000)}
 ::placeholder{color:var(--muted)}
 textarea{min-height:108px;resize:vertical}
@@ -2328,13 +2360,13 @@ button:active{transform:translateY(1px) scale(.99)}
 .reveal-fallback [data-reveal]:not(.is-in),.reveal-fallback .sec .glass:not(.is-in),.reveal-fallback .sec :is(.faq details,.art-card,.gallery figure):not(.is-in){opacity:0;translate:0 16px}
 .hero{min-height:calc(100svh - 72px);display:grid;align-items:center}
 .quick-facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
-.quick-facts span,.quick-facts a{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid var(--glass-line);border-radius:999px;background:var(--glass);color:var(--muted);font-size:.8rem;text-decoration:none}
+.quick-facts span,.quick-facts a{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border:var(--bd);border-radius:999px;background:var(--glass);color:var(--muted);font-size:.8rem;text-decoration:none}
 .hero-foot{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-top:clamp(28px,4vw,44px);padding-top:20px;border-top:1px solid var(--line)}
 .hero-foot b{display:block;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-text);margin-bottom:4px}
 .hero-foot span{color:var(--muted);font-size:.9rem;line-height:1.45}
 .tabs{margin-top:8px}
 .tab-list{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
-.tab-list button{min-height:44px;padding:8px 16px;border:1px solid var(--glass-line);border-radius:999px;background:transparent;color:var(--muted);font-weight:650}
+.tab-list button{min-height:44px;padding:8px 16px;border:var(--bd);border-radius:999px;background:transparent;color:var(--muted);font-weight:650}
 .tab-list button[aria-selected=true]{background:var(--accent);color:var(--accent-ink);border-color:transparent}
 .filter-bar{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px}
 .filter-bar input{max-width:340px}
@@ -2352,7 +2384,7 @@ button:active{transform:translateY(1px) scale(.99)}
 .booking-card h3{font-size:1.1rem;color:var(--ink)}
 .booking-card p{color:var(--muted);font-size:.92rem}
 .faq{display:grid;gap:10px}
-.faq details{padding:16px 18px;border:1px solid var(--glass-line);border-bottom-color:color-mix(in srgb,var(--glass-line) 55%,#000);border-radius:var(--card-r);background:var(--p);box-shadow:var(--mat-shadow)}
+.faq details{padding:16px 18px;border:var(--bd);border-bottom-color:var(--ge);border-radius:var(--card-r);background:var(--p);box-shadow:var(--mat-shadow)}
 .faq summary{cursor:pointer;font-weight:650;min-height:44px;display:flex;align-items:center}
 .faq p{margin-top:10px;color:var(--muted)}
 .review-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-bottom:24px}
@@ -2367,10 +2399,10 @@ button:active{transform:translateY(1px) scale(.99)}
 .player audio,.player video{width:100%;border-radius:12px}
 .settings-panel{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px;padding:16px}
 .settings-panel .foot-title{width:100%;margin:0}
-.settings-panel button{min-height:44px;padding:8px 14px;border:1px solid var(--glass-line);border-radius:999px;background:transparent;color:var(--ink);font-weight:650}
+.settings-panel button{min-height:44px;padding:8px 14px;border:var(--bd);border-radius:999px;background:transparent;color:var(--ink);font-weight:650}
 .settings-panel button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
 .art-gallery{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
-.art-card{min-height:190px;border-radius:var(--card-r);border:1px solid var(--glass-line);border-bottom-color:color-mix(in srgb,var(--glass-line) 55%,#000);padding:18px;display:flex;align-items:flex-end;font-weight:750;color:var(--ink);background:radial-gradient(80% 70% at 20% 10%,color-mix(in srgb,var(--accent) 38%,transparent),transparent 66%),linear-gradient(145deg,var(--surface),var(--bg));box-shadow:var(--mat-shadow)}
+.art-card{min-height:190px;border-radius:var(--card-r);border:var(--bd);border-bottom-color:var(--ge);padding:18px;display:flex;align-items:flex-end;font-weight:750;color:var(--ink);background:radial-gradient(80% 70% at 20% 10%,color-mix(in srgb,var(--accent) 38%,transparent),transparent 66%),linear-gradient(145deg,var(--surface),var(--bg));box-shadow:var(--mat-shadow)}
 .hours-list{display:grid;gap:6px;color:var(--muted)}
 html.is-large{font-size:112.5%}
 html.is-contrast{--muted:var(--ink);--line:currentColor}
@@ -2582,7 +2614,7 @@ ${phone ? `<a class="btn call-bar" href="${pEscape(phone.href)}" data-call-bar a
 <script>${script.replace(/\n+/g, "")}</script>
 </body>
 </html>`;
-  return { html: normalizeHeadingsHtml(html), title, description, engine: options.engine || "rules", brand: { ...brand, name: brandName } };
+  return { html: normalizeImagesHtml(normalizeHeadingsHtml(html), { baseUrl: page.url || page.finalUrl || "", dimensions: pDimensionMap(page, logo, options.imageDimensions) }), title, description, engine: options.engine || "rules", brand: { ...brand, name: brandName } };
 }
 
 // The chrome varies a little per site, so two rebuilds do not look the same.
@@ -3931,7 +3963,15 @@ ${footer.join("")}
 </body>
 </html>`;
 
-  const html = normalizeHeadingsHtml(rawHtml);
+  const dims = new Map();
+  if (options.imageDimensions) {
+    const entries = options.imageDimensions instanceof Map ? options.imageDimensions.entries() : Object.entries(options.imageDimensions);
+    for (const [src, value] of entries) dims.set(src, value);
+  }
+  for (const item of [brand.logo, ...(page.images || [])]) {
+    if (item?.src && item.width && item.height && !dims.has(item.src)) dims.set(item.src, { width: item.width, height: item.height });
+  }
+  const html = normalizeImagesHtml(normalizeHeadingsHtml(rawHtml), { baseUrl: page.url || "", dimensions: dims });
   return { html, title, description, engine: options.engine || "rules", brand: { ...brand, name: brandName } };
 }
 
@@ -4172,7 +4212,35 @@ function buildUpgradeSummary(input = {}) {
 /**
  * Full report: old score, new page, new score, and the changes.
  */
-function buildUpgradeReport({ html, url = "", finalUrl = "", plan = null, engine = "rules", version = "1.40.0", answers = null }) {
+function applyImageDimensions(page, brand, dimensions, base = "") {
+  if (!dimensions) return;
+  const keys = (src) => {
+    const list = [src];
+    try { list.push(new URL(src, base || undefined).href); } catch { /* relative source */ }
+    return list;
+  };
+  const lookup = (src) => {
+    for (const key of keys(src)) {
+      const value = dimensions instanceof Map ? (dimensions.has(key) ? dimensions.get(key) : null) : dimensions[key];
+      if (value && typeof value === "object") {
+        const width = Math.round(Number(value.width) || 0);
+        const height = Math.round(Number(value.height) || 0);
+        if (width > 0 && height > 0) return { width, height };
+      }
+    }
+    return null;
+  };
+  const apply = (image) => {
+    if (!image?.src || (image.width && image.height)) return;
+    const dims = lookup(image.src);
+    if (dims) { image.width = dims.width; image.height = dims.height; }
+  };
+  for (const image of page.images || []) apply(image);
+  apply(page.ogImage);
+  if (brand?.logo) apply(brand.logo);
+}
+
+function buildUpgradeReport({ html, url = "", finalUrl = "", plan = null, engine = "rules", version = "1.40.0", answers = null, imageDimensions = null }) {
   const page = extractPage(html, url, finalUrl);
   const merged = normalizeAnswers({ ...(page.savedAnswers || {}), ...(answers || {}) }, page);
   const rulesPlan = buildRulesPlan(page);
@@ -4182,8 +4250,10 @@ function buildUpgradeReport({ html, url = "", finalUrl = "", plan = null, engine
   const brand = merged.colours === "new"
     ? { ...newBrand(page), logo: merged.visuals === "new" ? null : ownerBrand.logo }
     : ownerBrand;
+  applyImageDimensions(page, brand, imageDimensions, finalUrl || url);
   const beforeFeatures = detectFeatures(html, finalUrl || url);
-  const built = renderPage(usedPlan, page, { engine, version, brand, answers: merged, features: beforeFeatures });
+  const rawBuilt = renderPage(usedPlan, page, { engine, version, brand, answers: merged, features: beforeFeatures, imageDimensions });
+  const built = { ...rawBuilt, html: normalizeImagesHtml(rawBuilt.html, { baseUrl: finalUrl || url, dimensions: imageDimensions }) };
   const afterFeatures = detectFeatures(built.html, finalUrl || url);
   const featureCheck = verifyFeatures(beforeFeatures, built.html);
   const before = analyzeHtml(html, { url, finalUrl });
@@ -5138,7 +5208,7 @@ main .card,main [class*="card"]{border-radius:max(14px,0.9em)}
  header{padding-block:10px}
  header nav{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:.78rem;line-height:1.25}
  header nav a{min-height:34px;padding:4px 6px}
- header img[data-logo]{max-height:52px;width:auto}
+ header img[data-logo]{max-height:52px;width:auto;height:min(52px,attr(height px))}
  header a[href^="tel:"]{white-space:nowrap}
  main>:first-child,main>section:first-child,.hero{padding-top:clamp(10px,3vw,28px)}
 }
@@ -5793,6 +5863,482 @@ function tfImages(html) {
   return out;
 }
 
+/* ---------- image loading and dimensions ---------- */
+
+const TF_VOID_TAGS = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"]);
+
+/** Read pixel dimensions from PNG, JPEG, WebP or GIF header bytes only. */
+function readImageDimensions(input) {
+  let bytes = null;
+  if (typeof input === "string") {
+    const raw = input.replace(/^data:[^;]+;base64,/i, "").replace(/\s+/g, "");
+    if (!raw || /^data:/i.test(input) && !/;base64,/i.test(input)) return null;
+    try {
+      const binary = atob(raw);
+      bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+    } catch {
+      return null;
+    }
+  } else if (input instanceof ArrayBuffer) {
+    bytes = new Uint8Array(input);
+  } else if (ArrayBuffer.isView(input)) {
+    bytes = new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
+  }
+  if (!bytes || bytes.length < 10) return null;
+  const ascii = (start, end) => String.fromCharCode(...bytes.slice(start, end));
+
+  // PNG: IHDR width and height are big-endian 32-bit at offsets 16 and 20.
+  if (bytes.length >= 24 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47 && bytes[4] === 0x0d && bytes[5] === 0x0a && bytes[6] === 0x1a && bytes[7] === 0x0a) {
+    const width = ((bytes[16] << 24) | (bytes[17] << 16) | (bytes[18] << 8) | bytes[19]) >>> 0;
+    const height = ((bytes[20] << 24) | (bytes[21] << 16) | (bytes[22] << 8) | bytes[23]) >>> 0;
+    return width > 0 && height > 0 ? { width, height } : null;
+  }
+
+  // GIF: logical screen width and height are little-endian 16-bit at 6 and 8.
+  const sig = ascii(0, 6);
+  if ((sig === "GIF87a" || sig === "GIF89a") && bytes.length >= 10) {
+    const width = bytes[6] | (bytes[7] << 8);
+    const height = bytes[8] | (bytes[9] << 8);
+    return width > 0 && height > 0 ? { width, height } : null;
+  }
+
+  // WebP: VP8X, VP8 (lossy) and VP8L (lossless) carry the frame size.
+  if (bytes.length >= 16 && ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP") {
+    const kind = ascii(12, 16);
+    if (kind === "VP8X" && bytes.length >= 30) {
+      const width = 1 + (bytes[24] | (bytes[25] << 8) | (bytes[26] << 16));
+      const height = 1 + (bytes[27] | (bytes[28] << 8) | (bytes[29] << 16));
+      return width > 0 && height > 0 ? { width, height } : null;
+    }
+    if (kind === "VP8 " && bytes.length >= 30 && bytes[23] === 0x9d && bytes[24] === 0x01 && bytes[25] === 0x2a) {
+      const width = (bytes[26] | (bytes[27] << 8)) & 0x3fff;
+      const height = (bytes[28] | (bytes[29] << 8)) & 0x3fff;
+      return width > 0 && height > 0 ? { width, height } : null;
+    }
+    if (kind === "VP8L" && bytes.length >= 25 && bytes[20] === 0x2f) {
+      const bits = (bytes[21] | (bytes[22] << 8) | (bytes[23] << 16) | (bytes[24] << 24)) >>> 0;
+      const width = (bits & 0x3fff) + 1;
+      const height = ((bits >> 14) & 0x3fff) + 1;
+      return width > 0 && height > 0 ? { width, height } : null;
+    }
+    return null;
+  }
+
+  // JPEG: walk markers to the first SOF frame and read its width and height.
+  if (bytes[0] === 0xff && bytes[1] === 0xd8) {
+    let pos = 2;
+    while (pos + 4 <= bytes.length) {
+      if (bytes[pos] !== 0xff) { pos += 1; continue; }
+      while (pos < bytes.length && bytes[pos] === 0xff) pos += 1;
+      const marker = bytes[pos]; pos += 1;
+      if (marker === undefined) break;
+      if (marker === 0xd8 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) continue;
+      if (marker === 0xd9 || marker === 0xda) break;
+      if (pos + 2 > bytes.length) break;
+      const length = (bytes[pos] << 8) | bytes[pos + 1];
+      if (length < 2 || pos + length > bytes.length) break;
+      const isSof = (marker >= 0xc0 && marker <= 0xc3) || (marker >= 0xc5 && marker <= 0xc7) || (marker >= 0xc9 && marker <= 0xcb) || (marker >= 0xcd && marker <= 0xcf);
+      if (isSof) {
+        if (pos + 7 > bytes.length) break;
+        const height = (bytes[pos + 3] << 8) | bytes[pos + 4];
+        const width = (bytes[pos + 5] << 8) | bytes[pos + 6];
+        return width > 0 && height > 0 ? { width, height } : null;
+      }
+      pos += length;
+    }
+  }
+  return null;
+}
+
+async function tfReadResponseDimensions(response, maxBytes) {
+  if (!response) return null;
+  if (response.body && typeof response.body.getReader === "function") {
+    const reader = response.body.getReader();
+    const chunks = [];
+    let total = 0;
+    let result = null;
+    try {
+      while (total < maxBytes) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (!value) continue;
+        const chunk = value instanceof Uint8Array ? value : new Uint8Array(value);
+        chunks.push(chunk);
+        total += chunk.length;
+        const merged = new Uint8Array(total);
+        let offset = 0;
+        for (const part of chunks) { merged.set(part, offset); offset += part.length; }
+        result = readImageDimensions(merged);
+        if (result) break;
+      }
+    } finally {
+      try { await reader.cancel(); } catch { /* stream already closed */ }
+      try { reader.releaseLock?.(); } catch { /* nothing to release */ }
+    }
+    return result;
+  }
+  if (typeof response.arrayBuffer === "function") {
+    const buffer = await response.arrayBuffer();
+    return readImageDimensions(new Uint8Array(buffer, 0, Math.min(buffer.byteLength, maxBytes)));
+  }
+  return null;
+}
+
+/**
+ * Fetch real image dimensions within one short, shared budget. Cache by URL
+ * per build so repeated images cost nothing. Failures stay silent.
+ */
+async function fetchImageDimensions(urls, options = {}) {
+  const base = options.base || options.baseUrl || options.url || "";
+  const fetchImpl = options.fetchImpl === undefined ? (typeof fetch === "function" ? fetch : null) : options.fetchImpl;
+  const cache = options.cache instanceof Map ? options.cache : new Map();
+  const timeoutMs = Math.max(50, Number(options.timeoutMs) || 700);
+  const budgetMs = Math.max(1, Number(options.budgetMs) || 1500);
+  const maxBytes = Math.max(1024, Number(options.maxBytes) || 262144);
+  const out = new Map();
+  const list = Array.isArray(urls) ? urls : urls instanceof Set ? [...urls] : [urls];
+  const unique = [...new Set(list.map((value) => String(value || "").trim()).filter(Boolean))];
+  const started = Date.now();
+  const work = unique.map(async (raw) => {
+    if (/^data:image\//i.test(raw)) {
+      const dims = readImageDimensions(raw);
+      if (dims) out.set(raw, dims);
+      return;
+    }
+    let resolved;
+    try {
+      resolved = new URL(raw, base || undefined).href;
+    } catch {
+      return;
+    }
+    if (!/^https?:/i.test(resolved)) return;
+    if (cache.has(resolved)) {
+      const hit = cache.get(resolved);
+      if (hit) { out.set(raw, hit); if (resolved !== raw) out.set(resolved, hit); }
+      return;
+    }
+    if (typeof fetchImpl !== "function") return;
+    const remaining = budgetMs - (Date.now() - started);
+    if (remaining <= 0) return;
+    const controller = typeof AbortController === "function" ? new AbortController() : null;
+    let timer = 0;
+    let timedOut = false;
+    const timeout = Math.min(timeoutMs, remaining);
+    const timerPromise = new Promise((resolve) => {
+      timer = setTimeout(() => {
+        timedOut = true;
+        try { controller?.abort(); } catch { /* no abort needed */ }
+        resolve(null);
+      }, timeout);
+    });
+    try {
+      const request = Promise.resolve().then(() => fetchImpl(resolved, {
+        signal: controller?.signal,
+        redirect: "follow",
+        headers: { accept: "image/*" },
+      }));
+      const response = await Promise.race([request, timerPromise]);
+      if (!response || !response.ok) throw new Error("image response is not usable");
+      const dims = await Promise.race([tfReadResponseDimensions(response, maxBytes), timerPromise]);
+      if (dims) {
+        cache.set(resolved, dims);
+        out.set(raw, dims);
+        if (resolved !== raw) out.set(resolved, dims);
+      } else if (!timedOut) {
+        cache.set(resolved, null);
+      }
+    } catch {
+      if (!timedOut) cache.set(resolved, null);
+    } finally {
+      clearTimeout(timer);
+    }
+  });
+  await Promise.all(work);
+  return out;
+}
+
+function tfAttrsOfTag(tag) {
+  return tfAttrs(tag);
+}
+
+function tfImageItems(html) {
+  const source = String(html ?? "");
+  const items = [];
+  const stack = [];
+  const tagRe = /<\s*(\/?)\s*([a-z][a-z0-9:-]*)((?:"[^"]*"|'[^']*'|[^'">])*)>/gi;
+  let match;
+  while ((match = tagRe.exec(source))) {
+    const closing = match[1] === "/";
+    const name = match[2].toLowerCase();
+    const full = match[0];
+    if (!closing && (name === "script" || name === "style" || name === "template")) {
+      const closeRe = new RegExp(`<\\/\\s*${name}\\s*>`, "ig");
+      closeRe.lastIndex = tagRe.lastIndex;
+      const close = closeRe.exec(source);
+      if (close) tagRe.lastIndex = close.index + close[0].length;
+      continue;
+    }
+    if (closing) {
+      for (let index = stack.length - 1; index >= 0; index -= 1) {
+        if (stack[index].name === name) { stack.length = index; break; }
+      }
+      continue;
+    }
+    if (name === "img") {
+      items.push({
+        tag: full,
+        start: match.index,
+        end: match.index + full.length,
+        attrs: tfAttrs(full),
+        ancestors: stack.map((item) => item.full),
+        inHeader: stack.some((item) => item.name === "header"),
+        inMain: stack.some((item) => item.name === "main"),
+        order: items.length,
+      });
+    }
+    if (!TF_VOID_TAGS.has(name) && !/\/\s*>$/.test(full)) stack.push({ name, full });
+  }
+  return items;
+}
+
+function tfPositiveNumber(value) {
+  const number = Math.round(Number(String(value ?? "").replace(/px$/i, "")));
+  return Number.isFinite(number) && number > 0 ? Math.min(12000, number) : 0;
+}
+
+function tfLookupDimensions(dimensions, src, baseUrl) {
+  if (!dimensions || !src) return null;
+  const keys = [src];
+  try { keys.push(new URL(src).href); } catch { /* relative URL */ }
+  if (baseUrl) {
+    try { keys.push(new URL(src, baseUrl).href); } catch { /* unusable base */ }
+  }
+  for (const key of keys) {
+    const value = dimensions instanceof Map
+      ? (dimensions.has(key) ? dimensions.get(key) : null)
+      : (Object.prototype.hasOwnProperty.call(dimensions, key) ? dimensions[key] : null);
+    if (value && typeof value === "object") {
+      const width = tfPositiveNumber(value.width ?? value.w);
+      const height = tfPositiveNumber(value.height ?? value.h);
+      if (width && height) return { width, height };
+    }
+  }
+  return null;
+}
+
+function tfDimensionsFor(item, options = {}) {
+  const attrs = item.attrs || {};
+  const width = tfPositiveNumber(attrs.width);
+  const height = tfPositiveNumber(attrs.height);
+  if (width && height) return { width, height };
+  const src = String(attrs.src || "").trim();
+  let found = null;
+  if (/^data:image\//i.test(src) && /;base64,/i.test(src)) found = readImageDimensions(src);
+  if (!found) {
+    const dimensions = options.dimensions || options.imageDimensions || null;
+    found = tfLookupDimensions(dimensions, src, options.baseUrl || options.base || options.url || "");
+  }
+  if (found) {
+    const fw = tfPositiveNumber(found.width);
+    const fh = tfPositiveNumber(found.height);
+    if (fw && fh) return { width: width || fw, height: height || fh };
+  }
+  return null;
+}
+
+function tfIsLogoish(item) {
+  const attrs = item.attrs || {};
+  const text = `${attrs.src || ""} ${attrs.alt || ""} ${attrs.class || ""} ${attrs.id || ""} ${item.ancestors.join(" ")}`.toLowerCase();
+  if (/(?:^|[\s._/-])(?:logo|logotype|favicon|sprite|avatar|icon)(?:[\s._/-]|$)/.test(text)) return true;
+  if (item.inHeader && !/hero|banner|masthead|cover|splash/.test(text)) return true;
+  return false;
+}
+
+function tfGalleryish(item) {
+  const attrs = item.attrs || {};
+  if (Object.prototype.hasOwnProperty.call(attrs, "data-gallery-img")) return true;
+  const own = `${attrs.class || ""} ${attrs.id || ""}`;
+  if (/gallery|carousel|slider|lightbox|thumbnail/i.test(own)) return true;
+  return item.ancestors.some((tag) => /(?:class|id|data-[a-z-]+)\s*=\s*["'][^"']*(?:gallery|carousel|slider|lightbox|thumbnail)/i.test(tag));
+}
+
+function tfHeroIndex(items, options = {}) {
+  if (!items.length) return -1;
+  const info = items.map((item) => {
+    const attrs = item.attrs || {};
+    const own = `${attrs.class || ""} ${attrs.id || ""} ${Object.prototype.hasOwnProperty.call(attrs, "data-hero") || Object.prototype.hasOwnProperty.call(attrs, "data-hero-img") ? " data-hero-img" : ""}`;
+    const context = `${item.ancestors.join(" ")} ${own}`;
+    const explicit = /hero|banner|masthead|cover|splash/i.test(context) || Object.prototype.hasOwnProperty.call(attrs, "data-hero") || Object.prototype.hasOwnProperty.call(attrs, "data-hero-img");
+    const dims = tfDimensionsFor(item, options);
+    const area = dims ? dims.width * dims.height : 0;
+    let score = 0;
+    if (Object.prototype.hasOwnProperty.call(attrs, "data-hero-img") || Object.prototype.hasOwnProperty.call(attrs, "data-hero")) score += 100;
+    if (/hero|banner|masthead|cover|splash/i.test(own)) score += 50;
+    if (/hero|banner|masthead|cover|splash/i.test(item.ancestors.join(" "))) score += 20;
+    if (String(attrs.fetchpriority || "").toLowerCase() === "high") score += 8;
+    if (String(attrs.loading || "").toLowerCase() === "eager") score += 2;
+    if (item.inMain) score += 3;
+    const galleryish = tfGalleryish(item);
+    return { item, attrs, explicit, logoish: tfIsLogoish(item) && !galleryish, galleryish, dims, area, score };
+  });
+  const explicit = info.filter((entry) => entry.explicit);
+  if (explicit.length) {
+    return explicit
+      .sort((a, b) => (b.score - a.score) || (b.area - a.area) || (a.item.order - b.item.order))[0].item.order;
+  }
+  const source = String(options.sourceHtml || "");
+  const textBefore = (item) => {
+    if (!source) return 0;
+    return source.slice(0, item.start)
+      .replace(/<(script|style|noscript|template)\b[\s\S]*?<\/\1>/gi, " ")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim().length;
+  };
+  const logo = info.find((entry) => entry.logoish);
+  const content = info.filter((entry) => !entry.logoish && !entry.galleryish);
+  if (!content.length) {
+    if (logo) return logo.item.order;
+    return info[0].item.order;
+  }
+  const firstScreen = content.filter((entry) => textBefore(entry.item) <= 500);
+  if (!firstScreen.length && logo) return logo.item.order;
+  const poolBase = firstScreen.length ? firstScreen : content;
+  const large = poolBase.filter((entry) => !entry.dims || entry.dims.width >= 400 || entry.dims.height >= 300 || entry.area >= 180000);
+  const pool = large.length ? large : poolBase;
+  return pool.sort((a, b) => a.item.order - b.item.order)[0].item.order;
+}
+
+function tfHasResponsiveImageCss(html) {
+  const source = String(html ?? "");
+  const css = [...source.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((match) => match[1]).join("\n");
+  if (!css) return false;
+  for (const rule of tplRules(css)) {
+    if (!/\bimg\b/i.test(rule.selector)) continue;
+    const map = tplDecls(rule.body);
+    const maxWidth = String(map.get("max-width") || "").replace(/\s+/g, "");
+    const height = String(map.get("height") || "").replace(/\s+/g, "");
+    if (maxWidth === "100%" && height === "auto") return true;
+  }
+  return /img[^{}]*\{[^{}]*(?:max-width\s*:\s*100%[^{}]*height\s*:\s*auto|height\s*:\s*auto[^{}]*max-width\s*:\s*100%)/i.test(css);
+}
+
+function tfSetAttr(tag, name, value) {
+  const clean = String(value).replace(/"/g, "&quot;");
+  const withValue = new RegExp(`(\\s+${name}\\s*=\\s*)(?:"[^"]*"|'[^']*'|[^\\s"'=<>\`]+)`, "i");
+  if (withValue.test(tag)) return tag.replace(withValue, (whole, lead) => `${lead}"${clean}"`);
+  const bare = new RegExp(`\\s+${name}(?=\\s|/?>|$)`, "i");
+  if (bare.test(tag)) return tag.replace(bare, ` ${name}="${clean}"`);
+  return tag.replace(/\s*(\/?)>\s*$/, (whole, slash) => ` ${name}="${clean}"${slash ? " />" : ">"}`);
+}
+
+function tfRemoveAttr(tag, name) {
+  const re = new RegExp(`\\s+${name}(?:\\s*=\\s*(?:"[^"]*"|'[^']*'|[^\\s"'=<>\`]+))?(?=\\s|/?>|$)`, "i");
+  return tag.replace(re, "");
+}
+
+/**
+ * Normalize every img on a page: one eager, high-priority hero; all other
+ * images lazy with async decoding. Known dimensions become width and height,
+ * and a missing responsive image rule is added. Customer attributes stay.
+ */
+function tfExplicitImageHero(items) {
+  return items.some((item) => {
+    const attrs = item.attrs || {};
+    if (Object.prototype.hasOwnProperty.call(attrs, "data-hero") || Object.prototype.hasOwnProperty.call(attrs, "data-hero-img")) return true;
+    if (/hero|banner|masthead|cover|splash/i.test(`${attrs.class || ""} ${attrs.id || ""}`)) return true;
+    return item.ancestors.some((tag) => /(?:class|id)\s*=\s*["'][^"']*(?:hero|banner|masthead|cover|splash)/i.test(tag));
+  });
+}
+
+function normalizeImagesHtml(html, options = {}) {
+  const source = String(html ?? "");
+  const items = tfImageItems(source);
+  if (!items.length) return source;
+  let heroOrder = Number.isInteger(options.heroIndex) ? options.heroIndex : tfHeroIndex(items, { ...options, sourceHtml: source });
+  if (options.heroIndex === undefined && tfHasHeroBackgroundCss(source) && !tfExplicitImageHero(items)) {
+    heroOrder = -1;
+  }
+  let out = source;
+  for (let index = items.length - 1; index >= 0; index -= 1) {
+    const item = items[index];
+    const attrs = item.attrs || {};
+    const isHero = item.order === heroOrder;
+    let tag = item.tag;
+    const width = tfPositiveNumber(attrs.width);
+    const height = tfPositiveNumber(attrs.height);
+    if (!(width && height)) {
+      const dims = tfDimensionsFor(item, options);
+      if (dims?.width && dims?.height) {
+        if (!width) tag = tfSetAttr(tag, "width", String(dims.width));
+        if (!height) tag = tfSetAttr(tag, "height", String(dims.height));
+      }
+    }
+    if (isHero) {
+      tag = tfSetAttr(tag, "loading", "eager");
+      tag = tfSetAttr(tag, "fetchpriority", "high");
+      tag = tfRemoveAttr(tag, "decoding");
+    } else {
+      if (String(attrs.loading || "").trim().toLowerCase() !== "eager") tag = tfSetAttr(tag, "loading", "lazy");
+      tag = tfSetAttr(tag, "decoding", "async");
+    }
+    if (tag !== item.tag) out = out.slice(0, item.start) + tag + out.slice(item.end);
+  }
+  if (options.ensureCss !== false && !tfHasResponsiveImageCss(out)) {
+    const rule = "img{max-width:100%;height:auto}";
+    out = /<\/head>/i.test(out) ? out.replace(/<\/head>/i, `<style>${rule}</style></head>`) : `${out}<style>${rule}</style>`;
+  }
+  return out;
+}
+
+/** Fetch dimensions for every img in one page using the build's fetch. */
+async function fetchHtmlImageDimensions(html, base = "", options = {}) {
+  const items = tfImageItems(html);
+  const urls = items.map((item) => item.attrs?.src).filter((src) => src && !/^data:/i.test(src));
+  return fetchImageDimensions(urls, { ...options, base: base || options.base || options.baseUrl || "" });
+}
+
+/** Async template fix: fetch image dimensions first, then fix as usual. */
+async function fixTemplateHtmlAsync(html, options = {}) {
+  const dims = options.dimensions || await fetchHtmlImageDimensions(html, options.baseUrl || options.base || options.url || "", options);
+  return fixTemplateHtml(html, { ...options, dimensions: dims });
+}
+
+function tfHasHeroBackgroundCss(html) {
+  const source = String(html ?? "");
+  const css = [...source.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((match) => match[1]).join("\n");
+  if (/(?:hero|banner|masthead|cover|splash)[^{}]*\{[^{}]*(?:background(?:-image)?\s*:[^{}]*url\s*\()/i.test(css)) return true;
+  if (/class\s*=\s*["'][^"']*(?:hero|banner|masthead|cover|splash)[^"']*["'][^>]*style\s*=\s*["'][^"']*background[^"']*url\s*\(/i.test(source)) return true;
+  if (/style\s*=\s*["'][^"']*background[^"']*url\s*\([^"']*["'][^>]*class\s*=\s*["'][^"']*(?:hero|banner|masthead|cover|splash)/i.test(source)) return true;
+  return false;
+}
+
+function tfHeroCheck(html) {
+  const items = tfImageItems(html);
+  if (tfHasHeroBackgroundCss(html) && !tfExplicitImageHero(items)) {
+    return {
+      status: "cannot-tell",
+      detail: "The hero may be a CSS background image. Image loading attributes cannot change it.",
+    };
+  }
+  if (!items.length) return { status: "cannot-tell", detail: "No image was found to check." };
+  const heroIndex = tfHeroIndex(items, { sourceHtml: html });
+  const hero = items.find((item) => item.order === heroIndex) || items[0];
+  const attrs = hero.attrs || {};
+  const loading = String(attrs.loading || "").trim().toLowerCase();
+  const priority = String(attrs.fetchpriority || "").trim().toLowerCase();
+  const decoding = String(attrs.decoding || "").trim().toLowerCase();
+  if (loading !== "eager" || priority !== "high" || decoding === "async") {
+    return {
+      status: "fail",
+      detail: loading === "lazy"
+        ? "The hero image uses loading=\"lazy\". It should be eager and high priority."
+        : "The hero image should use loading=\"eager\" and fetchpriority=\"high\", with no decoding=\"async\".",
+    };
+  }
+  return { status: "pass", detail: "The hero image is eager and high priority." };
+}
+
 function tfLabelText(html) {
   return String(html ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 }
@@ -5857,6 +6403,9 @@ function generatedBasics(html, options = {}) {
     status: missingAlt.length === 0 ? "pass" : "fail",
     detail: missingAlt.length === 0 ? `${images.length} ${images.length === 1 ? "image has" : "images have"} an alt attribute. Empty alt stays empty.` : `${missingAlt.length} ${missingAlt.length === 1 ? "image has" : "images have"} no alt attribute.`,
   });
+
+  const hero = tfHeroCheck(source);
+  checks.push({ id: "hero-image", title: "Hero image loads first", status: hero.status, detail: hero.detail });
 
   if (sourceHtml === null) {
     checks.push({ id: "alt-preserved", title: "Original alt text kept exactly", status: "cannot-tell", detail: "The original page was not passed in, so this cannot be judged here." });
@@ -5932,11 +6481,15 @@ function fixTemplateHtml(html, options = {}) {
     changes.push(...fixed.changes.map((change) => ({ ...change, what: `inline style, ${change.what.replace(/^[^:]+: /, "")}` })));
     return `${open}${inner.trim()}${close}`;
   });
-  const headed = normalizeHeadingsHtml(out);
+  const headed = normalizeImagesHtml(normalizeHeadingsHtml(out), { ...options, ensureCss: false });
   const changed = headed !== out || changes.length > 0;
   out = headed;
-  if (changed && !/:focus-visible/.test(out)) {
-    const safe = "img,svg,video{max-width:100%;height:auto}body{overflow-wrap:break-word}pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap}table{display:block;max-width:100%;overflow-x:auto}td,th{overflow-wrap:anywhere}:focus-visible{outline:3px solid #111;outline-offset:2px;box-shadow:0 0 0 5px #fff}";
+  const needsFocus = !/:focus-visible/.test(out);
+  const needsImageCss = /<img\b/i.test(out) && !tfHasResponsiveImageCss(out);
+  if (changed && (needsFocus || needsImageCss)) {
+    const safe = needsFocus
+      ? "img,svg,video{max-width:100%;height:auto}body{overflow-wrap:break-word}pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap}table{display:block;max-width:100%;overflow-x:auto}td,th{overflow-wrap:anywhere}:focus-visible{outline:3px solid #111;outline-offset:2px;box-shadow:0 0 0 5px #fff}"
+      : "img{max-width:100%;height:auto}";
     const block = `<style>${safe}</style>`;
     out = /<\/head>/i.test(out) ? out.replace(/<\/head>/i, `${block}</head>`) : `${block}${out}`;
   }
@@ -6512,6 +7065,8 @@ function rebuildImageTag(tag, facts) {
   parts.push(` alt="${escapeHtml(alt)}"`);
   if (image.width) parts.push(` width="${image.width}"`);
   if (image.height) parts.push(` height="${image.height}"`);
+  if (attrs.loading) parts.push(` loading="${escapeHtml(attrs.loading)}"`);
+  if (attrs.fetchpriority) parts.push(` fetchpriority="${escapeHtml(attrs.fetchpriority)}"`);
   if (isLogo) parts.push(" data-logo");
   if (style) parts.push(` style="${escapeHtml(style)}"`);
   parts.push(' decoding="async">');
@@ -6636,6 +7191,13 @@ function sanitizeAiPage(raw, facts, options = {}) {
   const cssBlock = `<style>${safeCss}</style>`;
   if (/<\/head>/i.test(html)) html = html.replace(/<\/head>/i, `${cssBlock}</head>`);
   else html = `${cssBlock}${html}`;
+
+  // Images: hero eager and high priority, all others lazy with known sizes.
+  html = normalizeImagesHtml(html, {
+    baseUrl: options.baseUrl || options.base || "",
+    dimensions: options.imageDimensions || null,
+    ensureCss: false,
+  });
 
   // Tidy the size without touching the words.
   html = html.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n");
@@ -6907,7 +7469,34 @@ function emptyCheck(facts) {
  *   callModel?: (prompt: string, meta: {kind: string, attempt: number}) => Promise<string>,
  *   version?: string}} input
  */
-async function upgradeWithAi({ html, url = "", finalUrl = "", style = "brand", callModel, version = AI_VERSION, answers = null, engineDetail = "", beforeAnalysis = null, onProgress = null }) {
+function applyAiImageDimensions(facts, page, brand, dimensions, base = "") {
+  if (!dimensions) return;
+  const lookup = (src) => {
+    const keys = [src];
+    try { keys.push(new URL(src, base || undefined).href); } catch { /* relative source */ }
+    for (const key of keys) {
+      const value = dimensions instanceof Map ? (dimensions.has(key) ? dimensions.get(key) : null) : dimensions[key];
+      if (value && typeof value === "object") {
+        const width = Math.round(Number(value.width) || 0);
+        const height = Math.round(Number(value.height) || 0);
+        if (width > 0 && height > 0) return { width, height };
+      }
+    }
+    return null;
+  };
+  const apply = (image) => {
+    if (!image?.src || (image.width && image.height)) return;
+    const dims = lookup(image.src);
+    if (dims) { image.width = dims.width; image.height = dims.height; }
+  };
+  for (const image of facts?.images || []) apply(image);
+  for (const image of page?.images || []) apply(image);
+  apply(page?.ogImage);
+  apply(facts?.logo);
+  apply(brand?.logo);
+}
+
+async function upgradeWithAi({ html, url = "", finalUrl = "", style = "brand", callModel, version = AI_VERSION, answers = null, engineDetail = "", beforeAnalysis = null, onProgress = null, fetchImpl = (typeof fetch === "function" ? fetch : null), imageCache = null, imageTimeoutMs = undefined, imageBudgetMs = undefined }) {
   const source = String(html ?? "");
   const base = finalUrl || url || "";
   const started = Date.now();
@@ -6926,6 +7515,28 @@ async function upgradeWithAi({ html, url = "", finalUrl = "", style = "brand", c
     ? { ...newBrand(page), logo: merged.visuals === "new" ? null : ownerBrand.logo }
     : { ...ownerBrand };
   const identity = extractIdentity(source, facts, base, brand);
+  const imageCacheMap = imageCache instanceof Map ? imageCache : new Map();
+  const imageUrls = [...new Set([
+    ...(facts.images || []).map((image) => image?.src),
+    ...(page.images || []).map((image) => image?.src),
+    page.logo?.src,
+    facts.logo?.src,
+    page.ogImage?.src,
+  ].filter(Boolean).map((src) => String(src).trim()))];
+  const imageDimensionsTask = imageUrls.length && typeof fetchImpl === "function"
+    ? fetchImageDimensions(imageUrls, {
+        base,
+        fetchImpl,
+        cache: imageCacheMap,
+        ...(imageTimeoutMs ? { timeoutMs: imageTimeoutMs } : {}),
+        ...(imageBudgetMs ? { budgetMs: imageBudgetMs } : {}),
+      }).catch(() => new Map())
+    : Promise.resolve(new Map());
+  let imageDimensions = null;
+  const getImageDimensions = async () => {
+    if (!imageDimensions) imageDimensions = await imageDimensionsTask;
+    return imageDimensions;
+  };
   const featureReport = (htmlValue) => {
     const after = detectFeatures(htmlValue, base);
     return { before: beforeFeatures, after, ...verifyFeatures(beforeFeatures, htmlValue) };
@@ -6975,8 +7586,15 @@ async function upgradeWithAi({ html, url = "", finalUrl = "", style = "brand", c
     try {
       calls += 1;
       progress("write", "start");
-      const written = await callModel(buildWritePrompt(facts, { style, brand, identity, answers: merged }), { kind: "write", attempt: 1 });
-      pageHtml = finish(sanitizeAiPage(written, facts, { brand, cssChanges }));
+      const writeResult = Promise.resolve()
+        .then(() => callModel(buildWritePrompt(facts, { style, brand, identity, answers: merged }), { kind: "write", attempt: 1 }))
+        .then((value) => ({ ok: true, value }), (error) => ({ ok: false, error }));
+      const dims = await getImageDimensions();
+      applyAiImageDimensions(facts, page, brand, dims, base);
+      const wrote = await writeResult;
+      if (!wrote.ok) throw wrote.error;
+      const written = wrote.value;
+      pageHtml = finish(sanitizeAiPage(written, facts, { brand, cssChanges, imageDimensions: dims, baseUrl: base }));
       if (pageHtml) {
         check = keepCheck(facts, pageHtml);
         after = analyzeHtml(pageHtml, { url: url || base, finalUrl: base });
@@ -6996,11 +7614,12 @@ async function upgradeWithAi({ html, url = "", finalUrl = "", style = "brand", c
         calls += 1;
         progress("repair", "start");
         const promptPage = pageHtml.replace(/<script\b[^>]*data-uplift-life[^>]*>[\s\S]*?<\/script>/gi, "");
+        const dims = await getImageDimensions();
         const answer = await callModel(buildRepairPrompt(facts, check.missing, after, promptPage, { style }), {
           kind: "repair",
           attempt: repairs,
         });
-        const repaired = finish(applyRepair(pageHtml, answer, facts));
+        const repaired = finish(normalizeImagesHtml(applyRepair(pageHtml, answer, facts), { baseUrl: base, dimensions: dims, ensureCss: false }));
         if (!repaired || repaired === pageHtml) break;
         const nextCheck = keepCheck(facts, repaired);
         const nextAfter = analyzeHtml(repaired, { url: url || base, finalUrl: base });
@@ -7033,6 +7652,16 @@ async function upgradeWithAi({ html, url = "", finalUrl = "", style = "brand", c
     pageHtml = applySections(pageHtml, aiSections, facts);
     check = keepCheck(facts, pageHtml);
     after = analyzeHtml(pageHtml, { url: url || base, finalUrl: base });
+  }
+  if (pageHtml) {
+    const dims = await getImageDimensions();
+    applyAiImageDimensions(facts, page, brand, dims, base);
+    const normalized = normalizeImagesHtml(pageHtml, { baseUrl: base, dimensions: dims, ensureCss: false });
+    if (normalized !== pageHtml) {
+      pageHtml = normalized;
+      check = keepCheck(facts, pageHtml);
+      after = analyzeHtml(pageHtml, { url: url || base, finalUrl: base });
+    }
   }
   const ok = Boolean(pageHtml) && !needsWork(check, after, pageHtml);
   progress("done", ok ? "done" : "fallback");
@@ -7093,9 +7722,10 @@ async function upgradeWithAi({ html, url = "", finalUrl = "", style = "brand", c
   }
 
   // Fallback: the safe template page Uplift already ships. The original stays.
-  const report = buildUpgradeReport({ html: source, url, finalUrl: base, engine: "rules", version, answers: merged });
+  const fallbackDims = await getImageDimensions();
+  const report = buildUpgradeReport({ html: source, url, finalUrl: base, engine: "rules", version, answers: merged, imageDimensions: fallbackDims });
   if (aiSections.length) {
-    report.html = applySections(report.html, aiSections, facts);
+    report.html = normalizeImagesHtml(applySections(report.html, aiSections, facts), { baseUrl: base, dimensions: fallbackDims });
     report.after = analyzeHtml(report.html, { url: url || base, finalUrl: base });
     report.scoreAfter = report.after.score;
     report.basics = generatedBasics(report.html, { sourceHtml: source, ownerFixes: report.ownerFixes });

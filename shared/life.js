@@ -38,7 +38,7 @@ main .card,main [class*="card"]{border-radius:max(14px,0.9em)}
  header{padding-block:10px}
  header nav{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:.78rem;line-height:1.25}
  header nav a{min-height:34px;padding:4px 6px}
- header img[data-logo]{max-height:52px;width:auto}
+ header img[data-logo]{max-height:52px;width:auto;height:min(52px,attr(height px))}
  header a[href^="tel:"]{white-space:nowrap}
  main>:first-child,main>section:first-child,.hero{padding-top:clamp(10px,3vw,28px)}
 }

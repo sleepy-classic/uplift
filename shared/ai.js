@@ -17,7 +17,7 @@
 // function, so the whole path is testable in Node.
 
 import { analyzeHtml, decodeEntities, parseAttributes, stripTags } from "./audit.js";
-import { fixTemplateCss, generatedBasics, normalizeHeadingsHtml, pageBackground } from "./template-fixes.js";
+import { fetchImageDimensions, fixTemplateCss, generatedBasics, normalizeHeadingsHtml, normalizeImagesHtml, pageBackground } from "./template-fixes.js";
 import { buildUpgradeReport, buildUpgradeSummary, escapeHtml, extractBrand, extractPage, newBrand, paletteKeptIn } from "./upgrade.js";
 import { applyIdentity, extractIdentity, identityReport } from "./identity.js";
 import { addLife } from "./life.js";
@@ -560,6 +560,8 @@ function rebuildImageTag(tag, facts) {
   parts.push(` alt="${escapeHtml(alt)}"`);
   if (image.width) parts.push(` width="${image.width}"`);
   if (image.height) parts.push(` height="${image.height}"`);
+  if (attrs.loading) parts.push(` loading="${escapeHtml(attrs.loading)}"`);
+  if (attrs.fetchpriority) parts.push(` fetchpriority="${escapeHtml(attrs.fetchpriority)}"`);
   if (isLogo) parts.push(" data-logo");
   if (style) parts.push(` style="${escapeHtml(style)}"`);
   parts.push(' decoding="async">');
@@ -684,6 +686,13 @@ export function sanitizeAiPage(raw, facts, options = {}) {
   const cssBlock = `<style>${safeCss}</style>`;
   if (/<\/head>/i.test(html)) html = html.replace(/<\/head>/i, `${cssBlock}</head>`);
   else html = `${cssBlock}${html}`;
+
+  // Images: hero eager and high priority, all others lazy with known sizes.
+  html = normalizeImagesHtml(html, {
+    baseUrl: options.baseUrl || options.base || "",
+    dimensions: options.imageDimensions || null,
+    ensureCss: false,
+  });
 
   // Tidy the size without touching the words.
   html = html.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n");
@@ -955,7 +964,34 @@ function emptyCheck(facts) {
  *   callModel?: (prompt: string, meta: {kind: string, attempt: number}) => Promise<string>,
  *   version?: string}} input
  */
-export async function upgradeWithAi({ html, url = "", finalUrl = "", style = "brand", callModel, version = AI_VERSION, answers = null, engineDetail = "", beforeAnalysis = null, onProgress = null }) {
+function applyAiImageDimensions(facts, page, brand, dimensions, base = "") {
+  if (!dimensions) return;
+  const lookup = (src) => {
+    const keys = [src];
+    try { keys.push(new URL(src, base || undefined).href); } catch { /* relative source */ }
+    for (const key of keys) {
+      const value = dimensions instanceof Map ? (dimensions.has(key) ? dimensions.get(key) : null) : dimensions[key];
+      if (value && typeof value === "object") {
+        const width = Math.round(Number(value.width) || 0);
+        const height = Math.round(Number(value.height) || 0);
+        if (width > 0 && height > 0) return { width, height };
+      }
+    }
+    return null;
+  };
+  const apply = (image) => {
+    if (!image?.src || (image.width && image.height)) return;
+    const dims = lookup(image.src);
+    if (dims) { image.width = dims.width; image.height = dims.height; }
+  };
+  for (const image of facts?.images || []) apply(image);
+  for (const image of page?.images || []) apply(image);
+  apply(page?.ogImage);
+  apply(facts?.logo);
+  apply(brand?.logo);
+}
+
+export async function upgradeWithAi({ html, url = "", finalUrl = "", style = "brand", callModel, version = AI_VERSION, answers = null, engineDetail = "", beforeAnalysis = null, onProgress = null, fetchImpl = (typeof fetch === "function" ? fetch : null), imageCache = null, imageTimeoutMs = undefined, imageBudgetMs = undefined }) {
   const source = String(html ?? "");
   const base = finalUrl || url || "";
   const started = Date.now();
@@ -974,6 +1010,28 @@ export async function upgradeWithAi({ html, url = "", finalUrl = "", style = "br
     ? { ...newBrand(page), logo: merged.visuals === "new" ? null : ownerBrand.logo }
     : { ...ownerBrand };
   const identity = extractIdentity(source, facts, base, brand);
+  const imageCacheMap = imageCache instanceof Map ? imageCache : new Map();
+  const imageUrls = [...new Set([
+    ...(facts.images || []).map((image) => image?.src),
+    ...(page.images || []).map((image) => image?.src),
+    page.logo?.src,
+    facts.logo?.src,
+    page.ogImage?.src,
+  ].filter(Boolean).map((src) => String(src).trim()))];
+  const imageDimensionsTask = imageUrls.length && typeof fetchImpl === "function"
+    ? fetchImageDimensions(imageUrls, {
+        base,
+        fetchImpl,
+        cache: imageCacheMap,
+        ...(imageTimeoutMs ? { timeoutMs: imageTimeoutMs } : {}),
+        ...(imageBudgetMs ? { budgetMs: imageBudgetMs } : {}),
+      }).catch(() => new Map())
+    : Promise.resolve(new Map());
+  let imageDimensions = null;
+  const getImageDimensions = async () => {
+    if (!imageDimensions) imageDimensions = await imageDimensionsTask;
+    return imageDimensions;
+  };
   const featureReport = (htmlValue) => {
     const after = detectFeatures(htmlValue, base);
     return { before: beforeFeatures, after, ...verifyFeatures(beforeFeatures, htmlValue) };
@@ -1023,8 +1081,15 @@ export async function upgradeWithAi({ html, url = "", finalUrl = "", style = "br
     try {
       calls += 1;
       progress("write", "start");
-      const written = await callModel(buildWritePrompt(facts, { style, brand, identity, answers: merged }), { kind: "write", attempt: 1 });
-      pageHtml = finish(sanitizeAiPage(written, facts, { brand, cssChanges }));
+      const writeResult = Promise.resolve()
+        .then(() => callModel(buildWritePrompt(facts, { style, brand, identity, answers: merged }), { kind: "write", attempt: 1 }))
+        .then((value) => ({ ok: true, value }), (error) => ({ ok: false, error }));
+      const dims = await getImageDimensions();
+      applyAiImageDimensions(facts, page, brand, dims, base);
+      const wrote = await writeResult;
+      if (!wrote.ok) throw wrote.error;
+      const written = wrote.value;
+      pageHtml = finish(sanitizeAiPage(written, facts, { brand, cssChanges, imageDimensions: dims, baseUrl: base }));
       if (pageHtml) {
         check = keepCheck(facts, pageHtml);
         after = analyzeHtml(pageHtml, { url: url || base, finalUrl: base });
@@ -1044,11 +1109,12 @@ export async function upgradeWithAi({ html, url = "", finalUrl = "", style = "br
         calls += 1;
         progress("repair", "start");
         const promptPage = pageHtml.replace(/<script\b[^>]*data-uplift-life[^>]*>[\s\S]*?<\/script>/gi, "");
+        const dims = await getImageDimensions();
         const answer = await callModel(buildRepairPrompt(facts, check.missing, after, promptPage, { style }), {
           kind: "repair",
           attempt: repairs,
         });
-        const repaired = finish(applyRepair(pageHtml, answer, facts));
+        const repaired = finish(normalizeImagesHtml(applyRepair(pageHtml, answer, facts), { baseUrl: base, dimensions: dims, ensureCss: false }));
         if (!repaired || repaired === pageHtml) break;
         const nextCheck = keepCheck(facts, repaired);
         const nextAfter = analyzeHtml(repaired, { url: url || base, finalUrl: base });
@@ -1081,6 +1147,16 @@ export async function upgradeWithAi({ html, url = "", finalUrl = "", style = "br
     pageHtml = applySections(pageHtml, aiSections, facts);
     check = keepCheck(facts, pageHtml);
     after = analyzeHtml(pageHtml, { url: url || base, finalUrl: base });
+  }
+  if (pageHtml) {
+    const dims = await getImageDimensions();
+    applyAiImageDimensions(facts, page, brand, dims, base);
+    const normalized = normalizeImagesHtml(pageHtml, { baseUrl: base, dimensions: dims, ensureCss: false });
+    if (normalized !== pageHtml) {
+      pageHtml = normalized;
+      check = keepCheck(facts, pageHtml);
+      after = analyzeHtml(pageHtml, { url: url || base, finalUrl: base });
+    }
   }
   const ok = Boolean(pageHtml) && !needsWork(check, after, pageHtml);
   progress("done", ok ? "done" : "fallback");
@@ -1141,9 +1217,10 @@ export async function upgradeWithAi({ html, url = "", finalUrl = "", style = "br
   }
 
   // Fallback: the safe template page Uplift already ships. The original stays.
-  const report = buildUpgradeReport({ html: source, url, finalUrl: base, engine: "rules", version, answers: merged });
+  const fallbackDims = await getImageDimensions();
+  const report = buildUpgradeReport({ html: source, url, finalUrl: base, engine: "rules", version, answers: merged, imageDimensions: fallbackDims });
   if (aiSections.length) {
-    report.html = applySections(report.html, aiSections, facts);
+    report.html = normalizeImagesHtml(applySections(report.html, aiSections, facts), { baseUrl: base, dimensions: fallbackDims });
     report.after = analyzeHtml(report.html, { url: url || base, finalUrl: base });
     report.scoreAfter = report.after.score;
     report.basics = generatedBasics(report.html, { sourceHtml: source, ownerFixes: report.ownerFixes });
