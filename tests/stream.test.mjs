@@ -114,5 +114,5 @@ test("the build stream hands the key to the cookie and hides it from the done li
   assert.match(worker, /response\.headers\.append\("set-cookie", buildCookie\(streamKey\)\)/);
   assert.match(build, /stream: true/);
   assert.match(build, /readNdjson\(response, options\.onProgress\)/);
-  assert.match(build, /craft\.stage\(index\)/);
+  assert.match(build, /wait\.step\(progressStep\(event\)\)/);
 });

@@ -10,7 +10,6 @@ import { BUILD_EXTRA } from "./i18n-build-extra.js?v=1.50.0";
 addStrings(BUILD_EXTRA);
 import { openPublish } from "./publish.js?v=1.50.0";
 import { initPageLife } from "./live.js?v=1.50.0";
-import { startCraft } from "./craft.js?v=1.50.0";
 import { readNdjson } from "../../lib/ndjson.js?v=1.50.0";
 
 const API = "/build/api";
@@ -61,7 +60,8 @@ const els = {
   submit: document.querySelector("[data-build-submit]"),
   submitLabel: document.querySelector("[data-build-submit-label]"),
   status: document.querySelector("[data-build-status]"),
-  craft: document.querySelector("[data-build-craft]"),
+  wait: document.querySelector("[data-build-wait]"),
+  waitSlow: document.querySelector("[data-build-slow]"),
   note: document.querySelector("[data-build-note]"),
   result: document.querySelector("[data-result]"),
   score: document.querySelector("[data-build-score]"),
@@ -102,6 +102,10 @@ const state = {
   busy: false,
   session: null,
 };
+
+const WAIT_STEP_KEYS = ["build.waitReading", "build.waitWords", "build.waitRestyle", "build.waitFast"];
+let activeWait = null;
+let scoreFrame = 0;
 
 document.querySelectorAll("span[data-version]").forEach((node) => {
   node.textContent = VERSION;
@@ -415,6 +419,133 @@ async function restore() {
   }
 }
 
+function progressStep(event) {
+  const stage = event?.stage;
+  const status = event?.status;
+  if (stage === "queued" || stage === "input") return 0;
+  if (stage === "limits") return 1;
+  if (stage === "copy") return status === "start" ? 1 : 2;
+  if (stage === "render") return status === "start" ? 2 : 3;
+  if (stage === "save") return status === "start" ? 3 : 4;
+  return 0;
+}
+
+function startBuildWait() {
+  activeWait?.stop();
+  const host = els.wait;
+  const steps = [...document.querySelectorAll("[data-build-step]")];
+  const slow = els.waitSlow;
+  let revealTimer = 0;
+  let slowTimer = 0;
+  let hideTimer = 0;
+  let shown = false;
+  let finished = false;
+  let current = 0;
+
+  const paint = (index) => {
+    steps.forEach((item, i) => {
+      item.classList.toggle("is-done", i < index);
+      item.classList.toggle("is-active", i === index);
+    });
+  };
+  const announce = () => {
+    if (!shown || finished) return;
+    const key = WAIT_STEP_KEYS[Math.min(current, WAIT_STEP_KEYS.length - 1)];
+    setStatus(t(key));
+  };
+  const clear = () => {
+    window.clearTimeout(revealTimer);
+    window.clearTimeout(slowTimer);
+    window.clearTimeout(hideTimer);
+  };
+  const reset = () => {
+    if (host) {
+      host.hidden = true;
+      host.classList.remove("is-on", "is-done", "is-slow");
+    }
+    if (slow) slow.hidden = true;
+  };
+  const show = () => {
+    if (shown || finished || !host) return;
+    shown = true;
+    host.hidden = false;
+    host.classList.add("is-on");
+    paint(current);
+    announce();
+    slowTimer = window.setTimeout(() => {
+      if (finished) return;
+      host.classList.add("is-slow");
+      if (slow) slow.hidden = false;
+    }, 60000);
+  };
+
+  reset();
+  paint(0);
+  // A fast build never flashes a loader: the wait panel appears after 300 ms.
+  revealTimer = window.setTimeout(show, 300);
+
+  const controller = {
+    step(index) {
+      if (finished) return;
+      const next = Math.max(0, Math.min(steps.length, Number(index) || 0));
+      if (next <= current) return;
+      current = next;
+      paint(current);
+      announce();
+    },
+    finish() {
+      if (finished) return;
+      finished = true;
+      clear();
+      if (!shown || !host) {
+        reset();
+        return;
+      }
+      paint(steps.length);
+      host.classList.add("is-done");
+      hideTimer = window.setTimeout(reset, 220);
+    },
+    fail() {
+      finished = true;
+      clear();
+      reset();
+    },
+    stop() {
+      finished = true;
+      clear();
+      reset();
+    },
+  };
+  activeWait = controller;
+  return controller;
+}
+
+function animateScore(value) {
+  if (!els.score) return;
+  const target = Number.isFinite(Number(value)) ? Math.max(0, Math.min(100, Math.round(Number(value)))) : 100;
+  if (scoreFrame) cancelAnimationFrame(scoreFrame);
+  scoreFrame = 0;
+  const reduce = Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+  if (reduce) {
+    els.score.textContent = String(target);
+    return;
+  }
+  const began = performance.now();
+  const duration = 620;
+  els.score.textContent = "0";
+  const tick = (now) => {
+    const progress = Math.max(0, Math.min(1, (now - began) / duration));
+    const eased = 1 - Math.pow(1 - progress, 3);
+    els.score.textContent = String(Math.round(target * eased));
+    if (progress < 1) scoreFrame = requestAnimationFrame(tick);
+    else {
+      scoreFrame = 0;
+      els.score.textContent = String(target);
+    }
+  };
+  scoreFrame = requestAnimationFrame(tick);
+}
+
 async function onBuild(event) {
   event.preventDefault();
   if (state.busy) return;
@@ -426,30 +557,17 @@ async function onBuild(event) {
   }
   state.busy = true;
   if (els.submit) els.submit.disabled = true;
-  if (els.submitLabel) els.submitLabel.textContent = t("build.statusBuilding");
-  setStatus(t("build.statusBuilding"));
-  const craft = startCraft(els.craft, [t("build.brief"), t("build.style"), t("build.resultEyebrow")]);
+  if (els.submitLabel) els.submitLabel.textContent = t("build.waitButton");
+  els.form?.setAttribute("aria-busy", "true");
+  setStatus("");
+  const wait = startBuildWait();
   await paintFirst();
-  const stageOf = (stage) => {
-    if (stage === "input" || stage === "limits" || stage === "queued") return 0;
-    if (stage === "copy") return 1;
-    if (stage === "render" || stage === "save" || stage === "done") return 2;
-    return 0;
-  };
-  const stageText = (event) => {
-    const index = stageOf(event?.stage);
-    craft.stage(index);
-    if (els.status) {
-      const label = [t("build.brief"), t("build.style"), t("build.resultEyebrow")][index];
-      setStatus(`${t("build.statusBuilding")} · ${label}`);
-    }
-  };
   try {
     const payload = await api("build", {
       method: "POST",
       stream: true,
       onProgress: (event) => {
-        if (event?.type === "progress") stageText(event);
+        if (event?.type === "progress") wait.step(progressStep(event));
       },
       body: {
         brief,
@@ -460,15 +578,17 @@ async function onBuild(event) {
         ...(state.image ? { image: { name: state.image.name, type: state.image.type, data: state.image.data, palette: state.image.palette } } : {}),
       },
     });
-    applyPayload(payload);
-    craft.done();
+    applyPayload(payload, false, true);
+    wait.finish();
     setStatus(t("build.statusReady"), "ok");
-    els.result?.scrollIntoView({ behavior: "smooth", block: "start" });
+    const reduce = Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+    els.result?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
   } catch (error) {
-    craft.fail();
+    wait.fail();
     setStatus(error?.message || t("build.statusFailed"), "error");
   } finally {
     state.busy = false;
+    els.form?.removeAttribute("aria-busy");
     if (els.submit) els.submit.disabled = false;
     if (els.submitLabel) els.submitLabel.textContent = t("build.buildIt");
   }
@@ -499,14 +619,31 @@ async function onRelook() {
   }
 }
 
-function applyPayload(payload, cached = false) {
+function applyPayload(payload, cached = false, reveal = false) {
   if (!payload?.build) return;
   state.build = payload.build;
   state.versions = Array.isArray(payload.versions) ? payload.versions : [{ version: payload.build.version, score: payload.build.score }];
   state.page = "index.html";
+  const reduce = Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+  const shouldReveal = Boolean(reveal && !cached && !reduce);
+  if (shouldReveal) {
+    els.result.classList.remove("is-revealed");
+    els.result.classList.add("is-entering");
+  } else {
+    els.result.classList.remove("is-entering", "is-revealed");
+  }
   els.result.hidden = false;
   rememberBuild(payload.build);
   renderBuild();
+  if (shouldReveal) {
+    if (els.score) els.score.textContent = "0";
+    void els.result.offsetWidth;
+    requestAnimationFrame(() => {
+      els.result.classList.remove("is-entering");
+      els.result.classList.add("is-revealed");
+    });
+    animateScore(payload.build.score ?? 100);
+  }
   if (payload.limit) {
     if (els.note) {
       els.note.textContent = payload.anon

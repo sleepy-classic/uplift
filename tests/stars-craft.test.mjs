@@ -154,18 +154,35 @@ test("the upgrade animation breaks the old page and assembles the new one", asyn
   assert.match(css, /\.craft__steps li\.is-on\{color:var\(--text\)/);
 });
 
-test("build and result run the animation with their own words", async () => {
+test("build waits on real steps and result runs the animation with its own words", async () => {
   const build = await read("docs/assets/js/build.js");
   const result = await read("docs/assets/js/result.js");
   const buildHtml = await read("docs/build.html");
   const resultHtml = await read("docs/result.html");
   const css = await read("docs/assets/css/uplift.css");
-  assert.match(buildHtml, /data-build-craft hidden/);
+  const buildCss = await read("docs/assets/css/build.css");
+  assert.match(buildHtml, /data-build-wait hidden/);
+  assert.match(buildHtml, /data-build-step="read"/);
+  assert.match(buildHtml, /data-build-step="words"/);
+  assert.match(buildHtml, /data-build-step="restyle"/);
+  assert.match(buildHtml, /data-build-step="fast"/);
+  assert.match(buildHtml, /data-build-slow[^>]*hidden/);
+  assert.match(buildHtml, /href="\/status"/);
   assert.match(resultHtml, /data-upgrade-craft hidden/);
-  assert.match(build, /startCraft\(els\.craft, \[t\("build\.brief"\), t\("build\.style"\), t\("build\.resultEyebrow"\)\]\)/);
-  assert.match(build, /craft\.done\(\)/);
-  assert.match(build, /craft\.fail\(\)/);
-  assert.match(build, /craft\.stage\(index\)/);
+  assert.match(build, /function startBuildWait/);
+  assert.match(build, /setTimeout\(show, 300\)/);
+  assert.match(build, /60000/);
+  assert.match(build, /wait\.step\(progressStep\(event\)\)/);
+  assert.match(build, /wait\.finish\(\)/);
+  assert.match(build, /wait\.fail\(\)/);
+  assert.doesNotMatch(build, /setInterval/, "build steps follow real stream events, never a timer");
+  assert.match(build, /applyPayload\(payload, false, true\)/);
+  assert.match(build, /animateScore/);
+  assert.match(build, /is-entering/);
+  assert.match(build, /is-revealed/);
+  assert.match(buildCss, /@keyframes build-wait-sheen/);
+  assert.match(buildCss, /\.build-result\.is-revealed \{[^}]*transition: opacity 360ms/);
+  assert.match(buildCss, /@media \(prefers-reduced-motion: reduce\)\s*\{[\s\S]*?\.build-wait__sheen\s*\{ animation: none/);
   assert.match(result, /startCraft\(els\.upgradeCraft, \[t\("upgrade\.before"\), t\("upgrade\.building"\), t\("upgrade\.after"\)\]\)/);
   assert.match(result, /craft\.done\(\)/);
   assert.match(result, /craft\.fail\(\)/);

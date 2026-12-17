@@ -184,7 +184,19 @@
             <span data-build-submit-label data-i18n="build.buildIt">Build it</span>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
           </button>
-          <div class="build-craft" data-build-craft hidden aria-hidden="true"></div>
+          <div class="build-wait" data-build-wait hidden>
+            <div class="build-wait__track" aria-hidden="true"><span class="build-wait__sheen"></span></div>
+            <ol class="build-wait__steps" aria-hidden="true">
+              <li data-build-step="read" data-i18n="build.waitReading">Reading your site</li>
+              <li data-build-step="words" data-i18n="build.waitWords">Keeping your words</li>
+              <li data-build-step="restyle" data-i18n="build.waitRestyle">Restyling</li>
+              <li data-build-step="fast" data-i18n="build.waitFast">Making it fast</li>
+            </ol>
+            <p class="build-wait__slow" data-build-slow role="status" aria-live="polite" hidden>
+              <span data-i18n="build.waitSlow">Still building. This can take a little longer on a busy day. Keep this tab open, or check the status page.</span>
+              <a href="/status" data-i18n="build.waitSlowLink">Check the status page</a>
+            </p>
+          </div>
           <p class="build-status" data-build-status role="status" aria-live="polite"></p>
         </form>
         <p class="build-note small muted" data-build-note data-i18n="build.note">Without an account: one free build in this browser, kept for 24 hours. With an account, builds count against the free plan.</p>

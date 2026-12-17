@@ -423,6 +423,20 @@ body.ai-page .support__bubble { bottom: max(190px, calc(env(safe-area-inset-bott
   .support__note { margin-inline: 16px; }
   .support__human { padding-inline: 14px; }
   body.ai-page .support__bubble { bottom: max(270px, calc(env(safe-area-inset-bottom) + 258px)); }
+  /* On a result phone the bubble sits in the page flow below the content,
+     so it never covers the share buttons or any other control. */
+  body.result-page .support {
+    position: static;
+    z-index: auto;
+    display: flex;
+    justify-content: center;
+    padding: 0 var(--gutter) var(--s-8);
+  }
+  body.result-page .support__bubble {
+    position: static;
+    right: auto;
+    bottom: auto;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
