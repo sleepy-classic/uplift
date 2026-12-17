@@ -15,6 +15,7 @@ color-scheme: dark;
 --text: #f5f2ea;
 --text-2: #c3c8ce;
 --text-3: #98a0a8;
+--muted: var(--text-2);
 --line: rgba(255, 255, 255, 0.1);
 --line-strong: rgba(255, 255, 255, 0.2);
 --glass: rgba(255, 255, 255, 0.055);
@@ -45,7 +46,7 @@ var(--panel-tint);
 --font-weight-h2: 500;
 --tracking-h1: -0.035em;
 --tracking-h2: -0.01em;
---font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+--font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace;
 
 --t-display: clamp(2.7rem, 12.2vw, 5.2rem);
 --t-h2: clamp(1.6rem, 6.4vw, 2.35rem);
@@ -96,6 +97,7 @@ color-scheme: light;
 --text: #111315;
 --text-2: #4a5058;
 --text-3: #5f656b;
+--muted: var(--text-2);
 --line: rgba(17, 19, 21, 0.12);
 --line-strong: rgba(17, 19, 21, 0.2);
 --glass: rgba(255, 255, 255, 0.62);
@@ -128,6 +130,7 @@ color-scheme: light;
 --text: #111315;
 --text-2: #4a5058;
 --text-3: #5f656b;
+--muted: var(--text-2);
 --line: rgba(17, 19, 21, 0.12);
 --line-strong: rgba(17, 19, 21, 0.2);
 --glass: rgba(255, 255, 255, 0.62);
@@ -2757,3 +2760,181 @@ html.is-paused .aura__stars { animation-play-state: paused; }
   .finding:hover, .plan-line:hover, .demo-card:hover { transform: none !important; }
   .hero__media img, .for-hero__media img { animation: none !important; }
 }
+
+/* =====================================================================
+   v1.51 — realistic material: one light from the top left, a bright top
+   rim, a dark bottom edge, layered soft shadows with a tight contact
+   shadow, and a faint grain on the page. No extra loops on a phone.
+   ===================================================================== */
+:root {
+  --mat-edge: color-mix(in srgb, var(--accent) 20%, rgba(255, 255, 255, 0.28));
+  --mat-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.46),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.055),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.58),
+    inset 0 -26px 38px -30px rgba(0, 0, 0, 0.72),
+    0 1px 2px rgba(0, 0, 0, 0.55),
+    0 8px 18px -10px rgba(0, 0, 0, 0.55),
+    0 26px 54px -22px rgba(0, 0, 0, 0.68);
+  --mat-lift:
+    inset 0 1px 0 rgba(255, 255, 255, 0.56),
+    inset 0 0 0 1px rgba(230, 214, 184, 0.18),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.52),
+    inset 0 -24px 34px -28px rgba(0, 0, 0, 0.64),
+    0 1px 2px rgba(0, 0, 0, 0.5),
+    0 12px 24px -12px rgba(0, 0, 0, 0.6),
+    0 34px 70px -26px rgba(0, 0, 0, 0.72),
+    0 0 42px -14px color-mix(in srgb, var(--accent) 28%, transparent);
+  --mat-inset: inset 0 2px 7px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+:root[data-theme="light"] {
+  --mat-edge: color-mix(in srgb, var(--accent) 26%, rgba(17, 19, 21, 0.22));
+  --mat-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.55),
+    inset 0 -1px 0 rgba(60, 42, 18, 0.2),
+    inset 0 -22px 32px -28px rgba(60, 42, 18, 0.18),
+    0 1px 2px rgba(34, 26, 14, 0.2),
+    0 8px 18px -12px rgba(34, 26, 14, 0.22),
+    0 26px 52px -24px rgba(34, 26, 14, 0.3);
+  --mat-lift:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 0 0 1px rgba(130, 98, 42, 0.2),
+    inset 0 -1px 0 rgba(60, 42, 18, 0.18),
+    0 1px 2px rgba(34, 26, 14, 0.18),
+    0 12px 24px -14px rgba(34, 26, 14, 0.26),
+    0 32px 62px -26px rgba(34, 26, 14, 0.34),
+    0 0 36px -14px rgba(130, 98, 42, 0.22);
+  --mat-inset: inset 0 2px 6px rgba(60, 42, 18, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --mat-edge: color-mix(in srgb, var(--accent) 26%, rgba(17, 19, 21, 0.22));
+    --mat-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 1),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.55),
+      inset 0 -1px 0 rgba(60, 42, 18, 0.2),
+      inset 0 -22px 32px -28px rgba(60, 42, 18, 0.18),
+      0 1px 2px rgba(34, 26, 14, 0.2),
+      0 8px 18px -12px rgba(34, 26, 14, 0.22),
+      0 26px 52px -24px rgba(34, 26, 14, 0.3);
+    --mat-lift:
+      inset 0 1px 0 rgba(255, 255, 255, 1),
+      inset 0 0 0 1px rgba(130, 98, 42, 0.2),
+      inset 0 -1px 0 rgba(60, 42, 18, 0.18),
+      0 1px 2px rgba(34, 26, 14, 0.18),
+      0 12px 24px -14px rgba(34, 26, 14, 0.26),
+      0 32px 62px -26px rgba(34, 26, 14, 0.34),
+      0 0 36px -14px rgba(130, 98, 42, 0.22);
+    --mat-inset: inset 0 2px 6px rgba(60, 42, 18, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  }
+}
+
+.glass {
+  border-color: var(--mat-edge);
+  box-shadow: var(--mat-shadow);
+}
+.glass.is-lit { box-shadow: var(--mat-lift); }
+.glass::before {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.58), rgba(255, 255, 255, 0.08) 24%, rgba(255, 255, 255, 0) 48%, rgba(0, 0, 0, 0.22) 100%);
+  opacity: 0.9;
+}
+:root[data-theme="light"] .glass::before {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0.35) 26%, rgba(255, 255, 255, 0) 52%, rgba(60, 42, 18, 0.14) 100%);
+  opacity: 0.85;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .glass::before {
+    background: linear-gradient(155deg, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0.35) 26%, rgba(255, 255, 255, 0) 52%, rgba(60, 42, 18, 0.14) 100%);
+    opacity: 0.85;
+  }
+}
+
+.faq {
+  border-color: var(--mat-edge);
+  border-bottom-color: rgba(0, 0, 0, 0.5);
+  background:
+    radial-gradient(120% 90% at 10% 0%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 58%),
+    linear-gradient(180deg, var(--glass-hi), var(--glass)),
+    var(--panel-tint);
+  box-shadow: var(--mat-shadow);
+}
+:root[data-theme="light"] .faq {
+  border-bottom-color: rgba(60, 42, 18, 0.22);
+  background:
+    radial-gradient(120% 90% at 10% 0%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 58%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.68)),
+    var(--panel-tint);
+}
+
+.btn {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--btn-bg) 86%, white), var(--btn-bg) 56%, color-mix(in srgb, var(--btn-bg) 86%, black));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.22),
+    0 1px 2px rgba(0, 0, 0, 0.45),
+    0 10px 22px -12px color-mix(in srgb, var(--accent) 55%, rgba(0, 0, 0, 0.55));
+}
+.btn--quiet {
+  background: linear-gradient(180deg, var(--glass-hi), var(--glass)), var(--panel-tint);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    0 8px 18px -12px rgba(0, 0, 0, 0.55);
+}
+:root[data-theme="light"] .btn--quiet {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(60, 42, 18, 0.16),
+    0 1px 2px rgba(34, 26, 14, 0.14),
+    0 8px 18px -12px rgba(34, 26, 14, 0.22);
+}
+.field-input, .intake__shell {
+  border-color: var(--mat-edge);
+  box-shadow: var(--mat-inset), 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.site-header {
+  border-bottom-color: color-mix(in srgb, var(--accent) 14%, var(--line));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 1px 0 rgba(0, 0, 0, 0.28);
+}
+:root[data-theme="light"] .site-header {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 0 rgba(60, 42, 18, 0.12);
+}
+.site-footer {
+  border-top-color: color-mix(in srgb, var(--accent) 16%, var(--line));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+:root[data-theme="light"] .site-footer { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9); }
+.compare__frame, .photo-band__frame, .preview-frame {
+  border-color: var(--mat-edge);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.55),
+    0 1px 2px rgba(0, 0, 0, 0.5),
+    0 12px 26px -14px rgba(0, 0, 0, 0.6),
+    0 34px 70px -28px rgba(0, 0, 0, 0.72);
+}
+:root[data-theme="light"] .compare__frame,
+:root[data-theme="light"] .photo-band__frame,
+:root[data-theme="light"] .preview-frame {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(60, 42, 18, 0.2),
+    0 1px 2px rgba(34, 26, 14, 0.18),
+    0 12px 26px -16px rgba(34, 26, 14, 0.26),
+    0 34px 70px -30px rgba(34, 26, 14, 0.34);
+}
+.hero__portal {
+  border-color: color-mix(in srgb, var(--accent) 28%, rgba(255, 255, 255, 0.32));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.48),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.55),
+    0 1px 2px rgba(0, 0, 0, 0.55),
+    0 18px 34px -16px rgba(0, 0, 0, 0.6),
+    0 52px 110px -30px rgba(0, 0, 0, 0.75),
+    0 0 90px rgba(242, 200, 121, 0.12);
+}
+.grain { opacity: 0.055; }
+

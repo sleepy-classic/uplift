@@ -169,7 +169,7 @@
 .build-example { display: none; }
 @media (min-width: 1024px) {
   .build-page .wrap { max-width: 1240px; }
-  .build-hero { min-height: 80vh; display: flex; align-items: center; padding-block: clamp(40px, 5vw, 80px); }
+  .build-hero { min-height: 0; display: block; padding-block: clamp(28px, 4vw, 56px); }
   .build-hero > .wrap {
     display: grid;
     grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr);
@@ -217,6 +217,7 @@
     linear-gradient(180deg, var(--glass-hi), var(--glass)),
     var(--panel-tint);
   border-color: var(--mat-edge, var(--line-strong));
+  border-bottom-color: rgba(0, 0, 0, 0.55);
   box-shadow: var(--mat-shadow, inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 26px 60px -24px rgba(0, 0, 0, 0.65));
 }
 .builder::before {
@@ -237,11 +238,21 @@
     linear-gradient(180deg, var(--glass-hi), var(--glass)),
     var(--panel-tint);
   border-color: var(--mat-edge, var(--line));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 6px 16px -12px rgba(0, 0, 0, 0.5);
+  border-bottom-color: rgba(0, 0, 0, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.28),
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    0 8px 18px -12px rgba(0, 0, 0, 0.55);
 }
 .style-chip[aria-checked="true"] {
   border-color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent), inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 10px 24px -14px color-mix(in srgb, var(--accent) 55%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--accent) 70%, black);
+  box-shadow:
+    inset 0 0 0 1px var(--accent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    0 10px 24px -14px color-mix(in srgb, var(--accent) 55%, transparent);
 }
 .build-submit {
   background:
@@ -252,20 +263,38 @@
     0 18px 44px -18px color-mix(in srgb, var(--accent) 55%, transparent);
 }
 .build-example__frame {
+  position: relative;
   border-color: var(--mat-edge, var(--line-strong));
+  border-bottom-color: rgba(0, 0, 0, 0.55);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    0 36px 86px -30px rgba(0, 0, 0, 0.75),
-    0 6px 16px rgba(0, 0, 0, 0.32);
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.5),
+    0 1px 2px rgba(0, 0, 0, 0.5),
+    0 12px 26px -14px rgba(0, 0, 0, 0.6),
+    0 36px 86px -30px rgba(0, 0, 0, 0.75);
+}
+.build-example__frame::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 22px;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.28));
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.14);
 }
 .preview-frame {
   position: relative;
   border-color: var(--mat-edge, var(--line-strong));
+  border-bottom-color: rgba(0, 0, 0, 0.55);
   border-radius: var(--r-xl);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.24),
-    0 30px 66px -26px rgba(0, 0, 0, 0.72),
-    0 6px 16px rgba(0, 0, 0, 0.34);
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.5),
+    0 1px 2px rgba(0, 0, 0, 0.5),
+    0 12px 26px -14px rgba(0, 0, 0, 0.6),
+    0 30px 66px -26px rgba(0, 0, 0, 0.72);
 }
 .preview-frame::before {
   content: "";
@@ -281,11 +310,20 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 8px 18px -10px rgba(0, 0, 0, 0.55);
 }
 .result-panel, .change-panel {
+  border-bottom-color: rgba(0, 0, 0, 0.5);
   background:
     radial-gradient(110% 130% at 4% 0%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 58%),
     linear-gradient(180deg, var(--glass-hi), var(--glass)),
     var(--panel-tint);
 }
+:root[data-theme="light"] .builder,
+:root[data-theme="light"] .build-example__frame,
+:root[data-theme="light"] .preview-frame,
+:root[data-theme="light"] .result-panel,
+:root[data-theme="light"] .change-panel { border-bottom-color: rgba(60, 42, 18, 0.22); }
+:root[data-theme="light"] .style-chip,
+:root[data-theme="light"] .example-chip,
+:root[data-theme="light"] .build-lang { border-bottom-color: rgba(60, 42, 18, 0.18); }
 @media (max-width: 719px) {
   .preview-frame::before { opacity: 0.6; }
 }

@@ -28,7 +28,6 @@
   try {
     var saved = localStorage.getItem("uplift:theme");
     if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
-    document.documentElement.dataset.theme = "dark";
     var lang = new URLSearchParams(location.search).get("lang") || localStorage.getItem("uplift:lang");
     if (["en", "de", "es", "fr", "tr"].indexOf(lang) > -1) document.documentElement.lang = lang;
   } catch (e) {}
@@ -96,6 +95,7 @@
 <body class="pricing-page">
 <a class="skip-link" href="#main" data-copy="a11y.skip">Skip to content</a>
 <div class="aura" aria-hidden="true"><span class="aura__one"></span><span class="aura__two"></span><span class="aura__three"></span></div>
+<div class="grain" aria-hidden="true"></div>
 <div class="page">
   <header class="site-header">
     <div class="wrap site-header__inner">

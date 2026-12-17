@@ -932,3 +932,81 @@ body:has(.preview.is-expanded) { overflow: hidden; }
   .upgrade-progress__track span { transition: none; }
 }
 
+/* v1.51 — tighter rhythm and real material on the result page. */
+.findings { margin-top: var(--s-6); }
+.upgrade-section { gap: var(--s-4); }
+.finding, .clean-state, .plan-line, .research-report, .upgrade-progress,
+.upgrade-error, .upgrade-summary, .offer, .quality, .share-row,
+.upgrade-form-card, .waitlist {
+  border-color: var(--mat-edge, var(--line-strong));
+  border-bottom-color: rgba(0, 0, 0, 0.5);
+  box-shadow: var(--mat-shadow, inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 18px 40px -20px rgba(0, 0, 0, 0.55));
+}
+.share-btn {
+  background: linear-gradient(180deg, var(--glass-hi), var(--glass)), var(--panel-tint);
+  border-color: var(--mat-edge, var(--line));
+  border-bottom-color: rgba(0, 0, 0, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.28),
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    0 8px 18px -12px rgba(0, 0, 0, 0.55);
+}
+.share-row__post {
+  border-color: var(--mat-edge, var(--line));
+  box-shadow: var(--mat-inset, inset 0 2px 7px rgba(0, 0, 0, 0.3));
+}
+.upgrade-form__group {
+  border-color: var(--mat-edge, var(--line));
+  background: color-mix(in srgb, var(--bg) 34%, transparent);
+  box-shadow: var(--mat-inset, inset 0 2px 7px rgba(0, 0, 0, 0.3));
+}
+.upgrade-form-card .field { display: grid; gap: 6px; }
+.upgrade-form-card .field > span {
+  color: var(--text-2);
+  font-size: var(--t-small);
+}
+.upgrade-form-card select {
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid var(--mat-edge, var(--line-strong));
+  border-radius: var(--r-md);
+  background: linear-gradient(180deg, var(--glass-hi), var(--glass)), var(--panel-tint);
+  color: var(--text);
+  box-shadow: var(--mat-inset, inset 0 2px 7px rgba(0, 0, 0, 0.3));
+  font: inherit;
+}
+.upgrade-form-card select option { color: var(--text); background: var(--bg-soft); }
+@media (min-width: 1024px) {
+  .result-main .section--tight { padding-block: clamp(32px, 4vw, 64px); }
+  .upgrade-section { min-height: 0; display: grid; justify-content: stretch; }
+  .result-main .section--tight > .wrap { min-height: 0; }
+}
+:root[data-theme="light"] .finding,
+:root[data-theme="light"] .clean-state,
+:root[data-theme="light"] .plan-line,
+:root[data-theme="light"] .research-report,
+:root[data-theme="light"] .upgrade-progress,
+:root[data-theme="light"] .upgrade-error,
+:root[data-theme="light"] .upgrade-summary,
+:root[data-theme="light"] .offer,
+:root[data-theme="light"] .quality,
+:root[data-theme="light"] .share-row,
+:root[data-theme="light"] .upgrade-form-card,
+:root[data-theme="light"] .waitlist { border-bottom-color: rgba(60, 42, 18, 0.22); }
+:root[data-theme="light"] .share-btn { border-bottom-color: rgba(60, 42, 18, 0.18); }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .finding,
+  :root:not([data-theme="dark"]) .clean-state,
+  :root:not([data-theme="dark"]) .plan-line,
+  :root:not([data-theme="dark"]) .research-report,
+  :root:not([data-theme="dark"]) .upgrade-progress,
+  :root:not([data-theme="dark"]) .upgrade-error,
+  :root:not([data-theme="dark"]) .upgrade-summary,
+  :root:not([data-theme="dark"]) .offer,
+  :root:not([data-theme="dark"]) .quality,
+  :root:not([data-theme="dark"]) .share-row,
+  :root:not([data-theme="dark"]) .upgrade-form-card,
+  :root:not([data-theme="dark"]) .waitlist { border-bottom-color: rgba(60, 42, 18, 0.22); }
+}
+

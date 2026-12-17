@@ -482,11 +482,17 @@
 @media (max-width: 640px) {
   /* Keep the plans and language buttons visible without a sideways scroll. */
   .pricing-page .site-header__inner {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "brand menu" "actions actions";
+    align-items: center;
     gap: var(--s-2);
   }
+  .pricing-page .site-header__inner > .wordmark { grid-area: brand; }
+  .pricing-page .site-header__inner > .nav-toggle { grid-area: menu; justify-self: end; }
 
   .pricing-page .site-header .header-actions {
+    grid-area: actions;
     display: flex;
     flex: 1 1 100%;
     flex-wrap: wrap;
@@ -536,4 +542,31 @@
   .compare-tabs button {
     transition: none;
   }
+}
+
+/* v1.51 — material on the pricing FAQ rows and dialog. */
+.faq-list details {
+  border-color: var(--mat-edge, var(--line));
+  border-bottom-color: rgba(0, 0, 0, 0.5);
+  background:
+    radial-gradient(120% 90% at 10% 0%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 58%),
+    linear-gradient(180deg, var(--glass-hi), var(--glass)),
+    var(--panel-tint);
+  box-shadow: var(--mat-shadow, inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 18px 40px -20px rgba(0, 0, 0, 0.55));
+}
+.faq-list details[open] {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+}
+.faq-list summary:hover { color: var(--accent); }
+.plan-dialog {
+  border-color: var(--mat-edge, var(--line));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 1px 2px rgba(0, 0, 0, 0.5),
+    0 30px 70px -24px rgba(0, 0, 0, 0.7),
+    0 0 80px -30px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+:root[data-theme="light"] .faq-list details { border-bottom-color: rgba(60, 42, 18, 0.22); }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .faq-list details { border-bottom-color: rgba(60, 42, 18, 0.22); }
 }

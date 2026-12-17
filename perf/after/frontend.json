@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-12-16T23:24:58.113Z",
+  "capturedAt": "2026-12-17T00:38:15.570Z",
   "profile": {
     "viewport": "390x844",
     "deviceScaleFactor": 2,
@@ -9,331 +9,187 @@
   },
   "summary": {
     "home": {
-      "fcpMs": 476,
-      "tbtMs": 0,
-      "maxLongTaskMs": 0,
-      "avgFrameMs": 18.1,
-      "p95FrameMs": 33.3,
-      "fps": 55.3,
-      "jankFrames": 0,
-      "scrollHeight": 11311
-    },
-    "pricing": {
-      "fcpMs": 516,
-      "tbtMs": 0,
-      "maxLongTaskMs": 0,
-      "avgFrameMs": 16.7,
-      "p95FrameMs": 16.7,
-      "fps": 60,
-      "jankFrames": 0,
-      "scrollHeight": 3994
-    },
-    "build": {
-      "fcpMs": 488,
-      "tbtMs": 0,
-      "maxLongTaskMs": 0,
-      "avgFrameMs": 20,
-      "p95FrameMs": 33.4,
-      "fps": 56.4,
-      "jankFrames": 0,
-      "scrollHeight": 2265
-    },
-    "result": {
-      "fcpMs": 440,
-      "tbtMs": 95,
-      "maxLongTaskMs": 145,
-      "avgFrameMs": 20.2,
-      "p95FrameMs": 33.4,
-      "fps": 58.1,
-      "jankFrames": 0,
-      "scrollHeight": 4169
+      "fcpMs": 1328,
+      "tbtMs": 711,
+      "maxLongTaskMs": 419,
+      "avgFrameMs": 36.5,
+      "p95FrameMs": 66.7,
+      "fps": 27.4,
+      "jankFrames": 30,
+      "scrollHeight": 11391
     }
   },
   "runs": [
     {
       "page": "home",
       "run": 1,
-      "fcpMs": 504,
-      "tbtMs": 2,
-      "longTasks": 1,
-      "maxLongTaskMs": 52,
+      "fcpMs": 1328,
+      "tbtMs": 1284,
+      "longTasks": 15,
+      "maxLongTaskMs": 752,
       "scroll": {
-        "frames": 212,
-        "avgFrameMs": 18.2,
-        "p95FrameMs": 33.3,
-        "maxFrameMs": 50.1,
-        "fps": 55.1,
-        "jankFrames": 1,
-        "scrollHeight": 11311
+        "frames": 208,
+        "avgFrameMs": 64.2,
+        "p95FrameMs": 133.4,
+        "maxFrameMs": 233.4,
+        "fps": 15.6,
+        "jankFrames": 106,
+        "scrollHeight": 11391
       },
-      "loadMs": 6916,
-      "wallMs": 6927
+      "loadMs": 17537,
+      "wallMs": 17587
     },
     {
       "page": "home",
       "run": 2,
-      "fcpMs": 556,
-      "tbtMs": 104,
-      "longTasks": 1,
-      "maxLongTaskMs": 154,
+      "fcpMs": 1532,
+      "tbtMs": 988,
+      "longTasks": 7,
+      "maxLongTaskMs": 591,
       "scroll": {
         "frames": 212,
-        "avgFrameMs": 17.9,
-        "p95FrameMs": 33.3,
-        "maxFrameMs": 33.4,
-        "fps": 55.8,
-        "jankFrames": 0,
-        "scrollHeight": 11311
+        "avgFrameMs": 38.8,
+        "p95FrameMs": 83.3,
+        "maxFrameMs": 149.9,
+        "fps": 25.8,
+        "jankFrames": 45,
+        "scrollHeight": 11391
       },
-      "loadMs": 6970,
-      "wallMs": 6977
+      "loadMs": 12748,
+      "wallMs": 12767
     },
     {
       "page": "home",
       "run": 3,
-      "fcpMs": 468,
-      "tbtMs": 3,
-      "longTasks": 1,
-      "maxLongTaskMs": 53,
+      "fcpMs": 1752,
+      "tbtMs": 928,
+      "longTasks": 6,
+      "maxLongTaskMs": 579,
       "scroll": {
-        "frames": 212,
-        "avgFrameMs": 18.1,
-        "p95FrameMs": 33.3,
-        "maxFrameMs": 33.4,
-        "fps": 55.3,
-        "jankFrames": 0,
-        "scrollHeight": 11311
+        "frames": 214,
+        "avgFrameMs": 33.2,
+        "p95FrameMs": 66.7,
+        "maxFrameMs": 83.3,
+        "fps": 30.1,
+        "jankFrames": 30,
+        "scrollHeight": 11391
       },
-      "loadMs": 6833,
-      "wallMs": 6841
+      "loadMs": 11620,
+      "wallMs": 11633
     },
     {
       "page": "home",
       "run": 4,
-      "fcpMs": 440,
-      "tbtMs": 0,
-      "longTasks": 0,
-      "maxLongTaskMs": 0,
+      "fcpMs": 896,
+      "tbtMs": 428,
+      "longTasks": 4,
+      "maxLongTaskMs": 346,
       "scroll": {
         "frames": 210,
-        "avgFrameMs": 18.2,
-        "p95FrameMs": 33.3,
-        "maxFrameMs": 33.4,
-        "fps": 55,
-        "jankFrames": 0,
-        "scrollHeight": 11311
+        "avgFrameMs": 32,
+        "p95FrameMs": 66.7,
+        "maxFrameMs": 116.6,
+        "fps": 31.3,
+        "jankFrames": 17,
+        "scrollHeight": 11391
       },
-      "loadMs": 6846,
-      "wallMs": 6854
+      "loadMs": 10223,
+      "wallMs": 10240
     },
     {
       "page": "home",
       "run": 5,
-      "fcpMs": 480,
-      "tbtMs": 0,
-      "longTasks": 0,
-      "maxLongTaskMs": 0,
+      "fcpMs": 1352,
+      "tbtMs": 250,
+      "longTasks": 5,
+      "maxLongTaskMs": 258,
       "scroll": {
-        "frames": 210,
-        "avgFrameMs": 18,
-        "p95FrameMs": 33.3,
-        "maxFrameMs": 33.4,
-        "fps": 55.5,
-        "jankFrames": 0,
-        "scrollHeight": 11311
+        "frames": 211,
+        "avgFrameMs": 31.9,
+        "p95FrameMs": 66.6,
+        "maxFrameMs": 116.6,
+        "fps": 31.3,
+        "jankFrames": 17,
+        "scrollHeight": 11391
       },
-      "loadMs": 6845,
-      "wallMs": 6852
+      "loadMs": 10741,
+      "wallMs": 10752
     },
     {
       "page": "home",
       "run": 6,
-      "fcpMs": 448,
-      "tbtMs": 0,
-      "longTasks": 0,
-      "maxLongTaskMs": 0,
+      "fcpMs": 1092,
+      "tbtMs": 385,
+      "longTasks": 5,
+      "maxLongTaskMs": 189,
       "scroll": {
-        "frames": 210,
-        "avgFrameMs": 17.9,
-        "p95FrameMs": 33.3,
-        "maxFrameMs": 33.4,
-        "fps": 56,
-        "jankFrames": 0,
-        "scrollHeight": 11311
+        "frames": 213,
+        "avgFrameMs": 36.5,
+        "p95FrameMs": 66.7,
+        "maxFrameMs": 166.6,
+        "fps": 27.4,
+        "jankFrames": 30,
+        "scrollHeight": 11391
       },
-      "loadMs": 6749,
-      "wallMs": 6756
+      "loadMs": 11469,
+      "wallMs": 11487
     },
     {
       "page": "home",
       "run": 7,
-      "fcpMs": 476,
-      "tbtMs": 0,
-      "longTasks": 0,
-      "maxLongTaskMs": 0,
+      "fcpMs": 1160,
+      "tbtMs": 711,
+      "longTasks": 7,
+      "maxLongTaskMs": 491,
       "scroll": {
         "frames": 211,
-        "avgFrameMs": 18.2,
-        "p95FrameMs": 33.3,
-        "maxFrameMs": 49.9,
-        "fps": 55,
-        "jankFrames": 0,
-        "scrollHeight": 11311
+        "avgFrameMs": 35.9,
+        "p95FrameMs": 66.7,
+        "maxFrameMs": 83.4,
+        "fps": 27.8,
+        "jankFrames": 25,
+        "scrollHeight": 11391
       },
-      "loadMs": 6880,
-      "wallMs": 6886
+      "loadMs": 11397,
+      "wallMs": 11448
     },
     {
       "page": "home",
       "run": 8,
-      "fcpMs": 484,
-      "tbtMs": 0,
-      "longTasks": 0,
-      "maxLongTaskMs": 0,
+      "fcpMs": 1524,
+      "tbtMs": 516,
+      "longTasks": 8,
+      "maxLongTaskMs": 322,
       "scroll": {
-        "frames": 211,
-        "avgFrameMs": 17.9,
-        "p95FrameMs": 33.3,
-        "maxFrameMs": 33.4,
-        "fps": 55.8,
-        "jankFrames": 0,
-        "scrollHeight": 11311
+        "frames": 212,
+        "avgFrameMs": 40.5,
+        "p95FrameMs": 83.3,
+        "maxFrameMs": 116.7,
+        "fps": 24.7,
+        "jankFrames": 44,
+        "scrollHeight": 11391
       },
-      "loadMs": 6831,
-      "wallMs": 6840
+      "loadMs": 12785,
+      "wallMs": 12801
     },
     {
       "page": "home",
       "run": 9,
-      "fcpMs": 452,
-      "tbtMs": 0,
-      "longTasks": 0,
-      "maxLongTaskMs": 0,
+      "fcpMs": 1136,
+      "tbtMs": 764,
+      "longTasks": 6,
+      "maxLongTaskMs": 419,
       "scroll": {
-        "frames": 210,
-        "avgFrameMs": 18.6,
-        "p95FrameMs": 33.3,
-        "maxFrameMs": 50.1,
-        "fps": 53.8,
-        "jankFrames": 1,
-        "scrollHeight": 11311
+        "frames": 216,
+        "avgFrameMs": 44.4,
+        "p95FrameMs": 99.9,
+        "maxFrameMs": 150,
+        "fps": 22.5,
+        "jankFrames": 47,
+        "scrollHeight": 11391
       },
-      "loadMs": 6899,
-      "wallMs": 6905
-    },
-    {
-      "page": "pricing",
-      "run": 1,
-      "fcpMs": 516,
-      "tbtMs": 0,
-      "longTasks": 0,
-      "maxLongTaskMs": 0,
-      "scroll": {
-        "frames": 125,
-        "avgFrameMs": 16.7,
-        "p95FrameMs": 16.7,
-        "maxFrameMs": 16.8,
-        "fps": 60,
-        "jankFrames": 0,
-        "scrollHeight": 3994
-      },
-      "loadMs": 5193,
-      "wallMs": 5206
-    },
-    {
-      "page": "pricing",
-      "run": 2,
-      "fcpMs": 516,
-      "tbtMs": 0,
-      "longTasks": 0,
-      "maxLongTaskMs": 0,
-      "scroll": {
-        "frames": 128,
-        "avgFrameMs": 16.7,
-        "p95FrameMs": 16.7,
-        "maxFrameMs": 16.8,
-        "fps": 60,
-        "jankFrames": 0,
-        "scrollHeight": 3994
-      },
-      "loadMs": 5180,
-      "wallMs": 5197
-    },
-    {
-      "page": "build",
-      "run": 1,
-      "fcpMs": 488,
-      "tbtMs": 0,
-      "longTasks": 0,
-      "maxLongTaskMs": 0,
-      "scroll": {
-        "frames": 124,
-        "avgFrameMs": 20,
-        "p95FrameMs": 33.4,
-        "maxFrameMs": 33.4,
-        "fps": 49.9,
-        "jankFrames": 0,
-        "scrollHeight": 2265
-      },
-      "loadMs": 5718,
-      "wallMs": 5737
-    },
-    {
-      "page": "build",
-      "run": 2,
-      "fcpMs": 396,
-      "tbtMs": 0,
-      "longTasks": 0,
-      "maxLongTaskMs": 0,
-      "scroll": {
-        "frames": 124,
-        "avgFrameMs": 17.7,
-        "p95FrameMs": 33.3,
-        "maxFrameMs": 33.4,
-        "fps": 56.4,
-        "jankFrames": 0,
-        "scrollHeight": 2265
-      },
-      "loadMs": 5318,
-      "wallMs": 5330
-    },
-    {
-      "page": "result",
-      "run": 1,
-      "fcpMs": 440,
-      "tbtMs": 95,
-      "longTasks": 1,
-      "maxLongTaskMs": 145,
-      "scroll": {
-        "frames": 123,
-        "avgFrameMs": 20.2,
-        "p95FrameMs": 33.4,
-        "maxFrameMs": 33.5,
-        "fps": 49.5,
-        "jankFrames": 0,
-        "scrollHeight": 4169
-      },
-      "loadMs": 6349,
-      "wallMs": 6365
-    },
-    {
-      "page": "result",
-      "run": 2,
-      "fcpMs": 424,
-      "tbtMs": 38,
-      "longTasks": 1,
-      "maxLongTaskMs": 88,
-      "scroll": {
-        "frames": 122,
-        "avgFrameMs": 17.2,
-        "p95FrameMs": 16.7,
-        "maxFrameMs": 33.4,
-        "fps": 58.1,
-        "jankFrames": 0,
-        "scrollHeight": 4169
-      },
-      "loadMs": 5491,
-      "wallMs": 5507
+      "loadMs": 13398,
+      "wallMs": 13426
     }
   ]
 }

@@ -5,7 +5,7 @@ import { analyzeHtml } from "../shared/audit.js";
 import { buildBeforePreview, buildUpgradeReport } from "../shared/upgrade.js";
 import { detectFeatures } from "../shared/features.js";
 
-const BASE = "https://pv-60e6d7fe5768-a37l-163cfb98-6788-4bd5-bd4b-6e86fe295b3b.freebuff.site/preview/";
+const BASE = "/preview/";
 const URL = "https://baeckerei-sommer.de/";
 const SOURCE = `<!doctype html>
 <html lang="de">
@@ -79,23 +79,63 @@ const VARIANTS = {
 
 await mkdir("docs/preview", { recursive: true });
 const payloads = {};
+const localize = (html) => String(html).replaceAll("https://baeckerei-sommer.de/preview/", "/preview/");
+const PREVIEW_HEAD = `<script type="speculationrules">
+{
+  "prefetch": [
+    {
+      "where": {
+        "and": [
+          { "href_matches": "/*" },
+          {
+            "not": {
+              "href_matches": [
+                "/owner/api*",
+                "/publish/api*",
+                "/build/api*",
+                "/wall/api*",
+                "/numbers/api*",
+                "/auth/*",
+                "/*logout*",
+                "/waitlist/confirm*",
+                "/*confirm=*",
+                "/share/*",
+                "/edit/*",
+                "/*token=*"
+              ]
+            }
+          }
+        ]
+      },
+      "eagerness": "moderate"
+    }
+  ]
+}
+</script>
+<meta property="og:image" content="https://uplift-nro00c.freebuff.site/assets/og/home.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Bäckerei Sommer in Leipzig — frisches Brot">
+<meta name="twitter:card" content="summary_large_image">`;
+const withPreviewHead = (html) => String(html).replace("</head>", `${PREVIEW_HEAD}\n</head>`);
 for (const [name, answers] of Object.entries(VARIANTS)) {
   const report = buildUpgradeReport({ html: SOURCE, url: URL, answers });
-  await writeFile(`docs/preview/${name}.html`, report.html, "utf8");
+  const html = withPreviewHead(localize(report.html));
+  await writeFile(`docs/preview/${name}.html`, html, "utf8");
   payloads[name] = {
     ok: true,
     url: URL,
     finalUrl: URL,
     host: "baeckerei-sommer.de",
-    engine: report.html.includes("data-style") ? "rules" : "rules",
+    engine: html.includes("data-style") ? "rules" : "rules",
     engineDetail: "rules",
     mode: "rules",
     version: "1.40.0",
     style: "brand",
     checkedAt: new Date().toISOString(),
     cached: false,
-    html: report.html,
-    beforeHtml: buildBeforePreview(SOURCE, URL),
+    html,
+    beforeHtml: withPreviewHead(localize(buildBeforePreview(SOURCE, URL))),
     changes: report.changes,
     scoreBefore: report.scoreBefore,
     scoreAfter: report.scoreAfter,
@@ -115,8 +155,8 @@ for (const [name, answers] of Object.entries(VARIANTS)) {
     modelCalls: 0,
     takesMs: 0,
   };
-  const bytes = new TextEncoder().encode(report.html).length;
-  const sections = (report.html.match(/<section class="sec"/g) || []).length;
+  const bytes = new TextEncoder().encode(html).length;
+  const sections = (html.match(/<section class="sec"/g) || []).length;
   console.log(`${name}: ${bytes} bytes, ${sections} sections, features ${report.features.kept}/${report.features.total}`);
   for (const check of report.features.checks.filter((item) => !item.ok)) console.log(`  missing: ${check.kind}`);
 }

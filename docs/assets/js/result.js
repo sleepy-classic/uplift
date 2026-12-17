@@ -1225,7 +1225,11 @@ function fillUpgradeForm(data) {
   const tone = form.querySelector('select[name="tone"]');
   if (tone) tone.value = ["calm", "bold", "playful", "premium"].includes(saved.tone) ? saved.tone : "calm";
   const lang = form.querySelector('select[name="lang"]');
-  if (lang) lang.value = saved.lang || metrics.lang || document.documentElement.lang || "en";
+  if (lang) {
+    const wanted = String(saved.lang || metrics.lang || document.documentElement.lang || "en").slice(0, 2).toLowerCase();
+    const match = [...lang.options].find((option) => option.value === wanted);
+    lang.value = match ? match.value : (lang.options[0]?.value || "en");
+  }
   const brief = form.querySelector('textarea[name="brief"]');
   if (brief) brief.value = saved.brief || "";
 }
