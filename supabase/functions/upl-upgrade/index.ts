@@ -2033,20 +2033,14 @@ function pAbsolute(href) {
   return String(href || "").replace(/^https?:\/\/www\./i, "https://");
 }
 
-function pImageDims(image, aspect = 3 / 2) {
-  let width = Math.round(Number(image?.width) || 0);
-  let height = Math.round(Number(image?.height) || 0);
-  if (!width && !height) {
-    width = 1200;
-    height = Math.round(width / aspect);
-  } else if (width && !height) {
-    height = Math.round(width / aspect);
-  } else if (!width && height) {
-    width = Math.round(height * aspect);
-  }
-  width = Math.max(1, Math.min(12000, width));
-  height = Math.max(1, Math.min(12000, height));
-  return { width, height };
+function pImageDims(image) {
+  const width = Math.round(Number(image?.width) || 0);
+  const height = Math.round(Number(image?.height) || 0);
+  if (!(width > 0 && height > 0)) return null;
+  return {
+    width: Math.max(1, Math.min(12000, width)),
+    height: Math.max(1, Math.min(12000, height)),
+  };
 }
 
 function pImageIsLogo(image) {
@@ -2110,9 +2104,14 @@ function pSrcsetAttrs(image, sizes) {
   return ` srcset="${pEscape(values.join(", "))}" sizes="${pEscape(image.sizes || sizes)}"`;
 }
 
-function pImageAttrs(image, { hero = false, aspect = 3 / 2 } = {}) {
-  const dims = pImageDims(image, aspect);
-  return `width="${dims.width}" height="${dims.height}"${pSrcsetAttrs(image, hero ? "(max-width: 760px) 100vw, 50vw" : "(max-width: 600px) 100vw, 33vw")}${hero ? ' fetchpriority="high" loading="eager"' : ' loading="lazy" decoding="async"'}`;
+function pImageAttrs(image, { hero = false } = {}) {
+  const dims = pImageDims(image);
+  const attrs = [];
+  if (dims) attrs.push(`width="${dims.width}"`, `height="${dims.height}"`);
+  const srcset = pSrcsetAttrs(image, hero ? "(max-width: 760px) 100vw, 50vw" : "(max-width: 600px) 100vw, 33vw").trim();
+  if (srcset) attrs.push(srcset);
+  attrs.push(...(hero ? ['fetchpriority="high"', 'loading="eager"'] : ['loading="lazy"', 'decoding="async"']));
+  return attrs.join(" ");
 }
 
 function pContactLinks(links) {
@@ -2459,8 +2458,9 @@ function renderPage(plan, page, options = {}) {
   const secondary = navSections.find((section) => section.id === "offer" || section.id === "prices") || navSections[0];
   const primaryText = action.text || s.call;
   const chrome = pChrome(page, brandName);
+  const logoDims = pImageDims(logo);
   const logoMark = logo?.src
-    ? `<img class="brand-logo" src="${pEscape(logo.src)}" alt="${pEscape(typeof logo.alt === "string" ? logo.alt : "")}"${logo.width ? ` width="${Math.round(Number(logo.width) || 0)}"` : ""}${logo.height ? ` height="${Math.round(Number(logo.height) || 0)}"` : ""} decoding="async">`
+    ? `<img class="brand-logo" src="${pEscape(logo.src)}" alt="${pEscape(typeof logo.alt === "string" ? logo.alt : "")}"${logoDims ? ` width="${logoDims.width}" height="${logoDims.height}"` : ""} decoding="async">`
     : `<span class="mark" aria-hidden="true">${pEscape(pInitial(brandName))}</span>`;
 
   const root = `:root{--bg:${brand.bg || "#0d1117"};--surface:${brand.surface || "#161b22"};--ink:${brand.ink || "#f6f8fa"};--muted:${brand.muted || "#b8c0c8"};--accent:${brand.accent || "#6aa9ff"};--accent-ink:${brand.accentInk || "#08101b"};--accent-text:${brand.accentText || "#9dc7ff"};--line:${brand.line || "rgba(255,255,255,.16)"};--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mo:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sr:ui-serif,"Iowan Old Style",Georgia,serif;--display:${brand.serif ? "var(--sr)" : "var(--ui)"};--display-weight:${brand.serif ? 500 : 760};--btn-r:14px;--card-r:22px;--glass:${brand.dark === false ? "rgba(255,255,255,.64)" : "rgba(255,255,255,.075)"};--p:linear-gradient(var(--glass),color-mix(in srgb,var(--glass) 55%,transparent)),color-mix(in srgb,var(--bg) 80%,#0000);--glass-line:${brand.dark === false ? "rgba(20,24,30,.16)" : "rgba(255,255,255,.2)"};--bd:1px solid var(--glass-line);--ge:color-mix(in srgb,var(--glass-line) 55%,#000);--glow:${brand.accentText || "#9dc7ff"};--scene:${brand.scene || "radial-gradient(60% 48% at 82% 0%, rgba(120,160,255,.16), transparent 70%)"};--blur:14px;--ease:cubic-bezier(.2,.7,.2,1);--shadow:0 24px 60px rgba(0,0,0,.28)}`;
@@ -6560,6 +6560,7 @@ function normalizeImagesHtml(html, options = {}) {
     } else {
       if (String(attrs.loading || "").trim().toLowerCase() !== "eager") tag = tfSetAttr(tag, "loading", "lazy");
       tag = tfSetAttr(tag, "decoding", "async");
+      if (String(attrs.fetchpriority || "").trim().toLowerCase() === "high") tag = tfRemoveAttr(tag, "fetchpriority");
     }
     if (tag !== item.tag) out = out.slice(0, item.start) + tag + out.slice(item.end);
   }

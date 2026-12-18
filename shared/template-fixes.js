@@ -806,6 +806,7 @@ export function normalizeImagesHtml(html, options = {}) {
     } else {
       if (String(attrs.loading || "").trim().toLowerCase() !== "eager") tag = tfSetAttr(tag, "loading", "lazy");
       tag = tfSetAttr(tag, "decoding", "async");
+      if (String(attrs.fetchpriority || "").trim().toLowerCase() === "high") tag = tfRemoveAttr(tag, "fetchpriority");
     }
     if (tag !== item.tag) out = out.slice(0, item.start) + tag + out.slice(item.end);
   }

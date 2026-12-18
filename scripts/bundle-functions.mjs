@@ -56,7 +56,7 @@ const TARGETS = [
   },
   {
     name: "upl-build",
-    shared: ["shared/audit.js", "shared/design.js", "shared/schema.js", "shared/meta.js", "shared/build.js"],
+    shared: ["shared/audit.js", "shared/design.js", "shared/schema.js", "shared/meta.js", "shared/template-fixes.js", "shared/build.js"],
     handler: "supabase/functions/upl-build/handler.ts",
   },
   {
@@ -71,7 +71,7 @@ const TARGETS = [
   },
   {
     name: "upl-publish",
-    shared: ["shared/audit.js", "shared/design.js", "shared/schema.js", "shared/meta.js", "shared/build.js", "shared/qr.js", "shared/png.js", "shared/link.js", "shared/publish.js"],
+    shared: ["shared/audit.js", "shared/design.js", "shared/schema.js", "shared/meta.js", "shared/template-fixes.js", "shared/build.js", "shared/qr.js", "shared/png.js", "shared/link.js", "shared/publish.js"],
     handler: "supabase/functions/upl-publish/handler.ts",
   },
 ];
