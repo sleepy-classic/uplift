@@ -7,6 +7,7 @@ import { normalizeHeadingsHtml, normalizeImagesHtml } from "./template-fixes.js"
 import { normalizeAnswers } from "./answers.js";
 import { featuresFromPage } from "./features.js";
 import { localBusinessJsonLd } from "./schema.js";
+import { shareMetaTags, shareMetaUrl } from "./meta.js";
 
 const P = {
   en: {
@@ -543,6 +544,7 @@ export function renderPage(plan, page, options = {}) {
   const headline = pClean(plan.h1) || brandName;
   const title = pFitTitle(page.title || headline, page);
   const description = pFitDescription(page.description || plan.intro, page, s);
+  const canonicalUrl = shareMetaUrl(options.canonicalUrl || options.canonical || options.siteUrl || options.publicUrl || "");
   const links = Array.isArray(page.links) ? page.links : [];
   const keepVisuals = answers.visuals !== "new";
   const images = keepVisuals
@@ -1079,6 +1081,7 @@ var contactForm=document.querySelector("[data-contact-form]");if(contactForm&&!c
 <meta charset="utf-8">
 <title>${pEscape(title)}</title>
 <meta name="description" content="${pEscape(description)}">
+${shareMetaTags({ title, description, siteName: brandName, url: canonicalUrl })}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
 <meta name="generator" content="Uplift ${pEscape(options.version || "1.40.0")}">

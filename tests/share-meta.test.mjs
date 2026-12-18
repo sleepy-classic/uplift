@@ -134,14 +134,13 @@ test("every own page has one canonical and one complete set of share tags", asyn
   assert.deepEqual(problems, []);
 });
 
-test("generated customer pages and preview pages gain no own-page metadata", async () => {
+test("generated customer pages and preview pages never take Uplift's own canonical or site name", async () => {
   assert.ok(generatedPages.length > 0, "expected generated pages in docs");
   for (const rel of generatedPages) {
     const html = await readFile(path.join(docs, rel), "utf8");
     const head = headOf(html);
     assert.equal(canonicals(head).length, 0, `${rel}: generated page has a canonical`);
     assert.equal(metas(head, "property", "og:url").length, 0, `${rel}: generated page has og:url`);
-    assert.equal(metas(head, "property", "og:site_name").length, 0, `${rel}: generated page has og:site_name`);
-    assert.equal(metas(head, "name", "twitter:title").length, 0, `${rel}: generated page has twitter:title`);
+    assert.equal(metas(head, "property", "og:site_name").includes("Uplift"), false, `${rel}: generated page names Uplift as its site`);
   }
 });

@@ -16,7 +16,7 @@ const TARGETS = [
   },
   {
     name: "upl-upgrade",
-    shared: ["shared/urlguard.js", "shared/audit.js", "shared/fetchpage.js", "shared/design-system.js", "shared/answers.js", "shared/features.js", "shared/model-providers.js", "shared/schema.js", "shared/page.js", "shared/copy-guard.js", "shared/upgrade.js", "shared/sections.js", "shared/identity.js", "shared/life.js", "shared/widgets.js", "shared/template-fixes.js", "shared/ai.js"],
+    shared: ["shared/urlguard.js", "shared/audit.js", "shared/fetchpage.js", "shared/design-system.js", "shared/answers.js", "shared/features.js", "shared/model-providers.js", "shared/schema.js", "shared/meta.js", "shared/page.js", "shared/copy-guard.js", "shared/upgrade.js", "shared/sections.js", "shared/identity.js", "shared/life.js", "shared/widgets.js", "shared/template-fixes.js", "shared/ai.js"],
     handler: "supabase/functions/upl-upgrade/handler.ts",
   },
   {
@@ -56,7 +56,7 @@ const TARGETS = [
   },
   {
     name: "upl-build",
-    shared: ["shared/audit.js", "shared/design.js", "shared/schema.js", "shared/build.js"],
+    shared: ["shared/audit.js", "shared/design.js", "shared/schema.js", "shared/meta.js", "shared/build.js"],
     handler: "supabase/functions/upl-build/handler.ts",
   },
   {
@@ -71,7 +71,7 @@ const TARGETS = [
   },
   {
     name: "upl-publish",
-    shared: ["shared/audit.js", "shared/design.js", "shared/schema.js", "shared/build.js", "shared/qr.js", "shared/png.js", "shared/link.js", "shared/publish.js"],
+    shared: ["shared/audit.js", "shared/design.js", "shared/schema.js", "shared/meta.js", "shared/build.js", "shared/qr.js", "shared/png.js", "shared/link.js", "shared/publish.js"],
     handler: "supabase/functions/upl-publish/handler.ts",
   },
 ];

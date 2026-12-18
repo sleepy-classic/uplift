@@ -219,6 +219,15 @@ test("a signed-out build publishes, gets real files and a 24-hour claim", async 
   assert.ok(row.files["index.html"].includes(`<base href="https://uplift.test/s/baeckerei-sommer/">`));
   assert.ok(row.files["index.html"].includes('property="og:image"'));
   assert.ok(row.files["index.html"].includes("twitter:card"));
+  const home = row.files["index.html"];
+  assert.match(home, /<link rel="canonical" href="https:\/\/uplift\.test\/s\/baeckerei-sommer\/">/);
+  assert.match(home, /<meta property="og:url" content="https:\/\/uplift\.test\/s\/baeckerei-sommer\/">/);
+  assert.match(home, /<meta property="og:site_name" content="[^"]+">/);
+  assert.match(home, /<meta name="twitter:card" content="summary">/);
+  for (const key of ["canonical", "og:title", "og:description", "og:type", "og:site_name", "og:url", "twitter:card", "twitter:title", "twitter:description"]) {
+    const pattern = key === "canonical" ? /rel="canonical"/g : new RegExp(`${key.replace(":", "\\:")}"`, "g");
+    assert.equal((home.match(pattern) || []).length, 1, `published home has one ${key}`);
+  }
   assert.ok(row.files["sitemap.xml"].includes("/s/baeckerei-sommer/services.html"));
   assert.match(row.files["robots.txt"], /Sitemap:/);
   assert.match(row.files["qr.png"], /^data:image\/png;base64,/);

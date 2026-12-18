@@ -90,7 +90,7 @@ test("the upgrade fixture keeps byte-identical output and skips known image fetc
   assert.equal(result.repairs, 1);
   assert.deepEqual(kinds, ["sections", "write", "repair"]);
   assert.equal(imageFetches, 0, "known width and height need no image fetch");
-  assert.equal(sha(result.html), "6b5da2d78575bb399b31f74dd7ef0062370aba5a4a77c94822c66e0a019f7390");
+  assert.equal(sha(result.html), "ef568fca2cac39acc3ddc15ac7b053990f7b52d08b8b62e2205992d343d1d05a");
   const repairPrompt = prompts.find((item) => item.kind === "repair")?.prompt || "";
   assert.ok(repairPrompt.length < 5000, `repair prompt is ${repairPrompt.length} bytes`);
   assert.match(repairPrompt, /Existing classes:/);
@@ -168,8 +168,8 @@ test("build checks overlap and the copy system prompt is identical across langua
   const users = modelBodies.map((body) => body.contents?.[0]?.parts?.[0]?.text || "");
   assert.match(users[0], /^Write in German\./);
   assert.match(users[1], /^Write in English\./);
-  assert.equal(sha(JSON.stringify([firstPayload.build.files, secondPayload.build.files])), "ef235ae6a81b8865f4c43018bbd1fab8018f290ed3c2c45f7be180c2b5856c35");
-  assert.equal(sha(firstPayload.build.files["index.html"]), "72c481fa588fb7b4525f1a4fde2353ff07c120f4eb53efd42b81c34cb1b09e39");
+  assert.equal(sha(JSON.stringify([firstPayload.build.files, secondPayload.build.files])), "6247c9264a853a8129d0bf6508122abee620dfac4edaa913d73812d4709b970c");
+  assert.equal(sha(firstPayload.build.files["index.html"]), "973a5ed0639eb686888629a8ead5ea8ec2355131bad0dc165f22f1ffe7e28981");
 });
 
 test("all model prompts share a stable prefix and the repair call sends only relevant fragments", () => {

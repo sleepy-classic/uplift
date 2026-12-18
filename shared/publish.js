@@ -2,6 +2,7 @@
 // The browser talks to the same-origin /publish/api door. Files and claim keys
 // are checked here; the service role never reaches a page.
 import { parseBrief } from "./build.js";
+import { shareMetaApply, shareMetaUrl, shareMetaValue } from "./meta.js";
 import { dataUrl, qrPng, siteShareCardPng } from "./png.js";
 import { linkDisconnect, linkMakeCode, linkStatus } from "./link.js";
 
@@ -247,17 +248,16 @@ function withHead(html, { url, title, description, image, base }) {
   }
   const baseTag = /<base[\s>]/i.test(next) ? "" : `<base href="${pubEsc(base || `${url}/`)}">`;
   if (baseTag) next = next.replace(/<head(\s[^>]*)?>/i, (match) => `${match}${baseTag}`);
-  const meta = `<link rel="canonical" href="${pubEsc(url)}">
-<meta property="og:type" content="website">
-<meta property="og:title" content="${pubEsc(title)}">
-<meta property="og:description" content="${pubEsc(description)}">
-<meta property="og:url" content="${pubEsc(url)}">
-<meta property="og:image" content="${pubEsc(image)}">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="${pubEsc(title)}">
-<meta name="twitter:description" content="${pubEsc(description)}">
-<meta name="twitter:image" content="${pubEsc(image)}">`;
-  next = next.replace(/<\/head>/i, `${meta}\n</head>`);
+  const siteName = shareMetaValue(next, "og:site_name");
+  next = shareMetaApply(next, { title, description, siteName, url: shareMetaUrl(url) });
+  const imageTags = [];
+  if (image && !/<meta\b[^>]*\bproperty=["']og:image["']/i.test(next)) {
+    imageTags.push(`<meta property="og:image" content="${pubEsc(image)}">`);
+  }
+  if (image && !/<meta\b[^>]*\bname=["']twitter:image["']/i.test(next)) {
+    imageTags.push(`<meta name="twitter:image" content="${pubEsc(image)}">`);
+  }
+  if (imageTags.length) next = next.replace(/<\/head>/i, `${imageTags.join("\n")}\n</head>`);
   return next;
 }
 

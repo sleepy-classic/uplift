@@ -1,5 +1,5 @@
 // GENERATED FILE — do not edit by hand.
-// Source: shared/audit.js + shared/design.js + shared/schema.js + shared/build.js + shared/qr.js + shared/png.js + shared/link.js + shared/publish.js + supabase/functions/upl-publish/handler.ts
+// Source: shared/audit.js + shared/design.js + shared/schema.js + shared/meta.js + shared/build.js + shared/qr.js + shared/png.js + shared/link.js + shared/publish.js + supabase/functions/upl-publish/handler.ts
 // Rebuild with: npm run bundle
 
 // ---- shared/audit.js ----
@@ -1372,10 +1372,139 @@ function postalAddressFromObject(address) {
   return Object.keys(out).length > 1 ? out : null;
 }
 
+// ---- shared/meta.js ----
+// Uplift — share metadata for generated customer pages.
+// Every value comes from the page's own title, description and visible
+// business name. Canonical and og:url appear only when a known absolute URL
+// exists; previews and local files get neither.
+
+const SHARE_META_KEYS = new Set([
+  "og:title",
+  "og:description",
+  "og:type",
+  "og:site_name",
+  "og:url",
+  "twitter:card",
+  "twitter:title",
+  "twitter:description",
+]);
+
+function shareMetaEscape(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function shareMetaClean(value) {
+  return String(value ?? "").replace(/[\u00a0\s]+/g, " ").trim();
+}
+
+function shareMetaDecode(value) {
+  return String(value ?? "")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&");
+}
+
+/** Return a clean absolute http(s) URL, or an empty string. */
+function shareMetaUrl(value) {
+  const raw = shareMetaClean(value);
+  if (!raw) return "";
+  try {
+    const url = new URL(raw);
+    if (!/^https?:$/.test(url.protocol) || !url.hostname) return "";
+    return url.href;
+  } catch {
+    return "";
+  }
+}
+
+/** The absolute address of one file in a site, from its base address. */
+function shareMetaPageUrl(base, file = "index.html") {
+  const clean = shareMetaUrl(base);
+  if (!clean) return "";
+  try {
+    const url = new URL(clean);
+    url.hash = "";
+    url.search = "";
+    if (/\.html?$/i.test(url.pathname)) url.pathname = url.pathname.replace(/[^/]+$/, "");
+    if (!url.pathname.endsWith("/")) url.pathname += "/";
+    const root = url.href;
+    if (!file || file === "index.html") return root;
+    return new URL(String(file).replace(/^\/+/, ""), root).href;
+  } catch {
+    return "";
+  }
+}
+
+/** Stable head block for one generated page. */
+function shareMetaTags({ title = "", description = "", siteName = "", url = "" } = {}) {
+  const cleanTitle = shareMetaClean(title);
+  const cleanDescription = shareMetaClean(description);
+  const cleanSiteName = shareMetaClean(siteName);
+  const cleanUrl = shareMetaUrl(url);
+  const lines = [];
+  if (cleanUrl) lines.push(`<link rel="canonical" href="${shareMetaEscape(cleanUrl)}">`);
+  if (cleanTitle) lines.push(`<meta property="og:title" content="${shareMetaEscape(cleanTitle)}">`);
+  if (cleanDescription) lines.push(`<meta property="og:description" content="${shareMetaEscape(cleanDescription)}">`);
+  lines.push(`<meta property="og:type" content="website">`);
+  if (cleanSiteName) lines.push(`<meta property="og:site_name" content="${shareMetaEscape(cleanSiteName)}">`);
+  if (cleanUrl) lines.push(`<meta property="og:url" content="${shareMetaEscape(cleanUrl)}">`);
+  lines.push(`<meta name="twitter:card" content="summary">`);
+  if (cleanTitle) lines.push(`<meta name="twitter:title" content="${shareMetaEscape(cleanTitle)}">`);
+  if (cleanDescription) lines.push(`<meta name="twitter:description" content="${shareMetaEscape(cleanDescription)}">`);
+  return lines.join("\n");
+}
+
+function shareMetaAttr(tag, name) {
+  const match = new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'=<>]+))`, "i").exec(tag);
+  return match ? (match[1] ?? match[2] ?? match[3] ?? "") : "";
+}
+
+function shareMetaKey(tag) {
+  const property = shareMetaAttr(tag, "property").toLowerCase();
+  return property || shareMetaAttr(tag, "name").toLowerCase();
+}
+
+/** Read one existing share meta value, decoded, from a head. */
+function shareMetaValue(html, key) {
+  const wanted = String(key || "").toLowerCase();
+  for (const tag of String(html ?? "").match(/<meta\b[^>]*>/gi) || []) {
+    if (shareMetaKey(tag) === wanted) return shareMetaDecode(shareMetaAttr(tag, "content"));
+  }
+  return "";
+}
+
+/**
+ * Replace the share tags this helper owns, so a page never carries duplicates.
+ * Existing og:image and twitter:image tags are left exactly as they are.
+ */
+function shareMetaApply(html, data = {}) {
+  let next = String(html ?? "");
+  next = next.replace(/[ \t]*<meta\b[^>]*>[ \t]*\r?\n?/gi, (tag) => {
+    const key = shareMetaKey(tag);
+    return SHARE_META_KEYS.has(key) ? "" : tag;
+  });
+  next = next.replace(/[ \t]*<link\b[^>]*>[ \t]*\r?\n?/gi, (tag) => {
+    const rel = shareMetaAttr(tag, "rel").toLowerCase();
+    return rel === "canonical" ? "" : tag;
+  });
+  const block = shareMetaTags(data);
+  if (!block) return next;
+  if (/<\/head>/i.test(next)) return next.replace(/<\/head>/i, `${block}\n</head>`);
+  return next;
+}
+
 // ---- shared/build.js ----
 // Uplift — the builder. One brief becomes a small, real website: six pages,
 // one stylesheet and one tiny script. No framework, no build step and no
 // outside requests. The same rules run in the edge function and in the tests.
+
 
 
 
@@ -1806,7 +1935,7 @@ function imageSizeAttrs(image) {
   return width > 0 && height > 0 ? ` width="${width}" height="${height}"` : "";
 }
 
-function pageShell({ briefInfo, copy, title, description, active, body, image, design, schema = "" }) {
+function pageShell({ briefInfo, copy, title, description, active, body, image, design, schema = "", shareUrl = "" }) {
   const imageMarkup = image && design?.layout !== "fullbleed"
     ? `<div class="media"><img src="assets/upload.${image.ext}" alt="${esc(image.alt)}"${imageSizeAttrs(image)} loading="eager" fetchpriority="high"></div>`
     : "";
@@ -1817,6 +1946,7 @@ function pageShell({ briefInfo, copy, title, description, active, body, image, d
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
+${shareMetaTags({ title, description, siteName: briefInfo.name, url: shareUrl })}
 <meta name="theme-color" content="${esc(design?.palette?.paper || styleConfig(briefInfo.style || "brand", "", []).paper)}">
 <meta name="uplift:design" content="${esc(design?.key || "")}">
 ${schema ? `${schema}\n` : ""}<link rel="stylesheet" href="assets/style.css">
@@ -2193,6 +2323,7 @@ function createSite(input = {}) {
   const img = imageFile(input.image);
   if (img) briefInfo.image = img;
   const common = { briefInfo, copy, image: img, design };
+  const siteUrl = input.url || "";
   const schema = localBusinessJsonLd({
     name: briefInfo.name,
     address: briefInfo.address,
@@ -2203,12 +2334,12 @@ function createSite(input = {}) {
   const files = {
     "assets/style.css": baseCss(style, design),
     "assets/site.js": baseJs(),
-    "index.html": pageShell({ ...common, schema, title: titleFor(briefInfo, "home", copy), description: descriptionFor(briefInfo, "home", copy), active: "home", body: homePage(briefInfo, copy, style, input.aiCopy, design, img) }),
-    "services.html": pageShell({ ...common, title: titleFor(briefInfo, "services", copy), description: descriptionFor(briefInfo, "services", copy), active: "services", body: servicesPage(briefInfo, copy) }),
-    "about.html": pageShell({ ...common, title: titleFor(briefInfo, "about", copy), description: descriptionFor(briefInfo, "about", copy), active: "about", body: aboutPage(briefInfo, copy) }),
-    "contact.html": pageShell({ ...common, title: titleFor(briefInfo, "contact", copy), description: descriptionFor(briefInfo, "contact", copy), active: "contact", body: contactPage(briefInfo, copy) }),
-    "imprint.html": pageShell({ ...common, title: titleFor(briefInfo, "imprint", copy), description: descriptionFor(briefInfo, "imprint", copy), active: "imprint", body: imprintPage(briefInfo, copy) }),
-    "privacy.html": pageShell({ ...common, title: titleFor(briefInfo, "privacy", copy), description: descriptionFor(briefInfo, "privacy", copy), active: "privacy", body: privacyPage(briefInfo, copy) }),
+    "index.html": pageShell({ ...common, schema, shareUrl: shareMetaPageUrl(siteUrl, "index.html"), title: titleFor(briefInfo, "home", copy), description: descriptionFor(briefInfo, "home", copy), active: "home", body: homePage(briefInfo, copy, style, input.aiCopy, design, img) }),
+    "services.html": pageShell({ ...common, shareUrl: shareMetaPageUrl(siteUrl, "services.html"), title: titleFor(briefInfo, "services", copy), description: descriptionFor(briefInfo, "services", copy), active: "services", body: servicesPage(briefInfo, copy) }),
+    "about.html": pageShell({ ...common, shareUrl: shareMetaPageUrl(siteUrl, "about.html"), title: titleFor(briefInfo, "about", copy), description: descriptionFor(briefInfo, "about", copy), active: "about", body: aboutPage(briefInfo, copy) }),
+    "contact.html": pageShell({ ...common, shareUrl: shareMetaPageUrl(siteUrl, "contact.html"), title: titleFor(briefInfo, "contact", copy), description: descriptionFor(briefInfo, "contact", copy), active: "contact", body: contactPage(briefInfo, copy) }),
+    "imprint.html": pageShell({ ...common, shareUrl: shareMetaPageUrl(siteUrl, "imprint.html"), title: titleFor(briefInfo, "imprint", copy), description: descriptionFor(briefInfo, "imprint", copy), active: "imprint", body: imprintPage(briefInfo, copy) }),
+    "privacy.html": pageShell({ ...common, shareUrl: shareMetaPageUrl(siteUrl, "privacy.html"), title: titleFor(briefInfo, "privacy", copy), description: descriptionFor(briefInfo, "privacy", copy), active: "privacy", body: privacyPage(briefInfo, copy) }),
   };
   if (img && input.image?.data) files[img.key] = String(input.image.data).replace(/^data:[^;]+;base64,/i, "");
   const scored = scoreFiles(files);
@@ -6226,6 +6357,7 @@ async function handleBotLink(request, deps = {}) {
 
 
 
+
 const PUBLISH_VERSION = "1.40.0";
 const SLUG_MIN = 3;
 const SLUG_MAX = 40;
@@ -6468,17 +6600,16 @@ function withHead(html, { url, title, description, image, base }) {
   }
   const baseTag = /<base[\s>]/i.test(next) ? "" : `<base href="${pubEsc(base || `${url}/`)}">`;
   if (baseTag) next = next.replace(/<head(\s[^>]*)?>/i, (match) => `${match}${baseTag}`);
-  const meta = `<link rel="canonical" href="${pubEsc(url)}">
-<meta property="og:type" content="website">
-<meta property="og:title" content="${pubEsc(title)}">
-<meta property="og:description" content="${pubEsc(description)}">
-<meta property="og:url" content="${pubEsc(url)}">
-<meta property="og:image" content="${pubEsc(image)}">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="${pubEsc(title)}">
-<meta name="twitter:description" content="${pubEsc(description)}">
-<meta name="twitter:image" content="${pubEsc(image)}">`;
-  next = next.replace(/<\/head>/i, `${meta}\n</head>`);
+  const siteName = shareMetaValue(next, "og:site_name");
+  next = shareMetaApply(next, { title, description, siteName, url: shareMetaUrl(url) });
+  const imageTags = [];
+  if (image && !/<meta\b[^>]*\bproperty=["']og:image["']/i.test(next)) {
+    imageTags.push(`<meta property="og:image" content="${pubEsc(image)}">`);
+  }
+  if (image && !/<meta\b[^>]*\bname=["']twitter:image["']/i.test(next)) {
+    imageTags.push(`<meta name="twitter:image" content="${pubEsc(image)}">`);
+  }
+  if (imageTags.length) next = next.replace(/<\/head>/i, `${imageTags.join("\n")}\n</head>`);
   return next;
 }
 

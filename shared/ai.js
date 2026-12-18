@@ -23,6 +23,7 @@ import { applyIdentity, extractIdentity, identityReport } from "./identity.js";
 import { addLife } from "./life.js";
 import { addWidgets, pickWidgets } from "./widgets.js";
 import { normalizeAnswers } from "./answers.js";
+import { shareMetaApply, shareMetaUrl } from "./meta.js";
 import { detectFeatures, verifyFeatures } from "./features.js";
 import { DESIGN_SYSTEM_PROMPT, MODEL_PROMPT_PREFIX } from "./design-system.js";
 import {
@@ -656,6 +657,15 @@ export function sanitizeAiPage(raw, facts, options = {}) {
   const description = aiDescription(descriptionMatch ? parseAttributes(descriptionMatch[0]).content : "", facts);
   if (descriptionMatch) html = html.replace(descriptionMatch[0], `<meta name="description" content="${escapeHtml(description)}">`);
   else html = html.replace(/<head([^>]*)>/i, `<head$1><meta name="description" content="${escapeHtml(description)}">`);
+
+  const visibleName = aiClean(
+    facts.siteName
+    || (facts.logo?.alt ? String(facts.logo.alt).replace(/\s+(?:logo|logotype)\s*$/i, "") : "")
+    || facts.headings?.[0]?.text
+    || "",
+  ).slice(0, 80);
+  const knownUrl = shareMetaUrl(options.canonicalUrl || options.canonical || options.siteUrl || options.publicUrl || "");
+  html = shareMetaApply(html, { title, description, siteName: visibleName, url: knownUrl });
 
   if (!/<meta\b[^>]*charset/i.test(html)) html = html.replace(/<head([^>]*)>/i, `<head$1><meta charset="utf-8">`);
   if (!/<meta\b[^>]*name\s*=\s*["']viewport["']/i.test(html)) {

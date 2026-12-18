@@ -10,6 +10,7 @@ import { analyzeHtml, decodeEntities, findPhoneNumber, parseAttributes, stripTag
 import { renderPage } from "./page.js";
 import { generatedBasics, normalizeHeadingsHtml, normalizeImagesHtml } from "./template-fixes.js";
 import { normalizeAnswers } from "./answers.js";
+import { shareMetaTags, shareMetaUrl } from "./meta.js";
 import { detectFeatures, verifyFeatures } from "./features.js";
 
 const MAX_TEXT_CHARS = 12_000;
@@ -974,6 +975,7 @@ export function renderUpgrade(plan, page, options = {}) {
   const headline = cleanText(plan.h1) || s.yourPage;
   const title = fitTitle(page.title || headline, page);
   const description = fitDescription(page.description || plan.intro, page);
+  const canonicalUrl = shareMetaUrl(options.canonicalUrl || options.canonical || options.siteUrl || options.publicUrl || "");
   const images = (page.images || []).map((image) => ({ ...image, alt: altFor(image) }));
   const links = page.links.slice();
   const fields = page.fields.slice();
@@ -1070,6 +1072,7 @@ export function renderUpgrade(plan, page, options = {}) {
 <meta charset="utf-8">
 <title>${escapeHtml(title)}</title>
 <meta name="description" content="${escapeHtml(description)}">
+${shareMetaTags({ title, description, siteName: brandName, url: canonicalUrl })}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
 <meta name="generator" content="Uplift ${escapeHtml(options.version || "1.40.0")}">
@@ -1360,7 +1363,7 @@ function applyImageDimensions(page, brand, dimensions, base = "") {
   if (brand?.logo) apply(brand.logo);
 }
 
-export function buildUpgradeReport({ html, url = "", finalUrl = "", plan = null, engine = "rules", version = "1.40.0", answers = null, imageDimensions = null }) {
+export function buildUpgradeReport({ html, url = "", finalUrl = "", plan = null, engine = "rules", version = "1.40.0", answers = null, imageDimensions = null, canonicalUrl = "", canonical = "", siteUrl = "", publicUrl = "" }) {
   const page = extractPage(html, url, finalUrl);
   const merged = normalizeAnswers({ ...(page.savedAnswers || {}), ...(answers || {}) }, page);
   const rulesPlan = buildRulesPlan(page);
@@ -1372,7 +1375,8 @@ export function buildUpgradeReport({ html, url = "", finalUrl = "", plan = null,
     : ownerBrand;
   applyImageDimensions(page, brand, imageDimensions, finalUrl || url);
   const beforeFeatures = detectFeatures(html, finalUrl || url);
-  const rawBuilt = renderPage(usedPlan, page, { engine, version, brand, answers: merged, features: beforeFeatures, imageDimensions });
+  const knownUrl = shareMetaUrl(canonicalUrl || canonical || siteUrl || publicUrl || "");
+  const rawBuilt = renderPage(usedPlan, page, { engine, version, brand, answers: merged, features: beforeFeatures, imageDimensions, canonicalUrl: knownUrl });
   const built = { ...rawBuilt, html: normalizeImagesHtml(rawBuilt.html, { baseUrl: finalUrl || url, dimensions: imageDimensions }) };
   const afterFeatures = detectFeatures(built.html, finalUrl || url);
   const featureCheck = verifyFeatures(beforeFeatures, built.html);

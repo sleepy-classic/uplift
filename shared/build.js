@@ -6,6 +6,7 @@ import { analyzeHtml } from "./audit.js";
 import { pickDesign, designSummary, normaliseSalt, contrastRatio } from "./design.js";
 import { normalizeHeadingsHtml, normalizeImagesHtml, readImageDimensions } from "./template-fixes.js";
 import { localBusinessJsonLd } from "./schema.js";
+import { shareMetaTags, shareMetaPageUrl } from "./meta.js";
 
 export const BUILD_VERSION = "1.40.0";
 export const MAX_BRIEF_CHARS = 1200;
@@ -432,7 +433,7 @@ function imageSizeAttrs(image) {
   return width > 0 && height > 0 ? ` width="${width}" height="${height}"` : "";
 }
 
-function pageShell({ briefInfo, copy, title, description, active, body, image, design, schema = "" }) {
+function pageShell({ briefInfo, copy, title, description, active, body, image, design, schema = "", shareUrl = "" }) {
   const imageMarkup = image && design?.layout !== "fullbleed"
     ? `<div class="media"><img src="assets/upload.${image.ext}" alt="${esc(image.alt)}"${imageSizeAttrs(image)} loading="eager" fetchpriority="high"></div>`
     : "";
@@ -443,6 +444,7 @@ function pageShell({ briefInfo, copy, title, description, active, body, image, d
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
+${shareMetaTags({ title, description, siteName: briefInfo.name, url: shareUrl })}
 <meta name="theme-color" content="${esc(design?.palette?.paper || styleConfig(briefInfo.style || "brand", "", []).paper)}">
 <meta name="uplift:design" content="${esc(design?.key || "")}">
 ${schema ? `${schema}\n` : ""}<link rel="stylesheet" href="assets/style.css">
@@ -819,6 +821,7 @@ export function createSite(input = {}) {
   const img = imageFile(input.image);
   if (img) briefInfo.image = img;
   const common = { briefInfo, copy, image: img, design };
+  const siteUrl = input.url || "";
   const schema = localBusinessJsonLd({
     name: briefInfo.name,
     address: briefInfo.address,
@@ -829,12 +832,12 @@ export function createSite(input = {}) {
   const files = {
     "assets/style.css": baseCss(style, design),
     "assets/site.js": baseJs(),
-    "index.html": pageShell({ ...common, schema, title: titleFor(briefInfo, "home", copy), description: descriptionFor(briefInfo, "home", copy), active: "home", body: homePage(briefInfo, copy, style, input.aiCopy, design, img) }),
-    "services.html": pageShell({ ...common, title: titleFor(briefInfo, "services", copy), description: descriptionFor(briefInfo, "services", copy), active: "services", body: servicesPage(briefInfo, copy) }),
-    "about.html": pageShell({ ...common, title: titleFor(briefInfo, "about", copy), description: descriptionFor(briefInfo, "about", copy), active: "about", body: aboutPage(briefInfo, copy) }),
-    "contact.html": pageShell({ ...common, title: titleFor(briefInfo, "contact", copy), description: descriptionFor(briefInfo, "contact", copy), active: "contact", body: contactPage(briefInfo, copy) }),
-    "imprint.html": pageShell({ ...common, title: titleFor(briefInfo, "imprint", copy), description: descriptionFor(briefInfo, "imprint", copy), active: "imprint", body: imprintPage(briefInfo, copy) }),
-    "privacy.html": pageShell({ ...common, title: titleFor(briefInfo, "privacy", copy), description: descriptionFor(briefInfo, "privacy", copy), active: "privacy", body: privacyPage(briefInfo, copy) }),
+    "index.html": pageShell({ ...common, schema, shareUrl: shareMetaPageUrl(siteUrl, "index.html"), title: titleFor(briefInfo, "home", copy), description: descriptionFor(briefInfo, "home", copy), active: "home", body: homePage(briefInfo, copy, style, input.aiCopy, design, img) }),
+    "services.html": pageShell({ ...common, shareUrl: shareMetaPageUrl(siteUrl, "services.html"), title: titleFor(briefInfo, "services", copy), description: descriptionFor(briefInfo, "services", copy), active: "services", body: servicesPage(briefInfo, copy) }),
+    "about.html": pageShell({ ...common, shareUrl: shareMetaPageUrl(siteUrl, "about.html"), title: titleFor(briefInfo, "about", copy), description: descriptionFor(briefInfo, "about", copy), active: "about", body: aboutPage(briefInfo, copy) }),
+    "contact.html": pageShell({ ...common, shareUrl: shareMetaPageUrl(siteUrl, "contact.html"), title: titleFor(briefInfo, "contact", copy), description: descriptionFor(briefInfo, "contact", copy), active: "contact", body: contactPage(briefInfo, copy) }),
+    "imprint.html": pageShell({ ...common, shareUrl: shareMetaPageUrl(siteUrl, "imprint.html"), title: titleFor(briefInfo, "imprint", copy), description: descriptionFor(briefInfo, "imprint", copy), active: "imprint", body: imprintPage(briefInfo, copy) }),
+    "privacy.html": pageShell({ ...common, shareUrl: shareMetaPageUrl(siteUrl, "privacy.html"), title: titleFor(briefInfo, "privacy", copy), description: descriptionFor(briefInfo, "privacy", copy), active: "privacy", body: privacyPage(briefInfo, copy) }),
   };
   if (img && input.image?.data) files[img.key] = String(input.image.data).replace(/^data:[^;]+;base64,/i, "");
   const scored = scoreFiles(files);

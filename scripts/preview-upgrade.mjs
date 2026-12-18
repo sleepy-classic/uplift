@@ -84,8 +84,7 @@ const PREVIEW_HEAD = `<script type="speculationrules">{"prefetch":[{"where":{"an
 <meta property="og:image" content="https://uplift-nro00c.freebuff.site/assets/og/home.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Bäckerei Sommer in Leipzig — frisches Brot">
-<meta name="twitter:card" content="summary_large_image">`;
+<meta property="og:image:alt" content="Bäckerei Sommer in Leipzig — frisches Brot">`;
 const withPreviewHead = (html) => String(html).replace("</head>", `${PREVIEW_HEAD}\n</head>`);
 for (const [name, answers] of Object.entries(VARIANTS)) {
   const report = buildUpgradeReport({ html: SOURCE, url: URL, answers });

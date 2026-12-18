@@ -1,5 +1,5 @@
 // GENERATED FILE — do not edit by hand.
-// Source: shared/urlguard.js + shared/audit.js + shared/fetchpage.js + shared/design-system.js + shared/answers.js + shared/features.js + shared/model-providers.js + shared/schema.js + shared/page.js + shared/copy-guard.js + shared/upgrade.js + shared/sections.js + shared/identity.js + shared/life.js + shared/widgets.js + shared/template-fixes.js + shared/ai.js + supabase/functions/upl-upgrade/handler.ts
+// Source: shared/urlguard.js + shared/audit.js + shared/fetchpage.js + shared/design-system.js + shared/answers.js + shared/features.js + shared/model-providers.js + shared/schema.js + shared/meta.js + shared/page.js + shared/copy-guard.js + shared/upgrade.js + shared/sections.js + shared/identity.js + shared/life.js + shared/widgets.js + shared/template-fixes.js + shared/ai.js + supabase/functions/upl-upgrade/handler.ts
 // Rebuild with: npm run bundle
 
 // ---- shared/urlguard.js ----
@@ -1634,10 +1634,139 @@ function postalAddressFromObject(address) {
   return Object.keys(out).length > 1 ? out : null;
 }
 
+// ---- shared/meta.js ----
+// Uplift — share metadata for generated customer pages.
+// Every value comes from the page's own title, description and visible
+// business name. Canonical and og:url appear only when a known absolute URL
+// exists; previews and local files get neither.
+
+const SHARE_META_KEYS = new Set([
+  "og:title",
+  "og:description",
+  "og:type",
+  "og:site_name",
+  "og:url",
+  "twitter:card",
+  "twitter:title",
+  "twitter:description",
+]);
+
+function shareMetaEscape(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function shareMetaClean(value) {
+  return String(value ?? "").replace(/[\u00a0\s]+/g, " ").trim();
+}
+
+function shareMetaDecode(value) {
+  return String(value ?? "")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&");
+}
+
+/** Return a clean absolute http(s) URL, or an empty string. */
+function shareMetaUrl(value) {
+  const raw = shareMetaClean(value);
+  if (!raw) return "";
+  try {
+    const url = new URL(raw);
+    if (!/^https?:$/.test(url.protocol) || !url.hostname) return "";
+    return url.href;
+  } catch {
+    return "";
+  }
+}
+
+/** The absolute address of one file in a site, from its base address. */
+function shareMetaPageUrl(base, file = "index.html") {
+  const clean = shareMetaUrl(base);
+  if (!clean) return "";
+  try {
+    const url = new URL(clean);
+    url.hash = "";
+    url.search = "";
+    if (/\.html?$/i.test(url.pathname)) url.pathname = url.pathname.replace(/[^/]+$/, "");
+    if (!url.pathname.endsWith("/")) url.pathname += "/";
+    const root = url.href;
+    if (!file || file === "index.html") return root;
+    return new URL(String(file).replace(/^\/+/, ""), root).href;
+  } catch {
+    return "";
+  }
+}
+
+/** Stable head block for one generated page. */
+function shareMetaTags({ title = "", description = "", siteName = "", url = "" } = {}) {
+  const cleanTitle = shareMetaClean(title);
+  const cleanDescription = shareMetaClean(description);
+  const cleanSiteName = shareMetaClean(siteName);
+  const cleanUrl = shareMetaUrl(url);
+  const lines = [];
+  if (cleanUrl) lines.push(`<link rel="canonical" href="${shareMetaEscape(cleanUrl)}">`);
+  if (cleanTitle) lines.push(`<meta property="og:title" content="${shareMetaEscape(cleanTitle)}">`);
+  if (cleanDescription) lines.push(`<meta property="og:description" content="${shareMetaEscape(cleanDescription)}">`);
+  lines.push(`<meta property="og:type" content="website">`);
+  if (cleanSiteName) lines.push(`<meta property="og:site_name" content="${shareMetaEscape(cleanSiteName)}">`);
+  if (cleanUrl) lines.push(`<meta property="og:url" content="${shareMetaEscape(cleanUrl)}">`);
+  lines.push(`<meta name="twitter:card" content="summary">`);
+  if (cleanTitle) lines.push(`<meta name="twitter:title" content="${shareMetaEscape(cleanTitle)}">`);
+  if (cleanDescription) lines.push(`<meta name="twitter:description" content="${shareMetaEscape(cleanDescription)}">`);
+  return lines.join("\n");
+}
+
+function shareMetaAttr(tag, name) {
+  const match = new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'=<>]+))`, "i").exec(tag);
+  return match ? (match[1] ?? match[2] ?? match[3] ?? "") : "";
+}
+
+function shareMetaKey(tag) {
+  const property = shareMetaAttr(tag, "property").toLowerCase();
+  return property || shareMetaAttr(tag, "name").toLowerCase();
+}
+
+/** Read one existing share meta value, decoded, from a head. */
+function shareMetaValue(html, key) {
+  const wanted = String(key || "").toLowerCase();
+  for (const tag of String(html ?? "").match(/<meta\b[^>]*>/gi) || []) {
+    if (shareMetaKey(tag) === wanted) return shareMetaDecode(shareMetaAttr(tag, "content"));
+  }
+  return "";
+}
+
+/**
+ * Replace the share tags this helper owns, so a page never carries duplicates.
+ * Existing og:image and twitter:image tags are left exactly as they are.
+ */
+function shareMetaApply(html, data = {}) {
+  let next = String(html ?? "");
+  next = next.replace(/[ \t]*<meta\b[^>]*>[ \t]*\r?\n?/gi, (tag) => {
+    const key = shareMetaKey(tag);
+    return SHARE_META_KEYS.has(key) ? "" : tag;
+  });
+  next = next.replace(/[ \t]*<link\b[^>]*>[ \t]*\r?\n?/gi, (tag) => {
+    const rel = shareMetaAttr(tag, "rel").toLowerCase();
+    return rel === "canonical" ? "" : tag;
+  });
+  const block = shareMetaTags(data);
+  if (!block) return next;
+  if (/<\/head>/i.test(next)) return next.replace(/<\/head>/i, `${block}\n</head>`);
+  return next;
+}
+
 // ---- shared/page.js ----
 // Uplift — the generated customer page. One HTML file, inline CSS and a small
 // inline script. No external fonts, styles or scripts. All content comes from
 // the customer's page; the structure and design come from Uplift.
+
 
 
 
@@ -2179,6 +2308,7 @@ function renderPage(plan, page, options = {}) {
   const headline = pClean(plan.h1) || brandName;
   const title = pFitTitle(page.title || headline, page);
   const description = pFitDescription(page.description || plan.intro, page, s);
+  const canonicalUrl = shareMetaUrl(options.canonicalUrl || options.canonical || options.siteUrl || options.publicUrl || "");
   const links = Array.isArray(page.links) ? page.links : [];
   const keepVisuals = answers.visuals !== "new";
   const images = keepVisuals
@@ -2715,6 +2845,7 @@ var contactForm=document.querySelector("[data-contact-form]");if(contactForm&&!c
 <meta charset="utf-8">
 <title>${pEscape(title)}</title>
 <meta name="description" content="${pEscape(description)}">
+${shareMetaTags({ title, description, siteName: brandName, url: canonicalUrl })}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
 <meta name="generator" content="Uplift ${pEscape(options.version || "1.40.0")}">
@@ -3025,6 +3156,7 @@ function guardPlan(plan, page) {
 // form fields and images come from the original page. The design is Uplift's.
 //
 // Runs in Deno (edge function) and Node (tests). No dependencies.
+
 
 
 
@@ -3994,6 +4126,7 @@ function renderUpgrade(plan, page, options = {}) {
   const headline = cleanText(plan.h1) || s.yourPage;
   const title = fitTitle(page.title || headline, page);
   const description = fitDescription(page.description || plan.intro, page);
+  const canonicalUrl = shareMetaUrl(options.canonicalUrl || options.canonical || options.siteUrl || options.publicUrl || "");
   const images = (page.images || []).map((image) => ({ ...image, alt: altFor(image) }));
   const links = page.links.slice();
   const fields = page.fields.slice();
@@ -4090,6 +4223,7 @@ function renderUpgrade(plan, page, options = {}) {
 <meta charset="utf-8">
 <title>${escapeHtml(title)}</title>
 <meta name="description" content="${escapeHtml(description)}">
+${shareMetaTags({ title, description, siteName: brandName, url: canonicalUrl })}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
 <meta name="generator" content="Uplift ${escapeHtml(options.version || "1.40.0")}">
@@ -4380,7 +4514,7 @@ function applyImageDimensions(page, brand, dimensions, base = "") {
   if (brand?.logo) apply(brand.logo);
 }
 
-function buildUpgradeReport({ html, url = "", finalUrl = "", plan = null, engine = "rules", version = "1.40.0", answers = null, imageDimensions = null }) {
+function buildUpgradeReport({ html, url = "", finalUrl = "", plan = null, engine = "rules", version = "1.40.0", answers = null, imageDimensions = null, canonicalUrl = "", canonical = "", siteUrl = "", publicUrl = "" }) {
   const page = extractPage(html, url, finalUrl);
   const merged = normalizeAnswers({ ...(page.savedAnswers || {}), ...(answers || {}) }, page);
   const rulesPlan = buildRulesPlan(page);
@@ -4392,7 +4526,8 @@ function buildUpgradeReport({ html, url = "", finalUrl = "", plan = null, engine
     : ownerBrand;
   applyImageDimensions(page, brand, imageDimensions, finalUrl || url);
   const beforeFeatures = detectFeatures(html, finalUrl || url);
-  const rawBuilt = renderPage(usedPlan, page, { engine, version, brand, answers: merged, features: beforeFeatures, imageDimensions });
+  const knownUrl = shareMetaUrl(canonicalUrl || canonical || siteUrl || publicUrl || "");
+  const rawBuilt = renderPage(usedPlan, page, { engine, version, brand, answers: merged, features: beforeFeatures, imageDimensions, canonicalUrl: knownUrl });
   const built = { ...rawBuilt, html: normalizeImagesHtml(rawBuilt.html, { baseUrl: finalUrl || url, dimensions: imageDimensions }) };
   const afterFeatures = detectFeatures(built.html, finalUrl || url);
   const featureCheck = verifyFeatures(beforeFeatures, built.html);
@@ -6683,6 +6818,7 @@ function pageBackground(html) {
 
 
 
+
 const MAX_FACT_TEXT_CHARS = 120_000;
 const MAX_FACT_IMAGES = 12;
 const MAX_AI_PAGE_BYTES = 380_000;
@@ -7305,6 +7441,15 @@ function sanitizeAiPage(raw, facts, options = {}) {
   const description = aiDescription(descriptionMatch ? parseAttributes(descriptionMatch[0]).content : "", facts);
   if (descriptionMatch) html = html.replace(descriptionMatch[0], `<meta name="description" content="${escapeHtml(description)}">`);
   else html = html.replace(/<head([^>]*)>/i, `<head$1><meta name="description" content="${escapeHtml(description)}">`);
+
+  const visibleName = aiClean(
+    facts.siteName
+    || (facts.logo?.alt ? String(facts.logo.alt).replace(/\s+(?:logo|logotype)\s*$/i, "") : "")
+    || facts.headings?.[0]?.text
+    || "",
+  ).slice(0, 80);
+  const knownUrl = shareMetaUrl(options.canonicalUrl || options.canonical || options.siteUrl || options.publicUrl || "");
+  html = shareMetaApply(html, { title, description, siteName: visibleName, url: knownUrl });
 
   if (!/<meta\b[^>]*charset/i.test(html)) html = html.replace(/<head([^>]*)>/i, `<head$1><meta charset="utf-8">`);
   if (!/<meta\b[^>]*name\s*=\s*["']viewport["']/i.test(html)) {
