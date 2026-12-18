@@ -146,8 +146,9 @@ test("pages prefetch own links only and never prerender", async () => {
   assert.match(block, /"prefetch":/);
   assert.doesNotMatch(block, /"prerender"/, "prefetch only for now");
   assert.match(block, /"selector_matches":/);
-  assert.match(block, /"eagerness": "moderate"/);
-  assert.match(block, /"href_matches": "\/\*"/);
+  assert.match(block, /"eagerness":\s*"moderate"/);
+  assert.match(block, /"href_matches":\s*"\/\*"/);
+  assert.match(block, /"selector_matches":\s*"/);
 });
 
 test("the page change fades, and stays still for reduced motion", async () => {

@@ -110,6 +110,7 @@ test("every served page carries the shared prefetch-only speculation rules", asy
     assert.ok(doc && nav, `${rel} prefetches pressed links and nav targets`);
     const navHrefs = nav.where.and.find((part) => Array.isArray(part.href_matches))?.href_matches;
     assert.ok(navHrefs, `${rel} has the internal nav target list`);
+    assert.equal(new Set(navHrefs).size, navHrefs.length, `${rel} has no duplicate nav patterns`);
     for (const url of [
       "/pricing",
       "/build",
@@ -126,10 +127,13 @@ test("every served page carries the shared prefetch-only speculation rules", asy
       "/bot",
       "/numbers",
     ]) {
-      assert.ok(navHrefs.includes(url), `${rel} prefetches ${url}`);
+      assert.ok(navHrefs.some((pattern) => globMatcher(pattern).test(url)), `${rel} prefetches ${url}`);
     }
     for (const url of navHrefs) {
       assert.doesNotMatch(url, /^\/(?:owner|account|signin|logout|api|s\/)\b|logout|token=|confirm=/i, `${rel} does not prefetch ${url}`);
+    }
+    for (const forbidden of ["/owner", "/account", "/signin", "/logout", "/api", "/s/example", "/edit/1", "/share/1", "/?token=1", "/waitlist/confirm?token=1"]) {
+      assert.ok(!navHrefs.some((pattern) => globMatcher(pattern).test(forbidden)), `${rel} does not match private nav target ${forbidden}`);
     }
     for (const rule of rules.prefetch) {
       assert.deepEqual(Object.keys(rule).sort(), ["eagerness", "where"], `${rel} uses where rules only`);
@@ -166,8 +170,12 @@ test("the rules exclude private paths, state-changing GET links and opted-out li
   const doc = rules.prefetch.find((rule) => rule.eagerness === "conservative");
   const nav = rules.prefetch.find((rule) => rule.eagerness === "moderate");
   const navHrefs = nav.where.and.find((part) => Array.isArray(part.href_matches))?.href_matches;
-  for (const forbidden of ["/owner", "/owner/api?action=logout", "/account", "/account?token=otp123", "/signin", "/logout", "/api", "/s/example"]) {
-    assert.ok(!navHrefs.includes(forbidden), `${forbidden} is not a nav target`);
+  const navDeny = nav.where.and.find((part) => part.not)?.not.href_matches;
+  assert.ok(Array.isArray(navDeny), "the nav target rule keeps the private deny list");
+  for (const forbidden of ["/owner", "/owner/api?action=logout", "/account", "/account?token=otp123", "/signin", "/logout", "/api", "/s/example", "/build/api"]) {
+    const allowed = navHrefs.some((pattern) => globMatcher(pattern).test(forbidden));
+    const denied = navDeny.some((pattern) => globMatcher(pattern).test(forbidden));
+    assert.ok(!allowed || denied, `${forbidden} is not a nav target or is in the deny list`);
   }
   const selector = doc.where.and.find((part) => typeof part.selector_matches === "string")?.selector_matches;
   assert.ok(selector, "the document rule matches links with an attribute selector");
