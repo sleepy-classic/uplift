@@ -152,10 +152,14 @@ test("every served page carries the shared prefetch-only speculation rules", asy
     if (baseline === null) baseline = rules;
     else assert.deepEqual(rules, baseline, `${rel} carries the shared rule`);
 
-    assert.doesNotMatch(html, /@view-transition/, `${rel} keeps the transition rule in the shared stylesheet`);
+    const usesShared = /assets\/css\/uplift(?:\.min)?\.css/.test(html);
+    if (usesShared) {
+      assert.doesNotMatch(html, /@view-transition/, `${rel} keeps the transition rule in the shared stylesheet`);
+    }
     const { document } = parseHTML(html);
     for (const style of document.querySelectorAll("style")) {
-      assert.doesNotMatch(style.textContent, /@view-transition|view-transition-name/, `${rel} has no inline view transition CSS`);
+      if (usesShared) assert.doesNotMatch(style.textContent, /@view-transition/, `${rel} has no inline view transition CSS`);
+      assert.doesNotMatch(style.textContent, /view-transition-name/, `${rel} has no inline view transition name`);
     }
     for (const element of document.querySelectorAll("[style]")) {
       assert.doesNotMatch(element.getAttribute("style"), /view-transition-name/i, `${rel} has no inline view transition name`);

@@ -1159,8 +1159,8 @@ background: url("/assets/img/orb.png") center / contain no-repeat;
    asked for less motion. Opacity only, so phones pay almost nothing. */
 @media (prefers-reduced-motion: no-preference) {
 @view-transition { navigation: auto; }
-::view-transition-old(root) { animation: vt-out 180ms var(--ease-out) both; }
-::view-transition-new(root) { animation: vt-in 180ms var(--ease-out) both; }
+::view-transition-old(root) { animation: vt-out 160ms var(--ease-out) both; }
+::view-transition-new(root) { animation: vt-in 160ms var(--ease-out) both; }
 }
 @keyframes vt-out { to { opacity: 0; } }
 @keyframes vt-in { from { opacity: 0; } }

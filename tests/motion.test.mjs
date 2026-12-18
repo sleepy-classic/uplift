@@ -167,9 +167,9 @@ test("buttons press down 2 px and get a gold edge", async () => {
   assert.match(css, /rgba\(230, 214, 184, 0\.2\)/);
 });
 
-test("a page cross-fades by opacity in 180 ms", async () => {
+test("a page cross-fades by opacity in 160 ms", async () => {
   const css = await read("docs/assets/css/uplift.css");
-  assert.match(css, /::view-transition-new\(root\) \{ animation: vt-in 180ms/);
+  assert.match(css, /::view-transition-new\(root\) \{ animation: vt-in 160ms/);
   assert.match(css, /@keyframes vt-in \{ from \{ opacity: 0; \} \}/);
   assert.doesNotMatch(css, /@keyframes vt-(?:in|out) \{[^}]*transform:/);
   assert.match(css, /\.js \.page \{ animation: page-in 220ms/);
