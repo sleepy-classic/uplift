@@ -45,7 +45,8 @@ test("the builder returns a complete, valid page", () => {
 
   const title = html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] || "";
   assert.ok(title.length >= 15 && title.length <= 65, `title length ${title.length}: ${title}`);
-  assert.equal(count(html, /<script\b/gi), 1, "one small inline script for motion");
+  assert.equal(count(html, /<script(?![^>]*\btype=["']application\/ld\+json["'])\b/gi), 1, "one small inline script for motion");
+  assert.equal(count(html, /<script type="application\/ld\+json">/gi), 1, "one LocalBusiness JSON-LD block");
   assert.ok(!/<script\b[^>]*\bsrc\s*=/i.test(html), "no external scripts");
   assert.ok(!/<link\b[^>]*stylesheet/i.test(html), "no external stylesheet");
   assert.ok(!/@import|url\(\s*["']?https?:/i.test(html), "no external CSS");

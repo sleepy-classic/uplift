@@ -1,5 +1,5 @@
 // GENERATED FILE — do not edit by hand.
-// Source: shared/urlguard.js + shared/audit.js + shared/fetchpage.js + shared/design-system.js + shared/answers.js + shared/features.js + shared/model-providers.js + shared/page.js + shared/copy-guard.js + shared/upgrade.js + shared/sections.js + shared/identity.js + shared/life.js + shared/widgets.js + shared/template-fixes.js + shared/ai.js + supabase/functions/upl-upgrade/handler.ts
+// Source: shared/urlguard.js + shared/audit.js + shared/fetchpage.js + shared/design-system.js + shared/answers.js + shared/features.js + shared/model-providers.js + shared/schema.js + shared/page.js + shared/copy-guard.js + shared/upgrade.js + shared/sections.js + shared/identity.js + shared/life.js + shared/widgets.js + shared/template-fixes.js + shared/ai.js + supabase/functions/upl-upgrade/handler.ts
 // Rebuild with: npm run bundle
 
 // ---- shared/urlguard.js ----
@@ -1511,10 +1511,134 @@ function chatBody(model, prompt, maxTokens = 8192) {
   };
 }
 
+// ---- shared/schema.js ----
+// Uplift — structured data for generated customer pages.
+// One LocalBusiness block on the home page only, built from facts the visitor
+// can see on the page. No ratings, reviews, FAQPage or HowTo.
+
+function schemaText(value) {
+  return String(value ?? "").replace(/\s+/g, " ").trim();
+}
+
+/**
+ * Turn a visible address string into a PostalAddress with only the parts shown.
+ * e.g. "Lindenstraße 14, 04105 Leipzig" -> streetAddress, postalCode, addressLocality.
+ * @returns {object|null}
+ */
+function postalAddress(value) {
+  const text = schemaText(value);
+  if (!text) return null;
+  let streetAddress = "";
+  let postalCode = "";
+  let addressLocality = "";
+
+  const inline = text.match(/^(.+?\s+\d+[a-zA-Z]?)\s+(\d{4,5})\s+(.+)$/);
+  if (inline && !text.includes(",")) {
+    streetAddress = schemaText(inline[1]);
+    postalCode = inline[2];
+    addressLocality = schemaText(inline[3]);
+  } else {
+    for (const raw of text.split(/\s*,\s*/)) {
+      const part = schemaText(raw);
+      if (!part) continue;
+      if (!postalCode) {
+        const postalFirst = part.match(/^(\d{4,5})\s+(.+)$/);
+        if (postalFirst) {
+          postalCode = postalFirst[1];
+          addressLocality = schemaText(postalFirst[2]);
+          continue;
+        }
+        const postcodeOnly = part.match(/^(\d{4,5})$/);
+        if (postcodeOnly) {
+          postalCode = postcodeOnly[1];
+          continue;
+        }
+        const uk = part.match(/^(.+?)\s+([A-Z]{1,2}\d{1,2}[A-Z]?\s?\d[A-Z]{2})$/i);
+        if (uk) {
+          addressLocality = schemaText(uk[1]);
+          postalCode = uk[2].toUpperCase();
+          continue;
+        }
+        const trailing = part.match(/^(.+?)\s+(\d{4,5})$/);
+        if (trailing && !/\d/.test(trailing[1])) {
+          addressLocality = addressLocality ? `${addressLocality}, ${schemaText(trailing[1])}` : schemaText(trailing[1]);
+          postalCode = trailing[2];
+          continue;
+        }
+      }
+      if (!streetAddress && /\d/.test(part)) streetAddress = part;
+      else if (!addressLocality) addressLocality = part;
+      else if (!streetAddress) streetAddress = part;
+    }
+  }
+
+  if (!streetAddress && !postalCode) return null;
+  const out = { "@type": "PostalAddress" };
+  if (streetAddress) out.streetAddress = streetAddress;
+  if (postalCode) out.postalCode = postalCode;
+  if (addressLocality) out.addressLocality = addressLocality;
+  return out;
+}
+
+function normaliseHours(value) {
+  const lines = (Array.isArray(value) ? value : [value])
+    .map(schemaText)
+    .filter(Boolean)
+    .map((line) => line.replace(/[–—−]/g, "-").replace(/\s*-\s*/g, "-").replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+  if (!lines.length) return "";
+  return lines.length === 1 ? lines[0] : lines;
+}
+
+/** JSON that is safe inside a <script> element: no raw closing tag, quotes stay escaped. */
+function scriptJson(value) {
+  return JSON.stringify(value)
+    .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e")
+    .replace(/&/g, "\\u0026")
+    .replace(/\u2028/g, "\\u2028")
+    .replace(/\u2029/g, "\\u2029");
+}
+
+/**
+ * The single LocalBusiness JSON-LD script for a generated home page.
+ * Key order is fixed so output is deterministic.
+ */
+function localBusinessJsonLd({ name, address, telephone, openingHours, url } = {}) {
+  const cleanName = schemaText(name);
+  if (!cleanName) return "";
+  const data = {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    name: cleanName,
+  };
+  const addr = typeof address === "object" && address ? postalAddressFromObject(address) : postalAddress(address);
+  if (addr) data.address = addr;
+  const phone = schemaText(telephone);
+  if (phone) data.telephone = phone;
+  const hours = normaliseHours(openingHours);
+  if (hours) data.openingHours = hours;
+  const link = schemaText(url);
+  if (/^https?:\/\//i.test(link)) data.url = link;
+  return `<script type="application/ld+json">${scriptJson(data)}</script>`;
+}
+
+function postalAddressFromObject(address) {
+  const out = { "@type": "PostalAddress" };
+  const street = schemaText(address.streetAddress);
+  const postal = schemaText(address.postalCode);
+  const locality = schemaText(address.addressLocality);
+  if (street) out.streetAddress = street;
+  if (postal) out.postalCode = postal;
+  if (locality) out.addressLocality = locality;
+  return Object.keys(out).length > 1 ? out : null;
+}
+
 // ---- shared/page.js ----
 // Uplift — the generated customer page. One HTML file, inline CSS and a small
 // inline script. No external fonts, styles or scripts. All content comes from
 // the customer's page; the structure and design come from Uplift.
+
 
 
 
@@ -2090,6 +2214,13 @@ function renderPage(plan, page, options = {}) {
   const hours = pHours([...allParas, ...(page.hoursLines || [])]);
   const fieldPrices = (page.fields || []).flatMap((field) => (field.options || []).map((option) => pClean(option.text || option.value)));
   const prices = pUnique([...allParas.filter(pIsPrice), ...fieldPrices.filter(pIsPrice)]).filter((text) => !hours.includes(text));
+  const schema = localBusinessJsonLd({
+    name: brandName,
+    address,
+    telephone: phone?.text || "",
+    openingHours: hours,
+    url: /^https?:\/\//i.test(page.url || "") ? page.url : "",
+  });
   const labelOnly = /^(?:unsere geschichte|unser angebot|unser sortiment|das angebot|die preise|kontakt|anfahrt|öffnungszeiten|oeffnungszeiten|so finden sie uns|find us|about us)$/i;
   // A page flattened by its own markup can leave one wall of nav and footer text. Drop it.
   const blob = (text) => text.length > 600 || /©|\[email protected\]/.test(text);
@@ -2587,7 +2718,7 @@ var contactForm=document.querySelector("[data-contact-form]");if(contactForm&&!c
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
 <meta name="generator" content="Uplift ${pEscape(options.version || "1.40.0")}">
-<meta name="uplift:answers" content="${pEscape(JSON.stringify(answers))}">
+${schema ? `${schema}\n` : ""}<meta name="uplift:answers" content="${pEscape(JSON.stringify(answers))}">
 <meta name="uplift:features" content="${pEscape(JSON.stringify(detected.map((item) => item.kind)))}">
 <style>${`${root}${DESIGN_SYSTEM_CSS}${styleCss}${css}`.replace(/\n+/g, "").replace(/rgba\((\d+),(\d+),(\d+),([\d.]+)\)/g, (_, r, g, b, a) => "#" + [r, g, b, Math.round(Number(a) * 255)].map((n) => Number(n).toString(16).padStart(2, "0")).join("")).replace(/,\s+/g, ",").replace(/transparent/g, "#0000")}</style>
 <noscript><style>.js [data-reveal],.w{opacity:1!important;transform:none!important}</style></noscript>

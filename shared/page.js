@@ -6,6 +6,7 @@ import { DESIGN_SYSTEM_CSS } from "./design-system.js";
 import { normalizeHeadingsHtml, normalizeImagesHtml } from "./template-fixes.js";
 import { normalizeAnswers } from "./answers.js";
 import { featuresFromPage } from "./features.js";
+import { localBusinessJsonLd } from "./schema.js";
 
 const P = {
   en: {
@@ -577,6 +578,13 @@ export function renderPage(plan, page, options = {}) {
   const hours = pHours([...allParas, ...(page.hoursLines || [])]);
   const fieldPrices = (page.fields || []).flatMap((field) => (field.options || []).map((option) => pClean(option.text || option.value)));
   const prices = pUnique([...allParas.filter(pIsPrice), ...fieldPrices.filter(pIsPrice)]).filter((text) => !hours.includes(text));
+  const schema = localBusinessJsonLd({
+    name: brandName,
+    address,
+    telephone: phone?.text || "",
+    openingHours: hours,
+    url: /^https?:\/\//i.test(page.url || "") ? page.url : "",
+  });
   const labelOnly = /^(?:unsere geschichte|unser angebot|unser sortiment|das angebot|die preise|kontakt|anfahrt|öffnungszeiten|oeffnungszeiten|so finden sie uns|find us|about us)$/i;
   // A page flattened by its own markup can leave one wall of nav and footer text. Drop it.
   const blob = (text) => text.length > 600 || /©|\[email protected\]/.test(text);
@@ -1074,7 +1082,7 @@ var contactForm=document.querySelector("[data-contact-form]");if(contactForm&&!c
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
 <meta name="generator" content="Uplift ${pEscape(options.version || "1.40.0")}">
-<meta name="uplift:answers" content="${pEscape(JSON.stringify(answers))}">
+${schema ? `${schema}\n` : ""}<meta name="uplift:answers" content="${pEscape(JSON.stringify(answers))}">
 <meta name="uplift:features" content="${pEscape(JSON.stringify(detected.map((item) => item.kind)))}">
 <style>${`${root}${DESIGN_SYSTEM_CSS}${styleCss}${css}`.replace(/\n+/g, "").replace(/rgba\((\d+),(\d+),(\d+),([\d.]+)\)/g, (_, r, g, b, a) => "#" + [r, g, b, Math.round(Number(a) * 255)].map((n) => Number(n).toString(16).padStart(2, "0")).join("")).replace(/,\s+/g, ",").replace(/transparent/g, "#0000")}</style>
 <noscript><style>.js [data-reveal],.w{opacity:1!important;transform:none!important}</style></noscript>

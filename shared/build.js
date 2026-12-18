@@ -5,6 +5,7 @@
 import { analyzeHtml } from "./audit.js";
 import { pickDesign, designSummary, normaliseSalt, contrastRatio } from "./design.js";
 import { normalizeHeadingsHtml, normalizeImagesHtml, readImageDimensions } from "./template-fixes.js";
+import { localBusinessJsonLd } from "./schema.js";
 
 export const BUILD_VERSION = "1.40.0";
 export const MAX_BRIEF_CHARS = 1200;
@@ -431,7 +432,7 @@ function imageSizeAttrs(image) {
   return width > 0 && height > 0 ? ` width="${width}" height="${height}"` : "";
 }
 
-function pageShell({ briefInfo, copy, title, description, active, body, image, design }) {
+function pageShell({ briefInfo, copy, title, description, active, body, image, design, schema = "" }) {
   const imageMarkup = image && design?.layout !== "fullbleed"
     ? `<div class="media"><img src="assets/upload.${image.ext}" alt="${esc(image.alt)}"${imageSizeAttrs(image)} loading="eager" fetchpriority="high"></div>`
     : "";
@@ -444,7 +445,7 @@ function pageShell({ briefInfo, copy, title, description, active, body, image, d
 <meta name="description" content="${esc(description)}">
 <meta name="theme-color" content="${esc(design?.palette?.paper || styleConfig(briefInfo.style || "brand", "", []).paper)}">
 <meta name="uplift:design" content="${esc(design?.key || "")}">
-<link rel="stylesheet" href="assets/style.css">
+${schema ? `${schema}\n` : ""}<link rel="stylesheet" href="assets/style.css">
 <script src="assets/site.js" defer></script>
 </head>
 <body>
@@ -818,10 +819,17 @@ export function createSite(input = {}) {
   const img = imageFile(input.image);
   if (img) briefInfo.image = img;
   const common = { briefInfo, copy, image: img, design };
+  const schema = localBusinessJsonLd({
+    name: briefInfo.name,
+    address: briefInfo.address,
+    telephone: briefInfo.phone,
+    openingHours: briefInfo.hours,
+    url: input.url || "",
+  });
   const files = {
     "assets/style.css": baseCss(style, design),
     "assets/site.js": baseJs(),
-    "index.html": pageShell({ ...common, title: titleFor(briefInfo, "home", copy), description: descriptionFor(briefInfo, "home", copy), active: "home", body: homePage(briefInfo, copy, style, input.aiCopy, design, img) }),
+    "index.html": pageShell({ ...common, schema, title: titleFor(briefInfo, "home", copy), description: descriptionFor(briefInfo, "home", copy), active: "home", body: homePage(briefInfo, copy, style, input.aiCopy, design, img) }),
     "services.html": pageShell({ ...common, title: titleFor(briefInfo, "services", copy), description: descriptionFor(briefInfo, "services", copy), active: "services", body: servicesPage(briefInfo, copy) }),
     "about.html": pageShell({ ...common, title: titleFor(briefInfo, "about", copy), description: descriptionFor(briefInfo, "about", copy), active: "about", body: aboutPage(briefInfo, copy) }),
     "contact.html": pageShell({ ...common, title: titleFor(briefInfo, "contact", copy), description: descriptionFor(briefInfo, "contact", copy), active: "contact", body: contactPage(briefInfo, copy) }),

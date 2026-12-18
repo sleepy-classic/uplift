@@ -1,5 +1,5 @@
 // GENERATED FILE \u2014 do not edit by hand.
-// Source: shared/audit.js + shared/design.js + shared/build.js + supabase/functions/upl-build/handler.ts
+// Source: shared/audit.js + shared/design.js + shared/schema.js + shared/build.js + supabase/functions/upl-build/handler.ts
 // Rebuild with: npm run bundle
 
 // ---- shared/audit.js ----
@@ -1249,10 +1249,134 @@ function designSummary(design) {
   };
 }
 
+// ---- shared/schema.js ----
+// Uplift \u2014 structured data for generated customer pages.
+// One LocalBusiness block on the home page only, built from facts the visitor
+// can see on the page. No ratings, reviews, FAQPage or HowTo.
+
+function schemaText(value) {
+  return String(value ?? "").replace(/\s+/g, " ").trim();
+}
+
+/**
+ * Turn a visible address string into a PostalAddress with only the parts shown.
+ * e.g. "Lindenstra\u00dfe 14, 04105 Leipzig" -> streetAddress, postalCode, addressLocality.
+ * @returns {object|null}
+ */
+function postalAddress(value) {
+  const text = schemaText(value);
+  if (!text) return null;
+  let streetAddress = "";
+  let postalCode = "";
+  let addressLocality = "";
+
+  const inline = text.match(/^(.+?\s+\d+[a-zA-Z]?)\s+(\d{4,5})\s+(.+)$/);
+  if (inline && !text.includes(",")) {
+    streetAddress = schemaText(inline[1]);
+    postalCode = inline[2];
+    addressLocality = schemaText(inline[3]);
+  } else {
+    for (const raw of text.split(/\s*,\s*/)) {
+      const part = schemaText(raw);
+      if (!part) continue;
+      if (!postalCode) {
+        const postalFirst = part.match(/^(\d{4,5})\s+(.+)$/);
+        if (postalFirst) {
+          postalCode = postalFirst[1];
+          addressLocality = schemaText(postalFirst[2]);
+          continue;
+        }
+        const postcodeOnly = part.match(/^(\d{4,5})$/);
+        if (postcodeOnly) {
+          postalCode = postcodeOnly[1];
+          continue;
+        }
+        const uk = part.match(/^(.+?)\s+([A-Z]{1,2}\d{1,2}[A-Z]?\s?\d[A-Z]{2})$/i);
+        if (uk) {
+          addressLocality = schemaText(uk[1]);
+          postalCode = uk[2].toUpperCase();
+          continue;
+        }
+        const trailing = part.match(/^(.+?)\s+(\d{4,5})$/);
+        if (trailing && !/\d/.test(trailing[1])) {
+          addressLocality = addressLocality ? `${addressLocality}, ${schemaText(trailing[1])}` : schemaText(trailing[1]);
+          postalCode = trailing[2];
+          continue;
+        }
+      }
+      if (!streetAddress && /\d/.test(part)) streetAddress = part;
+      else if (!addressLocality) addressLocality = part;
+      else if (!streetAddress) streetAddress = part;
+    }
+  }
+
+  if (!streetAddress && !postalCode) return null;
+  const out = { "@type": "PostalAddress" };
+  if (streetAddress) out.streetAddress = streetAddress;
+  if (postalCode) out.postalCode = postalCode;
+  if (addressLocality) out.addressLocality = addressLocality;
+  return out;
+}
+
+function normaliseHours(value) {
+  const lines = (Array.isArray(value) ? value : [value])
+    .map(schemaText)
+    .filter(Boolean)
+    .map((line) => line.replace(/[\u2013\u2014\u2212]/g, "-").replace(/\s*-\s*/g, "-").replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+  if (!lines.length) return "";
+  return lines.length === 1 ? lines[0] : lines;
+}
+
+/** JSON that is safe inside a <script> element: no raw closing tag, quotes stay escaped. */
+function scriptJson(value) {
+  return JSON.stringify(value)
+    .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e")
+    .replace(/&/g, "\\u0026")
+    .replace(/\u2028/g, "\\u2028")
+    .replace(/\u2029/g, "\\u2029");
+}
+
+/**
+ * The single LocalBusiness JSON-LD script for a generated home page.
+ * Key order is fixed so output is deterministic.
+ */
+function localBusinessJsonLd({ name, address, telephone, openingHours, url } = {}) {
+  const cleanName = schemaText(name);
+  if (!cleanName) return "";
+  const data = {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    name: cleanName,
+  };
+  const addr = typeof address === "object" && address ? postalAddressFromObject(address) : postalAddress(address);
+  if (addr) data.address = addr;
+  const phone = schemaText(telephone);
+  if (phone) data.telephone = phone;
+  const hours = normaliseHours(openingHours);
+  if (hours) data.openingHours = hours;
+  const link = schemaText(url);
+  if (/^https?:\/\//i.test(link)) data.url = link;
+  return `<script type="application/ld+json">${scriptJson(data)}</script>`;
+}
+
+function postalAddressFromObject(address) {
+  const out = { "@type": "PostalAddress" };
+  const street = schemaText(address.streetAddress);
+  const postal = schemaText(address.postalCode);
+  const locality = schemaText(address.addressLocality);
+  if (street) out.streetAddress = street;
+  if (postal) out.postalCode = postal;
+  if (locality) out.addressLocality = locality;
+  return Object.keys(out).length > 1 ? out : null;
+}
+
 // ---- shared/build.js ----
 // Uplift \u2014 the builder. One brief becomes a small, real website: six pages,
 // one stylesheet and one tiny script. No framework, no build step and no
 // outside requests. The same rules run in the edge function and in the tests.
+
 
 
 
@@ -1682,7 +1806,7 @@ function imageSizeAttrs(image) {
   return width > 0 && height > 0 ? ` width="${width}" height="${height}"` : "";
 }
 
-function pageShell({ briefInfo, copy, title, description, active, body, image, design }) {
+function pageShell({ briefInfo, copy, title, description, active, body, image, design, schema = "" }) {
   const imageMarkup = image && design?.layout !== "fullbleed"
     ? `<div class="media"><img src="assets/upload.${image.ext}" alt="${esc(image.alt)}"${imageSizeAttrs(image)} loading="eager" fetchpriority="high"></div>`
     : "";
@@ -1695,7 +1819,7 @@ function pageShell({ briefInfo, copy, title, description, active, body, image, d
 <meta name="description" content="${esc(description)}">
 <meta name="theme-color" content="${esc(design?.palette?.paper || styleConfig(briefInfo.style || "brand", "", []).paper)}">
 <meta name="uplift:design" content="${esc(design?.key || "")}">
-<link rel="stylesheet" href="assets/style.css">
+${schema ? `${schema}\n` : ""}<link rel="stylesheet" href="assets/style.css">
 <script src="assets/site.js" defer></script>
 </head>
 <body>
@@ -2069,10 +2193,17 @@ function createSite(input = {}) {
   const img = imageFile(input.image);
   if (img) briefInfo.image = img;
   const common = { briefInfo, copy, image: img, design };
+  const schema = localBusinessJsonLd({
+    name: briefInfo.name,
+    address: briefInfo.address,
+    telephone: briefInfo.phone,
+    openingHours: briefInfo.hours,
+    url: input.url || "",
+  });
   const files = {
     "assets/style.css": baseCss(style, design),
     "assets/site.js": baseJs(),
-    "index.html": pageShell({ ...common, title: titleFor(briefInfo, "home", copy), description: descriptionFor(briefInfo, "home", copy), active: "home", body: homePage(briefInfo, copy, style, input.aiCopy, design, img) }),
+    "index.html": pageShell({ ...common, schema, title: titleFor(briefInfo, "home", copy), description: descriptionFor(briefInfo, "home", copy), active: "home", body: homePage(briefInfo, copy, style, input.aiCopy, design, img) }),
     "services.html": pageShell({ ...common, title: titleFor(briefInfo, "services", copy), description: descriptionFor(briefInfo, "services", copy), active: "services", body: servicesPage(briefInfo, copy) }),
     "about.html": pageShell({ ...common, title: titleFor(briefInfo, "about", copy), description: descriptionFor(briefInfo, "about", copy), active: "about", body: aboutPage(briefInfo, copy) }),
     "contact.html": pageShell({ ...common, title: titleFor(briefInfo, "contact", copy), description: descriptionFor(briefInfo, "contact", copy), active: "contact", body: contactPage(briefInfo, copy) }),
