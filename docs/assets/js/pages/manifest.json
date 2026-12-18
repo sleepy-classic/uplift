@@ -79,6 +79,13 @@
       "assets/js/nav.js"
     ]
   },
+  "germany": {
+    "bundle": "assets/js/pages/impressum.min.js",
+    "sources": [
+      "assets/js/app.js",
+      "assets/js/nav.js"
+    ]
+  },
   "impressum": {
     "bundle": "assets/js/pages/impressum.min.js",
     "sources": [
