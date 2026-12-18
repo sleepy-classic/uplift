@@ -2673,6 +2673,7 @@ const COPY = {
     },
     imprint: {
       intro: "Information about the provider of this website.",
+      legal: "Information according to \u00a7 5 DDG",
       owner: "Name and address",
       contact: "Contact",
       responsible: "Responsible for the content",
@@ -2723,6 +2724,7 @@ const COPY = {
     },
     imprint: {
       intro: "Angaben zum Anbieter dieser Website.",
+      legal: "Angaben gem\u00e4\u00df \u00a7 5 DDG",
       owner: "Name und Anschrift",
       contact: "Kontakt",
       responsible: "Verantwortlich f\u00fcr den Inhalt",
@@ -3151,7 +3153,7 @@ function contactPage(briefInfo, copy) {
 function imprintPage(briefInfo, copy) {
   const owner = briefInfo.lang === "de" ? "Name und Anschrift des Anbieters" : "Name and address of the provider";
   return `<section class="page-intro shell"><p class="eyebrow">${esc(copy.nav.imprint)}</p><h1>${esc(copy.page.imprint)}</h1><p class="lede">${esc(copy.imprint.intro)}</p></section>
-<section class="section shell prose"><p>${esc(copy.imprint.owner)}: <span class="placeholder">${esc(copy.placeholders.owner)}</span>, <span class="placeholder">${esc(copy.placeholders.address)}</span></p>
+<section class="section shell prose"><h2>${esc(copy.imprint.legal)}</h2><p>${esc(copy.imprint.owner)}: <span class="placeholder">${esc(copy.placeholders.owner)}</span>, <span class="placeholder">${esc(copy.placeholders.address)}</span></p>
 <p>${esc(briefInfo.name)}. ${esc(briefInfo.city || copy.placeholders.city)}.</p>
 <h2>${esc(copy.imprint.contact)}</h2><p>${esc(copy.phone)}: ${displayPhone(briefInfo, copy)}. ${esc(copy.email)}: ${displayEmail(briefInfo, copy)}.</p>
 <h2>${esc(copy.imprint.responsible)}</h2><p>${esc(copy.placeholders.owner)}. ${owner}.</p>
