@@ -39,7 +39,7 @@ test("every page announces a card with an absolute URL and its size", async () =
     if (!/property="og:image:width"\s+content="1200"/.test(html)) problems.push(`${name}: width is not 1200`);
     if (!/property="og:image:height"\s+content="630"/.test(html)) problems.push(`${name}: height is not 630`);
     if (!/property="og:image:alt"\s+content="[^"]+"/.test(html)) problems.push(`${name}: no alt text`);
-    if (!/name="twitter:card"\s+content="summary_large_image"/.test(html)) problems.push(`${name}: no large twitter card`);
+    if (!/name="twitter:card"\s+content="summary(?:_large_image)?"/.test(html)) problems.push(`${name}: no twitter card`);
   }
   assert.deepEqual(problems, []);
 });

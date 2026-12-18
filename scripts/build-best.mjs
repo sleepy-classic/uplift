@@ -48,21 +48,10 @@ const stats = weekStats(ranked);
 const page = renderBestPage(ranked);
 
 const origin = "https://uplift-nro00c.freebuff.site";
-const top = ranked[0];
-const og = top
-  ? `<meta property="og:image" content="${origin}/card?host=${encodeURIComponent(top.host)}&amp;v=1">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta property="og:image:type" content="image/png">
-    <meta property="og:title" content="Best of the week — ${top.host} ${top.before} → ${top.after} (+${top.gain})">
-    <meta property="og:description" content="${ranked.length} upgrades this week. Top gain +${top.gain} on ${top.host}.">
-    <meta name="twitter:card" content="summary_large_image">`
-  : `<meta property="og:title" content="Best of the week — Uplift">
-    <meta property="og:description" content="No upgrades this week yet.">`;
 
 const template = await readFile(join(root, "docs/best.template.html"), "utf8");
 let best = template
-  .replace("<!--BEST_OG-->", og)
+  .replaceAll(`${origin}/best.template.html`, `${origin}/best.html`)
   .replace("<!--BEST_STATS-->", renderWeekStats(stats))
   .replace("<!--BEST_LIST-->", page.list)
   .replace("<!--BEST_MORE-->", page.more)
