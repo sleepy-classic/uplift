@@ -15,7 +15,7 @@ const P = {
     photos: "Photos", find: "Find us", contact: "Contact", quote: "A word from us",
     see: "See what we offer", call: "Call", email: "Email", directions: "Find us",
     from: "From the original page", address: "Address", hours: "Opening hours",
-    pricesLabel: "Prices", legal: "Legal", original: "Original page", style: "Style",
+    pricesLabel: "Prices", legal: "Legal", original: "Original page", style: "Style", accessibility: "Accessibility",
     nav: "Sections", skip: "Skip to content", send: "Send", menu: "See the menu", navToggle: "Menu",
     phone: "Phone", mail: "Email", footer: "All words, links and pictures come from the original page.",
     built: "Rebuilt with Uplift", close: "Close", noAddress: "Address on the original page",
@@ -55,7 +55,7 @@ const P = {
     photos: "Bilder", find: "So finden Sie uns", contact: "Kontakt", quote: "Ein Wort von uns",
     see: "Das Angebot ansehen", call: "Anrufen", email: "E-Mail", directions: "Route",
     from: "Von der ursprünglichen Seite", address: "Adresse", hours: "Öffnungszeiten",
-    pricesLabel: "Preise", legal: "Rechtliches", original: "Originalseite", style: "Stil",
+    pricesLabel: "Preise", legal: "Rechtliches", original: "Originalseite", style: "Stil", accessibility: "Barrierefreiheit",
     nav: "Bereiche", skip: "Zum Inhalt springen", send: "Senden", menu: "Zur Speisekarte", navToggle: "Menü",
     phone: "Telefon", mail: "E-Mail", footer: "Alle Texte, Links und Bilder stammen von der ursprünglichen Seite.",
     built: "Mit Uplift neu gebaut", close: "Schließen", noAddress: "Adresse auf der Originalseite",
@@ -91,6 +91,7 @@ const P = {
     nextAgree: "Wir stimmen den nächsten Schritt ab.",
   },
   es: {
+    accessibility: "Accesibilidad",
     call: "Llamar",
     next: "Qué pasa después",
     nextCall: "Usted llama al {phone}.",
@@ -105,6 +106,7 @@ const P = {
     nextAgree: "Acordamos el siguiente paso.",
   },
   fr: {
+    accessibility: "Accessibilité",
     call: "Appeler",
     next: "Ce qui se passe ensuite",
     nextCall: "Vous appelez le {phone}.",
@@ -119,6 +121,7 @@ const P = {
     nextAgree: "Nous convenons de la prochaine étape.",
   },
   tr: {
+    accessibility: "Erişilebilirlik",
     call: "Ara",
     next: "Sonrasında ne olur",
     nextCall: "{phone} numarasını ararsınız.",
@@ -1115,7 +1118,7 @@ ${blocks}
 <footer class="site-foot"><div class="wrap"><div class="foot-grid">
 <div><p class="foot-brand">${pEscape(brandName)}</p><p>${pEscape(description)}</p></div>
 <div><p class="foot-title">${pEscape(s.contact)}</p><div class="foot-links">${contactLinks.map((link) => `<a href="${pEscape(link.href)}">${pEscape(link.text)}</a>`).join("")}${address ? `<p>${pEscape(address)}</p>` : ""}${hours.length ? `<p>${hours.map(pEscape).join(" · ")}</p>` : ""}</div></div>
-<div><p class="foot-title">${pEscape(s.nav)}</p><div class="foot-links">${legalLinks.length ? legalLinks.map((link) => `<a href="${pEscape(pAbsolute(link.href))}">${pEscape(link.text)}</a>`).join("") : `<a href="${pEscape(page.url || "#main")}">${pEscape(s.original)}</a>`}</div></div>
+<div><p class="foot-title">${pEscape(s.nav)}</p><div class="foot-links">${legalLinks.length ? legalLinks.map((link) => `<a href="${pEscape(pAbsolute(link.href))}">${pEscape(link.text)}</a>`).join("") : `<a href="${pEscape(page.url || "#main")}">${pEscape(s.original)}</a>`}<a href="accessibility.html">${pEscape(s.accessibility)}</a></div></div>
 </div><p class="small">${pEscape(s.footer)} · ${pEscape(s.built)}</p></div></footer>
 ${phone ? `<a class="btn call-bar" href="${pEscape(phone.href)}" data-call-bar aria-label="${pEscape(`${s.call} ${phone.text}`)}">${pEscape(s.call)}</a>` : ""}
 <script>${script.replace(/\n+/g, "")}</script>

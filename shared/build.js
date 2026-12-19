@@ -20,7 +20,7 @@ export const MAX_BUILD_BYTES = 8 * 1024 * 1024;
 export const BUILD_IP_HOURLY = 8;
 export const BUILD_ACCOUNT_HOURLY = 20;
 export const ANON_HOURS = 24;
-export const PAGE_FILES = ["index.html", "services.html", "about.html", "contact.html", "imprint.html", "privacy.html"];
+export const PAGE_FILES = ["index.html", "services.html", "about.html", "contact.html", "imprint.html", "privacy.html", "accessibility.html"];
 
 export const BUILD_STYLES = [
   { key: "brand", en: "Brand", de: "Marke", display: "var(--serif)", paper: "#fbf7ef", ink: "#18130e", muted: "#5a4e41", accent: "#9a6828", radius: "18px", scale: "1", gap: "1" },
@@ -93,7 +93,7 @@ const CATEGORIES = {
 
 const COPY = {
   en: {
-    nav: { home: "Start", services: "What we offer", about: "About", contact: "Contact", imprint: "Legal", privacy: "Privacy" },
+    nav: { home: "Start", services: "What we offer", about: "About", contact: "Contact", imprint: "Legal", privacy: "Privacy", accessibility: "Accessibility" },
     skip: "Skip to content",
     year: "All rights reserved.",
     heroLabel: "Made for",
@@ -123,7 +123,7 @@ const COPY = {
     },
     facts: { place: "Where", offer: "Focus", contact: "Next step" },
     readMore: "Read more",
-    page: { services: "What we offer", about: "About us", contact: "Contact", imprint: "Legal notice", privacy: "Privacy" },
+    page: { services: "What we offer", about: "About us", contact: "Contact", imprint: "Legal notice", privacy: "Privacy", accessibility: "Accessibility" },
     legalNote: "This page is a working draft. Fill in the fields marked as placeholders before you publish it.",
     privacy: {
       intro: "This website is a small, static site. It does not set its own cookies and it does not use an advertising or analytics service.",
@@ -142,9 +142,26 @@ const COPY = {
       liability: "We check our own content with care. We are not responsible for the content of external links. The provider of the linked page is responsible for it.",
       copyright: "The text and images on this site belong to the site owner unless another source is named. Please ask before you copy them.",
     },
+    accessibility: {
+      title: "Accessibility statement",
+      intro: "This website aims to meet WCAG 2.2 AA in the parts that Uplift controls.",
+      doneTitle: "What this site does",
+      items: [
+        "Text and backgrounds have readable contrast.",
+        "Keyboard focus is visible.",
+        "Images carry text alternatives.",
+        "Forms have labels and clear errors.",
+        "No drag-only controls.",
+      ],
+      scope: "This statement covers the pages that Uplift builds. It does not cover content the owner adds later or other services linked from this site, because those may follow different rules. If something is hard to use, contact the owner. The owner will read your message and look for a way to help. This statement is updated when the site changes.",
+      contactTitle: "Contact about accessibility",
+      contact: "If you find a barrier on this site, contact the owner:",
+      fallback: "If you find a barrier on this site, use the contact details on the contact page.",
+      generated: "Statement generated on",
+    },
   },
   de: {
-    nav: { home: "Start", services: "Angebot", about: "Über uns", contact: "Kontakt", imprint: "Impressum", privacy: "Datenschutz" },
+    nav: { home: "Start", services: "Angebot", about: "Über uns", contact: "Kontakt", imprint: "Impressum", privacy: "Datenschutz", accessibility: "Barrierefreiheit" },
     skip: "Zum Inhalt springen",
     year: "Alle Rechte vorbehalten.",
     heroLabel: "Gemacht für",
@@ -174,7 +191,7 @@ const COPY = {
     },
     facts: { place: "Wo", offer: "Schwerpunkt", contact: "Nächster Schritt" },
     readMore: "Mehr lesen",
-    page: { services: "Unser Angebot", about: "Über uns", contact: "Kontakt", imprint: "Impressum", privacy: "Datenschutz" },
+    page: { services: "Unser Angebot", about: "Über uns", contact: "Kontakt", imprint: "Impressum", privacy: "Datenschutz", accessibility: "Barrierefreiheit" },
     legalNote: "Diese Seite ist ein Entwurf. Füllen Sie die als Platzhalter markierten Felder aus, bevor Sie sie veröffentlichen.",
     privacy: {
       intro: "Diese Website ist eine kleine, statische Seite. Sie setzt keine eigenen Cookies und nutzt keinen Werbe- oder Analysedienst.",
@@ -193,8 +210,40 @@ const COPY = {
       liability: "Wir prüfen unsere eigenen Inhalte sorgfältig. Für Inhalte externer Links sind wir nicht verantwortlich. Der Anbieter der verlinkten Seite ist dafür verantwortlich.",
       copyright: "Texte und Bilder auf dieser Seite gehören dem Seiteninhaber, sofern keine andere Quelle genannt ist. Bitte fragen Sie vor dem Kopieren.",
     },
+    accessibility: {
+      title: "Erklärung zur Barrierefreiheit",
+      intro: "Diese Website möchte WCAG 2.2 AA in den Teilen erfüllen, die Uplift steuert.",
+      doneTitle: "Was diese Website tut",
+      items: [
+        "Text und Hintergrund haben einen lesbaren Kontrast.",
+        "Der Tastaturfokus ist sichtbar.",
+        "Bilder haben Textalternativen.",
+        "Formulare haben Beschriftungen und klare Fehlermeldungen.",
+        "Keine Bedienelemente, die nur per Ziehen funktionieren.",
+      ],
+      scope: "Diese Erklärung gilt für die Seiten, die Uplift erstellt. Sie gilt nicht für Inhalte, die der Inhaber später ergänzt, oder für andere Dienste, die von dieser Website verlinkt sind, weil dort andere Regeln gelten können. Wenn etwas schwer zu bedienen ist, kontaktieren Sie den Inhaber. Der Inhaber liest Ihre Nachricht und sucht nach einer Lösung. Diese Erklärung wird aktualisiert, wenn sich die Website ändert.",
+      contactTitle: "Kontakt zur Barrierefreiheit",
+      contact: "Wenn Sie auf dieser Website eine Barriere finden, kontaktieren Sie den Inhaber:",
+      fallback: "Wenn Sie auf dieser Website eine Barriere finden, nutzen Sie bitte die Kontaktdaten auf der Kontaktseite.",
+      generated: "Erstellt am",
+    },
   },
 };
+
+const STATEMENT_MONTHS = {
+  en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+  de: ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"],
+};
+
+function statementDate(lang, value = new Date()) {
+  const raw = value instanceof Date ? value : new Date(value);
+  const date = Number.isNaN(raw.getTime()) ? new Date() : raw;
+  const iso = date.toISOString().slice(0, 10);
+  const [year, month, day] = iso.split("-").map(Number);
+  const names = STATEMENT_MONTHS[lang] || STATEMENT_MONTHS.en;
+  const text = lang === "de" ? `${day}. ${names[month - 1]} ${year}` : `${day} ${names[month - 1]} ${year}`;
+  return { iso, text };
+}
 
 function esc(value) {
   return String(value ?? "")
@@ -428,7 +477,7 @@ function headerHtml(briefInfo, copy, active) {
 }
 
 function footerHtml(briefInfo, copy) {
-  return `<footer class="site-footer"><div class="shell footer-inner"><p>© <span data-year>2026</span> ${esc(briefInfo.name)}. ${esc(copy.year)}</p><nav aria-label="${briefInfo.lang === "de" ? "Rechtliches" : "Legal"}"><a href="imprint.html">${esc(copy.nav.imprint)}</a><a href="privacy.html">${esc(copy.nav.privacy)}</a></nav></div></footer>`;
+  return `<footer class="site-footer"><div class="shell footer-inner"><p>© <span data-year>2026</span> ${esc(briefInfo.name)}. ${esc(copy.year)}</p><nav aria-label="${briefInfo.lang === "de" ? "Rechtliches" : "Legal"}"><a href="imprint.html">${esc(copy.nav.imprint)}</a><a href="privacy.html">${esc(copy.nav.privacy)}</a><a href="accessibility.html">${esc(copy.nav.accessibility)}</a></nav></div></footer>`;
 }
 
 function imageSizeAttrs(image) {
@@ -437,7 +486,7 @@ function imageSizeAttrs(image) {
   return width > 0 && height > 0 ? ` width="${width}" height="${height}"` : "";
 }
 
-function pageShell({ briefInfo, copy, title, description, active, body, image, design, schema = "", shareUrl = "", report = null }) {
+function pageShell({ briefInfo, copy, title, description, active, body, image, design, schema = "", shareUrl = "", report = null, noScript = false }) {
   const imageMarkup = image && design?.layout !== "fullbleed"
     ? `<div class="media"><img src="assets/upload.${image.ext}" alt="${esc(image.alt)}" loading="eager" fetchpriority="high" decoding="async"></div>`
     : "";
@@ -455,7 +504,7 @@ ${shareMetaTags({ title, description, siteName: briefInfo.name, url: shareUrl })
 <meta name="theme-color" content="${esc(design?.palette?.paper || styleConfig(briefInfo.style || "brand", "", []).paper)}">
 <meta name="uplift:design" content="${esc(design?.key || "")}">
 ${schema ? `${schema}\n` : ""}<link rel="stylesheet" href="assets/style.css">
-<script src="assets/site.js" defer></script>
+${noScript ? "" : `<script src="assets/site.js" defer></script>`}
 </head>
 <body>
 <a class="skip" href="#main">${esc(copy.skip)}</a>
@@ -633,6 +682,25 @@ function privacyPage(briefInfo, copy) {
 <h2>${esc(briefInfo.lang === "de" ? "Ihre Rechte" : "Your rights")}</h2><p>${esc(copy.privacy.rights)}</p>
 <h2>${esc(briefInfo.lang === "de" ? "Externe Inhalte" : "External content")}</h2><p>${esc(copy.privacy.external)}</p>
 <p>${esc(copy.legalNote)}</p></section>`;
+}
+
+function accessibilityContactHtml(briefInfo, copy) {
+  const a = copy.accessibility;
+  const parts = [];
+  if (briefInfo.email) parts.push(`<a href="mailto:${esc(briefInfo.email)}">${esc(briefInfo.email)}</a>`);
+  if (briefInfo.phone) parts.push(`<a href="tel:${esc(briefInfo.phone.replace(/[^\d+]/g, ""))}">${esc(briefInfo.phone)}</a>`);
+  if (briefInfo.address) parts.push(esc(briefInfo.address));
+  if (!parts.length) return `<p>${esc(a.fallback)} <a href="contact.html">${esc(copy.nav.contact)}</a></p>`;
+  return `<p>${esc(a.contact)} ${parts.join(" · ")}</p>`;
+}
+
+function accessibilityPage(briefInfo, copy, generated) {
+  const a = copy.accessibility;
+  return `<section class="page-intro shell"><p class="eyebrow">${esc(copy.nav.accessibility)}</p><h1>${esc(a.title)}</h1><p class="lede">${esc(a.intro)}</p></section>
+<section class="section shell prose"><h2>${esc(a.doneTitle)}</h2><ul>${a.items.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>
+<p>${esc(a.scope)}</p>
+<h2>${esc(a.contactTitle)}</h2>${accessibilityContactHtml(briefInfo, copy)}
+<p>${esc(a.generated)} <time datetime="${generated.iso}">${esc(generated.text)}</time>.</p></section>`;
 }
 
 function baseCss(config, design = null) {
@@ -825,6 +893,7 @@ export function createSite(input = {}) {
   style.accentInk = design.palette.accentInk;
   style.radius = design.radius;
   const placeholders = placeholderList(briefInfo, copy);
+  const generated = statementDate(lang, input.generatedAt);
   const img = imageFile(input.image);
   if (img) briefInfo.image = img;
   const imageReports = [];
@@ -851,6 +920,7 @@ export function createSite(input = {}) {
     "contact.html": pageShell({ ...common, report: nextImageReport(), shareUrl: shareMetaPageUrl(siteUrl, "contact.html"), title: titleFor(briefInfo, "contact", copy), description: descriptionFor(briefInfo, "contact", copy), active: "contact", body: contactPage(briefInfo, copy) }),
     "imprint.html": pageShell({ ...common, report: nextImageReport(), shareUrl: shareMetaPageUrl(siteUrl, "imprint.html"), title: titleFor(briefInfo, "imprint", copy), description: descriptionFor(briefInfo, "imprint", copy), active: "imprint", body: imprintPage(briefInfo, copy) }),
     "privacy.html": pageShell({ ...common, report: nextImageReport(), shareUrl: shareMetaPageUrl(siteUrl, "privacy.html"), title: titleFor(briefInfo, "privacy", copy), description: descriptionFor(briefInfo, "privacy", copy), active: "privacy", body: privacyPage(briefInfo, copy) }),
+    "accessibility.html": pageShell({ ...common, report: nextImageReport(), noScript: true, shareUrl: shareMetaPageUrl(siteUrl, "accessibility.html"), title: titleFor(briefInfo, "accessibility", copy), description: clean(`${copy.accessibility.title}: ${briefInfo.name}. ${copy.accessibility.intro}`).slice(0, 160), active: "accessibility", body: accessibilityPage(briefInfo, copy, generated) }),
   };
   if (img && input.image?.data) files[img.key] = String(input.image.data).replace(/^data:[^;]+;base64,/i, "");
   const imageReport = imageReports.reduce((acc, item) => {

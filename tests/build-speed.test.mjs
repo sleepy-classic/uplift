@@ -206,5 +206,5 @@ test("the streaming build and upgrade handlers exist and the job view has progre
 test("a generated site is still complete after the build refactor", () => {
   const site = createSite({ brief: "a bakery in Leipzig, dark bread, open 6:30 to 18:00, pre-orders", style: "brand", language: "en" });
   assert.equal(site.score, 100);
-  assert.equal(Object.keys(site.pages).length, 6);
+  assert.equal(Object.keys(site.pages).length, 7);
 });

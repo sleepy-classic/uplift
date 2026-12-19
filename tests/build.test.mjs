@@ -35,13 +35,13 @@ test("the build screen has one glass brief, eleven styles, the language switch a
   assert.doesNotMatch(html + js, /prompt|tokens|model/i);
 });
 
-test("a bakery becomes six pages in German and English, each at 100", () => {
+test("a bakery becomes seven pages in German and English, each at 100", () => {
   for (const lang of ["de", "en"]) {
     const site = createSite({ brief: BRIEFS[lang], style: "brand", language: lang });
     assert.equal(site.language, lang);
     assert.equal(site.score, 100);
     assert.deepEqual(Object.keys(site.pages).sort(), [...PAGE_FILES].sort());
-    assert.equal(PAGE_FILES.length, 6);
+    assert.equal(PAGE_FILES.length, 7);
     for (const file of PAGE_FILES) assert.equal(site.pages[file].score, 100, `${lang} ${file} must pass`);
     assert.match(site.files["index.html"], /<html lang="(de|en)"[^>]*>/);
     assert.match(site.files["index.html"], new RegExp(lang === "de" ? "dunkles Brot" : "dark bread", "i"));
@@ -126,7 +126,7 @@ test("the zip contains the real pages and the two assets", () => {
     names.push(new TextDecoder().decode(zip.slice(at + 30, at + 30 + nameLength)));
     at += 29 + nameLength + view.getUint32(at + 18, true);
   }
-  assert.deepEqual(names.sort(), ["about.html", "assets/site.js", "assets/style.css", "contact.html", "imprint.html", "index.html", "privacy.html", "services.html"]);
+  assert.deepEqual(names.sort(), ["about.html", "accessibility.html", "assets/site.js", "assets/style.css", "contact.html", "imprint.html", "index.html", "privacy.html", "services.html"]);
   assert.equal(view.getUint32(zip.length - 22, true), 0x06054b50);
 });
 

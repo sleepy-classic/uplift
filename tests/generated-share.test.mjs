@@ -86,7 +86,7 @@ function assertShareSet(html, { text = "", title = "", description = "", siteNam
   }
 }
 
-test("all six built pages carry one complete share block and no invented canonical", () => {
+test("all built pages carry one complete share block and no invented canonical", () => {
   const site = createSite({ brief: DE_BRIEF, style: "brand", language: "de" });
   assert.deepEqual(Object.keys(site.pages).sort(), [...PAGE_FILES].sort());
   for (const file of PAGE_FILES) {
@@ -115,6 +115,7 @@ test("a built site with a known address gets a canonical and og:url on every pag
     "contact.html": "https://bakery.example/contact.html",
     "imprint.html": "https://bakery.example/imprint.html",
     "privacy.html": "https://bakery.example/privacy.html",
+    "accessibility.html": "https://bakery.example/accessibility.html",
   };
   for (const file of PAGE_FILES) {
     assertShareSet(site.files[file], { text: `url ${file}`, siteName: site.name, url: expected[file] });
