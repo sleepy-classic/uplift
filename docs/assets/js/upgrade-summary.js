@@ -5,6 +5,13 @@
 import { SUMMARY_WORDS } from "./summary-words.js?v=1.50.0";
 
 const CHANGE_ORDER = ["sections", "tapToCall", "firstScreen", "prices", "hours", "headline", "phoneLayout"];
+const ACCESSIBILITY_KEYS = [
+  ["imagesWithoutAlt", "quality.a11yImages"],
+  ["fieldsWithoutLabel", "quality.a11yLabels"],
+  ["controlsWithoutText", "quality.a11yControls"],
+  ["lowContrast", "quality.a11yContrast"],
+  ["smallTapTargets", "quality.a11yTap"],
+];
 
 function isObject(value) {
   return Boolean(value && typeof value === "object" && !Array.isArray(value));
@@ -20,6 +27,20 @@ function countOf(value) {
 function joinAnd(parts, and) {
   if (parts.length <= 1) return parts[0] || "";
   return `${parts.slice(0, -1).join(", ")} ${and} ${parts[parts.length - 1]}`;
+}
+
+export function accessibilityLine(accessibility, translate) {
+  const fixed = accessibility?.checked === true && accessibility.fixed && typeof accessibility.fixed === "object" ? accessibility.fixed : null;
+  if (!fixed) return "";
+  const parts = ACCESSIBILITY_KEYS.map(([key, word]) => {
+    const count = Number(fixed[key]);
+    if (!Number.isFinite(count) || count <= 0) return "";
+    const template = translate(word);
+    const forms = template.split("|");
+    const form = forms.length > 1 ? forms[count === 1 ? 0 : 1] : template;
+    return form.replace("{count}", String(Math.floor(count)));
+  }).filter(Boolean);
+  return parts.length ? parts.join(", ") : translate("quality.a11yNone");
 }
 
 function template(words, key, count) {

@@ -12,6 +12,9 @@ import { generatedBasics, normalizeHeadingsHtml, normalizeImagesHtml } from "./t
 import { normalizeAnswers } from "./answers.js";
 import { shareMetaTags, shareMetaUrl } from "./meta.js";
 import { detectFeatures, verifyFeatures } from "./features.js";
+import { accessibilityReport, checkAccessibility } from "./accessibility-check.js";
+
+export { accessibilityReport, checkAccessibility };
 
 const MAX_TEXT_CHARS = 12_000;
 const MAX_PARAGRAPHS = 18;
@@ -1364,7 +1367,7 @@ function applyImageDimensions(page, brand, dimensions, base = "") {
   if (brand?.logo) apply(brand.logo);
 }
 
-export function buildUpgradeReport({ html, url = "", finalUrl = "", plan = null, engine = "rules", version = "1.40.0", answers = null, imageDimensions = null, canonicalUrl = "", canonical = "", siteUrl = "", publicUrl = "" }) {
+export function buildUpgradeReport({ html, url = "", finalUrl = "", plan = null, engine = "rules", version = "1.40.0", answers = null, imageDimensions = null, canonicalUrl = "", canonical = "", siteUrl = "", publicUrl = "", accessibilityCheck = checkAccessibility }) {
   const page = extractPage(html, url, finalUrl);
   const merged = normalizeAnswers({ ...(page.savedAnswers || {}), ...(answers || {}) }, page);
   const rulesPlan = buildRulesPlan(page);
@@ -1396,6 +1399,7 @@ export function buildUpgradeReport({ html, url = "", finalUrl = "", plan = null,
       placeholder: field.placeholder || "",
     }));
   const basics = generatedBasics(built.html, { sourceHtml: html, ownerFixes });
+  const accessibility = accessibilityReport(html, built.html, accessibilityCheck);
   const summary = buildUpgradeSummary({
     beforeHtml: html,
     afterHtml: built.html,
@@ -1423,6 +1427,7 @@ export function buildUpgradeReport({ html, url = "", finalUrl = "", plan = null,
     ownerFixes,
     basics,
     generatedChecks: basics,
+    accessibility,
     imageReport,
   };
 }

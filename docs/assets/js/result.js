@@ -34,7 +34,7 @@ import {
 } from "../../lib/upgrade-progress.js?v=1.50.0";
 import { openPublish } from "./publish.js?v=1.50.0";
 import { readyReport } from "./ready-check.js?v=1.50.0";
-import { upgradeSummary } from "./upgrade-summary.js?v=1.50.0";
+import { accessibilityLine, upgradeSummary } from "./upgrade-summary.js?v=1.50.0";
 import { badgeAlt, badgeLine } from "./badge.js?v=1.50.0";
 import { speedChip } from "./speed.js?v=1.50.0";
 import { saveCheck } from "./mine-store.js?v=1.50.0";
@@ -149,6 +149,7 @@ const els = {
   qualityPhone: q("[data-quality-phone]"),
   qualityJs: q("[data-quality-js]"),
   qualitySpeed: q("[data-quality-speed]"),
+  qualityA11y: q("[data-quality-a11y]"),
   speed: q("[data-speed-chip]"),
   identity: q("[data-identity]"),
   identitySwatches: q("[data-identity-swatches]"),
@@ -1006,6 +1007,15 @@ function engineLine(data) {
     : t("upgrade.engineRules");
 }
 
+function paintAccessibility(data) {
+  const node = els.qualityA11y;
+  if (!node) return;
+  const line = accessibilityLine(data?.accessibility, t);
+  node.textContent = line;
+  const item = node.closest("li");
+  if (item) item.hidden = !line;
+}
+
 function paintQuality(data) {
   const score = Math.round(Number(data.quality?.score ?? data.scoreAfter) || 0);
   const fits = data.quality?.fitsPhone !== false;
@@ -1037,6 +1047,7 @@ function paintQuality(data) {
     );
     els.speed.hidden = !els.speed.textContent;
   }
+  paintAccessibility(data);
   if (els.upgradeNote) {
     els.upgradeNote.textContent = data.note || "";
     els.upgradeNote.hidden = !data.note;

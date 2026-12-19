@@ -3239,6 +3239,8 @@ function attachUpgradeImageLinks(payload, input, service = "thum") {
 
 
 
+
+
 const MAX_TEXT_CHARS = 12_000;
 const MAX_PARAGRAPHS = 18;
 const MAX_SECTIONS = 8;
@@ -4590,7 +4592,7 @@ function applyImageDimensions(page, brand, dimensions, base = "") {
   if (brand?.logo) apply(brand.logo);
 }
 
-function buildUpgradeReport({ html, url = "", finalUrl = "", plan = null, engine = "rules", version = "1.40.0", answers = null, imageDimensions = null, canonicalUrl = "", canonical = "", siteUrl = "", publicUrl = "" }) {
+function buildUpgradeReport({ html, url = "", finalUrl = "", plan = null, engine = "rules", version = "1.40.0", answers = null, imageDimensions = null, canonicalUrl = "", canonical = "", siteUrl = "", publicUrl = "", accessibilityCheck = checkAccessibility }) {
   const page = extractPage(html, url, finalUrl);
   const merged = normalizeAnswers({ ...(page.savedAnswers || {}), ...(answers || {}) }, page);
   const rulesPlan = buildRulesPlan(page);
@@ -4622,6 +4624,7 @@ function buildUpgradeReport({ html, url = "", finalUrl = "", plan = null, engine
       placeholder: field.placeholder || "",
     }));
   const basics = generatedBasics(built.html, { sourceHtml: html, ownerFixes });
+  const accessibility = accessibilityReport(html, built.html, accessibilityCheck);
   const summary = buildUpgradeSummary({
     beforeHtml: html,
     afterHtml: built.html,
@@ -4649,6 +4652,7 @@ function buildUpgradeReport({ html, url = "", finalUrl = "", plan = null, engine
     ownerFixes,
     basics,
     generatedChecks: basics,
+    accessibility,
     imageReport,
   };
 }
@@ -8211,6 +8215,7 @@ async function upgradeWithAi({ html, url = "", finalUrl = "", style = "brand", c
       ownerFixes,
       basics,
       generatedChecks: basics,
+      accessibility: accessibilityReport(source, pageHtml),
       imageReport: imageLoadingReport(pageHtml, { baseUrl: base, dimensions: await getImageDimensions(), skipSized: false }),
       ms: Date.now() - started,
     };
@@ -8225,6 +8230,7 @@ async function upgradeWithAi({ html, url = "", finalUrl = "", style = "brand", c
     report.scoreAfter = report.after.score;
     report.basics = generatedBasics(report.html, { sourceHtml: source, ownerFixes: report.ownerFixes });
     report.generatedChecks = report.basics;
+    report.accessibility = accessibilityReport(source, report.html);
   }
   const fallbackCheck = keepCheck(facts, report.html);
   const lost = (check.missing || []).length;
@@ -8278,6 +8284,7 @@ async function upgradeWithAi({ html, url = "", finalUrl = "", style = "brand", c
     ownerFixes: report.ownerFixes || [],
     basics: report.basics,
     generatedChecks: report.basics,
+    accessibility: report.accessibility || accessibilityReport(source, report.html),
     imageReport: report.imageReport || {},
     ms: Date.now() - started,
   };
@@ -8667,6 +8674,7 @@ async function executeUpgrade(body: { url?: unknown; html?: unknown; style?: unk
     changes: result.changes,
     scoreBefore: result.scoreBefore,
     scoreAfter: result.scoreAfter,
+    accessibility: result.accessibility || null,
     kept: result.kept,
     keptText: result.kept?.keptText || "",
     imagesKept: result.imagesKept,

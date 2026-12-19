@@ -574,6 +574,8 @@ body:has(.preview.is-expanded) { overflow: hidden; }
   color: var(--muted);
 }
 .quality__list li b { margin-left: auto; color: var(--text); font-variant-numeric: tabular-nums; }
+.quality__list li[data-quality-item="a11y"] { flex-wrap: wrap; }
+.quality__list li[data-quality-item="a11y"] b { margin-left: auto; max-width: 100%; text-align: right; font-weight: 500; overflow-wrap: anywhere; }
 .quality__dot {
   width: 7px; height: 7px; border-radius: 50%;
   background: var(--line);

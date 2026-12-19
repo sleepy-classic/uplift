@@ -89,6 +89,7 @@ function normaliseUpgrade(payload, style) {
     note: typeof payload.note === "string" ? payload.note : "",
     caps: payload.caps && typeof payload.caps === "object" ? payload.caps : null,
     quality: payload.quality && typeof payload.quality === "object" ? payload.quality : null,
+    accessibility: payload.accessibility && typeof payload.accessibility === "object" ? payload.accessibility : null,
     repairs: Number(payload.repairs) || 0,
     modelCalls: Number(payload.modelCalls) || 0,
     takesMs: Number(payload.takesMs) || 0,

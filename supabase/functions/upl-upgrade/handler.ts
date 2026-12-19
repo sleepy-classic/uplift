@@ -381,6 +381,7 @@ async function executeUpgrade(body: { url?: unknown; html?: unknown; style?: unk
     changes: result.changes,
     scoreBefore: result.scoreBefore,
     scoreAfter: result.scoreAfter,
+    accessibility: result.accessibility || null,
     kept: result.kept,
     keptText: result.kept?.keptText || "",
     imagesKept: result.imagesKept,

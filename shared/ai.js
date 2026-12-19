@@ -18,7 +18,7 @@
 
 import { analyzeHtml, decodeEntities, parseAttributes, stripTags } from "./audit.js";
 import { fetchImageDimensions, fixTemplateCss, generatedBasics, imageLoadingReport, normalizeHeadingsHtml, normalizeImagesHtml, pageBackground } from "./template-fixes.js";
-import { buildUpgradeReport, buildUpgradeSummary, escapeHtml, extractBrand, extractPage, newBrand, paletteKeptIn } from "./upgrade.js";
+import { accessibilityReport, buildUpgradeReport, buildUpgradeSummary, escapeHtml, extractBrand, extractPage, newBrand, paletteKeptIn } from "./upgrade.js";
 import { applyIdentity, extractIdentity, identityReport } from "./identity.js";
 import { addLife } from "./life.js";
 import { addWidgets, pickWidgets } from "./widgets.js";
@@ -1288,6 +1288,7 @@ export async function upgradeWithAi({ html, url = "", finalUrl = "", style = "br
       ownerFixes,
       basics,
       generatedChecks: basics,
+      accessibility: accessibilityReport(source, pageHtml),
       imageReport: imageLoadingReport(pageHtml, { baseUrl: base, dimensions: await getImageDimensions(), skipSized: false }),
       ms: Date.now() - started,
     };
@@ -1302,6 +1303,7 @@ export async function upgradeWithAi({ html, url = "", finalUrl = "", style = "br
     report.scoreAfter = report.after.score;
     report.basics = generatedBasics(report.html, { sourceHtml: source, ownerFixes: report.ownerFixes });
     report.generatedChecks = report.basics;
+    report.accessibility = accessibilityReport(source, report.html);
   }
   const fallbackCheck = keepCheck(facts, report.html);
   const lost = (check.missing || []).length;
@@ -1355,6 +1357,7 @@ export async function upgradeWithAi({ html, url = "", finalUrl = "", style = "br
     ownerFixes: report.ownerFixes || [],
     basics: report.basics,
     generatedChecks: report.basics,
+    accessibility: report.accessibility || accessibilityReport(source, report.html),
     imageReport: report.imageReport || {},
     ms: Date.now() - started,
   };
