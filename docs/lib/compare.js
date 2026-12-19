@@ -4,7 +4,6 @@
 export const KEY_STEP = 5;
 export const SHIFT_STEP = 10;
 export const SCROLL_RANGE = 8;
-
 export function clampSplit(value) {
   const number = Number(value);
   if (!Number.isFinite(number)) return 50;
@@ -37,6 +36,12 @@ export function nextSplit(current, key, { step = KEY_STEP, shift = false } = {})
 export function scrollSplit(progress) {
   const value = Math.max(0, Math.min(1, Number(progress) || 0));
   return clampSplit(50 + (value - 0.5) * SCROLL_RANGE * 2);
+}
+
+/** The real page width inside a compare frame: 390 px phone up to 1280 px desktop. */
+export function comparePageWidth(width) {
+  const w = Number(width);
+  return w > 0 ? Math.max(390, Math.min(1280, Math.round(w))) : 1280;
 }
 
 /** split, single with one side, or nothing to show. */

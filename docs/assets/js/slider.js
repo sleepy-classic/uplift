@@ -11,7 +11,6 @@ import {
   splitFromPointer,
 } from "../../lib/compare.js?v=1.50.0";
 
-const PAGE_WIDTH = 1280;
 const SETTLE_MS = 160;
 const QUIET_MS = 1800;
 
@@ -33,17 +32,12 @@ function picture(frame, side) {
   return null;
 }
 
-/**
- * Fit both pages into the frame without changing how they render: each iframe
- * keeps a 1280 px desktop viewport and the whole frame is scaled down. Both
- * panes use the same scale and the same top crop.
- */
+/** Fit both pages into the frame with one shared scale and top crop. */
 function applyFit(frame, width, height) {
-  if (!(width > 0)) return;
-  const fit = width / PAGE_WIDTH;
+  if (!width) return;
+  const fit = width / Math.max(390, Math.min(1280, width));
   frame.style.setProperty("--fit", fit.toFixed(4));
-  // A real desktop viewport inside the crop, not a 1800 px tall screenshot.
-  frame.style.setProperty("--fit-h", `${Math.round(height / fit)}px`);
+  frame.style.setProperty("--fit-h", `${height / fit}px`);
 }
 
 /** Read every compare frame first, then write every style. */
@@ -114,6 +108,9 @@ export function initCompare(root, measured = null) {
   const frame = root.matches?.("[data-compare-frame]") ? root : root.querySelector?.("[data-compare-frame]");
   if (!frame) return;
   fitCompare(frame, measured);
+  // A second call (result renders, then fills the frames) refreshes the
+  // value and never stacks pointer and key listeners.
+  if (frame._cr) return frame._cr();
 
   const before = picture(frame, "before");
   const after = picture(frame, "after");
@@ -237,9 +234,13 @@ export function initCompare(root, measured = null) {
     frame.__scrollBound = onScroll;
   }
 
+  // The spoken value is translated. Refresh it when the language changes.
+  document.addEventListener("uplift:lang", syncValue);
+
   const attr = frame.getAttribute("aria-valuenow");
   const initial = attr === null ? 50 : Number(attr);
   setValue(Number.isFinite(initial) ? initial : 50);
+  frame._cr = syncValue;
   syncScroll(before, after);
 }
 

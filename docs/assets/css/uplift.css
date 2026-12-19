@@ -544,7 +544,7 @@ overflow: hidden;
 position: absolute;
 top: 0;
 left: 0;
-width: 1280px;
+width: calc(100% / var(--fit, 0.28));
 height: var(--fit-h, 1800px);
 max-width: none;
 border: 0;
@@ -566,8 +566,8 @@ bottom: 0;
 left: var(--split);
 width: 2px;
 margin-left: -1px;
-background: rgba(255, 255, 255, 0.9);
-box-shadow: 0 0 24px rgba(0, 0, 0, 0.5);
+background: rgba(255, 255, 255, 0.96);
+box-shadow: 0 0 0 1px rgba(8, 9, 12, 0.55), 0 0 22px rgba(0, 0, 0, 0.6);
 z-index: 3;
 pointer-events: none;
 }
@@ -580,29 +580,35 @@ height: 52px;
 margin: -26px 0 0 -26px;
 display: grid;
 place-items: center;
-border: 1px solid rgba(255, 255, 255, 0.65);
+border: 1px solid rgba(255, 255, 255, 0.85);
 border-radius: var(--r-pill);
-background: rgba(12, 13, 16, 0.55);
+background: rgba(12, 13, 16, 0.68);
 color: #fff;
 -webkit-backdrop-filter: blur(10px) saturate(160%);
 backdrop-filter: blur(10px) saturate(160%);
-box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 .compare__handle svg { width: 22px; height: 22px; }
 .compare__tag {
 position: absolute;
 bottom: var(--s-3);
 z-index: 4;
-padding: 4px 10px;
+display: inline-flex;
+align-items: center;
+min-height: 26px;
+padding: 4px 11px;
 border-radius: var(--r-pill);
-border: 1px solid rgba(255, 255, 255, 0.22);
-background: rgba(10, 11, 14, 0.62);
-color: #f3f1ec;
+border: 1px solid rgba(255, 255, 255, 0.4);
+background: rgba(10, 11, 14, 0.78);
+color: #fbfaf7;
 font-size: 0.6875rem;
+font-weight: 650;
 letter-spacing: 0.1em;
 text-transform: uppercase;
+white-space: nowrap;
 -webkit-backdrop-filter: blur(10px);
 backdrop-filter: blur(10px);
+box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
 }
 .compare__tag--before { left: var(--s-3); }
 .compare__tag--after { right: var(--s-3); }
@@ -2166,6 +2172,12 @@ html.is-paused .is-counting::after { animation-play-state: paused !important; }
 
 @media (prefers-reduced-motion: reduce) {
   .compare__frame { transition: none; }
+}
+
+@media (forced-colors: active) {
+  .compare__divider { width: 3px; margin-left: -1.5px; background: CanvasText; box-shadow: none; }
+  .compare__handle { border: 2px solid ButtonText; background: Canvas; color: CanvasText; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .compare__tag { border: 1px solid CanvasText; background: Canvas; color: CanvasText; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
 /* Public numbers strip: one quiet row under the address box. */

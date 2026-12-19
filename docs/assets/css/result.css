@@ -339,7 +339,7 @@ border-top: 1px solid var(--line);
 .upgrade-actions { display: grid; gap: var(--s-3); }
 .upgrade-actions [data-upgrade-copied]:empty { display: none; }
 
-.upgrade-section .compare__tag { display: none; }
+.upgrade-section .compare__tag { display: inline-flex; bottom: 10px; }
 .upgrade-section .compare__frame { aspect-ratio: 9 / 14; max-height: 70svh; }
 .upgrade-section .compare__frame:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
@@ -425,7 +425,7 @@ inset 0 -1px 0 rgba(0, 0, 0, 0.18),
 .upgrade-section .compare__frame { aspect-ratio: 16 / 10; }
 }
 
-.preview { display: grid; gap: 14px; }
+.preview { display: grid; gap: 16px; }
 .preview__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px; }
 .preview__score { margin: 0 6px 0 0; padding-right: 2px; color: var(--accent); font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0; white-space: nowrap; }
 .preview__toolbar {
@@ -434,11 +434,12 @@ border: 1px solid var(--line-strong); border-radius: var(--r-md);
 background: linear-gradient(180deg, var(--glass-hi), var(--glass));
 -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%);
 }
-.preview__styles { display: flex; gap: 5px; overflow-x: auto; padding: 1px; scrollbar-width: none; }
+.preview__styles { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 4px; scrollbar-width: none; scroll-snap-type: x proximity; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
 .preview__styles::-webkit-scrollbar { display: none; }
 .preview-swatch {
 display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0;
 border: 1px solid var(--line); border-radius: 12px; background: var(--glass); cursor: pointer;
+scroll-snap-align: center;
 transition: border-color 200ms var(--ease-out), transform 160ms var(--ease-out), box-shadow 200ms var(--ease-out);
 }
 .preview-swatch:active { transform: scale(.96); }
@@ -456,11 +457,12 @@ transition: background-color 200ms var(--ease-out), color 200ms var(--ease-out),
 .preview-tool--icon { width: 44px; padding: 0; font-size: 1.05rem; }
 .preview__devices .preview-tool.is-on { background: var(--accent); color: var(--accent-ink); }
 .preview__stage {
-display: grid; place-items: center; min-height: 0; padding: clamp(10px, 3vw, 22px);
-overflow: hidden; border: 1px solid var(--line-strong); border-radius: var(--r-lg);
+display: grid; place-items: center; min-height: 0; padding: clamp(8px, 2.6vw, 22px);
+overflow: hidden; border: 1px solid var(--line-strong); border-radius: var(--r-xl);
 background:
-radial-gradient(70% 60% at 50% 0%, rgba(230, 214, 184, .08), transparent 70%),
-linear-gradient(180deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, .008));
+radial-gradient(70% 60% at 50% 0%, rgba(230, 214, 184, .12), transparent 70%),
+radial-gradient(46% 40% at 50% 100%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 72%),
+linear-gradient(180deg, rgba(255, 255, 255, .04), rgba(255, 255, 255, .008));
 }
 .preview__frame {
 width: 100%; max-width: 390px; height: clamp(430px, 68svh, 650px); overflow: hidden;
@@ -469,7 +471,7 @@ box-shadow: 0 26px 70px rgba(0, 0, 0, .45), inset 0 0 0 1px rgba(255, 255, 255, 
 transition: max-width 320ms var(--ease-out), height 320ms var(--ease-out), border-radius 320ms var(--ease-out);
 }
 .preview__frame iframe { width: 100%; height: 100%; border: 0; display: block; background: #fff; transition: opacity 160ms var(--ease-out); }
-.preview__frame.is-switching iframe { opacity: .28; }
+.preview__frame.is-switching iframe { opacity: .55; }
 .preview__stage[data-device="desktop"] .preview__frame {
 max-width: 900px; height: clamp(430px, 64svh, 620px); border-width: 1px; border-radius: 12px;
 box-shadow: 0 26px 70px rgba(0, 0, 0, .38);
@@ -485,9 +487,10 @@ box-shadow: 0 26px 70px rgba(0, 0, 0, .38);
 body:has(.preview.is-expanded) { overflow: hidden; }
 @media (min-width: 720px) {
 .preview__toolbar { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
-.preview__styles { gap: 6px; }
+.preview__styles { gap: 7px; }
 .preview__tools { justify-content: end; }
 .preview__stage { padding: 22px; }
+.preview__frame { height: clamp(460px, 68svh, 660px); }
 }
 @media (prefers-reduced-motion: reduce) {
 .preview-swatch, .preview-tool, .preview__frame, .preview__frame iframe { transition: none; }
