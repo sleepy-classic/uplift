@@ -133,7 +133,7 @@ test("the pricing page states the exact prices, limits and code ownership in all
   const html = await read("docs/pricing.html");
   assert.deepEqual(PRICING_LANGS, ["en", "de", "es", "fr", "tr"]);
   const keys = Object.keys(PRICING_COPY.en).sort();
-  assert.equal(keys.length, 125);
+  assert.equal(keys.length, 130);
   for (const lang of PRICING_LANGS) {
     assert.deepEqual(Object.keys(PRICING_COPY[lang]).sort(), keys, `${lang} has every pricing key`);
     assert.equal(PRICING_COPY[lang]["plan.free.name"], "Free");

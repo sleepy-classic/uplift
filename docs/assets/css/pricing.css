@@ -200,6 +200,46 @@
   opacity: 0.8;
 }
 
+/* ------------------------------------------------------------ keep strip */
+.keep-strip {
+  margin-top: var(--s-4);
+  padding: var(--s-4) var(--s-5);
+  border-radius: var(--r-lg);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+  background:
+    radial-gradient(120% 80% at 0% 0%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 60%),
+    linear-gradient(165deg, var(--glass-hi), var(--glass)),
+    var(--panel-tint);
+  box-shadow: var(--card-shadow);
+}
+
+.keep-strip__list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s-3) var(--s-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.keep-strip__item {
+  margin: 0;
+  padding-left: var(--s-3);
+  border-left: 2px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  color: var(--text);
+  font-size: var(--t-small);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.keep-strip__note {
+  margin: var(--s-3) 0 0;
+  color: var(--text-2);
+  font-size: var(--t-small);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
 /* --------------------------------------------------------------- code line */
 .code-line {
   display: flex;
@@ -430,6 +470,23 @@
 }
 
 /* ----------------------------------------------------------------- phone */
+@media (max-width: 900px) {
+  .keep-strip__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .keep-strip {
+    padding: var(--s-4);
+  }
+
+  .keep-strip__list {
+    grid-template-columns: 1fr;
+    gap: var(--s-3);
+  }
+}
+
 @media (max-width: 760px) {
   .pricing-hero {
     padding-block: var(--s-7) var(--s-5);
@@ -587,14 +644,14 @@ html.cv .faq-section {
 }
 /* ---- piece 34: system contrast, transparency and themed scrollbars ---- */
 @media (prefers-contrast: more) {
-  .plan-card, .code-line, .compare-scroll, .compare-tabs button, .faq-list details,
+  .plan-card, .keep-strip, .code-line, .compare-scroll, .compare-tabs button, .faq-list details,
   .plan-dialog, .plan-dialog__close, .plan-card__keep, .compare-table thead th {
     background: var(--bg-soft) !important;
     box-shadow: none !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
-  .plan-card, .code-line, .compare-scroll, .faq-list details, .plan-dialog,
+  .plan-card, .keep-strip, .code-line, .compare-scroll, .faq-list details, .plan-dialog,
   .compare-tabs button, .plan-dialog__close, .plan-card__keep {
     border: 2px solid var(--text) !important;
   }
@@ -608,7 +665,7 @@ html.cv .faq-section {
   .compare-table thead th { border-bottom: 2px solid var(--text) !important; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .plan-card, .code-line, .compare-scroll, .faq-list details, .plan-dialog,
+  .plan-card, .keep-strip, .code-line, .compare-scroll, .faq-list details, .plan-dialog,
   .plan-dialog__close, .plan-card__keep,
   .compare-tabs button:not([aria-selected="true"]) {
     background: var(--bg-soft) !important;

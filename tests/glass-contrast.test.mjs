@@ -18,7 +18,7 @@ const read = (file) => readFile(path.join(root, file), "utf8");
 const PANEL_CLASSES = [
   "hero__panel", "price-card", "design-card", "who-card", "plan", "plan--keep",
   "faq", "faq-list", "community", "demo-card", "step__hit", "install-line",
-  "live-numbers", "waitlist", "plan-card", "plan-card--featured", "code-line",
+  "live-numbers", "waitlist", "plan-card", "plan-card--featured", "keep-strip", "code-line",
   "compare-scroll", "account-plan", "account-auth", "account-auth__intro",
   "account-empty", "account-free", "account-discord", "account-noscript",
   "account-profile", "referral-card", "referral-link", "settings-card",
