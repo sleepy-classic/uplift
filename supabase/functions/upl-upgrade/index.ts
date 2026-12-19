@@ -4966,7 +4966,28 @@ function validateSections(raw, { facts = {}, lang = "en", existing = [] } = {}) 
   return { sections, dropped };
 }
 
-/** The JSON request. Facts in, structured sections out. */
+/** Stable cache prefix: same bytes for every page and every language. */
+const SECTIONS_STABLE_PROMPT = [
+  MODEL_PROMPT_PREFIX,
+  "",
+  "You write small business web sections. Answer with JSON only. No markdown, no HTML.",
+  "Use ONLY the facts in TRUTH. Never invent a price, a time, an address, a person, a review, an award or a claim.",
+  "Write every word in the page's language from TRUTH. Never use English on a German page.",
+  "Choose at most 6 section types the facts support. Do not repeat a heading that is already on the page.",
+  "Allowed types and what each line means:",
+  "- services: one line is a service and, only when TRUTH has it, its price (\"Hausbrot — 4,20 €\").",
+  "- hours: one line is a day and its real time (\"Mo–Fr 07:00–18:00\").",
+  "- steps: how it works, one short step per line. Use only steps the facts describe.",
+  "- reviews: only when TRUTH already has a review or testimonial. Never write a new one.",
+  "- location: the real address, route notes that are in TRUTH, and one public transport line only if stated.",
+  "- cta: one short action line and the real phone, mail or contact way.",
+  "",
+  "Return exactly this shape:",
+  '{"sections":[{"type":"services","label":"short small label","headline":"short headline","lines":["line 1","line 2"]}]}',
+  "A label is optional. A section with no true line is left out. An empty list is a correct answer.",
+].join("\n");
+
+/** The JSON request. Facts in, structured sections out. Per-visit data last. */
 function buildSectionsPrompt(facts, options = {}) {
   const lang = String(facts.lang || "en").slice(0, 2);
   const existing = (facts.headings || []).slice(0, 24).map((heading) => heading.text);
@@ -4984,23 +5005,7 @@ function buildSectionsPrompt(facts, options = {}) {
     menu: (facts.menu || []).slice(0, 12),
   };
   return [
-    MODEL_PROMPT_PREFIX,
-    "",
-    "You write small business web sections. Answer with JSON only. No markdown, no HTML.",
-    "Use ONLY the facts in TRUTH. Never invent a price, a time, an address, a person, a review, an award or a claim.",
-    "Write every word in the page's language from TRUTH. Never use English on a German page.",
-    "Choose at most 6 section types the facts support. Do not repeat a heading that is already on the page.",
-    "Allowed types and what each line means:",
-    "- services: one line is a service and, only when TRUTH has it, its price (\"Hausbrot — 4,20 €\").",
-    "- hours: one line is a day and its real time (\"Mo–Fr 07:00–18:00\").",
-    "- steps: how it works, one short step per line. Use only steps the facts describe.",
-    "- reviews: only when TRUTH already has a review or testimonial. Never write a new one.",
-    "- location: the real address, route notes that are in TRUTH, and one public transport line only if stated.",
-    "- cta: one short action line and the real phone, mail or contact way.",
-    "",
-    "Return exactly this shape:",
-    '{"sections":[{"type":"services","label":"short small label","headline":"short headline","lines":["line 1","line 2"]}]}',
-    "A label is optional. A section with no true line is left out. An empty list is a correct answer.",
+    SECTIONS_STABLE_PROMPT,
     "",
     `LANGUAGE: ${lang}`,
     "TRUTH:",
@@ -7719,23 +7724,12 @@ function factsForPrompt(facts) {
   };
 }
 
-/** The write prompt: facts in, one complete page out. */
-function buildWritePrompt(facts, options = {}) {
-  const style = STYLE_SEEDS[options.style] || STYLE_SEEDS.brand;
-  const brand = options.brand || {};
-  const identity = options.identity || null;
-  const answers = normalizeAnswers(options.answers, facts);
-  const featureList = (facts.features || []).map((feature) => feature.kind).join(", ") || "none";
-  const palette = identity
-    ? `background ${identity.bg}, text ${identity.ink}, accent ${identity.accent}, accent text ${identity.accentInk}, links ${identity.link}.`
-    : `page background ${brand.bg || "customer colour"}, surface ${brand.surface || "customer colour"}, ink ${brand.ink || "near black"}, accent ${brand.accent || "customer accent"}, accent text ${brand.accentText || brand.accent || "accent"}.`;
-  const type = identity
-    ? `Body font ${identity.fonts.body.stack}. Heading font ${identity.fonts.heading.stack}.`
-    : "";
-  return [
-    MODEL_PROMPT_PREFIX,
-    "",
-    "You are a senior web designer who writes production HTML and CSS for small business pages.",
+/** Stable cache prefix: system rules, style rules and the design system.
+ * Keep this block byte-identical for every build; it is the cached input. */
+const WRITE_STABLE_PROMPT = [
+  MODEL_PROMPT_PREFIX,
+  "",
+  "You are a senior web designer who writes production HTML and CSS for small business pages.",
     "Rewrite the page described by FACTS as one complete, self-contained HTML document.",
     "",
     "HARD RULES — a violation makes the whole page unusable:",
@@ -7764,6 +7758,23 @@ function buildWritePrompt(facts, options = {}) {
     "- Write at least 2.5 KB of CSS. Use the customer's own colours and logo. Do not copy the Uplift site.",
     "",
     DESIGN_SYSTEM_PROMPT,
+  ].join("\n");
+
+/** The write prompt: stable rules first, then the per-visit facts last. */
+function buildWritePrompt(facts, options = {}) {
+  const style = STYLE_SEEDS[options.style] || STYLE_SEEDS.brand;
+  const brand = options.brand || {};
+  const identity = options.identity || null;
+  const answers = normalizeAnswers(options.answers, facts);
+  const featureList = (facts.features || []).map((feature) => feature.kind).join(", ") || "none";
+  const palette = identity
+    ? `background ${identity.bg}, text ${identity.ink}, accent ${identity.accent}, accent text ${identity.accentInk}, links ${identity.link}.`
+    : `page background ${brand.bg || "customer colour"}, surface ${brand.surface || "customer colour"}, ink ${brand.ink || "near black"}, accent ${brand.accent || "customer accent"}, accent text ${brand.accentText || brand.accent || "accent"}.`;
+  const type = identity
+    ? `Body font ${identity.fonts.body.stack}. Heading font ${identity.fonts.heading.stack}.`
+    : "";
+  return [
+    WRITE_STABLE_PROMPT,
     "",
     `Feature kinds in FACTS: ${featureList}.`,
     "",
@@ -7818,17 +7829,22 @@ function repairPageContext(pageHtml) {
   ].filter(Boolean).join("\n");
 }
 
+/** Stable cache prefix for repair: rules and the JSON shape only. */
+const REPAIR_STABLE_PROMPT = [
+  MODEL_PROMPT_PREFIX,
+  "",
+  "You wrote an HTML page. It is missing facts from the original page. This is not allowed.",
+  "Return ONLY a JSON object, no markdown, of this exact shape:",
+  '{"html":"<section>...</section>"}',
+  "The html value is one or more blocks that add the missing facts. Use the same language, the same CSS classes and the same visual style as the page below. Add only what is missing. Do not repeat facts that are already there. Do not add new facts.",
+].join("\n");
+
 /** The repair prompt: only the missing blocks, in the page's own design. */
 function buildRepairPrompt(facts, missing, after, pageHtml, options = {}) {
   const list = missing.map((item) => " - " + item.label).join("\n");
   const findings = (after?.findings || []).map((finding) => ` - ${finding.title}`).join("\n");
   return [
-    MODEL_PROMPT_PREFIX,
-    "",
-    "You wrote an HTML page. It is missing facts from the original page. This is not allowed.",
-    "Return ONLY a JSON object, no markdown, of this exact shape:",
-    '{"html":"<section>...</section>"}',
-    "The html value is one or more blocks that add the missing facts. Use the same language, the same CSS classes and the same visual style as the page below. Add only what is missing. Do not repeat facts that are already there. Do not add new facts.",
+    REPAIR_STABLE_PROMPT,
     "",
     `STYLE SEED: ${(STYLE_SEEDS[options.style] || STYLE_SEEDS.brand).name}.`,
     "",
@@ -8087,9 +8103,8 @@ async function upgradeWithAi({ html, url = "", finalUrl = "", style = "brand", c
       const writeResult = Promise.resolve()
         .then(() => callModel(buildWritePrompt(facts, { style, brand, identity, answers: merged }), { kind: "write", attempt: 1 }))
         .then((value) => ({ ok: true, value }), (error) => ({ ok: false, error }));
-      const dims = await getImageDimensions();
+      const [wrote, dims] = await Promise.all([writeResult, getImageDimensions()]);
       applyAiImageDimensions(facts, page, brand, dims, base);
-      const wrote = await writeResult;
       if (!wrote.ok) throw wrote.error;
       const written = wrote.value;
       pageHtml = finish(sanitizeAiPage(written, facts, { brand, cssChanges, imageDimensions: dims, baseUrl: base }));
@@ -8359,6 +8374,23 @@ function secret(name: string) {
   }
 }
 
+/** Never write a key, a page body or a whole prompt to the function log. */
+function redactLogText(value: unknown): string {
+  let text = String((value as { message?: unknown })?.message ?? value ?? "");
+  for (const name of ["NVIDIA_API_KEY", "GEMINI_API_KEY", "OPENROUTER_API_KEY", "OPENAI_API_KEY", "SUPABASE_SERVICE_ROLE_KEY"]) {
+    const key = secret(name);
+    if (key) text = text.split(key).join("[redacted]");
+  }
+  text = text.replace(/\b(?:sk|AIza|nvapi-)[A-Za-z0-9_-]{8,}\b/g, "[redacted]");
+  if (/<html\b|<!doctype\b/i.test(text)) return "[redacted prompt]";
+  return text.length > 400 ? `${text.slice(0, 400)}…` : text;
+}
+
+/** One compact line for the existing function log: analyse, write and total ms. */
+function logTimingReport(timing: { analyse: number; write: number; total: number }) {
+  console.log("upl-upgrade timing ms", JSON.stringify({ analyse: timing.analyse, write: timing.write, total: timing.total }));
+}
+
 function modelKeyTag() {
   if (secret("NVIDIA_API_KEY")) return "nvidia";
   if (secret("GEMINI_API_KEY")) return "gemini";
@@ -8558,7 +8590,7 @@ function makeCaller(deadline: number) {
         errors.push(`${provider.id} empty`);
       } catch (error) {
         errors.push(`${provider.id}: ${(error as Error)?.message || error}`);
-        console.warn("upl-upgrade model provider failed", provider.id, (error as Error)?.message || error);
+        console.warn("upl-upgrade model provider failed", provider.id, redactLogText(error));
       } finally {
         clearTimeout(timer);
       }
@@ -8572,6 +8604,7 @@ type ProgressEvent = { stage: string; status: string };
 type ProgressFn = (event: ProgressEvent) => void;
 
 async function executeUpgrade(body: { url?: unknown; html?: unknown; style?: unknown; answers?: unknown }, onProgress: ProgressFn | null = null) {
+  const functionStarted = Date.now();
   const send = (stage: string, status: string) => {
     try {
       onProgress?.({ stage, status });
@@ -8603,6 +8636,8 @@ async function executeUpgrade(body: { url?: unknown; html?: unknown; style?: unk
   if (cacheKey) {
     const cached = cache.get(cacheKey);
     if (cached && cached.expires > now) {
+      const cachedMs = Date.now() - functionStarted;
+      logTimingReport({ analyse: cachedMs, write: 0, total: cachedMs });
       send("done", "cached");
       return { payload: JSON.parse(cached.body), cacheHit: true };
     }
@@ -8635,7 +8670,9 @@ async function executeUpgrade(body: { url?: unknown; html?: unknown; style?: unk
   send("analyze", "start");
   const before = analyzeHtml(html, { url: target || base, finalUrl: base, bytes });
   send("analyze", "done");
+  const analyseMs = Date.now() - functionStarted;
   const caller = makeCaller(now + TOTAL_BUDGET_MS);
+  const writeStarted = Date.now();
   const result = await upgradeWithAi({
     html,
     url: target || base,
@@ -8647,6 +8684,7 @@ async function executeUpgrade(body: { url?: unknown; html?: unknown; style?: unk
     beforeAnalysis: before,
     onProgress: onProgress ? (event: ProgressEvent) => send(event.stage, event.status) : null,
   });
+  const writeMs = Date.now() - writeStarted;
   if (caller?.engine) result.engineDetail = caller.engine;
 
   const payload = attachUpgradeImageLinks({
@@ -8695,6 +8733,7 @@ async function executeUpgrade(body: { url?: unknown; html?: unknown; style?: unk
     pruneCache(now);
     cache.set(cacheKey, { expires: now + CACHE_TTL_MS, body: JSON.stringify(payload) });
   }
+  logTimingReport({ analyse: analyseMs, write: writeMs, total: Date.now() - functionStarted });
   send("done", "done");
   return { payload, cacheHit: false };
 }
@@ -8721,7 +8760,7 @@ function streamUpgrade(body: { url?: unknown; html?: unknown; style?: unknown; a
         if (error instanceof HttpError) {
           send({ type: "error", error: { code: error.code, message: error.message } });
         } else {
-          console.error("upl-upgrade stream failed", error);
+          console.error("upl-upgrade stream failed", redactLogText(error));
           send({ type: "error", error: { code: "INTERNAL", message: "Something broke on our side. Try again in a minute." } });
         }
       } finally {
@@ -8774,7 +8813,7 @@ Deno.serve(async (request: Request) => {
     return await handle(request);
   } catch (error) {
     if (error instanceof HttpError) return failure(error.status, error.code, error.message);
-    console.error("upl-upgrade failed", error);
+    console.error("upl-upgrade failed", redactLogText(error));
     return failure(500, "INTERNAL", "Something broke on our side. Try again in a minute.");
   }
 });

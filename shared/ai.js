@@ -792,23 +792,12 @@ function factsForPrompt(facts) {
   };
 }
 
-/** The write prompt: facts in, one complete page out. */
-export function buildWritePrompt(facts, options = {}) {
-  const style = STYLE_SEEDS[options.style] || STYLE_SEEDS.brand;
-  const brand = options.brand || {};
-  const identity = options.identity || null;
-  const answers = normalizeAnswers(options.answers, facts);
-  const featureList = (facts.features || []).map((feature) => feature.kind).join(", ") || "none";
-  const palette = identity
-    ? `background ${identity.bg}, text ${identity.ink}, accent ${identity.accent}, accent text ${identity.accentInk}, links ${identity.link}.`
-    : `page background ${brand.bg || "customer colour"}, surface ${brand.surface || "customer colour"}, ink ${brand.ink || "near black"}, accent ${brand.accent || "customer accent"}, accent text ${brand.accentText || brand.accent || "accent"}.`;
-  const type = identity
-    ? `Body font ${identity.fonts.body.stack}. Heading font ${identity.fonts.heading.stack}.`
-    : "";
-  return [
-    MODEL_PROMPT_PREFIX,
-    "",
-    "You are a senior web designer who writes production HTML and CSS for small business pages.",
+/** Stable cache prefix: system rules, style rules and the design system.
+ * Keep this block byte-identical for every build; it is the cached input. */
+export const WRITE_STABLE_PROMPT = [
+  MODEL_PROMPT_PREFIX,
+  "",
+  "You are a senior web designer who writes production HTML and CSS for small business pages.",
     "Rewrite the page described by FACTS as one complete, self-contained HTML document.",
     "",
     "HARD RULES — a violation makes the whole page unusable:",
@@ -837,6 +826,23 @@ export function buildWritePrompt(facts, options = {}) {
     "- Write at least 2.5 KB of CSS. Use the customer's own colours and logo. Do not copy the Uplift site.",
     "",
     DESIGN_SYSTEM_PROMPT,
+  ].join("\n");
+
+/** The write prompt: stable rules first, then the per-visit facts last. */
+export function buildWritePrompt(facts, options = {}) {
+  const style = STYLE_SEEDS[options.style] || STYLE_SEEDS.brand;
+  const brand = options.brand || {};
+  const identity = options.identity || null;
+  const answers = normalizeAnswers(options.answers, facts);
+  const featureList = (facts.features || []).map((feature) => feature.kind).join(", ") || "none";
+  const palette = identity
+    ? `background ${identity.bg}, text ${identity.ink}, accent ${identity.accent}, accent text ${identity.accentInk}, links ${identity.link}.`
+    : `page background ${brand.bg || "customer colour"}, surface ${brand.surface || "customer colour"}, ink ${brand.ink || "near black"}, accent ${brand.accent || "customer accent"}, accent text ${brand.accentText || brand.accent || "accent"}.`;
+  const type = identity
+    ? `Body font ${identity.fonts.body.stack}. Heading font ${identity.fonts.heading.stack}.`
+    : "";
+  return [
+    WRITE_STABLE_PROMPT,
     "",
     `Feature kinds in FACTS: ${featureList}.`,
     "",
@@ -891,17 +897,22 @@ function repairPageContext(pageHtml) {
   ].filter(Boolean).join("\n");
 }
 
+/** Stable cache prefix for repair: rules and the JSON shape only. */
+export const REPAIR_STABLE_PROMPT = [
+  MODEL_PROMPT_PREFIX,
+  "",
+  "You wrote an HTML page. It is missing facts from the original page. This is not allowed.",
+  "Return ONLY a JSON object, no markdown, of this exact shape:",
+  '{"html":"<section>...</section>"}',
+  "The html value is one or more blocks that add the missing facts. Use the same language, the same CSS classes and the same visual style as the page below. Add only what is missing. Do not repeat facts that are already there. Do not add new facts.",
+].join("\n");
+
 /** The repair prompt: only the missing blocks, in the page's own design. */
 export function buildRepairPrompt(facts, missing, after, pageHtml, options = {}) {
   const list = missing.map((item) => " - " + item.label).join("\n");
   const findings = (after?.findings || []).map((finding) => ` - ${finding.title}`).join("\n");
   return [
-    MODEL_PROMPT_PREFIX,
-    "",
-    "You wrote an HTML page. It is missing facts from the original page. This is not allowed.",
-    "Return ONLY a JSON object, no markdown, of this exact shape:",
-    '{"html":"<section>...</section>"}',
-    "The html value is one or more blocks that add the missing facts. Use the same language, the same CSS classes and the same visual style as the page below. Add only what is missing. Do not repeat facts that are already there. Do not add new facts.",
+    REPAIR_STABLE_PROMPT,
     "",
     `STYLE SEED: ${(STYLE_SEEDS[options.style] || STYLE_SEEDS.brand).name}.`,
     "",
@@ -1160,9 +1171,8 @@ export async function upgradeWithAi({ html, url = "", finalUrl = "", style = "br
       const writeResult = Promise.resolve()
         .then(() => callModel(buildWritePrompt(facts, { style, brand, identity, answers: merged }), { kind: "write", attempt: 1 }))
         .then((value) => ({ ok: true, value }), (error) => ({ ok: false, error }));
-      const dims = await getImageDimensions();
+      const [wrote, dims] = await Promise.all([writeResult, getImageDimensions()]);
       applyAiImageDimensions(facts, page, brand, dims, base);
-      const wrote = await writeResult;
       if (!wrote.ok) throw wrote.error;
       const written = wrote.value;
       pageHtml = finish(sanitizeAiPage(written, facts, { brand, cssChanges, imageDimensions: dims, baseUrl: base }));

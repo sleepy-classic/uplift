@@ -66,6 +66,23 @@ function secret(name: string) {
   }
 }
 
+/** Never write a key, a page body or a whole prompt to the function log. */
+function redactLogText(value: unknown): string {
+  let text = String((value as { message?: unknown })?.message ?? value ?? "");
+  for (const name of ["NVIDIA_API_KEY", "GEMINI_API_KEY", "OPENROUTER_API_KEY", "OPENAI_API_KEY", "SUPABASE_SERVICE_ROLE_KEY"]) {
+    const key = secret(name);
+    if (key) text = text.split(key).join("[redacted]");
+  }
+  text = text.replace(/\b(?:sk|AIza|nvapi-)[A-Za-z0-9_-]{8,}\b/g, "[redacted]");
+  if (/<html\b|<!doctype\b/i.test(text)) return "[redacted prompt]";
+  return text.length > 400 ? `${text.slice(0, 400)}…` : text;
+}
+
+/** One compact line for the existing function log: analyse, write and total ms. */
+function logTimingReport(timing: { analyse: number; write: number; total: number }) {
+  console.log("upl-upgrade timing ms", JSON.stringify({ analyse: timing.analyse, write: timing.write, total: timing.total }));
+}
+
 function modelKeyTag() {
   if (secret("NVIDIA_API_KEY")) return "nvidia";
   if (secret("GEMINI_API_KEY")) return "gemini";
@@ -265,7 +282,7 @@ function makeCaller(deadline: number) {
         errors.push(`${provider.id} empty`);
       } catch (error) {
         errors.push(`${provider.id}: ${(error as Error)?.message || error}`);
-        console.warn("upl-upgrade model provider failed", provider.id, (error as Error)?.message || error);
+        console.warn("upl-upgrade model provider failed", provider.id, redactLogText(error));
       } finally {
         clearTimeout(timer);
       }
@@ -279,6 +296,7 @@ type ProgressEvent = { stage: string; status: string };
 type ProgressFn = (event: ProgressEvent) => void;
 
 async function executeUpgrade(body: { url?: unknown; html?: unknown; style?: unknown; answers?: unknown }, onProgress: ProgressFn | null = null) {
+  const functionStarted = Date.now();
   const send = (stage: string, status: string) => {
     try {
       onProgress?.({ stage, status });
@@ -310,6 +328,8 @@ async function executeUpgrade(body: { url?: unknown; html?: unknown; style?: unk
   if (cacheKey) {
     const cached = cache.get(cacheKey);
     if (cached && cached.expires > now) {
+      const cachedMs = Date.now() - functionStarted;
+      logTimingReport({ analyse: cachedMs, write: 0, total: cachedMs });
       send("done", "cached");
       return { payload: JSON.parse(cached.body), cacheHit: true };
     }
@@ -342,7 +362,9 @@ async function executeUpgrade(body: { url?: unknown; html?: unknown; style?: unk
   send("analyze", "start");
   const before = analyzeHtml(html, { url: target || base, finalUrl: base, bytes });
   send("analyze", "done");
+  const analyseMs = Date.now() - functionStarted;
   const caller = makeCaller(now + TOTAL_BUDGET_MS);
+  const writeStarted = Date.now();
   const result = await upgradeWithAi({
     html,
     url: target || base,
@@ -354,6 +376,7 @@ async function executeUpgrade(body: { url?: unknown; html?: unknown; style?: unk
     beforeAnalysis: before,
     onProgress: onProgress ? (event: ProgressEvent) => send(event.stage, event.status) : null,
   });
+  const writeMs = Date.now() - writeStarted;
   if (caller?.engine) result.engineDetail = caller.engine;
 
   const payload = attachUpgradeImageLinks({
@@ -402,6 +425,7 @@ async function executeUpgrade(body: { url?: unknown; html?: unknown; style?: unk
     pruneCache(now);
     cache.set(cacheKey, { expires: now + CACHE_TTL_MS, body: JSON.stringify(payload) });
   }
+  logTimingReport({ analyse: analyseMs, write: writeMs, total: Date.now() - functionStarted });
   send("done", "done");
   return { payload, cacheHit: false };
 }
@@ -428,7 +452,7 @@ function streamUpgrade(body: { url?: unknown; html?: unknown; style?: unknown; a
         if (error instanceof HttpError) {
           send({ type: "error", error: { code: error.code, message: error.message } });
         } else {
-          console.error("upl-upgrade stream failed", error);
+          console.error("upl-upgrade stream failed", redactLogText(error));
           send({ type: "error", error: { code: "INTERNAL", message: "Something broke on our side. Try again in a minute." } });
         }
       } finally {
@@ -481,7 +505,7 @@ Deno.serve(async (request: Request) => {
     return await handle(request);
   } catch (error) {
     if (error instanceof HttpError) return failure(error.status, error.code, error.message);
-    console.error("upl-upgrade failed", error);
+    console.error("upl-upgrade failed", redactLogText(error));
     return failure(500, "INTERNAL", "Something broke on our side. Try again in a minute.");
   }
 });

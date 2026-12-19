@@ -201,7 +201,28 @@ export function validateSections(raw, { facts = {}, lang = "en", existing = [] }
   return { sections, dropped };
 }
 
-/** The JSON request. Facts in, structured sections out. */
+/** Stable cache prefix: same bytes for every page and every language. */
+export const SECTIONS_STABLE_PROMPT = [
+  MODEL_PROMPT_PREFIX,
+  "",
+  "You write small business web sections. Answer with JSON only. No markdown, no HTML.",
+  "Use ONLY the facts in TRUTH. Never invent a price, a time, an address, a person, a review, an award or a claim.",
+  "Write every word in the page's language from TRUTH. Never use English on a German page.",
+  "Choose at most 6 section types the facts support. Do not repeat a heading that is already on the page.",
+  "Allowed types and what each line means:",
+  "- services: one line is a service and, only when TRUTH has it, its price (\"Hausbrot — 4,20 €\").",
+  "- hours: one line is a day and its real time (\"Mo–Fr 07:00–18:00\").",
+  "- steps: how it works, one short step per line. Use only steps the facts describe.",
+  "- reviews: only when TRUTH already has a review or testimonial. Never write a new one.",
+  "- location: the real address, route notes that are in TRUTH, and one public transport line only if stated.",
+  "- cta: one short action line and the real phone, mail or contact way.",
+  "",
+  "Return exactly this shape:",
+  '{"sections":[{"type":"services","label":"short small label","headline":"short headline","lines":["line 1","line 2"]}]}',
+  "A label is optional. A section with no true line is left out. An empty list is a correct answer.",
+].join("\n");
+
+/** The JSON request. Facts in, structured sections out. Per-visit data last. */
 export function buildSectionsPrompt(facts, options = {}) {
   const lang = String(facts.lang || "en").slice(0, 2);
   const existing = (facts.headings || []).slice(0, 24).map((heading) => heading.text);
@@ -219,23 +240,7 @@ export function buildSectionsPrompt(facts, options = {}) {
     menu: (facts.menu || []).slice(0, 12),
   };
   return [
-    MODEL_PROMPT_PREFIX,
-    "",
-    "You write small business web sections. Answer with JSON only. No markdown, no HTML.",
-    "Use ONLY the facts in TRUTH. Never invent a price, a time, an address, a person, a review, an award or a claim.",
-    "Write every word in the page's language from TRUTH. Never use English on a German page.",
-    "Choose at most 6 section types the facts support. Do not repeat a heading that is already on the page.",
-    "Allowed types and what each line means:",
-    "- services: one line is a service and, only when TRUTH has it, its price (\"Hausbrot — 4,20 €\").",
-    "- hours: one line is a day and its real time (\"Mo–Fr 07:00–18:00\").",
-    "- steps: how it works, one short step per line. Use only steps the facts describe.",
-    "- reviews: only when TRUTH already has a review or testimonial. Never write a new one.",
-    "- location: the real address, route notes that are in TRUTH, and one public transport line only if stated.",
-    "- cta: one short action line and the real phone, mail or contact way.",
-    "",
-    "Return exactly this shape:",
-    '{"sections":[{"type":"services","label":"short small label","headline":"short headline","lines":["line 1","line 2"]}]}',
-    "A label is optional. A section with no true line is left out. An empty list is a correct answer.",
+    SECTIONS_STABLE_PROMPT,
     "",
     `LANGUAGE: ${lang}`,
     "TRUTH:",
