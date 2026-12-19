@@ -240,6 +240,48 @@
   overflow-wrap: anywhere;
 }
 
+/* ------------------------------------------------------------ price meta */
+.price-meta {
+  display: block;
+  color: var(--text-2);
+  font-size: var(--t-micro);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.price-meta > span {
+  display: none;
+}
+
+html[lang="en"] .price-meta > span[lang="en"],
+html[lang="de"] .price-meta > span[lang="de"],
+html[lang="es"] .price-meta > span[lang="es"],
+html[lang="fr"] .price-meta > span[lang="fr"],
+html[lang="tr"] .price-meta > span[lang="tr"] {
+  display: inline;
+}
+
+.plan-card__money {
+  margin: calc(var(--s-4) * -1 + var(--s-1)) 0 0;
+}
+
+.pricing-title__money {
+  margin: var(--s-2) 0 0;
+}
+
+.code-line__money {
+  margin: calc(var(--s-2) * -1) 0 0;
+}
+
+.keep-strip__money {
+  margin-top: var(--s-1);
+}
+
+.compare-table .price-meta {
+  margin-top: 2px;
+  font-weight: 400;
+}
+
 /* --------------------------------------------------------------- code line */
 .code-line {
   display: flex;

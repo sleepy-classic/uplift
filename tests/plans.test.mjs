@@ -102,7 +102,7 @@ test("the pricing page has three plans, the code line, the table and the FAQ", a
   assert.match(html, /24\.99/);
   assert.match(html, /49\.99/);
   assert.match(html, /19 €/);
-  assert.match(html, /Best for a shop/);
+  assert.match(html, /Recommended/);
   assert.match(html, /data-plan-card="free"/);
   assert.match(html, /data-plan-card="premium"/);
   assert.match(html, /data-plan-card="max"/);
