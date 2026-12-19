@@ -93,7 +93,7 @@
   box-shadow: 0 14px 40px color-mix(in srgb, var(--accent) 22%, transparent), inset 0 1px 0 rgba(255,255,255,.3);
 }
 .build-submit svg { width: 24px; height: 24px; }
-.build-status { min-height: 1.5em; margin: 0; color: var(--text-2); font-size: var(--t-small); }
+.build-status { min-height: 1.5em; margin: 0; color: var(--text-2); font-size: var(--t-small); overflow-wrap: anywhere; }
 .build-status[data-state="error"] { color: var(--high); }
 .build-status[data-state="ok"] { color: var(--ok); }
 .build-wait {
@@ -230,7 +230,7 @@
 .keep-form .h3 { margin: 0 0 4px; }
 .keep-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: var(--s-3); }
 .keep-actions .btn { flex: 1 1 150px; }
-.keep-error { color: var(--high); font-size: var(--t-small); margin: 0; }
+.keep-error { color: var(--high); font-size: var(--t-small); margin: 0; overflow-wrap: anywhere; }
 
 @media (min-width: 640px) {
   .style-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }

@@ -218,6 +218,26 @@ function setStatus(message = "", stateName = "") {
   else delete els.status.dataset.state;
 }
 
+const FIELD_ERROR_KEYS = {
+  BRIEF: "build.statusBrief",
+  IMAGE: "build.statusPictureRead",
+  CHANGE: "build.statusChangeEmpty",
+  EMAIL: "build.statusEmail",
+};
+const BUILD_ERROR_KEYS = {
+  ...FIELD_ERROR_KEYS,
+  ONE_FREE: "build.statusOneFree",
+  RATE_LIMIT: "build.statusTooMany",
+  PLAN_LIMIT: "build.statusPlanLimit",
+  CHECK: "build.statusCheck",
+  TOO_LARGE: "build.statusTooLarge",
+  SAVE: "build.statusSave",
+};
+
+function failureText(error, fallbackKey = "build.statusFailed", keys = FIELD_ERROR_KEYS) {
+  return t(keys[String(error?.code || "")] || fallbackKey);
+}
+
 function setSeed(value, touched = false) {
   const seed = /^#[0-9a-f]{6}$/i.test(String(value || "")) ? String(value).toLowerCase() : "#9a6828";
   if (els.seed) els.seed.value = seed;
@@ -365,7 +385,9 @@ async function api(action, options = {}) {
     });
   } catch (error) {
     if (error?.name === "AbortError") throw error;
-    throw new Error("No network. The builder needs a connection to build a new site.");
+    const offline = new Error(t("build.statusNetwork"));
+    offline.code = "NETWORK";
+    throw offline;
   }
   let payload = null;
   try {
@@ -376,7 +398,7 @@ async function api(action, options = {}) {
   } catch (error) {
     if (error?.name === "AbortError") throw error;
     if (error?.stream) {
-      const failure = new Error(error.message || "That did not work. Try again.");
+      const failure = new Error(error.message || t("build.statusFailed"));
       failure.code = error.code || "";
       failure.status = error.status || response.status;
       throw failure;
@@ -384,7 +406,7 @@ async function api(action, options = {}) {
     payload = null;
   }
   if (!response.ok || payload?.ok === false) {
-    const message = payload?.error?.message || (response.status === 429 ? "Too many builds from here. Try again later." : "That did not work. Try again.");
+    const message = payload?.error?.message || (response.status === 429 ? t("build.statusTooMany") : t("build.statusFailed"));
     const error = new Error(message);
     error.code = payload?.error?.code || "";
     error.status = response.status;
@@ -410,7 +432,7 @@ async function restore() {
           build: {
             id: saved.id,
             version: saved.version || 1,
-            title: saved.title || "Your last build",
+            title: saved.title || t("build.resultTitle"),
             score: saved.score || 100,
             brief: saved.brief || "",
             placeholders: saved.placeholders || [],
@@ -559,7 +581,8 @@ function animateScore(value) {
 async function onBuild(event) {
   event.preventDefault();
   if (state.busy) return;
-  const brief = String(els.brief?.value || "").replace(/\s+/g, " ").trim();
+  const briefInput = String(els.brief?.value || "");
+  const brief = briefInput.replace(/\s+/g, " ").trim();
   if (brief.length < 8) {
     setStatus(t("build.statusBrief"), "error");
     els.brief?.focus();
@@ -598,8 +621,9 @@ async function onBuild(event) {
     els.result?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
   } catch (error) {
     wait.fail();
+    if (els.brief && !els.brief.value) els.brief.value = briefInput;
     if (error?.name === "AbortError") setStatus(t("build.waitButton"));
-    else setStatus(error?.message || t("build.statusFailed"), "error");
+    else setStatus(failureText(error, "build.statusFailed", BUILD_ERROR_KEYS), "error");
   } finally {
     if (buildAbort === controller) buildAbort = null;
     state.busy = false;
@@ -651,7 +675,7 @@ async function onRelook() {
     applyPayload(payload);
     if (els.lookStatus) els.lookStatus.textContent = t("build.statusLookDone");
   } catch (error) {
-    if (els.lookStatus) els.lookStatus.textContent = error?.message || "The new look did not work. Try again.";
+    if (els.lookStatus) els.lookStatus.textContent = failureText(error, "build.statusLookFail");
   } finally {
     state.busy = false;
     if (els.relook) els.relook.disabled = false;
@@ -776,7 +800,7 @@ function syncPreviewChrome() {
 
 function renderPreview() {
   const html = state.build?.previews?.[state.page];
-  if (els.iframe) els.iframe.srcdoc = html || "<!doctype html><title>Preview</title><p>This page is empty.</p>";
+  if (els.iframe) els.iframe.srcdoc = html || `<!doctype html><title>Preview</title><p>${t("build.previewEmpty")}</p>`;
   syncPreviewChrome();
 }
 
@@ -814,7 +838,7 @@ async function loadVersion(version) {
       setStatus(t("build.statusVersion").replace("{version}", String(version)), "ok");
     }
   } catch (error) {
-    setStatus(error?.message || t("build.statusVersionFail"), "error");
+    setStatus(failureText(error, "build.statusVersionFail"), "error");
   }
 }
 
@@ -840,7 +864,7 @@ async function onChange(event) {
     if (els.change) els.change.value = "";
     if (els.changeStatus) els.changeStatus.textContent = `Version ${payload.build.version} is ready. Only the pages that needed it changed.`;
   } catch (error) {
-    if (els.changeStatus) els.changeStatus.textContent = error?.message || "The change did not work. Try again.";
+    if (els.changeStatus) els.changeStatus.textContent = failureText(error, "build.statusChangeFail");
   } finally {
     state.busy = false;
     if (els.changeSubmit) els.changeSubmit.disabled = false;
@@ -857,8 +881,7 @@ async function downloadZip() {
     const query = `?action=zip&version=${Number(state.build.version)}${state.build.id ? `&buildId=${encodeURIComponent(state.build.id)}` : ""}`;
     const response = await fetch(`${API}${query}`, { headers, credentials: "same-origin" });
     if (!response.ok) {
-      const payload = await response.json().catch(() => null);
-      throw new Error(payload?.error?.message || "The files could not be downloaded.");
+      throw new Error(t("build.statusDownloadFail"));
     }
     const blob = await response.blob();
     const url = URL.createObjectURL(blob);
@@ -870,8 +893,8 @@ async function downloadZip() {
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
     if (els.keepStatus) els.keepStatus.textContent = t("build.statusZip");
-  } catch (error) {
-    if (els.keepStatus) els.keepStatus.textContent = error?.message || "The files could not be downloaded.";
+  } catch {
+    if (els.keepStatus) els.keepStatus.textContent = t("build.statusDownloadFail");
   } finally {
     if (els.download) els.download.disabled = false;
   }
@@ -909,7 +932,7 @@ async function onKeepSubmit(event) {
     if (els.keepStatus) els.keepStatus.textContent = t("build.statusKept");
   } catch (error) {
     if (els.keepError) {
-      els.keepError.textContent = error?.message || "That email was not saved. Try again.";
+      els.keepError.textContent = failureText(error, "build.statusKeepFail");
       els.keepError.hidden = false;
     }
   } finally {

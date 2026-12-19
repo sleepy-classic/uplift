@@ -3878,22 +3878,22 @@ function decodeImage(value) {
   if (!value || typeof value !== "object") return { ok: true, image: null };
   const type = String(value.mime || value.type || "").toLowerCase();
   const raw = String(value.data || "").replace(/^data:[^;]+;base64,/i, "").replace(/\s+/g, "");
-  if (!raw) return { ok: false, message: "That picture is empty. Choose another one." };
-  if (!["image/jpeg", "image/png", "image/webp"].includes(type)) return { ok: false, message: "Use a JPG, PNG or WebP picture." };
-  if (raw.length % 4 === 1 || !/^[A-Za-z0-9+/]*={0,2}$/.test(raw)) return { ok: false, message: "That picture could not be read." };
+  if (!raw) return { ok: false, message: "Choose a logo or picture file that is not empty, like logo.png." };
+  if (!["image/jpeg", "image/png", "image/webp"].includes(type)) return { ok: false, message: "Choose a logo or picture as a JPG, PNG or WebP file, like logo.png." };
+  if (raw.length % 4 === 1 || !/^[A-Za-z0-9+/]*={0,2}$/.test(raw)) return { ok: false, message: "Choose the logo or picture again as a JPG, PNG or WebP file, like logo.png." };
   let bytes;
   try {
     const binary = atob(raw);
     bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
   } catch {
-    return { ok: false, message: "That picture could not be read." };
+    return { ok: false, message: "Choose the logo or picture again as a JPG, PNG or WebP file, like logo.png." };
   }
-  if (bytes.length > MAX_IMAGE_BYTES) return { ok: false, message: "Pictures must be 5 MB or smaller." };
+  if (bytes.length > MAX_IMAGE_BYTES) return { ok: false, message: "Choose a logo or picture under 5 MB, like a 1 MB JPG." };
   const jpeg = bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
   const png = bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
   const webp = bytes.length > 12 && String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" && String.fromCharCode(...bytes.slice(8, 12)) === "WEBP";
   if (!((type === "image/jpeg" && jpeg) || (type === "image/png" && png) || (type === "image/webp" && webp))) {
-    return { ok: false, message: "Use a real JPG, PNG or WebP picture." };
+    return { ok: false, message: "Choose a logo or picture as a real JPG, PNG or WebP file, like logo.png." };
   }
   const dims = readImageDimensions(bytes);
   return {
@@ -4122,7 +4122,7 @@ async function performBuild({ body, ownerId, visitorHash, suppliedKey, fetchImpl
     }
   };
   const brief = clean(body.brief).slice(0, MAX_BRIEF_CHARS);
-  if (brief.length < 8) stopBuild(400, "BRIEF", "Describe the site in one line first.");
+  if (brief.length < 8) stopBuild(400, "BRIEF", "Enter a brief for the site, like: a bakery in Leipzig, dark bread, open 6:30 to 18:00, pre-orders.");
   const style = normaliseStyle(body.style);
   const language = normaliseLanguage(body.language);
   const seed = normaliseSeed(body.seed);
@@ -4338,7 +4338,7 @@ async function handleBuild(request, deps = {}) {
     if (!found) return failure(401, "BUILD", "This build has ended. Make a new one.");
     const email = String(body.email || "").trim().toLowerCase();
     if (!email || email.length > 254 || !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)) {
-      return failure(400, "EMAIL", "Write a real email address, like you@your-shop.de.");
+      return failure(400, "EMAIL", "Enter your email address, like you@your-shop.de.");
     }
     const response = await rest(fetchImpl, env, "upl_waitlist?on_conflict=email", {
       method: "POST",
@@ -4356,7 +4356,7 @@ async function handleBuild(request, deps = {}) {
       return failure(410, "EXPIRED", "This free build has ended. Make a new one.");
     }
     const change = clean(body.change).slice(0, MAX_CHANGE_CHARS);
-    if (change.length < 3) return failure(400, "CHANGE", "Write what you want to change, in one line.");
+    if (change.length < 3) return failure(400, "CHANGE", "Enter what should change, like: make the hero bolder.");
     const used = await recentCount(fetchImpl, env, { ownerId, visitorHash });
     const cap = ownerId ? BUILD_ACCOUNT_HOURLY : BUILD_IP_HOURLY;
     if (used >= cap) return failure(429, "RATE_LIMIT", ownerId ? "This account has made too many builds this hour. Try again later." : "This browser has made too many builds this hour. Try again later.");
