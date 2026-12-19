@@ -282,7 +282,7 @@ if (form) {
         progressStart();
       }
     });
-    window.location.href = `result.html#${hash}`;
+    window.location.href = `/result#${hash}`;
   });
 }
 

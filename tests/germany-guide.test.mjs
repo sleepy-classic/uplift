@@ -93,7 +93,7 @@ test("every own page with the shared footer links to the German checklist and ke
     const footer = /<footer class="site-footer[^"]*">[\s\S]*?<\/footer>/.exec(html)?.[0] || "";
     if (!footer) continue;
     checked += 1;
-    assert.match(footer, /href="(?:\.\.\/|\/)?germany\.html"/, `${rel} footer links to the German checklist`);
+    assert.match(footer, /href="(?:\/|(?:\.\.\/)?)germany"/, `${rel} footer links to the German checklist`);
     const header = /<header class="site-header">[\s\S]*?<\/header>/.exec(html)?.[0] || "";
     assert.doesNotMatch(header, /germany\.html/, `${rel} keeps the link out of the main navigation`);
   }
@@ -109,7 +109,7 @@ test("the result page still serves, and shows the checklist link beside the AI n
   assert.ok(note > 0, "the result page keeps its AI note");
   assert.ok(guide > note, "the guide link sits next to the AI note");
   assert.ok(guide < actions, "the guide link comes before the action row");
-  assert.match(html, /<p class="small muted" data-germany-guide><a href="germany\.html">What your site needs in Germany<\/a><\/p>/);
+  assert.match(html, /<p class="small muted" data-germany-guide><a href="\/germany">What your site needs in Germany<\/a><\/p>/);
   assert.ok(html.includes("data-publish-upgrade"), "the publish button is still there");
   const noteMatch = /<p class="small muted" data-ai-note>([^<]+)<\/p>/.exec(html);
   assert.ok(noteMatch, "the existing static AI note keeps its markup");

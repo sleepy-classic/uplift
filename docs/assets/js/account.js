@@ -1254,7 +1254,7 @@ async function renderSites() {
     const actions = document.createElement("div");
     actions.className = "site-card__actions";
     const again = document.createElement("a");
-    again.href = `result.html#u=${encodeURIComponent(site.host)}`;
+    again.href = `/result#u=${encodeURIComponent(site.host)}`;
     again.textContent = "Check again";
     const remove = document.createElement("button");
     remove.type = "button";

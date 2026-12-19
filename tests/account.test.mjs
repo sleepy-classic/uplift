@@ -118,9 +118,9 @@ test("the worker serves clean account and wall URLs and the kept page route", as
 test("every new surface is linked from the header or footer", async () => {
   const index = await read("docs/index.html");
   const result = await read("docs/result.html");
-  assert.match(index, /href="wall\/"/);
-  assert.match(index, /href="account\/"/);
-  assert.match(result, /href="wall\/"/);
-  assert.match(result, /href="account\/"/);
+  assert.match(index, /href="\/wall"/);
+  assert.match(index, /href="\/account"/);
+  assert.match(result, /href="\/wall"/);
+  assert.match(result, /href="\/account"/);
   assert.match(await read("docs/wall.html"), /href="\/account"/);
 });
