@@ -1,5 +1,5 @@
 // GENERATED FILE — do not edit by hand.
-// Source: shared/urlguard.js + shared/audit.js + shared/fetchpage.js + shared/design-system.js + shared/answers.js + shared/features.js + shared/model-providers.js + shared/schema.js + shared/meta.js + shared/page.js + shared/copy-guard.js + shared/upgrade.js + shared/sections.js + shared/identity.js + shared/life.js + shared/widgets.js + shared/template-fixes.js + shared/ai.js + supabase/functions/upl-upgrade/handler.ts
+// Source: shared/urlguard.js + shared/audit.js + shared/fetchpage.js + shared/design-system.js + shared/answers.js + shared/features.js + shared/model-providers.js + shared/schema.js + shared/meta.js + shared/page.js + shared/copy-guard.js + shared/upgrade-images.js + shared/upgrade.js + shared/sections.js + shared/identity.js + shared/life.js + shared/widgets.js + shared/template-fixes.js + shared/ai.js + supabase/functions/upl-upgrade/handler.ts
 // Rebuild with: npm run bundle
 
 // ---- shared/urlguard.js ----
@@ -2536,7 +2536,7 @@ button:active{transform:scale(.97)}
 [data-eyebrow=rule] .eyebrow::before{content:"";width:26px;height:1px;background:currentColor;opacity:.7}
 [data-eyebrow=pill] .eyebrow{display:inline-block;padding:5px 11px;border:var(--bd);border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,transparent);letter-spacing:.12em}
 @media (max-width:759px){.hero-art{min-height:clamp(210px,58vw,320px)}.hero-art--wide{min-height:0;aspect-ratio:16/9}}
-@media (max-width:640px){.top .menu-toggle{display:inline-flex}.nav{display:none;grid-column:1/-1;grid-row:2;flex-direction:column;align-items:flex-start;padding:6px 0 4px;border-top:1px solid var(--line)}.nav[data-open]{display:flex}.nav a{width:100%;min-height:44px}}
+@media (max-width:640px){.top .menu-toggle{display:inline-flex}.top .nav{position:absolute;top:100%;left:0;right:0;padding:8px 18px 14px;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 18px 30px #0008}.nav{display:none;flex-direction:column;align-items:flex-start}.nav[data-open]{display:flex}.nav a{width:100%;min-height:44px}}
 @media (max-width:340px){.top-row{grid-template-columns:minmax(0,1fr) auto;row-gap:8px}.top-row .brand{grid-column:1/-1;grid-row:1;gap:8px;font-size:.92rem}.top-row .brand img{max-width:60px;height:30px;padding:2px 4px}.top-row .menu-toggle{grid-column:2;grid-row:2;justify-self:end}.nav{grid-column:1/-1;grid-row:3}}
 @media (min-width:760px){[data-nav=two] .top-row{flex-wrap:wrap;padding-bottom:6px}[data-nav=two] .nav{order:4;flex-basis:100%;justify-content:flex-start;border-top:1px solid var(--line);padding-top:6px}[data-foot=two] .foot-grid{grid-template-columns:1.6fr 1fr}}
 @keyframes hero-drift{from{transform:scale(1.025) translate3d(0,0,0)}to{transform:scale(1.07) translate3d(1.4%,-1.2%,0)}}
@@ -3147,6 +3147,78 @@ function guardPlan(plan, page) {
     sections,
     headlineSource: headline,
   };
+}
+
+// ---- shared/upgrade-images.js ----
+// Uplift — public picture links for one upgrade.
+// Link builders only: no picture is fetched here. Thum.io is first; the two
+// keyless backups stay available through the service option.
+// Pure JS: runs in Deno (edge function) and in Node (tests).
+
+
+const PICTURE_WIDTH = 600;
+const UPLIFT_SITE_ORIGIN = "https://uplift-nro00c.freebuff.site";
+const PICTURE_SERVICES = ["thum", "snap", "screenshotapi"];
+
+const PREVIEW_HOST_RE = /^[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?$/;
+
+/**
+ * One picture link for a public page address, or "" when the address is not
+ * safe or the service is unknown. Only http(s) public addresses pass.
+ */
+function pictureServiceLink(target, service = "thum") {
+  const checked = validateTargetUrl(target);
+  if (!checked.ok) return "";
+  if (!PICTURE_SERVICES.includes(service)) return "";
+  const url = checked.url;
+  if (service === "snap") return `https://snap.i2dev.com/v1/screenshot?url=${encodeURIComponent(url)}`;
+  if (service === "screenshotapi") return `https://screenshotapi.to/api/v1/public/screenshot?url=${encodeURIComponent(url)}`;
+  return `https://image.thum.io/get/width/${PICTURE_WIDTH}/${url}`;
+}
+
+/** Public Uplift preview address of the upgrade kept for one public host. */
+function upgradePreviewAddress(customerUrl) {
+  const checked = validateTargetUrl(customerUrl);
+  if (!checked.ok) return "";
+  let host = "";
+  try {
+    host = new URL(checked.url).hostname.toLowerCase().replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+  if (!host || !PREVIEW_HOST_RE.test(host) || isBlockedHost(host)) return "";
+  const preview = `${UPLIFT_SITE_ORIGIN}/upgrade/${encodeURIComponent(host)}`;
+  const previewCheck = validateTargetUrl(preview);
+  return previewCheck.ok ? previewCheck.url : "";
+}
+
+/**
+ * Optional beforeImage and afterImage links for a validated upgrade address.
+ * Missing or unsafe input yields an empty object, so no field is added.
+ */
+function buildUpgradeImageLinks(input = {}, service = "thum") {
+  const raw = typeof input === "string"
+    ? input
+    : input && typeof input === "object"
+      ? String(input.finalUrl || input.url || "")
+      : "";
+  const source = validateTargetUrl(raw);
+  if (!source.ok) return {};
+  const out = {};
+  const beforeImage = pictureServiceLink(source.url, service);
+  if (beforeImage) out.beforeImage = beforeImage;
+  const preview = upgradePreviewAddress(source.url);
+  const afterImage = preview ? pictureServiceLink(preview, service) : "";
+  if (afterImage) out.afterImage = afterImage;
+  return out;
+}
+
+/** Add the links only when they exist. Without them the payload is unchanged. */
+function attachUpgradeImageLinks(payload, input, service = "thum") {
+  if (!payload || typeof payload !== "object") return payload;
+  const links = buildUpgradeImageLinks(input, service);
+  if (!links.beforeImage && !links.afterImage) return payload;
+  return { ...payload, ...links };
 }
 
 // ---- shared/upgrade.js ----
@@ -8478,7 +8550,7 @@ async function executeUpgrade(body: { url?: unknown; html?: unknown; style?: unk
   });
   if (caller?.engine) result.engineDetail = caller.engine;
 
-  const payload = {
+  const payload = attachUpgradeImageLinks({
     ok: true,
     url: target || base,
     finalUrl: base,
@@ -8517,7 +8589,7 @@ async function executeUpgrade(body: { url?: unknown; html?: unknown; style?: unk
     before: { score: before.score, findings: before.findings.length, metrics: before.metrics },
     after: { score: result.after?.score ?? 0, findings: result.after?.findings?.length ?? 0, metrics: result.after?.metrics ?? {} },
     bytes: { before: bytes, after: new TextEncoder().encode(result.html).length },
-  };
+  }, { url: base });
 
   if (cacheKey) {
     pruneCache(now);

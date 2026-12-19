@@ -356,7 +356,7 @@ async function executeUpgrade(body: { url?: unknown; html?: unknown; style?: unk
   });
   if (caller?.engine) result.engineDetail = caller.engine;
 
-  const payload = {
+  const payload = attachUpgradeImageLinks({
     ok: true,
     url: target || base,
     finalUrl: base,
@@ -395,7 +395,7 @@ async function executeUpgrade(body: { url?: unknown; html?: unknown; style?: unk
     before: { score: before.score, findings: before.findings.length, metrics: before.metrics },
     after: { score: result.after?.score ?? 0, findings: result.after?.findings?.length ?? 0, metrics: result.after?.metrics ?? {} },
     bytes: { before: bytes, after: new TextEncoder().encode(result.html).length },
-  };
+  }, { url: base });
 
   if (cacheKey) {
     pruneCache(now);
