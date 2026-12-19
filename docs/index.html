@@ -497,12 +497,12 @@
             </div>
           </div>
 
-          <div class="compare__frame" data-compare-frame role="slider" tabindex="0" aria-label="Before and after: a sample page" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50 percent of the new page is visible" data-i18n-attr="aria-label:examples.frame">
+          <div class="compare__frame" data-compare-frame data-alt-name="examples.shopTitle" role="slider" tabindex="0" aria-label="Before and after: a sample page" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50 percent of the new page is visible" data-i18n-attr="aria-label:examples.frame">
             <div class="compare__pane compare__pane--before">
-              <iframe data-compare-before data-demo-before data-src="demo/sample-before.html?v=1.50.0" title="The example before Uplift" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe>
+              <iframe data-compare-before data-demo-before data-src="demo/sample-before.html?v=1.50.0" title="Before: Bäckerei Sommer, Leipzig — a demo" aria-label="Before: Bäckerei Sommer, Leipzig — a demo" role="img" loading="lazy" tabindex="-1" scrolling="no"></iframe>
             </div>
             <div class="compare__pane compare__pane--after">
-              <iframe data-compare-after data-demo-after data-src="demo/sample-upgrade.html?v=1.50.0" title="The example after Uplift" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe>
+              <iframe data-compare-after data-demo-after data-src="demo/sample-upgrade.html?v=1.50.0" title="After: Bäckerei Sommer, Leipzig — a demo" aria-label="After: Bäckerei Sommer, Leipzig — a demo" role="img" loading="lazy" tabindex="-1" scrolling="no"></iframe>
             </div>
             <div class="compare__divider" aria-hidden="true">
               <span class="compare__handle" data-compare-handle>
@@ -512,6 +512,12 @@
             <span class="compare__tag compare__tag--before" data-i18n="example.before">Before</span>
             <span class="compare__tag compare__tag--after" data-i18n="example.after">After</span>
             <span class="compare__nudge" data-i18n="example.hint" aria-hidden="true">Drag me</span>
+          </div>
+
+          <div class="compare__buttons">
+            <button class="compare__btn" type="button" data-compare-set="0" data-i18n="example.before" aria-pressed="false">Before</button>
+            <button class="compare__btn" type="button" data-compare-set="50" data-i18n="compare.split" aria-pressed="true">Side by side</button>
+            <button class="compare__btn" type="button" data-compare-set="100" data-i18n="example.after" aria-pressed="false">After</button>
           </div>
 
           <p class="compare__hint">

@@ -158,6 +158,66 @@ els.version.forEach((node) => {
   node.textContent = VERSION;
 });
 
+/* ------------------------------------------------------- password reveal */
+
+const REVEAL_COPY = {
+  en: ["Show password", "Hide password"],
+  de: ["Passwort zeigen", "Passwort verbergen"],
+  es: ["Mostrar contraseña", "Ocultar contraseña"],
+  fr: ["Afficher le mot de passe", "Masquer le mot de passe"],
+  tr: ["Parolayı göster", "Parolayı gizle"],
+};
+
+function initPasswordReveal() {
+  const input = document.querySelector("#account-password");
+  if (!input) return;
+  let wrap = input.closest(".password-wrap");
+  if (wrap?.querySelector(".password-toggle")) return;
+  if (!wrap) {
+    wrap = document.createElement("div");
+    wrap.className = "password-wrap";
+    input.parentNode.insertBefore(wrap, input);
+    wrap.appendChild(input);
+  }
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "password-toggle";
+  button.setAttribute("aria-pressed", "false");
+  button.innerHTML =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
+
+  const label = () => {
+    const lang = String(document.documentElement.lang || "en").slice(0, 2);
+    const pair = REVEAL_COPY[lang] || REVEAL_COPY.en;
+    return pair[input.type === "password" ? 0 : 1];
+  };
+  const sync = () => {
+    button.setAttribute("aria-pressed", input.type === "text" ? "true" : "false");
+    button.setAttribute("aria-label", label());
+    button.title = label();
+  };
+
+  button.addEventListener("click", () => {
+    input.type = input.type === "password" ? "text" : "password";
+    sync();
+    input.focus({ preventScroll: true });
+  });
+
+  wrap.appendChild(button);
+  sync();
+  document.addEventListener("uplift:lang", sync);
+}
+
+function initForgot() {
+  const forgot = document.querySelector("[data-forgot]");
+  const reset = document.querySelector("[data-auth-action-reset]");
+  if (!forgot || !reset) return;
+  forgot.addEventListener("click", () => reset.click());
+}
+
+initPasswordReveal();
+initForgot();
 initLanguage();
 void initSettings();
 initTheme();

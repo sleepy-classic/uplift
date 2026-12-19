@@ -142,6 +142,7 @@ export function initCompare(root, measured = null) {
   let settleTimer = 0;
   let scrollFrame = 0;
   let currentValue = 50;
+  const buttons = [...(frame.closest("[data-compare],.compare") || frame.parentElement).querySelectorAll("[data-compare-set]")];
 
   const setSplit = (percent) => {
     currentValue = Math.max(0, Math.min(100, percent));
@@ -149,9 +150,23 @@ export function initCompare(root, measured = null) {
     return currentValue;
   };
 
+  const syncButtons = (value) => {
+    for (const button of buttons) button.setAttribute("aria-pressed", +button.dataset.compareSet === value);
+  };
+
   const syncValue = () => {
-    frame.setAttribute("aria-valuenow", String(Math.round(currentValue)));
-    frame.setAttribute("aria-valuetext", t("compare.value").replace("%d", String(Math.round(currentValue))));
+    const value = Math.round(currentValue);
+    frame.setAttribute("aria-valuenow", value);
+    frame.setAttribute("aria-valuetext", t("compare.value").replace("%d", String(value)));
+    syncButtons(value);
+  };
+
+  const syncAlt = () => {
+    const name = t(frame.getAttribute("data-alt-name"));
+    for (const side of ["before", "after"]) {
+      const el = frame.querySelector(`[data-compare-${side}]`);
+      el.title = el.ariaLabel = `${t(`example.${side}`)}: ${name}`;
+    }
   };
 
   const setValue = (percent) => {
@@ -159,16 +174,17 @@ export function initCompare(root, measured = null) {
     syncValue();
   };
 
-  const fromPointer = (event) => splitFromPointer(event.clientX, frame.getBoundingClientRect());
-
-  const touched = () => {
+  for (const button of buttons) button.onclick = () => {
     lastInput = Date.now();
+    setValue(Number(button.dataset.compareSet) || 0);
   };
+
+  const fromPointer = (event) => splitFromPointer(event.clientX, frame.getBoundingClientRect());
 
   frame.addEventListener("pointerdown", (event) => {
     if (event.button !== undefined && event.button !== 0) return;
     event.preventDefault();
-    touched();
+    lastInput = Date.now();
     frame.classList.add("is-touched");
     dragging = true;
     frame.classList.add("is-dragging");
@@ -205,7 +221,7 @@ export function initCompare(root, measured = null) {
     const current = Number(frame.getAttribute("aria-valuenow")) || 50;
     const next = nextSplit(current, event.key, { step: KEY_STEP, shift: event.shiftKey });
     if (next === current) return;
-    touched();
+    lastInput = Date.now();
     setValue(next);
     event.preventDefault();
   });
@@ -234,13 +250,17 @@ export function initCompare(root, measured = null) {
     frame.__scrollBound = onScroll;
   }
 
-  // The spoken value is translated. Refresh it when the language changes.
-  document.addEventListener("uplift:lang", syncValue);
+  // The spoken value and the pane names are translated. Refresh them when the language changes.
+  const refresh = () => {
+    syncValue();
+    syncAlt();
+  };
+  document.addEventListener("uplift:lang", refresh);
 
-  const attr = frame.getAttribute("aria-valuenow");
-  const initial = attr === null ? 50 : Number(attr);
-  setValue(Number.isFinite(initial) ? initial : 50);
-  frame._cr = syncValue;
+  const start = frame.getAttribute("aria-valuenow");
+  setValue(start && Number.isFinite(+start) ? +start : 50);
+  syncAlt();
+  frame._cr = refresh;
   syncScroll(before, after);
 }
 

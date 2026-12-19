@@ -421,12 +421,12 @@
             </section>
 
             <div class="compare" data-compare>
-              <div class="compare__frame glass" data-compare-frame role="slider" tabindex="0" aria-label="Drag to compare" data-i18n-attr="aria-label:example.drag" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50%">
+              <div class="compare__frame glass" data-compare-frame data-alt-name="upgrade.altName" role="slider" tabindex="0" aria-label="Drag to compare" data-i18n-attr="aria-label:example.drag" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50%">
                 <div class="compare__pane compare__pane--before">
-                  <iframe data-compare-before data-upgrade-before-frame title="Your page now" sandbox="" referrerpolicy="no-referrer" tabindex="-1" aria-hidden="true" scrolling="no"></iframe>
+                  <iframe data-compare-before data-upgrade-before-frame title="Before: Your page" aria-label="Before: Your page" role="img" sandbox="" referrerpolicy="no-referrer" tabindex="-1" scrolling="no"></iframe>
                 </div>
                 <div class="compare__pane compare__pane--after">
-                  <iframe data-compare-after data-upgrade-frame title="Your page after Uplift" sandbox="allow-same-origin" referrerpolicy="no-referrer" tabindex="-1" aria-hidden="true" loading="lazy" scrolling="no"></iframe>
+                  <iframe data-compare-after data-upgrade-frame title="After: Your page" aria-label="After: Your page" role="img" sandbox="allow-same-origin" referrerpolicy="no-referrer" tabindex="-1" loading="lazy" scrolling="no"></iframe>
                 </div>
                 <div class="compare__divider" aria-hidden="true">
                   <span class="compare__handle" data-compare-handle>
@@ -436,6 +436,11 @@
                 <span class="compare__tag compare__tag--before" data-i18n="example.before">Before</span>
                 <span class="compare__tag compare__tag--after" data-i18n="example.after">After</span>
                 <span class="compare__nudge" data-i18n="example.hint" aria-hidden="true">Drag me</span>
+              </div>
+              <div class="compare__buttons">
+                <button class="compare__btn" type="button" data-compare-set="0" data-i18n="example.before" aria-pressed="false">Before</button>
+                <button class="compare__btn" type="button" data-compare-set="50" data-i18n="compare.split" aria-pressed="true">Side by side</button>
+                <button class="compare__btn" type="button" data-compare-set="100" data-i18n="example.after" aria-pressed="false">After</button>
               </div>
               <p class="compare__hint"><span class="compare__drag" data-i18n="example.drag">Drag to compare</span><span data-i18n="upgrade.hint">Left is your page now. Right is the new one.</span></p>
             </div>

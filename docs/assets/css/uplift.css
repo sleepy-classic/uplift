@@ -572,20 +572,33 @@ pointer-events: none;
 position: absolute;
 top: 50%;
 left: 50%;
-width: 52px;
-height: 52px;
-margin: -26px 0 0 -26px;
+width: 48px;
+height: 48px;
+margin: -24px 0 0 -24px;
 display: grid;
 place-items: center;
-border: 1px solid rgba(255, 255, 255, 0.85);
-border-radius: var(--r-pill);
-background: rgba(12, 13, 16, 0.68);
 color: #fff;
--webkit-backdrop-filter: blur(10px) saturate(160%);
-backdrop-filter: blur(10px) saturate(160%);
-box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
-.compare__handle svg { width: 22px; height: 22px; }
+.compare__handle svg { position: relative; z-index: 1; width: 20px; height: 20px; }
+.compare__buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.compare__btn {
+min-height: 40px;
+padding: 6px 12px;
+border: 1px solid var(--line-strong);
+border-radius: var(--r-pill);
+background: transparent;
+color: var(--text-2);
+font: inherit;
+font-size: 0.75rem;
+font-weight: 600;
+line-height: 1.2;
+cursor: pointer;
+}
+.compare__btn[aria-pressed="true"] {
+border-color: var(--accent);
+color: var(--text);
+background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
 .compare__tag {
 position: absolute;
 bottom: var(--s-3);
@@ -757,7 +770,7 @@ transition-duration: 200ms !important;
 transition-property: opacity, color, background-color, border-color !important;
 }
 .js .reveal { transform: none; }
-.compare__handle { transition: none; }
+.compare__handle::before { transition: none; }
 }
 
 @media (prefers-reduced-transparency: reduce) {
@@ -766,7 +779,7 @@ transition-property: opacity, color, background-color, border-color !important;
 .price-card,
 .icon-btn,
 .btn--quiet,
-.compare__handle,
+.compare__handle::before,
 .compare__tag,
 .waitlist__done {
 -webkit-backdrop-filter: none;
@@ -1077,20 +1090,25 @@ animation: nudge-out 500ms var(--ease-out) 7s forwards;
 @keyframes nudge-out { to { opacity: 0; translate: -50% 8px; } }
 .compare__frame.is-touched .compare__nudge { display: none; }
 
-.compare__handle {
-border-color: rgba(255, 255, 255, 0.75);
+.compare__handle::before {
+content: "";
+position: absolute;
+inset: 3px;
+border: 1px solid rgba(255, 255, 255, 0.75);
+border-radius: var(--r-pill);
 background:
 radial-gradient(80% 80% at 32% 22%, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.06) 46%, rgba(10, 11, 14, 0.5) 70%),
-rgba(12, 13, 16, 0.45);
+rgba(12, 13, 16, 0.68);
 box-shadow:
 inset 0 1px 0 rgba(255, 255, 255, 0.55),
 inset 0 -8px 18px rgba(0, 0, 0, 0.28),
-0 12px 34px rgba(0, 0, 0, 0.5);
+0 10px 30px rgba(0, 0, 0, 0.5);
 -webkit-backdrop-filter: blur(14px) saturate(180%);
 backdrop-filter: blur(14px) saturate(180%);
 transition: transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
 }
-.compare__frame:focus-visible .compare__handle { box-shadow: 0 0 0 3px rgba(230, 214, 184, 0.5), 0 12px 34px rgba(0, 0, 0, 0.5); }
+.compare__frame:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.compare__frame:focus-visible .compare__handle { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .progress {
 position: fixed;
@@ -2211,8 +2229,8 @@ html.is-paused .is-counting::after { animation-play-state: paused !important; }
 .compare__frame.is-single-after .compare__tag--before { display: none; }
 
 @media (max-width: 600px) {
-  .compare__handle { width: 60px; height: 60px; margin: -30px 0 0 -30px; }
-  .compare__handle svg { width: 24px; height: 24px; }
+  .compare__handle { width: 48px; height: 48px; margin: -24px 0 0 -24px; }
+  .compare__handle svg { width: 20px; height: 20px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2221,7 +2239,9 @@ html.is-paused .is-counting::after { animation-play-state: paused !important; }
 
 @media (forced-colors: active) {
   .compare__divider { width: 3px; margin-left: -1.5px; background: CanvasText; box-shadow: none; }
-  .compare__handle { border: 2px solid ButtonText; background: Canvas; color: CanvasText; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .compare__handle::before { border: 2px solid ButtonText; background: Canvas; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .compare__handle svg { color: CanvasText; }
+  .compare__frame:focus-visible .compare__handle { outline-color: ButtonText; }
   .compare__tag { border: 1px solid CanvasText; background: Canvas; color: CanvasText; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
@@ -2759,7 +2779,7 @@ html.is-paused .aura__stars { animation-play-state: paused; }
   .intake__shell, .field-input, .price-card, .icon-btn, .lang-switch, .btn--quiet,
   .nav-toggle, .site-header, .catbar, .result-toolbar, .decision-bar, .site-search,
   .search-form, .ai-strength, .ai-composer, .signin-card, .build-lang,
-  .site-nav, .for-chip, .hero__score, .hero__chips li, .compare__handle,
+  .site-nav, .for-chip, .hero__score, .hero__chips li, .compare__handle::before,
   .compare__tag, .compare__nudge, .wall-controls, .compare-table th,
   .support__scrim {
     -webkit-backdrop-filter: none !important;
@@ -3063,7 +3083,7 @@ html.cv .site-footer {
   .account-discord, .site-card, .work-row, .settings-card, .referral-card, .referral-link,
   .account-free, .account-empty, .account-noscript, .account-switch, .account-switch button,
   .account-tabs button, .tabs, .field-input, .intake__shell, .btn--quiet, .icon-btn,
-  .lang-switch, .header-ai, .nav-toggle, .compare__handle, .compare__tag, .compare__nudge,
+  .lang-switch, .header-ai, .nav-toggle, .compare__handle::before, .compare__tag, .compare__nudge,
   .hero__chips li, .panel, .filter, .player, .footer__col, .compare__glass,
   .support__panel, .support__bubble, .support__empty, .publish-card, .publish-slug,
   .publish-line, .plan-dialog, .signin-dialog, .owner-dialog, .owner-gate, .owner-settings,
@@ -3179,7 +3199,7 @@ html.cv .site-footer {
   .account-auth__intro, .account-profile, .account-discord, .site-card, .work-row,
   .settings-card, .referral-card, .referral-link, .account-free, .account-empty,
   .account-noscript, .account-switch, .tabs, .field-input, .intake__shell,
-  .btn--quiet, .icon-btn, .lang-switch, .header-ai, .nav-toggle, .compare__handle,
+  .btn--quiet, .icon-btn, .lang-switch, .header-ai, .nav-toggle, .compare__handle::before,
   .compare__tag, .compare__nudge, .hero__chips li, .panel, .filter, .player,
   .footer__col, .compare__glass, .support__panel, .support__bubble, .support__empty,
   .publish-card, .publish-slug, .publish-line, .plan-dialog, .signin-dialog,

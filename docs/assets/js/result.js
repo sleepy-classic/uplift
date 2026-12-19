@@ -57,127 +57,129 @@ import {
   translationsReady,
 } from "./i18n.js?v=1.50.0";
 
+const q = (sel) => document.querySelector(sel);
+
 
 const els = {
-  loading: document.querySelector("[data-loading]"),
-  result: document.querySelector("[data-result]"),
-  error: document.querySelector("[data-error]"),
-  errorTitle: document.querySelector("[data-error-title]"),
-  errorMessage: document.querySelector("[data-error-message]"),
-  errorHint: document.querySelector("[data-error-hint]"),
-  retry: document.querySelector("[data-retry]"),
-  errorForm: document.querySelector("[data-error-form]"),
+  loading: q("[data-loading]"),
+  result: q("[data-result]"),
+  error: q("[data-error]"),
+  errorTitle: q("[data-error-title]"),
+  errorMessage: q("[data-error-message]"),
+  errorHint: q("[data-error-hint]"),
+  retry: q("[data-retry]"),
+  errorForm: q("[data-error-form]"),
   host: document.querySelectorAll("[data-host]"),
-  score: document.querySelector("[data-score]"),
-  summary: document.querySelector("[data-summary]"),
-  meta: document.querySelector("[data-meta]"),
-  findings: document.querySelector("[data-findings]"),
-  a11y: document.querySelector("[data-a11y]"),
-  template: document.querySelector("[data-template]"),
-  phone: document.querySelector("[data-phone]"),
-  scoreCard: document.querySelector("[data-score-card]"),
-  badgeBox: document.querySelector("[data-badge-box]"),
-  badgeImg: document.querySelector("[data-badge-img]"),
-  badgeCode: document.querySelector("[data-badge-code]"),
-  badgeCopy: document.querySelector("[data-badge-copy]"),
-  badgeStatus: document.querySelector("[data-badge-status]"),
-  shareRow: document.querySelector("[data-share-row]"),
-  sharePost: document.querySelector("[data-share-post]"),
-  shareLine: document.querySelector("[data-share-line]"),
-  shareLineBox: document.querySelector("[data-share-line-box]"),
-  storyCard: document.querySelector("[data-story-card]"),
-  shareStatus: document.querySelector("[data-share-status]"),
+  score: q("[data-score]"),
+  summary: q("[data-summary]"),
+  meta: q("[data-meta]"),
+  findings: q("[data-findings]"),
+  a11y: q("[data-a11y]"),
+  template: q("[data-template]"),
+  phone: q("[data-phone]"),
+  score: q("[data-score-card]"),
+  badge: q("[data-badge-box]"),
+  badgeImg: q("[data-badge-img]"),
+  badgeCode: q("[data-badge-code]"),
+  badgeCopy: q("[data-badge-copy]"),
+  badgeStatus: q("[data-badge-status]"),
+  share: q("[data-share-row]"),
+  sharePost: q("[data-share-post]"),
+  shareLine: q("[data-share-line]"),
+  shareLineBox: q("[data-share-line-box]"),
+  story: q("[data-story-card]"),
+  shareStatus: q("[data-share-status]"),
   shareButtons: [...document.querySelectorAll("[data-share]")],
-  saveLine: document.querySelector("[data-save-line]"),
-  saveText: document.querySelector("[data-save-text]"),
-  saveLink: document.querySelector("[data-save-link]"),
-  ogTitle: document.querySelector("[data-og-title]"),
-  ogDescription: document.querySelector("[data-og-description]"),
-  ogImage: document.querySelector('meta[property="og:image"]'),
-  clean: document.querySelector("[data-clean]"),
-  checked: document.querySelector("[data-checked]"),
-  announce: document.querySelector("[data-announce]"),
-  ring: document.querySelector("[data-ring]"),
-  planLine: document.querySelector("[data-plan-line]"),
-  planText: document.querySelector("[data-plan-text]"),
-  planLink: document.querySelector("[data-plan-link]"),
-  research: document.querySelector("[data-research]"),
-  researchList: document.querySelector("[data-research-list]"),
-  researchLinks: document.querySelector("[data-research-links]"),
-  researchLede: document.querySelector("[data-research-lede]"),
-  codeNote: document.querySelector("[data-code-note]"),
-  upgradeStart: document.querySelector("[data-upgrade-start]"),
-  upgradeForm: document.querySelector("[data-upgrade-form]"),
-  upgradeSkip: document.querySelector("[data-upgrade-skip]"),
-  features: document.querySelector("[data-features]"),
-  featuresList: document.querySelector("[data-features-list]"),
-  featuresNote: document.querySelector("[data-features-note]"),
-  fill: document.querySelector("[data-fill]"),
-  fillScreens: document.querySelector("[data-fill-screens]"),
-  fillEmpty: document.querySelector("[data-fill-empty]"),
-  fillNote: document.querySelector("[data-fill-note]"),
-  upgradeProgress: document.querySelector("[data-upgrade-progress]"),
-  upgradeStep: document.querySelector("[data-upgrade-step]"),
-  upgradeBar: document.querySelector("[data-upgrade-bar]"),
-  upgradeSaveNote: document.querySelector("[data-upgrade-save-note]"),
-  upgradeCraft: document.querySelector("[data-upgrade-craft]"),
-  upgradeError: document.querySelector("[data-upgrade-error]"),
-  upgradeErrorMsg: document.querySelector("[data-upgrade-error-msg]"),
-  upgradeGo: document.querySelector("[data-upgrade-go]"),
-  upgradeRetry: document.querySelector("[data-upgrade-retry]"),
-  upgradeOld: document.querySelector("[data-upgrade-old]"),
-  upgradeResult: document.querySelector("[data-upgrade-result]"),
-  upgradeBeforeFrame: document.querySelector("[data-upgrade-before-frame]"),
-  upgradeAfterFrame: document.querySelector("[data-upgrade-frame]"),
-  upgradeBefore: document.querySelector("[data-upgrade-before]"),
-  upgradeAfter: document.querySelector("[data-upgrade-after]"),
-  upgradeEngine: document.querySelector("[data-upgrade-engine]"),
-  upgradeSummary: document.querySelector("[data-upgrade-summary]"),
-  upgradeSummaryKept: document.querySelector("[data-upgrade-summary-kept]"),
-  upgradeSummaryChanges: document.querySelector("[data-upgrade-summary-changes]"),
-  upgradeChanges: document.querySelector("[data-upgrade-changes]"),
-  readyCard: document.querySelector("[data-ready-card]"),
-  readyTitle: document.querySelector("[data-ready-title]"),
-  readyStatus: document.querySelector("[data-ready-status]"),
-  readyList: document.querySelector("[data-ready-list]"),
-  publishAnyway: document.querySelector("[data-publish-anyway]"),
-  upgradeCopied: document.querySelector("[data-upgrade-copied]"),
-  upgradeNote: document.querySelector("[data-upgrade-note]"),
-  qualityKept: document.querySelector("[data-quality-kept]"),
-  qualityImages: document.querySelector("[data-quality-images]"),
-  qualityScore: document.querySelector("[data-quality-score]"),
-  qualityPhone: document.querySelector("[data-quality-phone]"),
-  qualityJs: document.querySelector("[data-quality-js]"),
-  qualitySpeed: document.querySelector("[data-quality-speed]"),
-  speedChip: document.querySelector("[data-speed-chip]"),
-  identity: document.querySelector("[data-identity]"),
-  identitySwatches: document.querySelector("[data-identity-swatches]"),
-  identityFonts: document.querySelector("[data-identity-fonts]"),
-  identityLogo: document.querySelector("[data-identity-logo]"),
-  identityContrast: document.querySelector("[data-identity-contrast]"),
-  identityBlocks: document.querySelector("[data-identity-blocks]"),
-  identityBlocksRow: document.querySelector("[data-identity-blocks-row]"),
-  downloadOriginal: document.querySelector("[data-download-original]"),
-  restoreOriginal: document.querySelector("[data-restore-original]"),
-  restoreNote: document.querySelector("[data-restore-note]"),
-  upgradeLast: document.querySelector("[data-upgrade-last]"),
-  keepUpgrade: document.querySelector("[data-keep-upgrade]"),
-  upgradeDownload: document.querySelector("[data-upgrade-download]"),
-  upgradeCopy: document.querySelector("[data-upgrade-copy]"),
-  publishUpgrade: document.querySelector("[data-publish-upgrade]"),
-  preview: document.querySelector("[data-preview]"),
-  previewStage: document.querySelector("[data-preview-stage]"),
-  previewFrame: document.querySelector("[data-preview-frame]"),
-  previewIframe: document.querySelector("[data-preview-iframe]"),
-  previewScore: document.querySelector("[data-preview-score]"),
-  previewHint: document.querySelector("[data-preview-hint]"),
-  previewOpen: document.querySelector("[data-preview-open]"),
-  previewFull: document.querySelector("[data-preview-full]"),
+  saveLine: q("[data-save-line]"),
+  saveText: q("[data-save-text]"),
+  saveLink: q("[data-save-link]"),
+  ogTitle: q("[data-og-title]"),
+  ogDescription: q("[data-og-description]"),
+  ogImage: q('meta[property="og:image"]'),
+  clean: q("[data-clean]"),
+  checked: q("[data-checked]"),
+  announce: q("[data-announce]"),
+  ring: q("[data-ring]"),
+  planLine: q("[data-plan-line]"),
+  planText: q("[data-plan-text]"),
+  planLink: q("[data-plan-link]"),
+  research: q("[data-research]"),
+  researchList: q("[data-research-list]"),
+  rLinks: q("[data-research-links]"),
+  researchLede: q("[data-research-lede]"),
+  codeNote: q("[data-code-note]"),
+  upStart: q("[data-upgrade-start]"),
+  upForm: q("[data-upgrade-form]"),
+  upgradeSkip: q("[data-upgrade-skip]"),
+  features: q("[data-features]"),
+  featuresList: q("[data-features-list]"),
+  featuresNote: q("[data-features-note]"),
+  fill: q("[data-fill]"),
+  fillScreens: q("[data-fill-screens]"),
+  fillEmpty: q("[data-fill-empty]"),
+  fillNote: q("[data-fill-note]"),
+  upProgress: q("[data-upgrade-progress]"),
+  upgradeStep: q("[data-upgrade-step]"),
+  upgradeBar: q("[data-upgrade-bar]"),
+  upNote: q("[data-upgrade-save-note]"),
+  upgradeCraft: q("[data-upgrade-craft]"),
+  upgradeError: q("[data-upgrade-error]"),
+  upErr: q("[data-upgrade-error-msg]"),
+  upgradeGo: q("[data-upgrade-go]"),
+  upRetry: q("[data-upgrade-retry]"),
+  upgradeOld: q("[data-upgrade-old]"),
+  upResult: q("[data-upgrade-result]"),
+  upgradeBeforeFrame: q("[data-upgrade-before-frame]"),
+  upgradeAfterFrame: q("[data-upgrade-frame]"),
+  upBefore: q("[data-upgrade-before]"),
+  upAfter: q("[data-upgrade-after]"),
+  engine: q("[data-upgrade-engine]"),
+  upSum: q("[data-upgrade-summary]"),
+  sumKept: q("[data-upgrade-summary-kept]"),
+  sumChanges: q("[data-upgrade-summary-changes]"),
+  upChanges: q("[data-upgrade-changes]"),
+  ready: q("[data-ready-card]"),
+  readyTitle: q("[data-ready-title]"),
+  readyStatus: q("[data-ready-status]"),
+  readyList: q("[data-ready-list]"),
+  publishAnyway: q("[data-publish-anyway]"),
+  upCopy: q("[data-upgrade-copied]"),
+  upgradeNote: q("[data-upgrade-note]"),
+  qualityKept: q("[data-quality-kept]"),
+  qImages: q("[data-quality-images]"),
+  qualityScore: q("[data-quality-score]"),
+  qualityPhone: q("[data-quality-phone]"),
+  qualityJs: q("[data-quality-js]"),
+  qualitySpeed: q("[data-quality-speed]"),
+  speed: q("[data-speed-chip]"),
+  identity: q("[data-identity]"),
+  identitySwatches: q("[data-identity-swatches]"),
+  idFonts: q("[data-identity-fonts]"),
+  idLogo: q("[data-identity-logo]"),
+  idContrast: q("[data-identity-contrast]"),
+  identityBlocks: q("[data-identity-blocks]"),
+  idBlocksRow: q("[data-identity-blocks-row]"),
+  downloadOriginal: q("[data-download-original]"),
+  restoreOriginal: q("[data-restore-original]"),
+  note: q("[data-restore-note]"),
+  upLast: q("[data-upgrade-last]"),
+  keepUpgrade: q("[data-keep-upgrade]"),
+  upDownload: q("[data-upgrade-download]"),
+  upCpy: q("[data-upgrade-copy]"),
+  publishUpgrade: q("[data-publish-upgrade]"),
+  pv: q("[data-preview]"),
+  previewStage: q("[data-preview-stage]"),
+  previewFrame: q("[data-preview-frame]"),
+  previewIframe: q("[data-preview-iframe]"),
+  previewScore: q("[data-preview-score]"),
+  pvHint: q("[data-preview-hint]"),
+  fullOpen: q("[data-preview-open]"),
+  previewFull: q("[data-preview-full]"),
   previewDevices: [...document.querySelectorAll("[data-preview-device]")],
   previewStyles: [...document.querySelectorAll("[data-preview-style]")],
-  previewRegenerate: document.querySelector("[data-preview-regenerate]"),
-  previewDownload: document.querySelector("[data-preview-download]"),
-  previewCopy: document.querySelector("[data-preview-copy]"),
+  previewRegenerate: q("[data-preview-regenerate]"),
+  pvDownload: q("[data-preview-download]"),
+  previewCopy: q("[data-preview-copy]"),
 };
 
 const state = {
@@ -239,7 +241,7 @@ void initSettings();
 initTheme();
 initPageView();
 initReveal();
-void translationsReady().then(() => initPageLife({ words: document.querySelector("[data-words]") }));
+void translationsReady().then(() => initPageLife({ words: q("[data-words]") }));
 initWaitlist();
 initAllCompare();
 initStyles();
@@ -321,7 +323,7 @@ function renderPlan() {
 function applyPlanGates() {
   const allowed = canUse(state.plan, "code");
   const lang = getLang() === "de" ? "de" : "en";
-  for (const button of [els.upgradeDownload, els.upgradeCopy, els.previewDownload, els.previewCopy]) {
+  for (const button of [els.upDownload, els.upCpy, els.pvDownload, els.previewCopy]) {
     if (!button) continue;
     button.disabled = !allowed;
     button.setAttribute("aria-disabled", allowed ? "false" : "true");
@@ -356,8 +358,8 @@ function renderResearch() {
       return li;
     }));
   }
-  if (els.researchLinks) {
-    els.researchLinks.replaceChildren(...links.map((item) => {
+  if (els.rLinks) {
+    els.rLinks.replaceChildren(...links.map((item) => {
       const a = document.createElement("a");
       a.href = item.url;
       a.target = "_blank";
@@ -516,7 +518,7 @@ function renderChecksSoon(data) {
   // These blocks are below the findings. Their HTML and style read is heavy on
   // a slow phone, so load them only when they come near the screen, and only
   // after the finger has stopped for a moment. A fast flick never waits on them.
-  const blocks = [document.querySelector(".result-actions")].filter(Boolean);
+  const blocks = [q(".result-actions")].filter(Boolean);
   const run = () => {
     checksStarted = true;
     void afterPaint().then(runChecksNow);
@@ -602,14 +604,14 @@ function paintBrandSwatch(brand) {
 }
 
 function showPreviewHint(message = t("preview.inert")) {
-  if (!els.previewHint) return;
-  els.previewHint.textContent = message;
-  els.previewHint.dataset.state = "on";
+  if (!els.pvHint) return;
+  els.pvHint.textContent = message;
+  els.pvHint.dataset.state = "on";
   clearTimeout(preview.hintTimer);
   preview.hintTimer = setTimeout(() => {
-    if (!els.previewHint) return;
-    els.previewHint.textContent = t("preview.hint");
-    delete els.previewHint.dataset.state;
+    if (!els.pvHint) return;
+    els.pvHint.textContent = t("preview.hint");
+    delete els.pvHint.dataset.state;
   }, 5200);
 }
 
@@ -876,15 +878,15 @@ function setPreviewDevice(device) {
 }
 
 async function showPreviewFullscreen() {
-  if (!els.preview) return;
+  if (!els.pv) return;
   if (document.fullscreenElement) return;
   try {
-    if (els.preview.requestFullscreen) await els.preview.requestFullscreen();
-    else els.preview.classList.add("is-expanded");
+    if (els.pv.requestFullscreen) await els.pv.requestFullscreen();
+    else els.pv.classList.add("is-expanded");
   } catch {
-    els.preview.classList.add("is-expanded");
+    els.pv.classList.add("is-expanded");
   }
-  els.preview.scrollIntoView({ block: "start", behavior: "smooth" });
+  els.pv.scrollIntoView({ block: "start", behavior: "smooth" });
 }
 
 async function openFullSite() {
@@ -897,7 +899,7 @@ async function openFullSite() {
     return;
   }
   // The button and hint answer on this paint; the tab and share request follow.
-  if (els.previewOpen) els.previewOpen.disabled = true;
+  if (els.fullOpen) els.fullOpen.disabled = true;
   showPreviewHint(t("preview.open"));
   await paintFirst();
   try {
@@ -911,20 +913,20 @@ async function openFullSite() {
     showPreviewHint(t("preview.shareFallback"));
     announce(error?.message || t("preview.shareFallback"));
   } finally {
-    if (els.previewOpen) els.previewOpen.disabled = false;
+    if (els.fullOpen) els.fullOpen.disabled = false;
   }
 }
 
 async function toggleFullPreview() {
-  if (!els.preview) return;
-  const inPage = els.preview.classList.contains("is-expanded");
+  if (!els.pv) return;
+  const inPage = els.pv.classList.contains("is-expanded");
   try {
-    if (inPage) els.preview.classList.remove("is-expanded");
+    if (inPage) els.pv.classList.remove("is-expanded");
     else if (document.fullscreenElement) await document.exitFullscreen?.();
-    else if (els.preview.requestFullscreen) await els.preview.requestFullscreen();
-    else els.preview.classList.add("is-expanded");
+    else if (els.pv.requestFullscreen) await els.pv.requestFullscreen();
+    else els.pv.classList.add("is-expanded");
   } catch {
-    els.preview.classList.toggle("is-expanded", !inPage);
+    els.pv.classList.toggle("is-expanded", !inPage);
   }
 }
 
@@ -939,7 +941,7 @@ function applyStyle(key, silent = false) {
     return;
   }
   const base = upgrade.baseHtml || upgrade.data.html;
-  if (!document.querySelector(`[data-preview-style="${key}"]`)) return;
+  if (!q(`[data-preview-style="${key}"]`)) return;
   upgrade.style = key;
   upgrade.data.html = base.replace(/data-style="[a-z-]+"/i, `data-style="${key}"`);
   const doc = els.upgradeAfterFrame?.contentDocument;
@@ -960,7 +962,7 @@ function applyStyle(key, silent = false) {
     button.setAttribute("aria-pressed", value === key ? "true" : "false");
   });
   if (!silent) {
-    const label = document.querySelector(`[data-style="${key}"] .style-option__name`)?.textContent || key;
+    const label = q(`[data-style="${key}"] .style-option__name`)?.textContent || key;
     announce(`${t("styles.applied")}: ${label}`);
   }
 }
@@ -986,10 +988,10 @@ function initStyles() {
 }
 
 function upgradeView(view) {
-  if (els.upgradeStart) els.upgradeStart.hidden = view !== "start";
-  if (els.upgradeProgress) els.upgradeProgress.hidden = view !== "progress";
+  if (els.upStart) els.upStart.hidden = view !== "start";
+  if (els.upProgress) els.upProgress.hidden = view !== "progress";
   if (els.upgradeError) els.upgradeError.hidden = view !== "error";
-  if (els.upgradeResult) els.upgradeResult.hidden = view !== "result";
+  if (els.upResult) els.upResult.hidden = view !== "result";
 }
 
 function engineLine(data) {
@@ -1013,7 +1015,7 @@ function paintQuality(data) {
   const imagesKept = Number(data.imagesKept) || 0;
   const imagesTotal = Number(data.imagesTotal ?? data.kept?.imagesTotal) || 0;
   if (els.qualityKept) els.qualityKept.textContent = kept || "—";
-  if (els.qualityImages) els.qualityImages.textContent = imagesTotal ? `${imagesKept} / ${imagesTotal}` : String(imagesKept);
+  if (els.qImages) els.qImages.textContent = imagesTotal ? `${imagesKept} / ${imagesTotal}` : String(imagesKept);
   const rows = [
     [els.qualityScore, score >= 100, String(score)],
     [els.qualityPhone, fits, fits ? t("quality.yes") : t("quality.no")],
@@ -1027,13 +1029,13 @@ function paintQuality(data) {
     item?.classList.toggle("is-pass", Boolean(pass));
     item?.classList.toggle("is-fail", !pass);
   }
-  if (els.speedChip) {
-    els.speedChip.textContent = speedChip(
+  if (els.speed) {
+    els.speed.textContent = speedChip(
       data.quality?.firstPaintBefore ?? data.firstPaintBefore,
       data.quality?.firstPaintAfter ?? data.firstPaintAfter,
       t("speed.faster"),
     );
-    els.speedChip.hidden = !els.speedChip.textContent;
+    els.speed.hidden = !els.speed.textContent;
   }
   if (els.upgradeNote) {
     els.upgradeNote.textContent = data.note || "";
@@ -1061,24 +1063,24 @@ function renderIdentity(identity, widgets) {
   els.identitySwatches?.replaceChildren(...swatches);
   const heading = identity.fonts?.heading || "";
   const body = identity.fonts?.body || "";
-  if (els.identityFonts) {
-    els.identityFonts.textContent = heading || body
+  if (els.idFonts) {
+    els.idFonts.textContent = heading || body
       ? `${heading || body}${body && heading && body !== heading ? ` · ${body}` : ""}`
       : t("identity.system");
   }
-  if (els.identityLogo) {
-    els.identityLogo.textContent = identity.logo?.src || t("identity.none");
-    els.identityLogo.title = identity.logo?.src || "";
+  if (els.idLogo) {
+    els.idLogo.textContent = identity.logo?.src || t("identity.none");
+    els.idLogo.title = identity.logo?.src || "";
   }
-  if (els.identityBlocksRow && els.identityBlocks) {
+  if (els.idBlocksRow && els.identityBlocks) {
     const list = Array.isArray(widgets) ? widgets : [];
-    els.identityBlocksRow.hidden = !list.length;
+    els.idBlocksRow.hidden = !list.length;
     els.identityBlocks.textContent = list.length ? list.map((kind) => t(`blocks.${kind}`)).join(", ") : "—";
   }
-  if (els.identityContrast) {
+  if (els.idContrast) {
     const c = identity.contrast || {};
-    els.identityContrast.textContent = `${t("identity.contrast").replace("{ratio}", String(c.inkBg ?? ""))}${c.aa ? " · WCAG AA" : ""}`;
-    els.identityContrast.dataset.pass = c.aa ? "yes" : "no";
+    els.idContrast.textContent = `${t("identity.contrast").replace("{ratio}", String(c.inkBg ?? ""))}${c.aa ? " · WCAG AA" : ""}`;
+    els.idContrast.dataset.pass = c.aa ? "yes" : "no";
   }
 }
 
@@ -1123,7 +1125,7 @@ function downloadOriginal() {
   if (!html) return;
   const name = `original-${(pageHost() || "page").replace(/[^a-z0-9.-]+/gi, "-")}.html`;
   saveBlob(html, name);
-  if (els.restoreNote) els.restoreNote.textContent = t("keep.downloaded");
+  if (els.note) els.note.textContent = t("keep.downloaded");
   announce(t("keep.downloaded"));
 }
 
@@ -1133,7 +1135,7 @@ function restoreOriginal() {
   upgrade.restored = true;
   if (els.upgradeAfterFrame) els.upgradeAfterFrame.srcdoc = html;
   if (els.previewIframe) els.previewIframe.srcdoc = html;
-  if (els.restoreNote) els.restoreNote.textContent = t("keep.restored");
+  if (els.note) els.note.textContent = t("keep.restored");
   announce(t("keep.restored"));
 }
 
@@ -1145,21 +1147,21 @@ function downloadLastGood() {
 }
 
 function renderSummary(data) {
-  if (!els.upgradeSummary) return;
+  if (!els.upSum) return;
   const summary = upgradeSummary(data, getLang());
-  if (els.upgradeSummaryKept) {
-    els.upgradeSummaryKept.textContent = summary.keptLine;
-    els.upgradeSummaryKept.hidden = !summary.keptLine;
+  if (els.sumKept) {
+    els.sumKept.textContent = summary.keptLine;
+    els.sumKept.hidden = !summary.keptLine;
   }
-  if (els.upgradeSummaryChanges) {
-    els.upgradeSummaryChanges.textContent = summary.changesLine;
-    els.upgradeSummaryChanges.hidden = !summary.changesLine;
+  if (els.sumChanges) {
+    els.sumChanges.textContent = summary.changesLine;
+    els.sumChanges.hidden = !summary.changesLine;
   }
-  els.upgradeSummary.hidden = summary.hidden;
+  els.upSum.hidden = summary.hidden;
 }
 
 function renderChanges(changes) {
-  if (!els.upgradeChanges) return;
+  if (!els.upChanges) return;
   const items = (changes || []).map((raw) => {
     const change = changeText(raw);
     const item = document.createElement("li");
@@ -1170,14 +1172,14 @@ function renderChanges(changes) {
     item.append(what, why);
     return item;
   });
-  els.upgradeChanges.replaceChildren(...items);
+  els.upChanges.replaceChildren(...items);
 }
 
 /** One calm local check on the page we built, before anyone publishes it. */
 function renderReady(html) {
-  if (!els.readyCard) return;
+  if (!els.ready) return;
   if (!html) {
-    els.readyCard.hidden = true;
+    els.ready.hidden = true;
     return;
   }
   const report = readyReport(html, getLang());
@@ -1203,8 +1205,8 @@ function renderReady(html) {
     els.publishAnyway.textContent = report.anyway;
     els.publishAnyway.hidden = report.ready;
   }
-  els.readyCard.dataset.state = report.ready ? "ready" : "not-ready";
-  els.readyCard.hidden = false;
+  els.ready.dataset.state = report.ready ? "ready" : "not-ready";
+  els.ready.hidden = false;
 }
 
 function answersKey() {
@@ -1235,7 +1237,7 @@ function detectedKinds(data) {
 
 /** Fill the five questions from the reader, then from the last saved answers. */
 function fillUpgradeForm(data) {
-  const form = els.upgradeForm;
+  const form = els.upForm;
   if (!form) return;
   const saved = readSavedAnswers() || upgrade.answers || {};
   const kinds = Array.isArray(saved.features) && saved.features.length ? saved.features : detectedKinds(data);
@@ -1266,7 +1268,7 @@ function fillUpgradeForm(data) {
 }
 
 function collectAnswers() {
-  const form = els.upgradeForm;
+  const form = els.upForm;
   if (!form) return upgrade.answers || null;
   const data = new FormData(form);
   return {
@@ -1358,11 +1360,11 @@ function renderUpgrade(data, { save = true } = {}) {
   if (els.upgradeAfterFrame) els.upgradeAfterFrame.srcdoc = data.html;
   if (els.previewIframe) els.previewIframe.srcdoc = previewHtmlFor(data);
   if (els.previewScore) els.previewScore.textContent = t("preview.score").replace("%s", String(data.scoreAfter));
-  if (els.upgradeBefore) els.upgradeBefore.textContent = String(data.scoreBefore);
-  if (els.upgradeAfter) els.upgradeAfter.textContent = String(data.scoreAfter);
-  if (els.upgradeEngine) els.upgradeEngine.textContent = engineLine(data);
-  if (els.upgradeCopied) els.upgradeCopied.textContent = "";
-  if (els.restoreNote) els.restoreNote.textContent = "";
+  if (els.upBefore) els.upBefore.textContent = String(data.scoreBefore);
+  if (els.upAfter) els.upAfter.textContent = String(data.scoreAfter);
+  if (els.engine) els.engine.textContent = engineLine(data);
+  if (els.upCopy) els.upCopy.textContent = "";
+  if (els.note) els.note.textContent = "";
   upgrade.restored = false;
   paintQuality(data);
   renderFeatures(data.features);
@@ -1370,14 +1372,14 @@ function renderUpgrade(data, { save = true } = {}) {
   renderIdentity(data.identity, data.widgets);
   rememberGood(data);
 
-  const styleGroup = document.querySelector("[data-preview-styles]");
+  const styleGroup = q("[data-preview-styles]");
   if (styleGroup) styleGroup.hidden = data.mode === "ai";
 
   renderSummary(data);
   renderChanges(data.changes);
   renderReady(data.html);
   upgradeView("result");
-  if (els.upgradeSaveNote) els.upgradeSaveNote.hidden = true;
+  if (els.upNote) els.upNote.hidden = true;
   const saving = save ? afterUpgrade(data) : Promise.resolve(null);
   // Both pictures now exist: turn the single frame into the real slider.
   requestAnimationFrame(() => initAllCompare());
@@ -1410,7 +1412,7 @@ async function startUpgrade(answers, { old = false } = {}) {
   upgrade.answers = chosen;
   writeSavedAnswers(chosen);
   upgrade.loading = true;
-  if (els.upgradeRetry) els.upgradeRetry.hidden = false;
+  if (els.upRetry) els.upRetry.hidden = false;
   if (els.upgradeOld) els.upgradeOld.hidden = true;
   upgradeView("progress");
   progressStart();
@@ -1509,9 +1511,9 @@ async function startUpgrade(answers, { old = false } = {}) {
     }
     if (outcome.step === "save") {
       // The page is on screen; only the account copy failed.
-      if (els.upgradeSaveNote) {
-        els.upgradeSaveNote.textContent = t("upgrade.step.save.failed");
-        els.upgradeSaveNote.hidden = false;
+      if (els.upNote) {
+        els.upNote.textContent = t("upgrade.step.save.failed");
+        els.upNote.hidden = false;
       }
       announce(t("upgrade.step.save.failed"));
       craft.done();
@@ -1521,8 +1523,8 @@ async function startUpgrade(answers, { old = false } = {}) {
     const reason = errorReason(outcome.error);
     const detail = reason === "timeout" ? "" : String(outcome.error?.message || "").trim();
     const message = [t(errorKey("write", reason)), detail].filter(Boolean).join(" ");
-    if (els.upgradeErrorMsg) els.upgradeErrorMsg.textContent = message;
-    if (els.upgradeLast) els.upgradeLast.hidden = !lastGood();
+    if (els.upErr) els.upErr.textContent = message;
+    if (els.upLast) els.upLast.hidden = !lastGood();
     upgradeView("error");
     announce(message);
     craft.fail();
@@ -1532,8 +1534,8 @@ async function startUpgrade(answers, { old = false } = {}) {
     const reason = errorReason(error);
     const detail = reason === "timeout" ? "" : String(error?.message || "").trim();
     const message = [t(errorKey("write", reason)), detail].filter(Boolean).join(" ");
-    if (els.upgradeErrorMsg) els.upgradeErrorMsg.textContent = message;
-    if (els.upgradeLast) els.upgradeLast.hidden = !lastGood();
+    if (els.upErr) els.upErr.textContent = message;
+    if (els.upLast) els.upLast.hidden = !lastGood();
     upgradeView("error");
     announce(message);
     craft.fail();
@@ -1558,9 +1560,9 @@ async function finishJob(job, craft) {
     try {
       await afterUpgrade(job.result);
     } catch {
-      if (els.upgradeSaveNote) {
-        els.upgradeSaveNote.textContent = t("upgrade.step.save.failed");
-        els.upgradeSaveNote.hidden = false;
+      if (els.upNote) {
+        els.upNote.textContent = t("upgrade.step.save.failed");
+        els.upNote.hidden = false;
       }
     }
     return;
@@ -1572,9 +1574,9 @@ async function finishJob(job, craft) {
   const message = capped
     ? t("upgrade.job.tooLarge")
     : [t(stepLabelKey(step)), detail].filter(Boolean).join(": ");
-  if (els.upgradeErrorMsg) els.upgradeErrorMsg.textContent = message;
-  if (els.upgradeLast) els.upgradeLast.hidden = !lastGood();
-  if (els.upgradeRetry) els.upgradeRetry.hidden = capped;
+  if (els.upErr) els.upErr.textContent = message;
+  if (els.upLast) els.upLast.hidden = !lastGood();
+  if (els.upRetry) els.upRetry.hidden = capped;
   // A write that keeps failing gets the old one call path as a way through.
   if (els.upgradeOld) els.upgradeOld.hidden = capped || step !== "write";
   upgradeView("error");
@@ -1627,7 +1629,7 @@ async function driveStoredJob(retry) {
     if (upgrade.controller !== controller) return;
     clearStoredJob(sessionStorage);
     const message = [t(stepLabelKey("read")), String(error?.message || "").trim()].filter(Boolean).join(": ");
-    if (els.upgradeErrorMsg) els.upgradeErrorMsg.textContent = message;
+    if (els.upErr) els.upErr.textContent = message;
     upgradeView("error");
     announce(message);
     craft.fail();
@@ -1686,7 +1688,7 @@ async function downloadUpgrade() {
   link.click();
   link.remove();
   if (temporary) setTimeout(() => URL.revokeObjectURL(url), 4000);
-  if (els.upgradeCopied) els.upgradeCopied.textContent = t("upgrade.saved");
+  if (els.upCopy) els.upCopy.textContent = t("upgrade.saved");
   announce(t("upgrade.saved"));
   void afterDownload();
 }
@@ -1700,10 +1702,10 @@ async function copyUpgrade() {
   if (!html) return;
   try {
     await navigator.clipboard.writeText(html);
-    if (els.upgradeCopied) els.upgradeCopied.textContent = t("upgrade.copied");
+    if (els.upCopy) els.upCopy.textContent = t("upgrade.copied");
     announce(t("upgrade.copied"));
   } catch {
-    if (els.upgradeCopied) els.upgradeCopied.textContent = t("upgrade.copyFail");
+    if (els.upCopy) els.upCopy.textContent = t("upgrade.copyFail");
     announce(t("upgrade.copyFail"));
   }
 }
@@ -1741,23 +1743,23 @@ function updateScoreCard({ host, before, after = null, style = "", fixes = [] })
   // The wall row lives on the apex host, so www points at the same card.
   const cardHost = host.replace(/^www\./i, "");
   const url = `/card?host=${encodeURIComponent(cardHost)}&v=1&lang=${getLang()}`;
-  if (els.scoreCard) {
-    els.scoreCard.href = url;
-    els.scoreCard.setAttribute("download", `uplift-score-${cardHost.replace(/[^a-z0-9.-]/gi, "-")}.png`);
+  if (els.score) {
+    els.score.href = url;
+    els.score.setAttribute("download", `uplift-score-${cardHost.replace(/[^a-z0-9.-]/gi, "-")}.png`);
     // A missing render leaves the plain page: the button never points at nothing.
     fetch(url, { method: "HEAD" })
       .then((response) => {
-        if (response.ok) els.scoreCard.hidden = false;
+        if (response.ok) els.score.hidden = false;
       })
       .catch(() => {});
   }
-  if (els.storyCard) {
+  if (els.story) {
     const storyUrl = `${url}&shape=story`;
-    els.storyCard.href = storyUrl;
-    els.storyCard.setAttribute("download", `uplift-story-${cardHost.replace(/[^a-z0-9.-]/gi, "-")}.png`);
+    els.story.href = storyUrl;
+    els.story.setAttribute("download", `uplift-story-${cardHost.replace(/[^a-z0-9.-]/gi, "-")}.png`);
     fetch(storyUrl, { method: "HEAD" })
       .then((response) => {
-        if (response.ok) els.storyCard.hidden = false;
+        if (response.ok) els.story.hidden = false;
       })
       .catch(() => {});
   }
@@ -1778,13 +1780,13 @@ let badgeToken = 0;
 
 // The badge box appears only when the badge route has a real score on record.
 function updateBadge({ host, score }) {
-  if (!els.badgeBox) return;
+  if (!els.badge) return;
   const value = score === null || score === undefined || score === "" || !Number.isFinite(Number(score)) ? null : Math.round(Number(score));
   if (!host || value === null) {
-    els.badgeBox.hidden = true;
+    els.badge.hidden = true;
     return;
   }
-  els.badgeBox.hidden = true;
+  els.badge.hidden = true;
   const token = (badgeToken += 1);
   const url = `/badge?host=${encodeURIComponent(host)}&v=1`;
   const line = badgeLine({ origin: location.origin, resultUrl: state.url, host, score: value });
@@ -1794,7 +1796,7 @@ function updateBadge({ host, score }) {
     els.badgeImg.src = url;
     els.badgeImg.alt = badgeAlt(value);
     els.badgeCode.textContent = line;
-    els.badgeBox.hidden = false;
+    els.badge.hidden = false;
   };
   const check = (attempt) => {
     fetch(url, { method: "HEAD" })
@@ -1864,16 +1866,16 @@ function onChecks(list) {
 }
 
 function updateShare({ host, score, finding = "" }) {
-  if (!els.shareRow) return;
+  if (!els.share) return;
   const value = Number(score);
   if (!host || !Number.isFinite(value)) {
-    els.shareRow.hidden = true;
+    els.share.hidden = true;
     return;
   }
   const link = publicResultUrl({ origin: location.origin, url: state.url || host, lang: getLang() });
   const post = sharePost({ host, score: value, link, lang: getLang() });
   if (!link || !post) {
-    els.shareRow.hidden = true;
+    els.share.hidden = true;
     return;
   }
   // The plain sentence uses the real score and the first real finding.
@@ -1887,7 +1889,7 @@ function updateShare({ host, score, finding = "" }) {
   if (els.sharePost) els.sharePost.textContent = post;
   if (els.shareLine) els.shareLine.textContent = line;
   if (els.shareLineBox) els.shareLineBox.hidden = !line;
-  els.shareRow.hidden = false;
+  els.share.hidden = false;
 }
 
 function updateSaveLine(saved) {
@@ -2120,7 +2122,7 @@ async function relocalize() {
     renderSummary(upgrade.data);
     renderChanges(upgrade.data.changes);
     renderReady(upgrade.data.html);
-    if (els.upgradeEngine) els.upgradeEngine.textContent = engineLine(upgrade.data);
+    if (els.engine) els.engine.textContent = engineLine(upgrade.data);
   }
   renderPlan();
   renderResearch();
@@ -2151,7 +2153,7 @@ async function run(url) {
   upgrade.data = null;
   upgrade.style = categoryStyle(readCategory()) || "brand";
   upgrade.restored = false;
-  const styleGroup = document.querySelector("[data-preview-styles]");
+  const styleGroup = q("[data-preview-styles]");
 
   // A second URL check aborts the first fetch at once.
   state.controller?.abort();
@@ -2212,7 +2214,7 @@ function go(value) {
   run(clean);
 }
 
-els.upgradeForm?.addEventListener("submit", (event) => {
+els.upForm?.addEventListener("submit", (event) => {
   event.preventDefault();
   const button = event.submitter || els.upgradeGo;
   // The press answers at once: the button shows it is busy, then the work runs.
@@ -2224,13 +2226,13 @@ els.upgradeForm?.addEventListener("submit", (event) => {
   }).then(() => startUpgrade());
 });
 els.upgradeSkip?.addEventListener("click", () => startUpgrade(null));
-els.upgradeRetry?.addEventListener("click", retryUpgrade);
+els.upRetry?.addEventListener("click", retryUpgrade);
 els.upgradeOld?.addEventListener("click", () => void startUpgrade(upgrade.answers, { old: true }));
-els.upgradeLast?.addEventListener("click", downloadLastGood);
+els.upLast?.addEventListener("click", downloadLastGood);
 els.downloadOriginal?.addEventListener("click", downloadOriginal);
 els.restoreOriginal?.addEventListener("click", restoreOriginal);
-els.upgradeDownload?.addEventListener("click", downloadUpgrade);
-els.upgradeCopy?.addEventListener("click", copyUpgrade);
+els.upDownload?.addEventListener("click", downloadUpgrade);
+els.upCpy?.addEventListener("click", copyUpgrade);
 els.badgeCopy?.addEventListener("click", () => void copyBadge());
 els.shareButtons.forEach((button) => {
   const kind = button.getAttribute("data-share");
@@ -2259,20 +2261,20 @@ els.publishUpgrade?.addEventListener("click", () => {
 });
 els.publishAnyway?.addEventListener("click", () => els.publishUpgrade?.click());
 els.previewRegenerate?.addEventListener("click", startUpgrade);
-els.previewDownload?.addEventListener("click", downloadUpgrade);
+els.pvDownload?.addEventListener("click", downloadUpgrade);
 els.previewCopy?.addEventListener("click", copyUpgrade);
-els.previewOpen?.addEventListener("click", openFullSite);
+els.fullOpen?.addEventListener("click", openFullSite);
 els.previewFull?.addEventListener("click", toggleFullPreview);
 els.previewDevices.forEach((button) => {
   button.addEventListener("click", () => setPreviewDevice(button.getAttribute("data-preview-device")));
 });
 document.addEventListener("fullscreenchange", () => {
-  const on = document.fullscreenElement === els.preview;
+  const on = document.fullscreenElement === els.pv;
   els.previewFull?.setAttribute("aria-pressed", on ? "true" : "false");
 });
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && els.preview?.classList.contains("is-expanded")) {
-    els.preview.classList.remove("is-expanded");
+  if (event.key === "Escape" && els.pv?.classList.contains("is-expanded")) {
+    els.pv.classList.remove("is-expanded");
   }
 });
 setPreviewDevice("phone");

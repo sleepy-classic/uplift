@@ -129,6 +129,7 @@ function initExamples() {
   const tabs = Array.from(document.querySelectorAll("[data-example]"));
   const before = document.querySelector("[data-demo-before]");
   const after = document.querySelector("[data-demo-after]");
+  const frame = before.closest("[data-compare-frame]");
   const caption = document.querySelector("[data-example-caption]");
   const open = document.querySelector("[data-open-demo]");
   if (!tabs.length || !before || !after) return;
@@ -156,9 +157,10 @@ function initExamples() {
   stop = () => { clearTimeout(timer); observer?.disconnect(); };
 
   const setCaption = () => {
-    if (!caption || !active) return;
-    const key = active.getAttribute("data-caption");
-    if (key) caption.textContent = t(key);
+    const key = active?.getAttribute("data-caption");
+    if (!key) return;
+    if (caption) caption.textContent = t(key);
+    if (frame) frame.dataset.altName = key, frame._cr?.();
   };
 
   const setOpen = () => {
