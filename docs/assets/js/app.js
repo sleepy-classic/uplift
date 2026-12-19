@@ -261,6 +261,17 @@ const fromLink = categoryFromSearch(window.location.search);
 const category = fromLink || storedCategory();
 if (fromLink) rememberCategory(fromLink);
 
+/** True when the field holds a full public web address or a domain name. */
+function hasAddress(value) {
+  if (!value || /\s/.test(value)) return false;
+  try {
+    const parsed = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(value) ? value : `https://${value}`);
+    return (parsed.protocol === "http:" || parsed.protocol === "https:") && parsed.hostname.includes(".");
+  } catch {
+    return false;
+  }
+}
+
 const form = document.querySelector("[data-intake]");
 if (form) {
   form.dataset.for = category;
@@ -271,7 +282,7 @@ if (form) {
     event.preventDefault();
     if (button?.disabled) return;
     const value = (input?.value || "").trim();
-    if (!value) {
+    if (!hasAddress(value)) {
       if (message) message.textContent = t("hero.empty");
       input?.focus();
       return;

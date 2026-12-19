@@ -29,8 +29,6 @@ import { generateUpgrade, getUpgradeJob, jobUnavailable, startUpgradeJob, stepUp
 import { clearStoredJob, loadStoredJob, runJobLoop, saveStoredJob, stepLabelKey } from "../../lib/upgrade-job.js?v=1.50.0";
 import {
   barPercent,
-  errorKey,
-  errorReason,
   progressLine,
   runUpgradeSteps,
 } from "../../lib/upgrade-progress.js?v=1.50.0";
@@ -284,6 +282,7 @@ function showError(message, hint) {
   if (els.errorTitle) els.errorTitle.textContent = t("error.title");
   if (els.errorMessage) els.errorMessage.textContent = message;
   if (els.errorHint) els.errorHint.textContent = hint || t("error.hint");
+  if (els.retry) els.retry.hidden = els.retry.disabled = false;
   show("error");
   progressStop();
   els.retry?.focus({ preventScroll: true });
@@ -992,6 +991,7 @@ function upgradeView(view) {
   if (els.upProgress) els.upProgress.hidden = view !== "progress";
   if (els.upgradeError) els.upgradeError.hidden = view !== "error";
   if (els.upResult) els.upResult.hidden = view !== "result";
+  if (view === "error" && els.upRetry) els.upRetry.hidden = els.upRetry.disabled = false;
 }
 
 function engineLine(data) {
@@ -1520,9 +1520,7 @@ async function startUpgrade(answers, { old = false } = {}) {
       progressStop();
       return;
     }
-    const reason = errorReason(outcome.error);
-    const detail = reason === "timeout" ? "" : String(outcome.error?.message || "").trim();
-    const message = [t(errorKey("write", reason)), detail].filter(Boolean).join(" ");
+    const message = t(outcome.error?.name === "AbortError" ? "upgrade.step.write.tooLong" : "upgrade.step.write.failed");
     if (els.upErr) els.upErr.textContent = message;
     if (els.upLast) els.upLast.hidden = !lastGood();
     upgradeView("error");
@@ -1531,9 +1529,7 @@ async function startUpgrade(answers, { old = false } = {}) {
     progressStop();
   } catch (error) {
     if (upgrade.controller !== controller) return;
-    const reason = errorReason(error);
-    const detail = reason === "timeout" ? "" : String(error?.message || "").trim();
-    const message = [t(errorKey("write", reason)), detail].filter(Boolean).join(" ");
+    const message = t(error?.name === "AbortError" ? "upgrade.step.write.tooLong" : "upgrade.error");
     if (els.upErr) els.upErr.textContent = message;
     if (els.upLast) els.upLast.hidden = !lastGood();
     upgradeView("error");
@@ -1570,13 +1566,9 @@ async function finishJob(job, craft) {
   const capped = job?.status === "too_large";
   if (capped) clearStoredJob(sessionStorage);
   const step = job?.error?.step || job?.step || "write";
-  const detail = String(job?.error?.message || "").trim();
-  const message = capped
-    ? t("upgrade.job.tooLarge")
-    : [t(stepLabelKey(step)), detail].filter(Boolean).join(": ");
+  const message = t(capped ? "upgrade.job.tooLarge" : stepLabelKey(step) === "upgrade.step.write" ? "upgrade.step.write.failed" : "upgrade.step.save.failed");
   if (els.upErr) els.upErr.textContent = message;
   if (els.upLast) els.upLast.hidden = !lastGood();
-  if (els.upRetry) els.upRetry.hidden = capped;
   // A write that keeps failing gets the old one call path as a way through.
   if (els.upgradeOld) els.upgradeOld.hidden = capped || step !== "write";
   upgradeView("error");
@@ -1628,7 +1620,7 @@ async function driveStoredJob(retry) {
   } catch (error) {
     if (upgrade.controller !== controller) return;
     clearStoredJob(sessionStorage);
-    const message = [t(stepLabelKey("read")), String(error?.message || "").trim()].filter(Boolean).join(": ");
+    const message = t("upgrade.error");
     if (els.upErr) els.upErr.textContent = message;
     upgradeView("error");
     announce(message);
@@ -2147,6 +2139,7 @@ async function run(url) {
   renderRun += 1;
   relocalizeRun += 1;
   state.url = url;
+  if (els.errorForm) els.errorForm.elements.url.value = url;
   state.data = null;
   updateSaveLine(null);
   stopUpgrade();
@@ -2188,7 +2181,8 @@ async function run(url) {
 
     if (runId !== state.checkRun || state.controller !== controller) return;
     if (!response.ok || !payload?.ok) {
-      showError(payload?.error?.message || t("error.message"));
+      const code = payload?.error?.code || "";
+      showError(t(code === "TIMEOUT" ? "error.slow" : /EMPTY|BAD|SCHEME|CREDENTIAL|PRIVATE|TOO_LONG/.test(code) ? "error.noUrl" : "error.message"));
       return;
     }
     await render(payload);
@@ -2286,7 +2280,12 @@ if (els.errorForm) {
   els.errorForm.addEventListener("submit", (event) => {
     event.preventDefault();
     const input = els.errorForm.querySelector('input[name="url"]');
-    go(input?.value);
+    const value = String(input?.value || "").trim();
+    if (!value) {
+      showError(t("error.noUrl"), t("error.noUrlHint"));
+      return;
+    }
+    go(value);
   });
 }
 
