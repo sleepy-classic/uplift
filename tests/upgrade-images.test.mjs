@@ -15,25 +15,33 @@ import {
 const root = process.cwd();
 const read = (file) => readFile(path.join(root, file), "utf8");
 const THUM = `https://image.thum.io/get/width/${PICTURE_WIDTH}/`;
+const SNAP = (target) => `https://snap.i2dev.com/v1/screenshot?url=${encodeURIComponent(target)}`;
+const SHOT = (target) => `https://screenshotapi.to/api/v1/public/screenshot?url=${encodeURIComponent(target)}`;
 const SHOP = "https://www.bakery-sommer.de/";
 const PREVIEW = `${UPLIFT_SITE_ORIGIN}/upgrade/bakery-sommer.de`;
 
-test("Thum.io is first and builds both public links", () => {
+test("snap.i2dev.com is first and builds both public links with the encoded address", () => {
   const links = buildUpgradeImageLinks({ url: SHOP });
-  assert.equal(links.beforeImage, `${THUM}${SHOP}`);
-  assert.equal(links.afterImage, `${THUM}${PREVIEW}`);
-  assert.equal(pictureServiceLink("https://bakery-sommer.de/a?x=1&y=2"), `${THUM}https://bakery-sommer.de/a?x=1&y=2`);
-  assert.equal(buildUpgradeImageLinks({ url: "bakery-sommer.de" }).beforeImage, `${THUM}https://bakery-sommer.de/`);
+  assert.equal(links.beforeImage, SNAP(SHOP));
+  assert.equal(links.afterImage, SNAP(PREVIEW));
+  assert.equal(pictureServiceLink("https://bakery-sommer.de/a?x=1&y=2"), SNAP("https://bakery-sommer.de/a?x=1&y=2"));
+  assert.equal(buildUpgradeImageLinks({ url: "bakery-sommer.de" }).beforeImage, SNAP("https://bakery-sommer.de/"));
   assert.equal(upgradePreviewAddress("https://www.bakery-sommer.de/menu"), PREVIEW);
   assert.equal(upgradePreviewAddress("https://www.bakery-sommer.de/"), PREVIEW);
   // A final address after redirects is the page the customer sees.
   const redirected = buildUpgradeImageLinks({ url: "https://old-shop.de/", finalUrl: "https://new-shop.de/" });
-  assert.equal(redirected.beforeImage, `${THUM}https://new-shop.de/`);
-  assert.equal(redirected.afterImage, `${THUM}${UPLIFT_SITE_ORIGIN}/upgrade/new-shop.de`);
+  assert.equal(redirected.beforeImage, SNAP("https://new-shop.de/"));
+  assert.equal(redirected.afterImage, SNAP(`${UPLIFT_SITE_ORIGIN}/upgrade/new-shop.de`));
+  assert.equal(pictureServiceLink("https://bakery-sommer.de/a?x=1&y=2").includes("x=1&y=2"), false);
 });
 
-test("the keyless backup services keep the page address encoded", () => {
+test("the thum and screenshotapi options keep their old shapes", () => {
   const target = "https://bakery-sommer.de/a?x=1&y=2";
+  assert.equal(buildUpgradeImageLinks({ url: SHOP }, "thum").beforeImage, `${THUM}${SHOP}`);
+  assert.equal(buildUpgradeImageLinks({ url: SHOP }, "thum").afterImage, `${THUM}${PREVIEW}`);
+  assert.equal(buildUpgradeImageLinks({ url: SHOP }, "screenshotapi").beforeImage, SHOT(SHOP));
+  assert.equal(buildUpgradeImageLinks({ url: SHOP }, "screenshotapi").afterImage, SHOT(PREVIEW));
+  assert.equal(pictureServiceLink(target, "thum"), `${THUM}${target}`);
   assert.equal(
     pictureServiceLink(target, "snap"),
     `https://snap.i2dev.com/v1/screenshot?url=${encodeURIComponent("https://bakery-sommer.de/a?x=1&y=2")}`,
@@ -43,9 +51,6 @@ test("the keyless backup services keep the page address encoded", () => {
     `https://screenshotapi.to/api/v1/public/screenshot?url=${encodeURIComponent("https://bakery-sommer.de/a?x=1&y=2")}`,
   );
   assert.equal(pictureServiceLink(target, "other"), "");
-  const backup = buildUpgradeImageLinks({ url: SHOP }, "snap");
-  assert.match(backup.beforeImage, /^https:\/\/snap\.i2dev\.com\/v1\/screenshot\?url=https%3A%2F%2Fwww\.bakery-sommer\.de%2F$/);
-  assert.match(backup.afterImage, /^https:\/\/snap\.i2dev\.com\/v1\/screenshot\?url=https%3A%2F%2Fuplift-nro00c\.freebuff\.site%2Fupgrade%2Fbakery-sommer\.de$/);
 });
 
 test("missing addresses, bad hosts and non-http(s) links build nothing", () => {
@@ -74,7 +79,10 @@ test("missing addresses, bad hosts and non-http(s) links build nothing", () => {
   ]) {
     assert.deepEqual(buildUpgradeImageLinks({ url: bad }), {}, bad);
     assert.equal(pictureServiceLink(bad), "", bad);
-    assert.equal(pictureServiceLink(bad, "snap"), "", bad);
+    for (const service of ["snap", "thum", "screenshotapi"]) {
+      assert.equal(pictureServiceLink(bad, service), "", `${service}: ${bad}`);
+      assert.equal(buildUpgradeImageLinks({ url: bad }, service).beforeImage, undefined, `${service}: ${bad}`);
+    }
     assert.equal(upgradePreviewAddress(bad), "", bad);
   }
 });
@@ -115,8 +123,8 @@ test("links sit on the same response as the before and after scores", () => {
   assert.equal(out.after, response.after);
   assert.equal(out.scoreBefore, 62);
   assert.equal(out.scoreAfter, 91);
-  assert.equal(out.beforeImage, `${THUM}${SHOP}`);
-  assert.equal(out.afterImage, `${THUM}${PREVIEW}`);
+  assert.equal(out.beforeImage, SNAP(SHOP));
+  assert.equal(out.afterImage, SNAP(PREVIEW));
   assert.deepEqual(Object.keys(out).filter((key) => /Image$/.test(key)).sort(), ["afterImage", "beforeImage"]);
 });
 
@@ -134,6 +142,8 @@ test("the handler attaches links from the validated base address, never the raw 
   assert.match(index, /function buildUpgradeImageLinks/);
   assert.match(index, /function attachUpgradeImageLinks/);
   assert.doesNotMatch(helper, /\bfetch\s*\(/, "the helper never fetches a picture");
+  assert.match(helper, /service = "snap"/);
+  assert.match(helper, /snap\.i2dev\.com\/v1\/screenshot\?url=\$\{encodeURIComponent\(url\)\}/);
   assert.match(helper, /image\.thum\.io\/get\/width\/\$\{PICTURE_WIDTH\}\/\$\{url\}/);
 });
 

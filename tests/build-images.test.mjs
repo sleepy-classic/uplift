@@ -9,6 +9,7 @@ import { PICTURE_WIDTH, UPLIFT_SITE_ORIGIN } from "../shared/upgrade-images.js";
 const root = path.resolve(import.meta.dirname, "..");
 const read = (file) => readFile(path.join(root, file), "utf8");
 const THUM = `https://image.thum.io/get/width/${PICTURE_WIDTH}/`;
+const SNAP = (target) => `https://snap.i2dev.com/v1/screenshot?url=${encodeURIComponent(target)}`;
 const SHOP = "https://www.bakery-sommer.de/";
 const PREVIEW = `${UPLIFT_SITE_ORIGIN}/upgrade/bakery-sommer.de`;
 const BRIEF = "a bakery in Leipzig, dark bread, open 6:30 to 18:00, pre-orders";
@@ -66,13 +67,13 @@ async function build(body) {
   return { response, payload: await response.json(), db };
 }
 
-test("a build with a valid address gets both Thum.io links", async () => {
+test("a build with a valid address gets both snap.i2dev.com links", async () => {
   const { response, payload, db } = await build({ url: SHOP });
   assert.equal(response.status, 200);
   assert.equal(payload.ok, true);
   assert.equal(payload.build.score, 100);
-  assert.equal(payload.beforeImage, `${THUM}${SHOP}`);
-  assert.equal(payload.afterImage, `${THUM}${PREVIEW}`);
+  assert.equal(payload.beforeImage, SNAP(SHOP));
+  assert.equal(payload.afterImage, SNAP(PREVIEW));
   assert.equal(db.rows.length, 1);
 });
 
@@ -120,6 +121,7 @@ test("the build attaches links from the validated address, never raw input, and 
   const call = source.slice(start, end);
   assert.match(call, /validateTargetUrl\(address\)/);
   assert.match(call, /attachUpgradeImageLinks\(payload, \{ url: checked\.url \}\)/);
+  assert.match(helper, /service = "snap"/);
   assert.match(index, /function validateTargetUrl/);
   assert.match(index, /function buildUpgradeImageLinks/);
   assert.match(index, /function attachUpgradeImageLinks/);

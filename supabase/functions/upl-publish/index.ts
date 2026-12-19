@@ -137,8 +137,9 @@ function displayHost(urlString) {
 
 // ---- shared/upgrade-images.js ----
 // Uplift — public picture links for one upgrade.
-// Link builders only: no picture is fetched here. Thum.io is first; the two
-// keyless backups stay available through the service option.
+// Link builders only: no picture is fetched, cached or proxied here. Snap is
+// the default; Thum.io and screenshotapi.to stay available through the service
+// option as fallbacks.
 // Pure JS: runs in Deno (edge function) and in Node (tests).
 
 
@@ -152,7 +153,7 @@ const PREVIEW_HOST_RE = /^[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?$/;
  * One picture link for a public page address, or "" when the address is not
  * safe or the service is unknown. Only http(s) public addresses pass.
  */
-function pictureServiceLink(target, service = "thum") {
+function pictureServiceLink(target, service = "snap") {
   const checked = validateTargetUrl(target);
   if (!checked.ok) return "";
   if (!PICTURE_SERVICES.includes(service)) return "";
@@ -182,7 +183,7 @@ function upgradePreviewAddress(customerUrl) {
  * Optional beforeImage and afterImage links for a validated upgrade address.
  * Missing or unsafe input yields an empty object, so no field is added.
  */
-function buildUpgradeImageLinks(input = {}, service = "thum") {
+function buildUpgradeImageLinks(input = {}, service = "snap") {
   const raw = typeof input === "string"
     ? input
     : input && typeof input === "object"
@@ -200,7 +201,7 @@ function buildUpgradeImageLinks(input = {}, service = "thum") {
 }
 
 /** Add the links only when they exist. Without them the payload is unchanged. */
-function attachUpgradeImageLinks(payload, input, service = "thum") {
+function attachUpgradeImageLinks(payload, input, service = "snap") {
   if (!payload || typeof payload !== "object") return payload;
   const links = buildUpgradeImageLinks(input, service);
   if (!links.beforeImage && !links.afterImage) return payload;
