@@ -671,10 +671,16 @@ function tfDimensionsFor(item, options = {}) {
   return null;
 }
 
+function tfIsSvgItem(item) {
+  const src = String(item.attrs?.src || "").trim().toLowerCase();
+  return /^data:image\/svg\+xml/i.test(src) || /\.svg(?:[?#\s]|$)/i.test(src);
+}
+
 function tfIsLogoish(item) {
   const attrs = item.attrs || {};
+  if (Object.prototype.hasOwnProperty.call(attrs, "data-logo")) return true;
   const text = `${attrs.src || ""} ${attrs.alt || ""} ${attrs.class || ""} ${attrs.id || ""} ${item.ancestors.join(" ")}`.toLowerCase();
-  if (/(?:^|[\s._/-])(?:logo|logotype|favicon|sprite|avatar|icon)(?:[\s._/-]|$)/.test(text)) return true;
+  if (/(?:^|[\s._/-])(?:logo|logotype|wordmark|brand-?mark|favicon|sprite|avatar|icons?)(?:[\s._/-]|$)/.test(text)) return true;
   if (item.inHeader && !/hero|banner|masthead|cover|splash/.test(text)) return true;
   return false;
 }
@@ -704,9 +710,11 @@ function tfHeroIndex(items, options = {}) {
     if (String(attrs.loading || "").toLowerCase() === "eager") score += 2;
     if (item.inMain) score += 3;
     const galleryish = tfGalleryish(item);
-    return { item, attrs, explicit, logoish: tfIsLogoish(item) && !galleryish, galleryish, dims, area, score };
+    const svgish = tfIsSvgItem(item);
+    const logoish = ((!options.ignoreLogo && tfIsLogoish(item)) || svgish) && !galleryish;
+    return { item, attrs, explicit, logoish, galleryish, svgish, photo: !logoish && !svgish, dims, area, score };
   });
-  const explicit = info.filter((entry) => entry.explicit);
+  const explicit = info.filter((entry) => entry.explicit && entry.photo);
   if (explicit.length) {
     return explicit
       .sort((a, b) => (b.score - a.score) || (b.area - a.area) || (a.item.order - b.item.order))[0].item.order;
@@ -720,14 +728,9 @@ function tfHeroIndex(items, options = {}) {
       .replace(/\s+/g, " ")
       .trim().length;
   };
-  const logo = info.find((entry) => entry.logoish);
-  const content = info.filter((entry) => !entry.logoish && !entry.galleryish);
-  if (!content.length) {
-    if (logo) return logo.item.order;
-    return info[0].item.order;
-  }
+  const content = info.filter((entry) => entry.photo && !entry.galleryish);
+  if (!content.length) return -1;
   const firstScreen = content.filter((entry) => textBefore(entry.item) <= 500);
-  if (!firstScreen.length && logo) return logo.item.order;
   const poolBase = firstScreen.length ? firstScreen : content;
   const large = poolBase.filter((entry) => !entry.dims || entry.dims.width >= 400 || entry.dims.height >= 300 || entry.area >= 180000);
   const pool = large.length ? large : poolBase;
@@ -763,9 +766,10 @@ function tfRemoveAttr(tag, name) {
 }
 
 /**
- * Normalize every img on a page: one eager, high-priority hero; all other
- * images lazy with async decoding. Known dimensions become width and height,
- * and a missing responsive image rule is added. Customer attributes stay.
+ * Normalize customer images on a page: add real width and height, async
+ * decoding everywhere, one eager high-priority photo hero, and lazy loading
+ * only below the first screen. SVG logos, icons and tags that already carry
+ * explicit width and height stay untouched. Never adds srcset or variant URLs.
  */
 function tfExplicitImageHero(items) {
   return items.some((item) => {
@@ -776,45 +780,99 @@ function tfExplicitImageHero(items) {
   });
 }
 
-export function normalizeImagesHtml(html, options = {}) {
+function tfImageReport() {
+  return {
+    total: 0,
+    fixed: 0,
+    skipped: 0,
+    skippedReasons: {},
+    unreadable: 0,
+    unreadableImages: [],
+    dimensionsAdded: 0,
+    loadingLazy: 0,
+    highPriority: 0,
+    cssBackgroundHero: false,
+    hero: { type: "none", src: "" },
+  };
+}
+
+function tfNormalizeImages(html, options = {}) {
   const source = String(html ?? "");
+  const report = tfImageReport();
   const items = tfImageItems(source);
-  if (!items.length) return source;
+  report.total = items.length;
+  const cssBackgroundHero = tfHasHeroBackgroundCss(source) && !tfExplicitImageHero(items);
+  report.cssBackgroundHero = cssBackgroundHero;
+  if (cssBackgroundHero) report.hero = { type: "css-background", src: "" };
+  if (!items.length) return { html: source, report };
   let heroOrder = Number.isInteger(options.heroIndex) ? options.heroIndex : tfHeroIndex(items, { ...options, sourceHtml: source });
-  if (options.heroIndex === undefined && tfHasHeroBackgroundCss(source) && !tfExplicitImageHero(items)) {
-    heroOrder = -1;
-  }
+  if (options.heroIndex === undefined && cssBackgroundHero) heroOrder = -1;
+  if (heroOrder >= 0 && items[heroOrder]) report.hero = { type: "img", src: String(items[heroOrder].attrs?.src || "") };
+  const skipSized = options.skipSized !== false;
   let out = source;
   for (let index = items.length - 1; index >= 0; index -= 1) {
     const item = items[index];
     const attrs = item.attrs || {};
     const isHero = item.order === heroOrder;
-    let tag = item.tag;
+    let skipReason = "";
+    if (tfIsSvgItem(item)) skipReason = "svg";
+    else if (!options.ignoreLogo && tfIsLogoish(item)) skipReason = "logo-or-icon";
     const width = tfPositiveNumber(attrs.width);
     const height = tfPositiveNumber(attrs.height);
-    if (!(width && height)) {
-      const dims = tfDimensionsFor(item, options);
-      if (dims?.width && dims?.height) {
-        if (!width) tag = tfSetAttr(tag, "width", String(dims.width));
-        if (!height) tag = tfSetAttr(tag, "height", String(dims.height));
+    if (!skipReason && skipSized && width && height) skipReason = "already-sized";
+    if (skipReason) {
+      report.skipped += 1;
+      report.skippedReasons[skipReason] = (report.skippedReasons[skipReason] || 0) + 1;
+      continue;
+    }
+    let tag = item.tag;
+    let dims = width && height ? { width, height } : tfDimensionsFor(item, options);
+    if (!dims?.width || !dims?.height) {
+      report.unreadable += 1;
+      report.unreadableImages.push(String(attrs.src || ""));
+      dims = null;
+    }
+    if (dims) {
+      if (!width) {
+        tag = tfSetAttr(tag, "width", String(dims.width));
+        report.dimensionsAdded += 1;
+      }
+      if (!height) {
+        tag = tfSetAttr(tag, "height", String(dims.height));
+        report.dimensionsAdded += 1;
       }
     }
     if (isHero) {
       tag = tfSetAttr(tag, "loading", "eager");
       tag = tfSetAttr(tag, "fetchpriority", "high");
-      tag = tfRemoveAttr(tag, "decoding");
+      tag = tfSetAttr(tag, "decoding", "async");
+      report.highPriority += 1;
     } else {
-      if (String(attrs.loading || "").trim().toLowerCase() !== "eager") tag = tfSetAttr(tag, "loading", "lazy");
+      if (String(attrs.loading || "").trim().toLowerCase() !== "eager") {
+        if (String(attrs.loading || "").trim().toLowerCase() !== "lazy") report.loadingLazy += 1;
+        tag = tfSetAttr(tag, "loading", "lazy");
+      }
       tag = tfSetAttr(tag, "decoding", "async");
       if (String(attrs.fetchpriority || "").trim().toLowerCase() === "high") tag = tfRemoveAttr(tag, "fetchpriority");
     }
+    if (dims) report.fixed += 1;
     if (tag !== item.tag) out = out.slice(0, item.start) + tag + out.slice(item.end);
   }
   if (options.ensureCss !== false && !tfHasResponsiveImageCss(out)) {
     const rule = "img{max-width:100%;height:auto}";
     out = /<\/head>/i.test(out) ? out.replace(/<\/head>/i, `<style>${rule}</style></head>`) : `${out}<style>${rule}</style>`;
   }
-  return out;
+  return { html: out, report };
+}
+
+export function imageLoadingReport(html, options = {}) {
+  return tfNormalizeImages(html, { ...options, ensureCss: false }).report;
+}
+
+export function normalizeImagesHtml(html, options = {}) {
+  const result = tfNormalizeImages(html, options);
+  if (options.report && typeof options.report === "object") Object.assign(options.report, result.report);
+  return result.html;
 }
 
 /** Fetch dimensions for every img in one page using the build's fetch. */
@@ -849,20 +907,22 @@ function tfHeroCheck(html) {
   }
   if (!items.length) return { status: "cannot-tell", detail: "No image was found to check." };
   const heroIndex = tfHeroIndex(items, { sourceHtml: html });
-  const hero = items.find((item) => item.order === heroIndex) || items[0];
+  if (heroIndex < 0) return { status: "cannot-tell", detail: "No content photo was found for the hero." };
+  const hero = items.find((item) => item.order === heroIndex);
+  if (!hero) return { status: "cannot-tell", detail: "No content photo was found for the hero." };
   const attrs = hero.attrs || {};
   const loading = String(attrs.loading || "").trim().toLowerCase();
   const priority = String(attrs.fetchpriority || "").trim().toLowerCase();
   const decoding = String(attrs.decoding || "").trim().toLowerCase();
-  if (loading !== "eager" || priority !== "high" || decoding === "async") {
+  if (loading !== "eager" || priority !== "high" || decoding !== "async") {
     return {
       status: "fail",
       detail: loading === "lazy"
         ? "The hero image uses loading=\"lazy\". It should be eager and high priority."
-        : "The hero image should use loading=\"eager\" and fetchpriority=\"high\", with no decoding=\"async\".",
+        : "The hero image should use loading=\"eager\", fetchpriority=\"high\" and decoding=\"async\".",
     };
   }
-  return { status: "pass", detail: "The hero image is eager and high priority." };
+  return { status: "pass", detail: "The hero image is eager, high priority and decoded async." };
 }
 
 function tfLabelText(html) {

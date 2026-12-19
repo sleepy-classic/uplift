@@ -60,12 +60,12 @@ test("PNG, JPEG, WebP and GIF dimensions come from headers only", () => {
 test("the hero becomes eager and high priority, other images lazy and async", () => {
   const html = `<!doctype html><html><head><title>Test</title></head><body>
 <header><img class="logo" src="/logo.png" alt="Logo"></header>
-<section class="hero"><img class="hero-img" src="/hero.jpg" alt="Bread" width="1200" height="800" loading="lazy" decoding="async"></section>
+<section class="hero"><img class="hero-img" src="/hero.jpg" alt="Bread" loading="lazy" decoding="async"></section>
 <main><img src="/a.jpg" alt="A" loading="eager" decoding="sync"><img src="/b.jpg" alt="B"></main>
 </body></html>`;
   const dims = new Map([
     [`${base}logo.png`, { width: 180, height: 60 }],
-    [`${base}hero.jpg`, { width: 999, height: 999 }],
+    [`${base}hero.jpg`, { width: 1200, height: 800 }],
     [`${base}a.jpg`, { width: 800, height: 600 }],
     [`${base}b.jpg`, { width: 640, height: 480 }],
   ]);
@@ -73,62 +73,74 @@ test("the hero becomes eager and high priority, other images lazy and async", ()
   const hero = out.match(/<img[^>]*hero\.jpg[^>]*>/)[0];
   assert.match(hero, /loading="eager"/);
   assert.match(hero, /fetchpriority="high"/);
-  assert.doesNotMatch(hero, /decoding="async"/);
-  assert.match(hero, /width="1200" height="800"/, "existing dimensions stay");
+  assert.match(hero, /decoding="async"/);
+  assert.match(hero, /width="1200" height="800"/);
+  assert.equal((out.match(/fetchpriority="high"/g) || []).length, 1, "exactly one high-priority image");
   const logo = out.match(/<img[^>]*logo\.png[^>]*>/)[0];
-  assert.match(logo, /loading="lazy"/);
-  assert.match(logo, /decoding="async"/);
-  assert.match(logo, /width="180" height="60"/);
+  assert.match(logo, /class="logo" src="\/logo\.png" alt="Logo"/);
+  assert.doesNotMatch(logo, /loading=|decoding=|width=|height=/);
   const eager = out.match(/<img[^>]*a\.jpg[^>]*>/)[0];
   assert.match(eager, /loading="eager"/, "a customer's eager image stays eager");
   assert.match(eager, /decoding="async"/);
   assert.match(eager, /width="800" height="600"/);
   const b = out.match(/<img[^>]*b\.jpg[^>]*>/)[0];
   assert.match(b, /loading="lazy"/);
+  assert.match(b, /decoding="async"/);
   assert.match(b, /width="640" height="480"/);
   assert.match(out, /img\{max-width:100%;height:auto\}/);
 });
 
 test("without a marked hero the first large content image wins", () => {
   const html = `<!doctype html><html><head></head><body>
-<header><img src="/logo.png" alt="Logo" width="100" height="40"></header>
-<main><img src="/small.png" alt="Small" width="100" height="100"><img src="/big.jpg" alt="Big" width="800" height="600"></main>
+<header><img src="/logo.png" alt="Logo"></header>
+<main><img src="/small.png" alt="Small"><img src="/big.jpg" alt="Big"></main>
 </body></html>`;
-  const out = normalizeImagesHtml(html);
+  const dims = new Map([
+    [`${base}logo.png`, { width: 100, height: 40 }],
+    [`${base}small.png`, { width: 100, height: 100 }],
+    [`${base}big.jpg`, { width: 800, height: 600 }],
+  ]);
+  const out = normalizeImagesHtml(html, { baseUrl: base, dimensions: dims });
   const big = out.match(/<img[^>]*big\.jpg[^>]*>/)[0];
-  assert.match(big, /loading="eager" fetchpriority="high"|fetchpriority="high" loading="eager"/);
-  assert.doesNotMatch(big, /decoding="async"/);
-  assert.match(out.match(/<img[^>]*small\.png[^>]*>/)[0], /loading="lazy"/);
-  assert.match(out.match(/<img[^>]*logo\.png[^>]*>/)[0], /loading="lazy"/);
+  assert.match(big, /loading="eager"/);
+  assert.match(big, /fetchpriority="high"/);
+  assert.match(big, /decoding="async"/);
+  assert.match(big, /width="800" height="600"/);
+  const small = out.match(/<img[^>]*small\.png[^>]*>/)[0];
+  assert.match(small, /loading="lazy"/);
+  assert.match(small, /decoding="async"/);
+  assert.match(small, /width="100" height="100"/);
+  assert.match(out.match(/<img[^>]*logo\.png[^>]*>/)[0], /class="logo"|src="\/logo\.png" alt="Logo"/);
+  assert.equal((out.match(/fetchpriority="high"/g) || []).length, 1);
 });
 
-test("a header logo is the hero when the content images are only a gallery", () => {
+test("SVG logos and already-sized gallery images stay untouched", () => {
   const html = `<!doctype html><html><head><title>Shop</title></head><body>
 <header><img class="brand-logo" src="/logo.svg" alt="Logo" width="180" height="60" decoding="async"></header>
 <main><h1>Shop</h1><div class="gallery"><img src="/bread.jpg" alt="Bread" width="800" height="600" loading="lazy" decoding="async" data-gallery-img><img src="/shop.jpg" alt="Shop" width="800" height="600" loading="lazy" decoding="async" data-gallery-img></div></main>
 </body></html>`;
   const out = normalizeImagesHtml(html);
-  const logo = out.match(/<img[^>]*logo\.svg[^>]*>/)[0];
-  assert.match(logo, /loading="eager"/);
-  assert.match(logo, /fetchpriority="high"/);
-  assert.doesNotMatch(logo, /decoding="async"/);
-  for (const name of ["bread", "shop"]) {
-    const tag = out.match(new RegExp(`<img[^>]*${name}\\.jpg[^>]*>`))[0];
-    assert.match(tag, /loading="lazy"/);
-    assert.match(tag, /decoding="async"/);
-  }
+  const tags = [...html.matchAll(/<img\b[^>]*>/gi)].map((match) => match[0]);
+  for (const tag of tags) assert.ok(out.includes(tag), `image stays untouched: ${tag}`);
+  assert.doesNotMatch(out, /fetchpriority="high"/, "an SVG logo is not a photo hero");
 });
 
 test("a CSS background hero is left alone and reported as cannot-tell", () => {
   const html = `<!doctype html><html><head><style>.hero{background-image:url('/hero.jpg');min-height:70vh}</style></head><body>
-<section class="hero"></section><main><img src="/gallery.jpg" alt="Gallery" width="800" height="600"></main>
+<section class="hero"></section><main><img src="/gallery.jpg" alt="Gallery"></main>
 </body></html>`;
-  const out = normalizeImagesHtml(html);
+  const report = {};
+  const dims = new Map([[`${base}gallery.jpg`, { width: 800, height: 600 }]]);
+  const out = normalizeImagesHtml(html, { baseUrl: base, dimensions: dims, report });
+  assert.match(out, /\.hero\{background-image:url\('\/hero\.jpg'\);min-height:70vh\}/, "the CSS hero is unchanged");
   assert.match(out, /<section class="hero"><\/section>/, "no hack is injected into the hero");
   assert.doesNotMatch(out, /preload/);
+  assert.doesNotMatch(out, /fetchpriority="high"/);
   const gallery = out.match(/<img[^>]*gallery\.jpg[^>]*>/)[0];
   assert.match(gallery, /loading="lazy"/);
   assert.match(gallery, /decoding="async"/);
+  assert.match(gallery, /width="800" height="600"/);
+  assert.equal(report.cssBackgroundHero, true);
   const check = generatedBasics(out).checks.find((item) => item.id === "hero-image");
   assert.equal(check.status, "cannot-tell");
 });
@@ -177,15 +189,15 @@ test("AI pages get hero priority, lazy images and real dimensions from fetched b
   const hero = page.match(/<img[^>]*hero\.jpg[^>]*>/)[0];
   assert.match(hero, /loading="eager"/);
   assert.match(hero, /fetchpriority="high"/);
-  assert.doesNotMatch(hero, /decoding="async"/);
+  assert.match(hero, /decoding="async"/);
   assert.match(hero, /width="800" height="600"/);
   const gallery = page.match(/<img[^>]*gallery\.gif[^>]*>/)[0];
   assert.match(gallery, /loading="lazy"/);
   assert.match(gallery, /decoding="async"/);
   assert.match(gallery, /width="320" height="240"/);
   const logo = page.match(/<img[^>]*logo\.png[^>]*>/)[0];
-  assert.match(logo, /loading="lazy"/);
   assert.match(logo, /width="100" height="40"/);
+  assert.doesNotMatch(logo, /loading="lazy"/);
 });
 
 test("fixed templates keep image attributes, add sizes and CSS, and fetch async", async () => {
@@ -198,7 +210,7 @@ test("fixed templates keep image attributes, add sizes and CSS, and fetch async"
   const hero = fixed.html.match(/<img[^>]*hero\.jpg[^>]*>/)[0];
   assert.match(hero, /loading="eager"/);
   assert.match(hero, /fetchpriority="high"/);
-  assert.doesNotMatch(hero, /decoding="async"/);
+  assert.match(hero, /decoding="async"/);
   assert.match(hero, /width="800" height="600"/);
   const gallery = fixed.html.match(/<img[^>]*gallery\.png[^>]*>/)[0];
   assert.match(gallery, /loading="lazy"/);
@@ -222,7 +234,8 @@ test("the builder writes uploaded image dimensions and hero attributes", () => {
   assert.match(img, /loading="eager"/);
   assert.match(img, /fetchpriority="high"/);
   assert.match(img, /width="1200" height="800"/);
-  assert.doesNotMatch(img, /decoding="async"/);
+  assert.match(img, /decoding="async"/);
+  assert.equal((page.match(/fetchpriority="high"/g) || []).length, 1);
 });
 
 test("the upgrade report carries the hero check without changing scores", () => {

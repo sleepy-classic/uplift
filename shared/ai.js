@@ -17,7 +17,7 @@
 // function, so the whole path is testable in Node.
 
 import { analyzeHtml, decodeEntities, parseAttributes, stripTags } from "./audit.js";
-import { fetchImageDimensions, fixTemplateCss, generatedBasics, normalizeHeadingsHtml, normalizeImagesHtml, pageBackground } from "./template-fixes.js";
+import { fetchImageDimensions, fixTemplateCss, generatedBasics, imageLoadingReport, normalizeHeadingsHtml, normalizeImagesHtml, pageBackground } from "./template-fixes.js";
 import { buildUpgradeReport, buildUpgradeSummary, escapeHtml, extractBrand, extractPage, newBrand, paletteKeptIn } from "./upgrade.js";
 import { applyIdentity, extractIdentity, identityReport } from "./identity.js";
 import { addLife } from "./life.js";
@@ -233,6 +233,19 @@ function imageIsLogo(attrs, insideHeader) {
   return insideHeader && /logo|brand|mark/i.test(hay);
 }
 
+function aiSrcsetCandidates(value, base) {
+  const out = [];
+  for (const part of String(value || "").split(",")) {
+    const bits = part.trim().split(/\s+/).filter(Boolean);
+    if (!bits.length) continue;
+    const src = aiUrl(bits[0], base);
+    if (!src) continue;
+    const descriptor = /^\d+(?:\.\d+)?[wx]$/i.test(bits[1] || "") ? bits[1] : "";
+    out.push({ src, descriptor });
+  }
+  return out;
+}
+
 /**
  * Step one: read the page as it is today.
  * @returns {object} every fact, capped at 120 KB of text and 12 images.
@@ -340,6 +353,8 @@ export function extractFacts(html, url = "", finalUrl = "", knownPage = null) {
       hasAlt: "alt" in attrs,
       width,
       height,
+      srcset: aiSrcsetCandidates(attrs.srcset, base),
+      sizes: aiClean(attrs.sizes),
       className: aiClean(attrs.class),
       logo: imageIsLogo(attrs, headerHtml.includes(match[0])),
     });
@@ -561,6 +576,13 @@ function rebuildImageTag(tag, facts) {
   parts.push(` alt="${escapeHtml(alt)}"`);
   if (image.width) parts.push(` width="${image.width}"`);
   if (image.height) parts.push(` height="${image.height}"`);
+  const srcset = (Array.isArray(image.srcset) ? image.srcset : [])
+    .filter((part) => part && part.src)
+    .map((part) => `${part.src}${part.descriptor ? ` ${part.descriptor}` : ""}`);
+  if (srcset.length) {
+    parts.push(` srcset="${escapeHtml(srcset.join(", "))}"`);
+    if (image.sizes) parts.push(` sizes="${escapeHtml(image.sizes)}"`);
+  }
   if (attrs.loading) parts.push(` loading="${escapeHtml(attrs.loading)}"`);
   if (attrs.fetchpriority) parts.push(` fetchpriority="${escapeHtml(attrs.fetchpriority)}"`);
   if (isLogo) parts.push(" data-logo");
@@ -702,6 +724,8 @@ export function sanitizeAiPage(raw, facts, options = {}) {
     baseUrl: options.baseUrl || options.base || "",
     dimensions: options.imageDimensions || null,
     ensureCss: false,
+    skipSized: false,
+    report: options.imageReport || null,
   });
 
   // Tidy the size without touching the words.
@@ -1166,7 +1190,7 @@ export async function upgradeWithAi({ html, url = "", finalUrl = "", style = "br
           kind: "repair",
           attempt: repairs,
         });
-        const repaired = finish(normalizeImagesHtml(applyRepair(pageHtml, answer, facts), { baseUrl: base, dimensions: dims, ensureCss: false }));
+        const repaired = finish(normalizeImagesHtml(applyRepair(pageHtml, answer, facts), { baseUrl: base, dimensions: dims, ensureCss: false, skipSized: false }));
         if (!repaired || repaired === pageHtml) break;
         const nextCheck = keepCheck(facts, repaired);
         const nextAfter = analyzeHtml(repaired, { url: url || base, finalUrl: base });
@@ -1203,7 +1227,7 @@ export async function upgradeWithAi({ html, url = "", finalUrl = "", style = "br
   if (pageHtml) {
     const dims = await getImageDimensions();
     applyAiImageDimensions(facts, page, brand, dims, base);
-    const normalized = normalizeImagesHtml(pageHtml, { baseUrl: base, dimensions: dims, ensureCss: false });
+    const normalized = normalizeImagesHtml(pageHtml, { baseUrl: base, dimensions: dims, ensureCss: false, skipSized: false });
     if (normalized !== pageHtml) {
       pageHtml = normalized;
       check = keepCheck(facts, pageHtml);
@@ -1264,6 +1288,7 @@ export async function upgradeWithAi({ html, url = "", finalUrl = "", style = "br
       ownerFixes,
       basics,
       generatedChecks: basics,
+      imageReport: imageLoadingReport(pageHtml, { baseUrl: base, dimensions: await getImageDimensions(), skipSized: false }),
       ms: Date.now() - started,
     };
   }
@@ -1330,6 +1355,7 @@ export async function upgradeWithAi({ html, url = "", finalUrl = "", style = "br
     ownerFixes: report.ownerFixes || [],
     basics: report.basics,
     generatedChecks: report.basics,
+    imageReport: report.imageReport || {},
     ms: Date.now() - started,
   };
 }

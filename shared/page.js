@@ -346,7 +346,7 @@ function pImageAttrs(image, { hero = false } = {}) {
   if (dims) attrs.push(`width="${dims.width}"`, `height="${dims.height}"`);
   const srcset = pSrcsetAttrs(image, hero ? "(max-width: 760px) 100vw, 50vw" : "(max-width: 600px) 100vw, 33vw").trim();
   if (srcset) attrs.push(srcset);
-  attrs.push(...(hero ? ['fetchpriority="high"', 'loading="eager"'] : ['loading="lazy"', 'decoding="async"']));
+  attrs.push(...(hero ? ['fetchpriority="high"', 'loading="eager"', 'decoding="async"'] : ['loading="lazy"', 'decoding="async"']));
   return attrs.join(" ");
 }
 
@@ -1121,7 +1121,7 @@ ${phone ? `<a class="btn call-bar" href="${pEscape(phone.href)}" data-call-bar a
 <script>${script.replace(/\n+/g, "")}</script>
 </body>
 </html>`;
-  return { html: normalizeImagesHtml(normalizeHeadingsHtml(html), { baseUrl: page.url || page.finalUrl || "", dimensions: pDimensionMap(page, logo, options.imageDimensions) }), title, description, engine: options.engine || "rules", brand: { ...brand, name: brandName } };
+  return { html: normalizeImagesHtml(normalizeHeadingsHtml(html), { baseUrl: page.url || page.finalUrl || "", dimensions: pDimensionMap(page, logo, options.imageDimensions), report: options.imageReport || null, skipSized: false }), title, description, engine: options.engine || "rules", brand: { ...brand, name: brandName } };
 }
 
 // The chrome varies a little per site, so two rebuilds do not look the same.

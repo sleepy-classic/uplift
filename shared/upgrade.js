@@ -1094,8 +1094,9 @@ ${footer.join("")}
   for (const item of [brand.logo, ...(page.images || [])]) {
     if (item?.src && item.width && item.height && !dims.has(item.src)) dims.set(item.src, { width: item.width, height: item.height });
   }
-  const html = normalizeImagesHtml(normalizeHeadingsHtml(rawHtml), { baseUrl: page.url || "", dimensions: dims });
-  return { html, title, description, engine: options.engine || "rules", brand: { ...brand, name: brandName } };
+  const imageReport = {};
+  const html = normalizeImagesHtml(normalizeHeadingsHtml(rawHtml), { baseUrl: page.url || "", dimensions: dims, report: imageReport });
+  return { html, title, description, engine: options.engine || "rules", brand: { ...brand, name: brandName }, imageReport };
 }
 
 /**
@@ -1376,7 +1377,8 @@ export function buildUpgradeReport({ html, url = "", finalUrl = "", plan = null,
   applyImageDimensions(page, brand, imageDimensions, finalUrl || url);
   const beforeFeatures = detectFeatures(html, finalUrl || url);
   const knownUrl = shareMetaUrl(canonicalUrl || canonical || siteUrl || publicUrl || "");
-  const rawBuilt = renderPage(usedPlan, page, { engine, version, brand, answers: merged, features: beforeFeatures, imageDimensions, canonicalUrl: knownUrl });
+  const imageReport = {};
+  const rawBuilt = renderPage(usedPlan, page, { engine, version, brand, answers: merged, features: beforeFeatures, imageDimensions, canonicalUrl: knownUrl, imageReport });
   const built = { ...rawBuilt, html: normalizeImagesHtml(rawBuilt.html, { baseUrl: finalUrl || url, dimensions: imageDimensions }) };
   const afterFeatures = detectFeatures(built.html, finalUrl || url);
   const featureCheck = verifyFeatures(beforeFeatures, built.html);
@@ -1421,6 +1423,7 @@ export function buildUpgradeReport({ html, url = "", finalUrl = "", plan = null,
     ownerFixes,
     basics,
     generatedChecks: basics,
+    imageReport,
   };
 }
 

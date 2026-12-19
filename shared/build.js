@@ -437,10 +437,13 @@ function imageSizeAttrs(image) {
   return width > 0 && height > 0 ? ` width="${width}" height="${height}"` : "";
 }
 
-function pageShell({ briefInfo, copy, title, description, active, body, image, design, schema = "", shareUrl = "" }) {
+function pageShell({ briefInfo, copy, title, description, active, body, image, design, schema = "", shareUrl = "", report = null }) {
   const imageMarkup = image && design?.layout !== "fullbleed"
-    ? `<div class="media"><img src="assets/upload.${image.ext}" alt="${esc(image.alt)}"${imageSizeAttrs(image)} loading="eager" fetchpriority="high"></div>`
+    ? `<div class="media"><img src="assets/upload.${image.ext}" alt="${esc(image.alt)}" loading="eager" fetchpriority="high" decoding="async"></div>`
     : "";
+  const imageDims = image?.width && image?.height
+    ? new Map([[`assets/upload.${image.ext}`, { width: image.width, height: image.height }]])
+    : null;
   return normalizeImagesHtml(normalizeHeadingsHtml(`<!doctype html>
 <html lang="${briefInfo.lang}" data-design="${esc(design?.key || "")}" data-layout="${esc(design?.layout || "side")}">
 <head>
@@ -461,7 +464,7 @@ ${imageMarkup}
 <main id="main">${body}</main>
 ${footerHtml(briefInfo, copy)}
   </body>
-</html>`), { ensureCss: false });
+</html>`), { ensureCss: false, dimensions: imageDims, report, ignoreLogo: true });
 }
 
 function serviceItems(briefInfo, copy) {
@@ -528,7 +531,7 @@ function heroHtml(briefInfo, copy, style, aiCopy, design, image) {
   }
   if (design.layout === "fullbleed") {
     const bleed = image
-      ? `<div class="hero-bleed"><img src="assets/upload.${image.ext}" alt="${esc(image.alt)}"${imageSizeAttrs(image)} loading="eager" fetchpriority="high"></div>`
+      ? `<div class="hero-bleed"><img src="assets/upload.${image.ext}" alt="${esc(image.alt)}" loading="eager" fetchpriority="high" decoding="async"></div>`
       : `<div class="hero-bleed hero-bleed--colour" aria-hidden="true"></div>`;
     return `<section class="${base}">${bleed}<div class="shell hero-bleed__copy">${copyBlock}${facts}</div></section>`;
   }
@@ -824,6 +827,12 @@ export function createSite(input = {}) {
   const placeholders = placeholderList(briefInfo, copy);
   const img = imageFile(input.image);
   if (img) briefInfo.image = img;
+  const imageReports = [];
+  const nextImageReport = () => {
+    const report = {};
+    imageReports.push(report);
+    return report;
+  };
   const common = { briefInfo, copy, image: img, design };
   const siteUrl = input.url || "";
   const schema = localBusinessJsonLd({
@@ -836,14 +845,28 @@ export function createSite(input = {}) {
   const files = {
     "assets/style.css": baseCss(style, design),
     "assets/site.js": baseJs(),
-    "index.html": pageShell({ ...common, schema, shareUrl: shareMetaPageUrl(siteUrl, "index.html"), title: titleFor(briefInfo, "home", copy), description: descriptionFor(briefInfo, "home", copy), active: "home", body: homePage(briefInfo, copy, style, input.aiCopy, design, img) }),
-    "services.html": pageShell({ ...common, shareUrl: shareMetaPageUrl(siteUrl, "services.html"), title: titleFor(briefInfo, "services", copy), description: descriptionFor(briefInfo, "services", copy), active: "services", body: servicesPage(briefInfo, copy) }),
-    "about.html": pageShell({ ...common, shareUrl: shareMetaPageUrl(siteUrl, "about.html"), title: titleFor(briefInfo, "about", copy), description: descriptionFor(briefInfo, "about", copy), active: "about", body: aboutPage(briefInfo, copy) }),
-    "contact.html": pageShell({ ...common, shareUrl: shareMetaPageUrl(siteUrl, "contact.html"), title: titleFor(briefInfo, "contact", copy), description: descriptionFor(briefInfo, "contact", copy), active: "contact", body: contactPage(briefInfo, copy) }),
-    "imprint.html": pageShell({ ...common, shareUrl: shareMetaPageUrl(siteUrl, "imprint.html"), title: titleFor(briefInfo, "imprint", copy), description: descriptionFor(briefInfo, "imprint", copy), active: "imprint", body: imprintPage(briefInfo, copy) }),
-    "privacy.html": pageShell({ ...common, shareUrl: shareMetaPageUrl(siteUrl, "privacy.html"), title: titleFor(briefInfo, "privacy", copy), description: descriptionFor(briefInfo, "privacy", copy), active: "privacy", body: privacyPage(briefInfo, copy) }),
+    "index.html": pageShell({ ...common, report: nextImageReport(), schema, shareUrl: shareMetaPageUrl(siteUrl, "index.html"), title: titleFor(briefInfo, "home", copy), description: descriptionFor(briefInfo, "home", copy), active: "home", body: homePage(briefInfo, copy, style, input.aiCopy, design, img) }),
+    "services.html": pageShell({ ...common, report: nextImageReport(), shareUrl: shareMetaPageUrl(siteUrl, "services.html"), title: titleFor(briefInfo, "services", copy), description: descriptionFor(briefInfo, "services", copy), active: "services", body: servicesPage(briefInfo, copy) }),
+    "about.html": pageShell({ ...common, report: nextImageReport(), shareUrl: shareMetaPageUrl(siteUrl, "about.html"), title: titleFor(briefInfo, "about", copy), description: descriptionFor(briefInfo, "about", copy), active: "about", body: aboutPage(briefInfo, copy) }),
+    "contact.html": pageShell({ ...common, report: nextImageReport(), shareUrl: shareMetaPageUrl(siteUrl, "contact.html"), title: titleFor(briefInfo, "contact", copy), description: descriptionFor(briefInfo, "contact", copy), active: "contact", body: contactPage(briefInfo, copy) }),
+    "imprint.html": pageShell({ ...common, report: nextImageReport(), shareUrl: shareMetaPageUrl(siteUrl, "imprint.html"), title: titleFor(briefInfo, "imprint", copy), description: descriptionFor(briefInfo, "imprint", copy), active: "imprint", body: imprintPage(briefInfo, copy) }),
+    "privacy.html": pageShell({ ...common, report: nextImageReport(), shareUrl: shareMetaPageUrl(siteUrl, "privacy.html"), title: titleFor(briefInfo, "privacy", copy), description: descriptionFor(briefInfo, "privacy", copy), active: "privacy", body: privacyPage(briefInfo, copy) }),
   };
   if (img && input.image?.data) files[img.key] = String(input.image.data).replace(/^data:[^;]+;base64,/i, "");
+  const imageReport = imageReports.reduce((acc, item) => {
+    acc.total += item.total || 0;
+    acc.fixed += item.fixed || 0;
+    acc.skipped += item.skipped || 0;
+    acc.unreadable += item.unreadable || 0;
+    acc.unreadableImages.push(...(item.unreadableImages || []));
+    acc.dimensionsAdded += item.dimensionsAdded || 0;
+    acc.loadingLazy += item.loadingLazy || 0;
+    acc.highPriority += item.highPriority || 0;
+    for (const [reason, count] of Object.entries(item.skippedReasons || {})) acc.skippedReasons[reason] = (acc.skippedReasons[reason] || 0) + count;
+    if (item.cssBackgroundHero) acc.cssBackgroundHero = true;
+    if (item.hero?.type === "img") acc.hero = item.hero;
+    return acc;
+  }, { total: 0, fixed: 0, skipped: 0, skippedReasons: {}, unreadable: 0, unreadableImages: [], dimensionsAdded: 0, loadingLazy: 0, highPriority: 0, cssBackgroundHero: false, hero: { type: "none", src: "" } });
   const scored = scoreFiles(files);
   return {
     files,
@@ -857,6 +880,7 @@ export function createSite(input = {}) {
     brief: briefInfo.brief,
     name: briefInfo.name,
     image: img ? { mime: input.image.mime || input.image.type, name: input.image.name || "picture", ext: img.ext, palette } : null,
+    imageReport,
     source: "rules",
   };
 }

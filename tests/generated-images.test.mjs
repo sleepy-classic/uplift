@@ -39,7 +39,7 @@ function assertGeneratedImages(html, { logo = true } = {}) {
     const logoTag = tagFor(html, `${BASE}logo.png`);
     assert.match(logoTag, /width="180"/);
     assert.match(logoTag, /height="60"/);
-    assert.match(logoTag, /loading="lazy"/);
+    assert.doesNotMatch(logoTag, /loading="lazy"/);
     assert.match(logoTag, /decoding="async"/);
     assert.doesNotMatch(logoTag, /fetchpriority="high"/);
   }
@@ -49,6 +49,7 @@ function assertGeneratedImages(html, { logo = true } = {}) {
   assert.match(hero, /height="600"/);
   assert.match(hero, /loading="eager"/);
   assert.match(hero, /fetchpriority="high"/);
+  assert.match(hero, /decoding="async"/);
   assert.doesNotMatch(hero, /loading="lazy"/);
 
   const unknown = tagFor(html, `${BASE}unbekannt.jpg`);
@@ -119,13 +120,15 @@ test("legacy upgrade previews keep known sizes, lazy non-hero images and omit un
 test("a CSS background hero never gives an image high fetch priority", () => {
   const html = `<!doctype html><html><head><style>.hero{background-image:url('/hero.jpg')}</style></head><body>
 <section class="hero"></section><main>
-<img src="/a.jpg" alt="A" width="800" height="600" fetchpriority="high">
-<img src="/b.jpg" alt="B" width="800" height="600" fetchpriority="high">
+<img src="/a.jpg" alt="A">
+<img src="/b.jpg" alt="B">
 </main></body></html>`;
-  const out = normalizeImagesHtml(html);
+  const dims = new Map([["/a.jpg", { width: 800, height: 600 }], ["/b.jpg", { width: 800, height: 600 }]]);
+  const out = normalizeImagesHtml(html, { dimensions: dims });
   assert.doesNotMatch(out, /fetchpriority="high"/);
   for (const tag of out.match(/<img\b[^>]*>/gi) || []) {
     assert.match(tag, /loading="lazy"/);
     assert.match(tag, /decoding="async"/);
+    assert.match(tag, /width="800" height="600"/);
   }
 });
