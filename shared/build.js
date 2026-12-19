@@ -7,6 +7,8 @@ import { pickDesign, designSummary, normaliseSalt, contrastRatio } from "./desig
 import { normalizeHeadingsHtml, normalizeImagesHtml, readImageDimensions } from "./template-fixes.js";
 import { localBusinessJsonLd } from "./schema.js";
 import { shareMetaTags, shareMetaPageUrl } from "./meta.js";
+import { validateTargetUrl } from "./urlguard.js";
+import { attachUpgradeImageLinks } from "./upgrade-images.js";
 
 export const BUILD_VERSION = "1.40.0";
 export const MAX_BRIEF_CHARS = 1200;
@@ -1452,7 +1454,7 @@ async function performBuild({ body, ownerId, visitorHash, suppliedKey, fetchImpl
     stopBuild(502, "SAVE", "The site was built but could not be saved. Try again.");
   }
   emit({ stage: "save", status: "done" });
-  return {
+  const payload = {
     ok: true,
     build: publicBuild(saved),
     versions: [{ version: 1, score: created.score, createdAt: saved.created_at, note: "" }],
@@ -1460,6 +1462,9 @@ async function performBuild({ body, ownerId, visitorHash, suppliedKey, fetchImpl
     anon: !ownerId,
     ...(ownerId ? {} : { buildKey: nextBuildKey }),
   };
+  const address = typeof body.url === "string" ? body.url.trim() : "";
+  const checked = address ? validateTargetUrl(address) : null;
+  return checked?.ok ? attachUpgradeImageLinks(payload, { url: checked.url }) : payload;
 }
 
 function streamBuild(context, headers) {
