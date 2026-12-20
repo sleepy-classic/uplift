@@ -16,6 +16,7 @@ import { normaliseLegalDetails, legalHasDetails, renderLegalImpressumBody, rende
 import { rhythmFor, rhythmSummary } from "./rhythm.js";
 import { buildHomePage } from "./home-shape.js";
 import { guardThirdParty, addThirdPartyPrivacyLine, ThirdPartyError } from "./third-party-guard.js";
+import { parseOpeningHours, hoursTableHtml, hoursRowsListHtml } from "./opening-hours.js";
 
 export const BUILD_VERSION = "1.40.0";
 export const MAX_BRIEF_CHARS = 1200;
@@ -356,6 +357,79 @@ function cleanOffer(value) {
   );
 }
 
+function parseBriefReview(brief) {
+  const text = clean(brief);
+  const reviewWord = "(?:review|bewertung|rezension|kundenstimme)";
+  const name = "([\\p{Lu}][\\p{L}.'’-]+(?:\\s+[\\p{Lu}][\\p{L}.'’-]+){0,3})";
+  const source = "([\\p{L}][\\p{L}\\p{N}.&/ -]{1,30})";
+  const quote = `["“„'‘]([^"“”„'’]{4,240})["”'’]`;
+  const patterns = [
+    { kind: "quoted", re: new RegExp(`${quote}\\s*(?:[-–—|,]|\\b(?:by|von)\\b)\\s*${name}\\s*(?:,|\\s+(?:on|from|via|auf|bei)\\s+)\\s*${source}`, "iu") },
+    { kind: "labelled", re: new RegExp(`${reviewWord}\\s*(?:by|von|from|durch)?\\s*${name}\\s*(?:,|\\s+(?:on|from|via|auf|bei)\\s+)\\s*${source}\\s*\\)?\\s*[:\-–—]\\s*["“„'‘]?([^"“”„'’\\n]{4,240})["”'’]?`, "iu") },
+    { kind: "source-first", re: new RegExp(`${source}\\s+${reviewWord}\\s*(?:by|von|from)?\\s*${name}\\s*[:\-–—]\\s*["“„'‘]?([^"“”„'’\\n]{4,240})["”'’]?`, "iu") },
+  ];
+  for (const pattern of patterns) {
+    const match = pattern.re.exec(text);
+    if (!match) continue;
+    let reviewText = "";
+    let person = "";
+    let from = "";
+    if (pattern.kind === "quoted") {
+      reviewText = match[1];
+      person = match[2];
+      from = match[3];
+    } else if (pattern.kind === "source-first") {
+      from = match[1];
+      person = match[2];
+      reviewText = match[3];
+    } else {
+      person = match[1];
+      from = match[2];
+      reviewText = match[3];
+    }
+    reviewText = clean(reviewText).replace(/^["“„'‘]+|["“”'’]+$/g, "").replace(/[–—-]+$/, "").trim();
+    person = clean(person).replace(/^["“„'‘]+|["“”'’]+$/g, "").trim();
+    from = clean(from).replace(/[()]/g, "").replace(/[.,;:]+$/, "").trim();
+    if (reviewText.length < 4 || person.length < 2 || from.length < 2) continue;
+    return { text: reviewText, name: person, source: from };
+  }
+  return null;
+}
+
+function parseBriefCounts(brief, lang) {
+  const text = clean(brief);
+  const de = lang === "de";
+  const out = [];
+  const seen = new Set();
+  const add = (value) => {
+    const phrase = clean(value).replace(/[.,;:!?]+$/, "");
+    if (!phrase) return;
+    const key = phrase.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push(phrase);
+  };
+  for (const match of text.matchAll(/\b(?:since|seit|established(?:\s+in)?|gegründet(?:\s+(?:im|in))?)\s+((?:18|19|20)\d{2})\b/giu)) {
+    add(de ? `seit ${match[1]}` : `since ${match[1]}`);
+  }
+  const nouns = [
+    { pattern: "(?:sorts?|varieties|types?|orten?|sorten)", en: ["sort", "sorts"], de: ["Sorte", "Sorten"] },
+    { pattern: "(?:branches?|filialen?|standorte?|locations?|niederlassungen?)", en: ["branch", "branches"], de: ["Filiale", "Filialen"] },
+    { pattern: "(?:employees?|staff|mitarbeitende[rn]?|mitarbeiter(?:innen)?|team members?)", en: ["employee", "employees"], de: ["Mitarbeitende", "Mitarbeitende"] },
+    { pattern: "(?:awards?|auszeichnungen?)", en: ["award", "awards"], de: ["Auszeichnung", "Auszeichnungen"] },
+  ];
+  for (const noun of nouns) {
+    const re = new RegExp(`(?<![\\d.,])(\\d{1,4})\\s+(?:\\+\\s*)?(${noun.pattern})(?![\\p{L}])`, "giu");
+    for (const match of text.matchAll(re)) {
+      const count = Number(match[1]);
+      if (!Number.isFinite(count) || count < 1) continue;
+      const words = de ? noun.de : noun.en;
+      add(`${match[1]} ${count === 1 ? words[0] : words[1]}`);
+    }
+  }
+  return out;
+}
+
 export function parseBrief(raw, language = "en") {
   const brief = clean(raw).slice(0, MAX_BRIEF_CHARS);
   const lang = normaliseLanguage(language);
@@ -367,10 +441,9 @@ export function parseBrief(raw, language = "en") {
   const cityMatch = brief.match(/\b(?:in|aus|at|near)\s+([A-ZÄÖÜ][\p{L}.-]+(?:\s+[A-ZÄÖÜ][\p{L}.-]+)?)/u);
   if (cityMatch) city = stripEnd(cityMatch[1]).replace(/\s+(?:mit|with|und|and)$/i, "");
 
-  const hoursMatch = brief.match(/(\d{1,2}(?:[:.]\d{2}))\s*(?:-|–|—|bis|to|until)\s*(\d{1,2}(?:[:.]\d{2}))/i);
-  const hours = hoursMatch
-    ? `${hoursMatch[1].replace(".", ":")}–${hoursMatch[2].replace(".", ":")}`
-    : "";
+  const parsedHours = parseOpeningHours(brief, lang);
+  const hoursRows = parsedHours.rows;
+  const hours = parsedHours.summary;
 
   const addressMatch = brief.match(/\b([A-ZÄÖÜ][\p{L}-]+(?:straße|str\.|weg|platz|gasse|allee)\s+\d+[a-zA-Z]?(?:,\s*\d{5}\s+[\p{L}-]+)?)/u);
   const address = addressMatch ? stripEnd(addressMatch[1]) : "";
@@ -379,6 +452,8 @@ export function parseBrief(raw, language = "en") {
   const phone = phoneMatch ? stripEnd(phoneMatch[0]) : "";
   const emailMatch = brief.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
   const email = emailMatch ? emailMatch[0].toLowerCase() : "";
+  const review = parseBriefReview(brief);
+  const counts = parseBriefCounts(brief, lang);
 
   const offeringParts = brief
     .split(/[,;]+/)
@@ -389,6 +464,9 @@ export function parseBrief(raw, language = "en") {
     .filter((part) => !part.match(/^\d{1,2}[:.]\d{2}/))
     .filter((part) => !part.includes("@"))
     .filter((part) => !part.match(/\b(?:straße|str\.|weg|platz|gasse|allee)\b/i))
+    .filter((part) => !/["“„”'‘’]/.test(part))
+    .filter((part) => !/\b(?:review|bewertung|rezension|kundenstimme)\b/i.test(part))
+    .filter((part) => !review || (!part.toLowerCase().includes(review.name.toLowerCase()) && !part.toLowerCase().includes(review.text.toLowerCase().slice(0, 12))))
     .filter((part) => !part.match(/^(?:a|an|ein|eine|einen|der|die|das)\s+(?:bakery|bäckerei|baeckerei|cafe|café|restaurant|shop|laden|electrician|elektriker)\b/i))
     .filter((part) => !part.match(/^(?:a|an)\s+(?:bakery|shop|studio|service)\b/i))
     .filter((part) => !/^(?:please\s+)?(?:show|with|include|add)?\s*(?:a|an|the|eine|einen)?\s*(?:google\s+)?(?:map|karte|youtube|video|vimeo|film|clip)\b/i.test(part))
@@ -424,10 +502,13 @@ export function parseBrief(raw, language = "en") {
     city,
     name: localName,
     hours,
+    hoursRows,
     days,
     address,
     phone,
     email,
+    counts,
+    review,
     offerings,
     preorders,
     prices,
@@ -509,12 +590,35 @@ function navHtml(briefInfo, copy, active) {
     .join("")}<a href="impressum.html"${active === "impressum" ? ' aria-current="page"' : ""}>${esc(copy.nav.impressum)}</a></nav>`;
 }
 
+function routeUrl(address) {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(clean(address))}`;
+}
+
+function headerActionHtml(briefInfo) {
+  const de = briefInfo.lang === "de";
+  if (briefInfo.phone) {
+    const food = ["bakery", "cafe", "restaurant"].includes(briefInfo.categoryKey);
+    const label = food ? (de ? "Zum Bestellen anrufen" : "Call to order") : (de ? "Anrufen" : "Call us");
+    return `<a class="header-action" data-header-action="phone" href="tel:${esc(briefInfo.phone.replace(/[^\d+]/g, ""))}">${esc(label)}</a>`;
+  }
+  if (briefInfo.email) {
+    return `<a class="header-action" data-header-action="email" href="mailto:${esc(briefInfo.email)}">${esc(de ? "E-Mail schreiben" : "Email us")}</a>`;
+  }
+  return "";
+}
+
 function headerHtml(briefInfo, copy, active) {
-  return `<header class="site-header"><div class="shell header-inner"><a class="site-brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><span>${esc(briefInfo.name)}</span></a>${navHtml(briefInfo, copy, active)}</div></header>`;
+  return `<header class="site-header"><div class="shell header-inner"><a class="site-brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><span>${esc(briefInfo.name)}</span></a>${navHtml(briefInfo, copy, active)}${headerActionHtml(briefInfo)}</div></header>`;
 }
 
 function footerHtml(briefInfo, copy) {
-  return `<footer class="site-footer"><div class="shell footer-inner"><p>© <span data-year>2026</span> ${esc(briefInfo.name)}. ${esc(copy.year)}</p><nav aria-label="${briefInfo.lang === "de" ? "Rechtliches" : "Legal"}"><a href="impressum.html">${esc(copy.nav.impressum)}</a><a href="datenschutz.html">${esc(copy.nav.datenschutz)}</a><a href="accessibility.html">${esc(copy.nav.accessibility)}</a></nav></div></footer>`;
+  const contact = [];
+  if (briefInfo.address) contact.push(`<p><strong>${esc(copy.address)}</strong> ${esc(briefInfo.address)}</p>`);
+  if (briefInfo.phone) contact.push(`<p><strong>${esc(copy.phone)}</strong> <a href="tel:${esc(briefInfo.phone.replace(/[^\d+]/g, ""))}">${esc(briefInfo.phone)}</a></p>`);
+  if (briefInfo.email) contact.push(`<p><strong>${esc(copy.email)}</strong> <a href="mailto:${esc(briefInfo.email)}">${esc(briefInfo.email)}</a></p>`);
+  if (briefInfo.hoursRows?.length) contact.push(`<div class="footer-hours"><p><strong>${esc(copy.hours)}</strong></p>${hoursRowsListHtml(briefInfo.hoursRows, briefInfo.lang)}</div>`);
+  const contactHtml = contact.length ? `<div class="footer-contact">${contact.join("")}</div>` : "";
+  return `<footer class="site-footer"><div class="shell footer-inner"><div class="footer-main"><p>© <span data-year>2026</span> ${esc(briefInfo.name)}. ${esc(copy.year)}</p>${contactHtml}</div><nav aria-label="${briefInfo.lang === "de" ? "Rechtliches" : "Legal"}"><a href="impressum.html">${esc(copy.nav.impressum)}</a><a href="datenschutz.html">${esc(copy.nav.datenschutz)}</a><a href="accessibility.html">${esc(copy.nav.accessibility)}</a></nav></div></footer>`;
 }
 
 function imageSizeAttrs(image) {
@@ -712,7 +816,10 @@ function aboutPage(briefInfo, copy, rhythm = null) {
 }
 
 function contactPage(briefInfo, copy, rhythm = null) {
-  const hours = briefInfo.hours || `<span class="placeholder">${esc(copy.placeholders.hours)}</span>`;
+  const hoursTable = briefInfo.hoursRows?.length
+    ? `${hoursTableHtml(briefInfo.hoursRows, briefInfo.lang, { caption: `${copy.hours} ${briefInfo.hours}` })}<p class="hours-note">${esc(briefInfo.lang === "de" ? "Das sind die Zeiten, die wir kennen." : "These are the times we know.")}</p>`
+    : "";
+  const hours = hoursTable || `<span class="placeholder">${esc(copy.placeholders.hours)}</span>`;
   const phone = briefInfo.phone
     ? `<a href="tel:${esc(briefInfo.phone.replace(/[^\d+]/g, ""))}">${esc(briefInfo.phone)}</a>`
     : `<span class="placeholder">${esc(copy.phonePlaceholder)}</span>`;
@@ -722,8 +829,11 @@ function contactPage(briefInfo, copy, rhythm = null) {
   const email = briefInfo.email
     ? `<a href="mailto:${esc(briefInfo.email)}">${esc(briefInfo.email)}</a>`
     : `<span class="placeholder">${esc(copy.emailPlaceholder)}</span>`;
+  const contactAddress = briefInfo.address
+    ? `${displayAddress(briefInfo, copy)} <a class="route-link" href="${esc(routeUrl(briefInfo.address))}" target="_blank" rel="noopener noreferrer">${briefInfo.lang === "de" ? "Route öffnen" : "Open route"}</a>`
+    : displayAddress(briefInfo, copy);
   return `<section class="page-intro shell surface-a"><p class="eyebrow">${esc(copy.nav.contact)}</p><h1>${accentHeadlineHtml(copy.contactHeading, briefInfo.lang)}</h1><p class="lede">${esc(briefInfo.lang === "de" ? "Ein Anruf, eine E-Mail oder ein Besuch. Sagen Sie uns kurz, worum es geht." : "A call, an email or a visit. Tell us briefly what you need.")}</p></section>
-<section class="section shell contact-grid surface-b"><div><h2>${esc(copy.contactHeading)}</h2><p>${esc(briefInfo.lang === "de" ? "Wir sind an folgenden Zeiten für Sie da. Bitte prüfen Sie vor einem Besuch, ob ein Termin nötig ist." : "We are here at the following times. Before a visit, please check whether an appointment is needed.")}</p><p>${esc(visitNote)}</p><dl class="contact-list"><dt>${esc(copy.hours)}</dt><dd>${hours}</dd><dt>${esc(copy.address)}</dt><dd>${displayAddress(briefInfo, copy)}</dd><dt>${esc(copy.phone)}</dt><dd>${phone}</dd><dt>${esc(copy.email)}</dt><dd>${email}</dd></dl></div><div class="card"><h2>${esc(briefInfo.lang === "de" ? "Kurz schreiben" : "Send a short note")}</h2><p>${esc(briefInfo.lang === "de" ? "Nennen Sie Ihren Namen, den Grund Ihrer Nachricht und eine Uhrzeit, zu der wir Sie erreichen können. Wir melden uns so bald wie möglich." : "Give your name, the reason for your message and a time when we can reach you. We reply as soon as we can.")}</p><p>${esc(briefInfo.lang === "de" ? "Bitte senden Sie keine vertraulichen Dokumente, bevor wir Ihnen den passenden Weg genannt haben." : "Please do not send confidential documents before we have given you the right route.")}</p></div></section>\n${ctaSection(briefInfo, copy, "a")}`;
+<section class="section shell contact-grid surface-b"><div><h2>${esc(copy.contactHeading)}</h2><p>${esc(briefInfo.lang === "de" ? "Wir sind an folgenden Zeiten für Sie da. Bitte prüfen Sie vor einem Besuch, ob ein Termin nötig ist." : "We are here at the following times. Before a visit, please check whether an appointment is needed.")}</p><p>${esc(visitNote)}</p><dl class="contact-list"><dt>${esc(copy.hours)}</dt><dd>${hours}</dd><dt>${esc(copy.address)}</dt><dd>${contactAddress}</dd><dt>${esc(copy.phone)}</dt><dd>${phone}</dd><dt>${esc(copy.email)}</dt><dd>${email}</dd></dl></div><div class="card"><h2>${esc(briefInfo.lang === "de" ? "Kurz schreiben" : "Send a short note")}</h2><p>${esc(briefInfo.lang === "de" ? "Nennen Sie Ihren Namen, den Grund Ihrer Nachricht und eine Uhrzeit, zu der wir Sie erreichen können. Wir melden uns so bald wie möglich." : "Give your name, the reason for your message and a time when we can reach you. We reply as soon as we can.")}</p><p>${esc(briefInfo.lang === "de" ? "Bitte senden Sie keine vertraulichen Dokumente, bevor wir Ihnen den passenden Weg genannt haben." : "Please do not send confidential documents before we have given you the right route.")}</p></div></section>\n${ctaSection(briefInfo, copy, "a")}`;
 }
 
 function accessibilityContactHtml(briefInfo, copy) {
@@ -788,6 +898,7 @@ table { display: block; max-width: 100%; overflow-x: auto; border-collapse: coll
 pre, code { max-width: 100%; overflow-x: auto; white-space: pre-wrap; }
 h1, h2, h3, h4, h5, h6, p, li, a, blockquote, figcaption, label, summary, dd, dt, td, th { overflow-wrap: anywhere; }
 main, section, article, header, footer, nav, div, form { min-width: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 a { color: var(--ink); text-underline-offset: .22em; text-decoration-color: color-mix(in srgb, var(--ink) 45%, transparent); }
 a:hover { color: var(--ink); text-decoration-thickness: 2px; }
 .accent-word { color: var(--accent); font-style: normal; }
@@ -804,11 +915,13 @@ p { margin-bottom: 1.2em; }
 .skip { position: absolute; left: 12px; top: -80px; z-index: 10; padding: 12px 18px; background: var(--ink); color: var(--paper); }
 .skip:focus { top: 12px; }
 .site-header { border-bottom: var(--border) solid var(--line); }
-.header-inner { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding-block: 12px; }
-.site-brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; text-decoration: none; font-family: var(--display); font-size: 1.25rem; overflow-wrap: anywhere; }
+.header-inner { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; padding-block: 12px; }
+.site-brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; text-decoration: none; font-family: var(--display); font-size: 1.25rem; overflow-wrap: anywhere; min-width: 0; }
 .brand-mark { width: 11px; height: 11px; flex: none; background: var(--ink); }
+.header-action { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; background: var(--ink); color: var(--surface-a); font-weight: 700; text-decoration: none; white-space: nowrap; order: 3; }
+.header-action:hover { color: var(--surface-a); text-decoration: underline; }
 .accent-word { color: var(--accent); }
-.button, .card, .fact-card, .badge, .brand-mark, .legal-card, .legal-gap, .media, .hero--fullbleed .hero-bleed__copy { border-radius: var(--shape-radius); clip-path: var(--shape-cut); }
+.button, .header-action, .card, .fact-card, .badge, .brand-mark, .legal-card, .legal-gap, .media, .hero--fullbleed .hero-bleed__copy { border-radius: var(--shape-radius); clip-path: var(--shape-cut); }
 .badge { display: inline-flex; align-items: center; padding: 4px 10px; border: var(--border) solid var(--line); background: var(--card-bg); font-size: .78rem; }
 .site-nav { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .82rem; }
 .site-nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
@@ -847,9 +960,34 @@ p { margin-bottom: 1.2em; }
 .prose { max-width: 760px; }
 .prose h2 { margin-top: 2.2rem; }
 .site-footer { border-top: var(--border) solid var(--line); padding-block: 32px; color: var(--muted); font-size: .85rem; }
-.footer-inner { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; justify-content: space-between; }
+.footer-inner { display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: flex-start; justify-content: space-between; }
+.footer-main { display: grid; gap: 12px; min-width: 0; }
+.footer-main > p { margin: 0; }
+.footer-contact { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: flex-start; }
+.footer-contact p { margin: 0; overflow-wrap: anywhere; }
+.footer-hours { display: grid; gap: 4px; }
+.footer-hours p { margin: 0 0 2px; }
+.hours-list, .footer-hours .hours-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.hours-list li { display: flex; flex-wrap: wrap; gap: 6px; }
+.hours-list li span:first-child { min-width: 5.5em; }
 .site-footer nav { display: flex; flex-wrap: wrap; gap: 12px; }
 .site-footer a { min-height: 44px; display: inline-flex; align-items: center; }
+.hours-block, .location-block { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.hours-block .eyebrow, .location-block .eyebrow { margin-bottom: 6px; }
+.hours-block p, .location-block p { margin-bottom: .6rem; }
+.hours-table { display: table; width: 100%; max-width: 420px; border-collapse: collapse; margin: 4px 0 10px; font-size: .95rem; }
+.hours-table th, .hours-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.hours-table thead th { font: 600 .7rem/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.hours-table td:last-child { font-weight: 600; white-space: nowrap; }
+.hours-table tr.is-closed td { color: var(--muted); font-weight: 400; }
+.hours-note { color: var(--muted); font-size: .85rem; margin: 0 0 12px; }
+.route-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+.brief-counts { list-style: none; margin: 22px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 12px; }
+.brief-counts li { border: 1px solid var(--line); background: var(--card-bg); padding: 8px 12px; font-weight: 600; }
+.brief-review { margin: 26px 0 0; padding: 18px 20px; border-left: 3px solid var(--ink); background: var(--card-bg); max-width: 720px; }
+.brief-review blockquote { margin: 0 0 8px; }
+.brief-review blockquote p { margin: 0; font-family: var(--display); font-size: clamp(1.2rem, 2.6vw, 1.6rem); line-height: 1.25; }
+.brief-review figcaption { color: var(--muted); font-size: .88rem; }
 .legal-card { width: calc(100% - 24px); max-width: 760px; box-sizing: border-box; margin: 0 auto clamp(20px, 4vw, 36px); background: color-mix(in srgb, var(--surface-a) 94%, var(--ink-a) 6%); border: var(--border) solid var(--line); padding: clamp(20px, 4vw, 44px); display: grid; gap: 14px; overflow-wrap: anywhere; font-family: var(--text); }
 .legal-card h2, .legal-card h3 { font-family: var(--text); margin: 12px 0 0; }
 .legal-card h2 { font-size: clamp(1.2rem, 3vw, 1.55rem); line-height: 1.25; }
@@ -913,7 +1051,8 @@ p { margin-bottom: 1.2em; }
 @keyframes upl-mask { from { opacity: 0; clip-path: inset(0 0 100% 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
 @media (min-width: 760px) { .hero--magazine .hero-mag { grid-template-columns: repeat(12, 1fr); align-items: end; } .hero--magazine .hero-copy { grid-column: 1 / 8; } .hero--magazine .fact-card { grid-column: 9 / 13; } .hero--fullbleed .hero-bleed__copy { grid-template-columns: minmax(0, 1.4fr) minmax(220px, .6fr); align-items: end; } }
 @media (min-width: 760px) { .hero-grid { grid-template-columns: minmax(0, 1.5fr) minmax(230px, .7fr); } .split { grid-template-columns: 1fr 1fr; } .contact-grid { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 520px) { h1, .hero--magazine h1 { font-size: clamp(2rem, 11.2vw, 4rem); } .site-nav { gap: 2px 10px; font-size: .76rem; } .header-inner { gap: 10px; } .card, .fact-card { padding: 16px; } .media { width: calc(100% - 40px); } }
+@media (max-width: 640px) { .header-inner { align-items: center; } .site-brand { flex: 1 1 auto; } .site-nav { order: 4; width: 100%; gap: 2px 10px; font-size: .76rem; } .header-action { order: 3; margin-left: auto; } }
+@media (max-width: 520px) { h1, .hero--magazine h1 { font-size: clamp(2rem, 11.2vw, 4rem); } .card, .fact-card { padding: 16px; } .media { width: calc(100% - 40px); } }
 .hero-copy { max-width: 860px; }
 .hero--fullbleed .hero-bleed__copy { display: block; max-width: 860px; }
 .problem-section { display: grid; gap: clamp(14px, 3vw, 24px); }

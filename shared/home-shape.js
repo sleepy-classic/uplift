@@ -3,6 +3,7 @@
 // clear next step. No icons, no new images and no made-up numbers.
 
 import { extractFacts } from "./facts.js";
+import { hoursTableHtml } from "./opening-hours.js";
 
 const HS_ACCENT_STOP = new Set(["the", "and", "for", "with", "from", "your", "our", "you", "are", "but", "not", "that", "this", "will", "can", "have", "has", "und", "der", "die", "das", "mit", "für", "fur", "von", "aus", "ein", "eine", "einen", "dem", "den", "im", "in", "zu", "am", "an", "auf", "bei", "ist", "wir", "sie", "ihr", "ihre", "nicht", "oder", "aber"]);
 
@@ -22,6 +23,10 @@ function hsClean(value) {
 function hsCap(value) {
   const text = hsClean(value);
   return text ? text[0].toUpperCase() + text.slice(1) : text;
+}
+
+function hsRouteUrl(address) {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(hsClean(address))}`;
 }
 
 function hsLowerFirst(value) {
@@ -245,7 +250,13 @@ function hsMattersSection(briefInfo, offers, surface) {
     { title: lang === "de" ? "Wo sind Sie?" : "Where are you?", text: placeSentence },
   ];
   const heading = lang === "de" ? "Was zählt für Sie?" : "What matters most?";
-  return `<section class="section shell matters-section surface-${surface}" data-block="matters"><h2>${hsEsc(heading)}</h2><div class="matters-grid">${items.map((item) => `<article class="matter"><h3>${hsEsc(item.title)}</h3><p>${item.text}</p></article>`).join("")}</div></section>`;
+  const counts = Array.isArray(briefInfo.counts) && briefInfo.counts.length
+    ? `<ul class="brief-counts" aria-label="${lang === "de" ? "Zahlen aus dem Auftrag" : "Key facts"}">${briefInfo.counts.map((item) => `<li>${hsEsc(item)}</li>`).join("")}</ul>`
+    : "";
+  const review = briefInfo.review
+    ? `<figure class="brief-review" data-review><blockquote><p>“${hsEsc(briefInfo.review.text)}”</p></blockquote><figcaption>— ${hsEsc(briefInfo.review.name)}, ${hsEsc(briefInfo.review.source)}</figcaption></figure>`
+    : "";
+  return `<section class="section shell matters-section surface-${surface}" data-block="matters"><h2>${hsEsc(heading)}</h2><div class="matters-grid">${items.map((item) => `<article class="matter"><h3>${hsEsc(item.title)}</h3><p>${item.text}</p></article>`).join("")}</div>${counts}${review}</section>`;
 }
 
 function hsComparisonSection(briefInfo, offers, numbers, surface) {
@@ -425,8 +436,12 @@ function hsContactSection(briefInfo, copy, offers, surface, withCtaInline) {
   const details = [];
   if (briefInfo.phone) details.push(`<p><strong>${hsEsc(copy.phone)}</strong> <a href="tel:${hsEsc(briefInfo.phone.replace(/[^\d+]/g, ""))}">${hsEsc(briefInfo.phone)}</a></p>`);
   if (briefInfo.email) details.push(`<p><strong>${hsEsc(copy.email)}</strong> <a href="mailto:${hsEsc(briefInfo.email)}">${hsEsc(briefInfo.email)}</a></p>`);
-  if (briefInfo.address) details.push(`<p><strong>${hsEsc(copy.address)}</strong> ${hsEsc(briefInfo.address)}</p>`);
-  if (briefInfo.hours) details.push(`<p><strong>${hsEsc(copy.hours)}</strong> ${hsEsc(briefInfo.hours)}</p>`);
+  if (briefInfo.address) details.push(`<div class="location-block" data-location id="location"><p class="eyebrow">${lang === "de" ? "Anfahrt" : "Find us"}</p><p>${hsEsc(briefInfo.address)}</p><a class="route-link" href="${hsEsc(hsRouteUrl(briefInfo.address))}" target="_blank" rel="noopener noreferrer">${lang === "de" ? "Route öffnen" : "Open route"}</a></div>`);
+  if (briefInfo.hoursRows?.length) {
+    details.push(`<div class="hours-block" data-hours><p class="eyebrow">${hsEsc(copy.hours)}</p>${hoursTableHtml(briefInfo.hoursRows, lang, { caption: `${copy.hours} ${briefInfo.hours}` })}<p class="hours-note">${lang === "de" ? "Das sind die Zeiten, die wir kennen." : "These are the times we know."}</p></div>`);
+  } else if (briefInfo.hours) {
+    details.push(`<p><strong>${hsEsc(copy.hours)}</strong> ${hsEsc(briefInfo.hours)}</p>`);
+  }
   if (!details.length) details.push(`<p>${lang === "de" ? "Der schnellste Weg ist die Kontaktseite." : "The fastest way is the contact page."}</p>`);
   const hasEmail = Boolean(briefInfo.email);
   const action = hasEmail
