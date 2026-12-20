@@ -275,9 +275,9 @@
   <p class="small muted" data-dialog-lede>Leave your email and we write once, when this plan is ready. No card, no charge.</p>
   <form class="plan-dialog__form" data-plan-form novalidate>
     <label class="field-label" for="plan-email" data-copy="dialog.label">Email</label>
-    <input class="field-input" id="plan-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@your-shop.de" required>
+    <input class="field-input" id="plan-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@your-shop.de" aria-describedby="plan-email-msg" required>
     <button class="btn btn--quiet btn--wide" type="submit" data-copy="dialog.button">Leave my email</button>
-    <p class="plan-dialog__msg" data-plan-msg role="status" aria-live="polite"></p>
+    <p class="plan-dialog__msg" id="plan-email-msg" data-plan-msg role="status" aria-live="polite"></p>
   </form>
   <p class="small muted plan-dialog__alt">Prefer an account now? <a href="/account">Create one free</a>. No card.</p>
   <div class="plan-dialog__done" data-plan-done hidden>

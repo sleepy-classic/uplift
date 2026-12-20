@@ -763,7 +763,7 @@
   margin: 0 0 2px;
   padding: 4px 10px;
   background: var(--cyan);
-  color: #04191d;
+  color: var(--accent-ink);
   font-family: var(--font-sans);
   font-size: 0.68rem;
   font-weight: 600;
@@ -1362,8 +1362,8 @@
 :root[data-theme="light"] .plan-card__cadence,
 :root[data-theme="light"] .plan-card__under,
 :root[data-theme="light"] .site-footer__legal,
-:root[data-theme="light"] .pricing-note,
 :root[data-theme="light"] .account-alt__line { color: var(--text-3); }
+:root[data-theme="light"] .pricing-note { color: var(--text-2); }
 :root[data-theme="light"] .faq { border-bottom-color: rgba(60, 42, 18, 0.22); }
 :root[data-theme="light"] .plan-card { border-bottom-color: rgba(60, 42, 18, 0.22); }
 :root[data-theme="light"] .plan-card--featured { border-color: color-mix(in srgb, var(--accent) 62%, rgba(17, 19, 21, 0.2)); }
@@ -1391,8 +1391,8 @@
   :root:not([data-theme="dark"]) .compare-tabs button { color: var(--text-2); }
   :root:not([data-theme="dark"]) .plan-card__cadence,
   :root:not([data-theme="dark"]) .plan-card__under,
-  :root:not([data-theme="dark"]) .site-footer__legal,
-  :root:not([data-theme="dark"]) .pricing-note { color: var(--text-3); }
+  :root:not([data-theme="dark"]) .site-footer__legal { color: var(--text-3); }
+  :root:not([data-theme="dark"]) .pricing-note { color: var(--text-2); }
   :root:not([data-theme="dark"]) .live-numbers__label,
   :root:not([data-theme="dark"]) .live-numbers__more { color: var(--text-2); }
   :root:not([data-theme="dark"]) .compare-table thead th {

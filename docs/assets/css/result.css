@@ -71,13 +71,13 @@ font-variant-numeric: tabular-nums;
 color: var(--text);
 }
 .score-value[data-tier="high"] { color: var(--accent); }
-.score-scale { margin-top: 10px; font-family: var(--font-mono); font-size: var(--t-micro); letter-spacing: 0.12em; color: var(--text-3); text-transform: uppercase; }
+.score-scale { margin-top: 10px; font-family: var(--font-mono); font-size: var(--t-micro); letter-spacing: 0.12em; color: var(--text); text-transform: uppercase; }
 .score-summary { font-size: clamp(1.0625rem, 4.6vw, 1.35rem); line-height: 1.45; letter-spacing: -0.01em; max-width: 30ch; color: var(--text); }
-.score-meta { font-size: var(--t-small); color: var(--text-3); display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; }
+.score-meta { font-size: var(--t-small); color: var(--text); display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; }
 .score-meta span { display: inline-flex; align-items: center; gap: 6px; }
 
 .result-actions { display: grid; gap: var(--s-3); }
-.result-note { font-size: var(--t-small); color: var(--text-3); text-align: center; max-width: 40ch; margin-inline: auto; }
+.result-note { font-size: var(--t-small); color: var(--text); text-align: center; max-width: 40ch; margin-inline: auto; }
 
 .findings { display: grid; gap: var(--s-6); margin-top: var(--s-8); }
 .severity-group { display: grid; gap: var(--s-3); }
@@ -392,6 +392,7 @@ color: var(--high);
 
 @media (prefers-reduced-motion: reduce) {
 .upgrade-progress__track span { animation: none; width: 100%; }
+.skeleton-ring { animation: none; }
 }
 
 .finding {

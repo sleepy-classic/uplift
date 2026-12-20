@@ -127,7 +127,8 @@ function legalAddressHtml(lang, details) {
 function legalEmailHtml(lang, details) {
   const email = legalText(details.email);
   if (!email) return legalGap(lang, "email");
-  return `<p><a href="mailto:${legalEsc(email)}">${legalEsc(email)}</a></p>`;
+  const label = lang === "de" ? `E-Mail an ${email}` : `Email ${email}`;
+  return `<p><a href="mailto:${legalEsc(email)}" aria-label="${legalEsc(label)}">${legalEsc(email)}</a></p>`;
 }
 
 function legalNameHtml(lang, details) {

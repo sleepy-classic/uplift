@@ -254,7 +254,7 @@
 .result-top { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s-4); margin-bottom: var(--s-4); }
 .build-result__title { margin-top: 4px; }
 .result-score { display: flex; align-items: baseline; gap: 4px; color: var(--accent); font-family: var(--font-sans); font-size: clamp(2.2rem, 7vw, 3.6rem); line-height: 1; }
-.result-score__out { font-family: var(--font-mono); font-size: .7rem; letter-spacing: .06em; color: var(--text-3); }
+.result-score__out { font-family: var(--font-mono); font-size: .7rem; letter-spacing: .06em; color: var(--text-2); }
 .result-toolbar { border-radius: var(--r-md); padding: 7px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
 .page-tabs { display: flex; flex-wrap: wrap; gap: 3px; min-width: 0; }
 .page-tabs button, .preview-device {

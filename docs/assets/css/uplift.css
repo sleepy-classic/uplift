@@ -466,6 +466,11 @@ letter-spacing: -0.005em;
 outline: none;
 padding: 0;
 }
+.intake__input:focus-visible {
+outline: 2px solid var(--accent);
+outline-offset: 2px;
+border-radius: 8px;
+}
 .intake__input::placeholder { color: var(--text-3); }
 .intake__btn { width: 100%; }
 .intake__msg { font-size: var(--t-small); color: var(--high); min-height: 1.4em; }

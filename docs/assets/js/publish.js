@@ -200,13 +200,13 @@ function buildDialog() {
           <label class="field-label" for="publish-slug">${esc(w.addressLabel)}</label>
           <div class="publish-slug">
             <span aria-hidden="true">/s/</span>
-            <input id="publish-slug" name="slug" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" required aria-describedby="publish-check publish-anon">
+            <input id="publish-slug" name="slug" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" required aria-describedby="publish-check publish-anon publish-error">
           </div>
           <p class="publish-check" id="publish-check" data-publish-check role="status" aria-live="polite">${esc(w.typeName)}</p>
           <p class="publish-anon" id="publish-anon" data-publish-anon>${esc(w.anonBefore)}<a href="/account">${esc(w.accountLink)}</a>${esc(w.anonAfter)}</p>
           <p class="publish-free" data-publish-free hidden></p>
           <button class="btn publish-submit" type="submit" data-publish-submit disabled>${esc(w.submit)}</button>
-          <p class="publish-error" data-publish-error role="alert" hidden></p>
+          <p class="publish-error" id="publish-error" data-publish-error role="alert" hidden></p>
         </form>
       </div>
       <div class="publish-success" data-publish-success hidden>
@@ -263,6 +263,7 @@ function buildDialog() {
   els.form.addEventListener("submit", publish);
   els.close.addEventListener("click", close);
   els.done.addEventListener("click", close);
+  trapDialogFocus(dialog);
   dialog.addEventListener("close", () => {
     current = null;
     ready = false;
@@ -280,6 +281,35 @@ function setError(message = "") {
   if (!els.error) return;
   els.error.textContent = message;
   els.error.hidden = !message;
+  if (els.input) {
+    if (message) els.input.setAttribute("aria-invalid", "true");
+    else els.input.removeAttribute("aria-invalid");
+  }
+}
+
+function trapDialogFocus(box) {
+  if (!box) return;
+  box.addEventListener("keydown", (event) => {
+    if (event.key !== "Tab") return;
+    const focusable = [...box.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')]
+      .filter((el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden");
+    if (!focusable.length) {
+      event.preventDefault();
+      return;
+    }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    const active = document.activeElement;
+    if (event.shiftKey) {
+      if (active === first || !box.contains(active) || active === box) {
+        event.preventDefault();
+        last.focus();
+      }
+    } else if (active === last || !box.contains(active) || active === box) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
 }
 
 function checkFailure(payload) {

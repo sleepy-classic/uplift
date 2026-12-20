@@ -70,6 +70,7 @@ function setDialogCopy() {
     msg.textContent = "";
     msg.removeAttribute("data-state");
   }
+  email?.removeAttribute("aria-invalid");
   if (form) form.hidden = false;
   if (done) done.hidden = true;
 }
@@ -89,6 +90,31 @@ function closeDialog() {
   else dialog.removeAttribute("open");
 }
 
+function trapDialogFocus(box) {
+  if (!box) return;
+  box.addEventListener("keydown", (event) => {
+    if (event.key !== "Tab") return;
+    const focusable = [...box.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')]
+      .filter((el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden");
+    if (!focusable.length) {
+      event.preventDefault();
+      return;
+    }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    const active = document.activeElement;
+    if (event.shiftKey) {
+      if (active === first || !box.contains(active) || active === box) {
+        event.preventDefault();
+        last.focus();
+      }
+    } else if (active === last || !box.contains(active) || active === box) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+}
+
 function isEmail(value) {
   return /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(value);
 }
@@ -101,9 +127,11 @@ async function submitPlan(event) {
       msg.textContent = copy("dialog.bad");
       msg.dataset.state = "error";
     }
+    email?.setAttribute("aria-invalid", "true");
     email?.focus();
     return;
   }
+  email?.removeAttribute("aria-invalid");
   const label = submit?.querySelector("span") || submit;
   const old = label?.textContent || "";
   if (submit) submit.disabled = true;
@@ -206,6 +234,7 @@ function init() {
     button.addEventListener("click", () => setLang(button.dataset.langSwitch, { defer: true }));
   }
   form?.addEventListener("submit", submitPlan);
+  trapDialogFocus(dialog);
   dialog?.addEventListener("click", (event) => {
     if (event.target === dialog) closeDialog();
   });
@@ -213,6 +242,7 @@ function init() {
     if (form) form.hidden = false;
     if (done) done.hidden = true;
     if (email) email.value = "";
+    email?.removeAttribute("aria-invalid");
   });
 }
 

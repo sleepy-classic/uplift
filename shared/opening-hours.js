@@ -216,7 +216,7 @@ export function hoursTableHtml(rows, lang = "en", options = {}) {
   const cls = options.className ? ` ${escapeHtml(options.className)}` : "";
   const caption = options.caption ? `<caption class="sr-only">${escapeHtml(options.caption)}</caption>` : "";
   const body = rows
-    .map((row) => `<tr${row.closed ? ' class="is-closed"' : ""}><td>${escapeHtml(row.label)}</td><td>${escapeHtml(row.closed ? labels.closed : row.hours)}</td></tr>`)
+    .map((row) => `<tr${row.closed ? ' class="is-closed"' : ""}><th scope="row">${escapeHtml(row.label)}</th><td>${escapeHtml(row.closed ? labels.closed : row.hours)}</td></tr>`)
     .join("");
   return `<table class="hours-table${cls}">${caption}<thead><tr><th scope="col">${escapeHtml(labels.day)}</th><th scope="col">${escapeHtml(labels.time)}</th></tr></thead><tbody>${body}</tbody></table>`;
 }

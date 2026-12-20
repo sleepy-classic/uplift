@@ -68,7 +68,7 @@ test("the hours table uses one row per known day and does not invent a missing d
     const html = site("bakery", lang).files["index.html"];
     const table = html.match(/<table class="hours-table">[\s\S]*?<\/table>/)?.[0] || "";
     assert.ok(table, `${lang}: hours table exists`);
-    const rows = [...table.matchAll(/<tr[^>]*><td>([^<]+)<\/td><td>([^<]+)<\/td><\/tr>/g)].map((match) => [match[1], match[2]]);
+    const rows = [...table.matchAll(/<tr[^>]*><th scope="row">([^<]+)<\/th><td>([^<]+)<\/td><\/tr>/g)].map((match) => [match[1], match[2]]);
     assert.deepEqual(rows.map((row) => row[0]), lang === "de"
       ? ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"]
       : ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]);
@@ -82,13 +82,13 @@ test("the hours table uses one row per known day and does not invent a missing d
 
 test("a closed day shows as Closed and a plain time range invents no weekdays", () => {
   const closedEn = site("bakery", "en", "a bakery in Leipzig, Mon-Sat 6:30-18:00, Sun closed").files["index.html"];
-  assert.match(closedEn, /<tr class="is-closed"><td>Sunday<\/td><td>Closed<\/td><\/tr>/);
+  assert.match(closedEn, /<tr class="is-closed"><th scope="row">Sunday<\/th><td>Closed<\/td><\/tr>/);
   const closedDe = site("bakery", "de", "eine Bäckerei in Leipzig, Mo-Sa 6:30-18:00, So geschlossen").files["index.html"];
-  assert.match(closedDe, /<tr class="is-closed"><td>Sonntag<\/td><td>Geschlossen<\/td><\/tr>/);
+  assert.match(closedDe, /<tr class="is-closed"><th scope="row">Sonntag<\/th><td>Geschlossen<\/td><\/tr>/);
 
   const plain = site("gym", "en").files["index.html"];
   const table = plain.match(/<table class="hours-table">[\s\S]*?<\/table>/)?.[0] || "";
-  assert.match(table, /<td>Hours<\/td><td>6:00–22:00<\/td>/);
+  assert.match(table, /<th scope="row">Hours<\/th><td>6:00–22:00<\/td>/);
   assert.doesNotMatch(table, /Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday/);
 });
 

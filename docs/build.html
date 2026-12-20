@@ -405,8 +405,8 @@
     <h2 class="h3" id="keep-title" data-i18n="build.keepTitle">Where should we send the link?</h2>
     <p class="small muted" data-i18n="build.keepBody">This free site stays in this browser for 24 hours. Leave an email if you want a note, or sign in to keep it in your account.</p>
     <label class="field-label" for="keep-email" data-i18n="build.email">Email</label>
-    <input class="field-input" id="keep-email" name="email" type="email" inputmode="email" autocomplete="email" required placeholder="you@your-shop.de">
-    <p class="keep-error" data-keep-error role="alert" hidden></p>
+    <input class="field-input" id="keep-email" name="email" type="email" inputmode="email" autocomplete="email" aria-describedby="keep-error" required placeholder="you@your-shop.de">
+    <p class="keep-error" id="keep-error" data-keep-error role="alert" hidden></p>
     <div class="keep-actions">
       <button class="btn" type="submit" value="keep" data-i18n="build.saveEmail">Save my email</button>
       <a class="btn btn--quiet" href="/account" data-i18n="build.signIn">Sign in</a>

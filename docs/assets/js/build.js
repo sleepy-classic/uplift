@@ -196,6 +196,7 @@ function bind() {
   els.keep?.addEventListener("click", onKeep);
   els.keepForm?.addEventListener("submit", onKeepSubmit);
   els.keepClose?.addEventListener("click", () => els.keepDialog?.close());
+  trapDialogFocus(els.keepDialog);
   document.addEventListener("uplift:published", (event) => {
     const payload = event.detail || {};
     const version = Number(payload.site?.version);
@@ -898,17 +899,56 @@ function renderPlaceholders(items) {
   }
 }
 
+function trapDialogFocus(box) {
+  if (!box) return;
+  box.addEventListener("keydown", (event) => {
+    if (event.key !== "Tab") return;
+    const focusable = [...box.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')]
+      .filter((el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden");
+    if (!focusable.length) {
+      event.preventDefault();
+      return;
+    }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    const active = document.activeElement;
+    if (event.shiftKey) {
+      if (active === first || !box.contains(active) || active === box) {
+        event.preventDefault();
+        last.focus();
+      }
+    } else if (active === last || !box.contains(active) || active === box) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+}
+
 function renderPageTabs() {
   if (!els.pageTabs) return;
   els.pageTabs.replaceChildren();
+  const previewFiles = PAGES.map(([file]) => file).filter((file) => state.build?.previews?.[file]);
+  const activeFile = previewFiles.includes(state.page) ? state.page : previewFiles[0];
   for (const [file, label] of PAGES) {
     if (!state.build?.previews?.[file]) continue;
     const button = document.createElement("button");
     button.type = "button";
     button.dataset.page = file;
     button.setAttribute("role", "tab");
-    button.setAttribute("aria-selected", state.page === file ? "true" : "false");
+    button.setAttribute("aria-selected", activeFile === file ? "true" : "false");
+    button.tabIndex = activeFile === file ? 0 : -1;
     button.textContent = t(label);
+    button.addEventListener("keydown", (event) => {
+      if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(event.key)) return;
+      const tabs = [...els.pageTabs.querySelectorAll('[role="tab"]')];
+      const index = tabs.indexOf(button);
+      if (index < 0) return;
+      event.preventDefault();
+      const nextIndex = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : (index + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+      const next = tabs[nextIndex];
+      next.focus();
+      next.click();
+    });
     button.addEventListener("click", () => {
       state.page = file;
       for (const item of els.pageTabs.querySelectorAll('[role="tab"]')) {
@@ -1053,6 +1093,7 @@ async function onKeep() {
     if (els.keepStatus) els.keepStatus.textContent = t("build.statusSaved");
     return;
   }
+  els.keepEmail?.removeAttribute("aria-invalid");
   els.keepDialog?.showModal();
   els.keepEmail?.focus();
 }
@@ -1066,8 +1107,10 @@ async function onKeepSubmit(event) {
       els.keepError.textContent = t("build.statusEmail");
       els.keepError.hidden = false;
     }
+    els.keepEmail.setAttribute("aria-invalid", "true");
     return;
   }
+  els.keepEmail.removeAttribute("aria-invalid");
   if (els.keepError) els.keepError.hidden = true;
   const button = els.keepForm?.querySelector('button[type="submit"]');
   if (button) button.disabled = true;

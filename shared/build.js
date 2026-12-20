@@ -594,6 +594,14 @@ function routeUrl(address) {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(clean(address))}`;
 }
 
+function phoneAccessibleLabel(briefInfo) {
+  return briefInfo.lang === "de" ? `Anrufen: ${briefInfo.phone}` : `Call ${briefInfo.phone}`;
+}
+
+function emailAccessibleLabel(briefInfo) {
+  return briefInfo.lang === "de" ? `E-Mail an ${briefInfo.email}` : `Email ${briefInfo.email}`;
+}
+
 function headerActionHtml(briefInfo) {
   const de = briefInfo.lang === "de";
   if (briefInfo.phone) {
@@ -614,8 +622,8 @@ function headerHtml(briefInfo, copy, active) {
 function footerHtml(briefInfo, copy) {
   const contact = [];
   if (briefInfo.address) contact.push(`<p><strong>${esc(copy.address)}</strong> ${esc(briefInfo.address)}</p>`);
-  if (briefInfo.phone) contact.push(`<p><strong>${esc(copy.phone)}</strong> <a href="tel:${esc(briefInfo.phone.replace(/[^\d+]/g, ""))}">${esc(briefInfo.phone)}</a></p>`);
-  if (briefInfo.email) contact.push(`<p><strong>${esc(copy.email)}</strong> <a href="mailto:${esc(briefInfo.email)}">${esc(briefInfo.email)}</a></p>`);
+  if (briefInfo.phone) contact.push(`<p><strong>${esc(copy.phone)}</strong> <a href="tel:${esc(briefInfo.phone.replace(/[^\d+]/g, ""))}" aria-label="${esc(phoneAccessibleLabel(briefInfo))}">${esc(briefInfo.phone)}</a></p>`);
+  if (briefInfo.email) contact.push(`<p><strong>${esc(copy.email)}</strong> <a href="mailto:${esc(briefInfo.email)}" aria-label="${esc(emailAccessibleLabel(briefInfo))}">${esc(briefInfo.email)}</a></p>`);
   if (briefInfo.hoursRows?.length) contact.push(`<div class="footer-hours"><p><strong>${esc(copy.hours)}</strong></p>${hoursRowsListHtml(briefInfo.hoursRows, briefInfo.lang)}</div>`);
   const contactHtml = contact.length ? `<div class="footer-contact">${contact.join("")}</div>` : "";
   return `<footer class="site-footer"><div class="shell footer-inner"><div class="footer-main"><p>© <span data-year>2026</span> ${esc(briefInfo.name)}. ${esc(copy.year)}</p>${contactHtml}</div><nav aria-label="${briefInfo.lang === "de" ? "Rechtliches" : "Legal"}"><a href="impressum.html">${esc(copy.nav.impressum)}</a><a href="datenschutz.html">${esc(copy.nav.datenschutz)}</a><a href="accessibility.html">${esc(copy.nav.accessibility)}</a></nav></div></footer>`;
@@ -821,13 +829,13 @@ function contactPage(briefInfo, copy, rhythm = null) {
     : "";
   const hours = hoursTable || `<span class="placeholder">${esc(copy.placeholders.hours)}</span>`;
   const phone = briefInfo.phone
-    ? `<a href="tel:${esc(briefInfo.phone.replace(/[^\d+]/g, ""))}">${esc(briefInfo.phone)}</a>`
+    ? `<a href="tel:${esc(briefInfo.phone.replace(/[^\d+]/g, ""))}" aria-label="${esc(phoneAccessibleLabel(briefInfo))}">${esc(briefInfo.phone)}</a>`
     : `<span class="placeholder">${esc(copy.phonePlaceholder)}</span>`;
   const visitNote = briefInfo.lang === "de"
     ? `Ein Besuch ist am einfachsten, wenn Sie vorher kurz anrufen. Dann wissen wir, dass Sie kommen, und können uns Zeit nehmen. Für längere Anliegen vereinbaren wir einen festen Termin. Bringen Sie gern Unterlagen mit, die für Ihre Frage wichtig sind.`
     : `A visit is easiest if you call first. Then we know you are coming and can take time for you. For a longer request we agree a fixed appointment. Please bring any papers that matter for your question.`;
   const email = briefInfo.email
-    ? `<a href="mailto:${esc(briefInfo.email)}">${esc(briefInfo.email)}</a>`
+    ? `<a href="mailto:${esc(briefInfo.email)}" aria-label="${esc(emailAccessibleLabel(briefInfo))}">${esc(briefInfo.email)}</a>`
     : `<span class="placeholder">${esc(copy.emailPlaceholder)}</span>`;
   const contactAddress = briefInfo.address
     ? `${displayAddress(briefInfo, copy)} <a class="route-link" href="${esc(routeUrl(briefInfo.address))}" target="_blank" rel="noopener noreferrer">${briefInfo.lang === "de" ? "Route öffnen" : "Open route"}</a>`
@@ -839,8 +847,8 @@ function contactPage(briefInfo, copy, rhythm = null) {
 function accessibilityContactHtml(briefInfo, copy) {
   const a = copy.accessibility;
   const parts = [];
-  if (briefInfo.email) parts.push(`<a href="mailto:${esc(briefInfo.email)}">${esc(briefInfo.email)}</a>`);
-  if (briefInfo.phone) parts.push(`<a href="tel:${esc(briefInfo.phone.replace(/[^\d+]/g, ""))}">${esc(briefInfo.phone)}</a>`);
+  if (briefInfo.email) parts.push(`<a href="mailto:${esc(briefInfo.email)}" aria-label="${esc(emailAccessibleLabel(briefInfo))}">${esc(briefInfo.email)}</a>`);
+  if (briefInfo.phone) parts.push(`<a href="tel:${esc(briefInfo.phone.replace(/[^\d+]/g, ""))}" aria-label="${esc(phoneAccessibleLabel(briefInfo))}">${esc(briefInfo.phone)}</a>`);
   if (briefInfo.address) parts.push(esc(briefInfo.address));
   if (!parts.length) return `<p>${esc(a.fallback)} <a href="contact.html">${esc(copy.nav.contact)}</a></p>`;
   return `<p>${esc(a.contact)} ${parts.join(" · ")}</p>`;
@@ -978,10 +986,11 @@ p { margin-bottom: 1.2em; }
 .hours-table { display: table; width: 100%; max-width: 420px; border-collapse: collapse; margin: 4px 0 10px; font-size: .95rem; }
 .hours-table th, .hours-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
 .hours-table thead th { font: 600 .7rem/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.hours-table tbody th { font-weight: 600; }
 .hours-table td:last-child { font-weight: 600; white-space: nowrap; }
-.hours-table tr.is-closed td { color: var(--muted); font-weight: 400; }
+.hours-table tr.is-closed th, .hours-table tr.is-closed td { color: var(--muted); font-weight: 400; }
 .hours-note { color: var(--muted); font-size: .85rem; margin: 0 0 12px; }
-.route-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+.route-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .brief-counts { list-style: none; margin: 22px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 12px; }
 .brief-counts li { border: 1px solid var(--line); background: var(--card-bg); padding: 8px 12px; font-weight: 600; }
 .brief-review { margin: 26px 0 0; padding: 18px 20px; border-left: 3px solid var(--ink); background: var(--card-bg); max-width: 720px; }

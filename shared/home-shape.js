@@ -372,10 +372,10 @@ function hsFaqItems(briefInfo, offers, numbers, facts) {
   if (briefInfo.phone || briefInfo.email) {
     const contactParts = [];
     if (briefInfo.phone) {
-      contactParts.push(lang === "de" ? `Rufen Sie <a href="tel:${hsEsc(briefInfo.phone.replace(/[^\d+]/g, ""))}">${hsEsc(briefInfo.phone)}</a> an.` : `Call <a href="tel:${hsEsc(briefInfo.phone.replace(/[^\d+]/g, ""))}">${hsEsc(briefInfo.phone)}</a>.`);
+      contactParts.push(lang === "de" ? `Rufen Sie <a href="tel:${hsEsc(briefInfo.phone.replace(/[^\d+]/g, ""))}" aria-label="Anrufen: ${hsEsc(briefInfo.phone)}">${hsEsc(briefInfo.phone)}</a> an.` : `Call <a href="tel:${hsEsc(briefInfo.phone.replace(/[^\d+]/g, ""))}" aria-label="Call ${hsEsc(briefInfo.phone)}">${hsEsc(briefInfo.phone)}</a>.`);
     }
     if (briefInfo.email) {
-      contactParts.push(lang === "de" ? `Schreiben Sie an <a href="mailto:${hsEsc(briefInfo.email)}">${hsEsc(briefInfo.email)}</a>.` : `Email <a href="mailto:${hsEsc(briefInfo.email)}">${hsEsc(briefInfo.email)}</a>.`);
+      contactParts.push(lang === "de" ? `Schreiben Sie an <a href="mailto:${hsEsc(briefInfo.email)}" aria-label="E-Mail an ${hsEsc(briefInfo.email)}">${hsEsc(briefInfo.email)}</a>.` : `Email <a href="mailto:${hsEsc(briefInfo.email)}" aria-label="Email ${hsEsc(briefInfo.email)}">${hsEsc(briefInfo.email)}</a>.`);
     }
     items.push({
       q: lang === "de" ? "Wie erreiche ich Sie?" : "How can I reach you?",
@@ -434,8 +434,8 @@ function hsContactSection(briefInfo, copy, offers, surface, withCtaInline) {
   const intro = lang === "de" ? "Wählen Sie den passenden Weg. Wir zeigen nur die Felder dafür." : "Pick the path that fits you. We show only the fields for it.";
   const singleIntro = lang === "de" ? "Schreiben Sie uns kurz, worum es geht." : "Tell us briefly what you need.";
   const details = [];
-  if (briefInfo.phone) details.push(`<p><strong>${hsEsc(copy.phone)}</strong> <a href="tel:${hsEsc(briefInfo.phone.replace(/[^\d+]/g, ""))}">${hsEsc(briefInfo.phone)}</a></p>`);
-  if (briefInfo.email) details.push(`<p><strong>${hsEsc(copy.email)}</strong> <a href="mailto:${hsEsc(briefInfo.email)}">${hsEsc(briefInfo.email)}</a></p>`);
+  if (briefInfo.phone) details.push(`<p><strong>${hsEsc(copy.phone)}</strong> <a href="tel:${hsEsc(briefInfo.phone.replace(/[^\d+]/g, ""))}" aria-label="${lang === "de" ? `Anrufen: ${hsEsc(briefInfo.phone)}` : `Call ${hsEsc(briefInfo.phone)}`}">${hsEsc(briefInfo.phone)}</a></p>`);
+  if (briefInfo.email) details.push(`<p><strong>${hsEsc(copy.email)}</strong> <a href="mailto:${hsEsc(briefInfo.email)}" aria-label="${lang === "de" ? `E-Mail an ${hsEsc(briefInfo.email)}` : `Email ${hsEsc(briefInfo.email)}`}">${hsEsc(briefInfo.email)}</a></p>`);
   if (briefInfo.address) details.push(`<div class="location-block" data-location id="location"><p class="eyebrow">${lang === "de" ? "Anfahrt" : "Find us"}</p><p>${hsEsc(briefInfo.address)}</p><a class="route-link" href="${hsEsc(hsRouteUrl(briefInfo.address))}" target="_blank" rel="noopener noreferrer">${lang === "de" ? "Route öffnen" : "Open route"}</a></div>`);
   if (briefInfo.hoursRows?.length) {
     details.push(`<div class="hours-block" data-hours><p class="eyebrow">${hsEsc(copy.hours)}</p>${hoursTableHtml(briefInfo.hoursRows, lang, { caption: `${copy.hours} ${briefInfo.hours}` })}<p class="hours-note">${lang === "de" ? "Das sind die Zeiten, die wir kennen." : "These are the times we know."}</p></div>`);
