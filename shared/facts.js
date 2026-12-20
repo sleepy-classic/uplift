@@ -19,6 +19,17 @@ const DAY = String.raw`(?:Mon(?:day)?|Tue(?:s(?:day)?)?|Wed(?:nesday)?|Thu(?:rs(
 const DAY_RANGE = String.raw`(?:${DAY}\s*(?:-|–|—|\bto\b|\bbis\b)\s*${DAY}|${DAY}s?(?:\s*(?:,|\/|\band\b|\bund\b|&)\s*${DAY}s?)*|daily|every\s+day|täglich)`;
 const TIME_RANGE = String.raw`\d{1,2}(?:(?::|\.)\d{2})?\s*(?:a\.?m\.?|p\.?m\.?)?\s*(?:-|–|—|\bto\b|\bbis\b)\s*\d{1,2}(?:(?::|\.)\d{2})?\s*(?:a\.?m\.?|p\.?m\.?)?`;
 
+const PAGE_CITY_STOP = new Set([
+  "fragen", "klarer", "klare", "sprache", "angebot", "termin", "betrieb", "kontakt", "liste", "teilen",
+  "bakery", "bäckerei", "baeckerei", "cafe", "café", "restaurant", "electrician", "elektriker", "plumber",
+  "sanitärbetrieb", "elektrobetrieb", "gartenbau", "betrieb", "laden", "werkstatt", "unternehmen",
+  "dienstleister", "barber", "salon", "studio", "service", "dienstleistung", "handwerk", "firma",
+  "business", "team", "website", "seite", "page", "site", "contact", "datum", "name", "anschrift",
+  "made", "willkommen", "welcome", "germany", "deutschland", "austria", "schweiz", "switzerland",
+  "ihrer", "ihren", "unserer", "unseren", "dieser", "diesem", "dieses", "einem", "einen", "einer",
+  "stadt", "town", "language", "sprache", "offer", "offering", "angebot", "preis", "preise", "price",
+]);
+
 const CITY_STOP = new Set([
   "the", "a", "an", "our", "your", "my", "their", "this", "that", "these", "those",
   "new", "best", "shop", "store", "website", "page", "site", "online", "local",
@@ -30,7 +41,7 @@ const CITY_STOP = new Set([
   "any", "all", "both", "us", "you", "me", "them", "him", "her", "uns", "wir", "man",
 ]);
 
-function clean(value) {
+function cleanFactText(value) {
   return String(value ?? "")
     .replace(/\s+/g, " ")
     .trim()
@@ -38,7 +49,7 @@ function clean(value) {
 }
 
 function pushFact(out, seen, kind, text) {
-  const value = clean(text);
+  const value = cleanFactText(text);
   if (!value) return;
   const key = `${kind}:${value.toLowerCase()}`;
   if (seen.has(key)) return;
@@ -60,14 +71,14 @@ function normalizeCurrency(raw) {
 }
 
 function cleanLabel(value) {
-  let text = clean(value);
+  let text = cleanFactText(value);
   text = text.replace(/^(?:the|a|an|our|your|my|unsere?|unser|ein|eine|einen|einem|einer|der|die|das)\s+/i, "");
   text = text.replace(/\b(?:costs?|cost|kostet|kosten|is|ist|for|für|at|ab|from|starting|only|just|nur|each|per|pro)\s*$/i, "");
-  text = clean(text);
+  text = cleanFactText(text);
   if (!text || /^(?:price|prices|preis|preise|cost|costs|kosten|eur|chf|usd|gbp)$/i.test(text)) return "";
   const words = text.split(/\s+/).filter(Boolean);
   if (words.length > 5) text = words.slice(-5).join(" ");
-  return clean(text);
+  return cleanFactText(text);
 }
 
 function labelBeforePrice(input, start) {
@@ -103,7 +114,7 @@ function findPrices(input) {
       const start = match.index;
       const end = start + match[0].length;
       if (overlap(start, end, found)) continue;
-      const amount = clean(match[pattern.amount]);
+      const amount = cleanFactText(match[pattern.amount]);
       const currency = normalizeCurrency(match[pattern.currency]);
       if (!amount || !currency) continue;
       let label = labelBeforePrice(input, start) || labelAfterPrice(input, end);
@@ -128,7 +139,7 @@ function findHours(input) {
   for (const match of input.matchAll(dayTime)) {
     if (!validTimeRange(match[2])) continue;
     found.push({
-      text: `${clean(match[1])} ${clean(match[2])}`,
+      text: `${cleanFactText(match[1])} ${cleanFactText(match[2])}`,
       start: match.index,
       end: match.index + match[0].length,
     });
@@ -143,7 +154,7 @@ function findHours(input) {
       const start = match.index;
       const end = start + match[0].length;
       if (overlap(start, end, found)) continue;
-      found.push({ text: clean(match[1]), start, end });
+      found.push({ text: cleanFactText(match[1]), start, end });
     }
   }
   return found.sort((a, b) => a.start - b.start);
@@ -152,7 +163,7 @@ function findHours(input) {
 function findEmails(input) {
   const found = [];
   for (const match of input.matchAll(EMAIL_RE)) {
-    const text = clean(match[0]);
+    const text = cleanFactText(match[0]);
     if (!text) continue;
     found.push({ text, start: match.index, end: match.index + match[0].length });
   }
@@ -171,7 +182,7 @@ function validPhone(candidate) {
 function findPhones(input, taken) {
   const found = [];
   const add = (candidate, start, end) => {
-    const text = clean(candidate);
+    const text = cleanFactText(candidate);
     if (!text || !validPhone(text)) return;
     if (overlap(start, end, [...taken, ...found])) return;
     found.push({ text: text.replace(/\s+/g, " "), start, end });
@@ -199,19 +210,21 @@ function findAddresses(input) {
   ];
   for (const re of patterns) {
     for (const match of input.matchAll(re)) {
-      const text = clean(match[0]);
+      const text = cleanFactText(match[0]);
       if (text) found.push({ text, index: match.index, end: match.index + match[0].length });
     }
   }
   return found.sort((a, b) => a.index - b.index);
 }
 
-function cityCandidates(input) {
+function cityCandidates(input, options = {}) {
+  const strict = Boolean(options.strict);
   const found = [];
   const add = (value, index) => {
-    const text = clean(value);
+    const text = cleanFactText(value);
     if (!text || text.length < 2) return;
     if (CITY_STOP.has(text.toLowerCase())) return;
+    if (strict && PAGE_CITY_STOP.has(text.toLowerCase())) return;
     if (!/\p{L}/u.test(text)) return;
     found.push({ text, index });
   };
@@ -221,8 +234,17 @@ function cityCandidates(input) {
   for (const match of input.matchAll(us)) add(match[1], match.index);
   const labelled = /\b(?:city|stadt|ort|town|location)\s*[:=]\s*([\p{L}][\p{L}.'’-]+)/giu;
   for (const match of input.matchAll(labelled)) add(match[1], match.index);
-  const inCity = /\b(?:welcome\s+to|visit(?:ing)?|located\s+in|based\s+in|serving|in|aus|from|near|bei)\s+([\p{L}][\p{L}.'’-]+)/giu;
-  for (const match of input.matchAll(inCity)) add(match[1], match.index);
+  const inCity = /\b(?:welcome\s+to|visit(?:ing)?\b|located\s+in|based\s+in|serving|in|aus|from|near|bei)\s+([\p{L}][\p{L}.'’-]+)/giu;
+  for (const match of input.matchAll(inCity)) {
+    if (strict) {
+      const text = cleanFactText(match[1]);
+      if (!/^\p{Lu}/u.test(text)) continue;
+      if (PAGE_CITY_STOP.has(text.toLowerCase())) continue;
+      add(match[1], match.index);
+      continue;
+    }
+    add(match[1], match.index);
+  }
   for (const address of findAddresses(input)) {
     const after = /^\s*,\s*([\p{L}][\p{L}.'’-]+)(?=\s*(?:[,.;\n]|$))/u.exec(input.slice(address.end));
     if (after) add(after[1], address.end);
@@ -231,10 +253,10 @@ function cityCandidates(input) {
 }
 
 /** All city candidates in a text, in order, without duplicates. */
-export function findCities(text) {
+export function findCities(text, options = {}) {
   const seen = new Set();
   const out = [];
-  for (const item of cityCandidates(String(text ?? ""))) {
+  for (const item of cityCandidates(String(text ?? ""), options)) {
     const key = item.text.toLowerCase();
     if (seen.has(key)) continue;
     seen.add(key);
@@ -261,7 +283,7 @@ function findDoNots(input) {
   ];
   for (const pattern of patterns) {
     for (const match of input.matchAll(pattern.re)) {
-      const lead = clean(match[1]).toLowerCase();
+      const lead = cleanFactText(match[1]).toLowerCase();
       for (const rawItem of splitDoNotItems(match[2])) {
         const item = rawItem
           .replace(/^(?:a|an|the|any|no|not|kein\w*|ohne|ein\w*)\s+/i, "")

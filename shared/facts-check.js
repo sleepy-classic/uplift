@@ -201,7 +201,7 @@ function inventedItem(kind, text) {
 function findInvented(brief, pageText, pageFacts) {
   const invented = [];
   const briefCities = new Set(brief.filter((fact) => fact.kind === "city").map((fact) => fold(fact.text)));
-  for (const city of findCities(pageText)) {
+  for (const city of findCities(pageText, { strict: true })) {
     if (!briefCities.has(fold(city))) invented.push(inventedItem("city", city));
   }
   const briefAddresses = new Set(brief.filter((fact) => fact.kind === "address").map((fact) => addressKey(fact.text)));
@@ -282,7 +282,7 @@ function checkAddress(fact, pageFacts) {
 
 function checkCity(fact, pageText) {
   const want = fold(fact.text);
-  if (findCities(pageText).some((city) => fold(city) === want)) return makeResult(fact, "kept");
+  if (findCities(pageText, { strict: true }).some((city) => fold(city) === want)) return makeResult(fact, "kept");
   return makeResult(fact, "missing");
 }
 
