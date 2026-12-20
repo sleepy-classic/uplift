@@ -3,6 +3,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { loadAllLanguages, tFor } from "../docs/assets/js/i18n.js";
+
+await loadAllLanguages();
 
 const root = process.cwd();
 const read = (file) => readFile(path.join(root, file), "utf8");
@@ -25,7 +28,7 @@ test("the dialog has both ways in, a plain error line and a 30 s resend", async 
   assert.match(js, /signInPassword/);
   assert.match(js, /sendMagicLink/);
   assert.match(js, /resendLeft = 30/);
-  assert.match(js, /spam folder/);
+  assert.match(tFor("signin.magicSent", "en"), /spam folder/);
   assert.match(js, /role="alert"/);
   assert.match(js, /data-auth-menu/);
   assert.match(js, /data-auth-signout/);

@@ -2,9 +2,13 @@
 // has, so the menu never drifts from the header. Pages with their own
 // #site-nav (home) keep it and get the same language and theme controls.
 import { paintFirst } from "./paint.js?v=1.50.0";
-import { getLang, translationsReady } from "./i18n.js?v=1.50.0";
 
 const panelId = "site-nav";
+
+function getLang() {
+  const code = String(globalThis.__upliftLang || "en").slice(0, 2);
+  return ["en", "de", "es", "fr", "tr"].includes(code) ? code : "en";
+}
 
 const NAV_WORDS = {
   en: {
@@ -226,4 +230,4 @@ function build() {
   });
 }
 
-void translationsReady().then(build);
+void Promise.resolve(globalThis.__upliftTranslations).then(build);

@@ -201,7 +201,7 @@ const state = {
 const TABLES = { findings: {}, changes: {}, summaries: {} };
 async function loadWords() {
   const lang = getLang();
-  if (lang === "en" || lang === "de" || TABLES.findings[lang]) return;
+  if (lang === "en" || TABLES.findings[lang]) return;
   const words = await import(`./i18n-findings-${lang}.js?v=1.50.0`);
   Object.assign(TABLES.findings, words.FINDINGS_MORE);
   Object.assign(TABLES.changes, words.CHANGES_MORE);

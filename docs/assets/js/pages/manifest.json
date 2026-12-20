@@ -10,8 +10,7 @@
     "bundle": "assets/js/pages/account.min.js",
     "sources": [
       "assets/js/account.js",
-      "assets/js/nav.js",
-      "assets/js/stage.js"
+      "assets/js/nav.js"
     ]
   },
   "best": {
@@ -140,8 +139,7 @@
     "bundle": "assets/js/pages/pricing.min.js",
     "sources": [
       "assets/js/pricing.js",
-      "assets/js/nav.js",
-      "assets/js/stage.js"
+      "assets/js/nav.js"
     ]
   },
   "reset": {

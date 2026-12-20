@@ -77,7 +77,7 @@ test("less motion keeps a still picture, not a missing one", async () => {
 
 test("a hidden tab pauses the light", async () => {
   const css = await read("docs/assets/css/uplift.css");
-  const ui = await read("docs/assets/js/ui.js");
+  const ui = await read("docs/assets/js/aura.js");
   assert.match(css, /html\.is-paused \.aura span,html\.is-paused \.aura span::before\{animation-play-state:paused\}/);
   assert.match(ui, /root\.classList\.toggle\("is-paused", document\.hidden\)/);
   assert.match(ui, /document\.addEventListener\("visibilitychange", pause\)/);

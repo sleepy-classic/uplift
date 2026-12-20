@@ -112,7 +112,7 @@ test("a static CSS gradient stays under the canvas for the no-canvas case", asyn
 });
 
 test("the stars sit above the photo and under the text, in both themes", async () => {
-  const ui = await read("docs/assets/js/ui.js");
+  const ui = await read("docs/assets/js/aura.js");
   const stars = await read("docs/assets/js/stars.js");
   const css = await read("docs/assets/css/uplift.css");
   assert.match(ui, /import \{ initStars \} from "\.\/stars\.js\?v=1\.\d+\.\d+"/);

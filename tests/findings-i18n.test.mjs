@@ -22,7 +22,7 @@ const { changeText, findingText, setFindingTables, setLang, severityLabels, summ
 );
 // The result page loads one language of audit words. This test loads all three.
 const words = {};
-for (const lang of ["es", "fr", "tr"]) {
+for (const lang of ["de", "es", "fr", "tr"]) {
   const part = await import(`../docs/assets/js/i18n-findings-${lang}.js`);
   words.findings = { ...words.findings, ...part.FINDINGS_MORE };
   words.changes = { ...words.changes, ...part.CHANGES_MORE };

@@ -16,10 +16,8 @@ const ERROR_PATH = /(?:^|[.\[])(?:error|fail|invalid|offline|wrong|limit|locked|
 const importJs = (file) => import(path.join(dir, file));
 const i18nSource = await readFile(path.join(dir, "i18n.js"), "utf8");
 const EN = JSON.parse(/const EN = (\{[\s\S]*?\});\n\/\/ END ENGLISH WORDS/.exec(i18nSource)[1]);
-const jsConst = (name) => new Function(`return (${new RegExp(`const ${name} = ([\\s\\S]*?);\\n`).exec(i18nSource)[1]})`)();
 const packs = {
   "i18n.js:EN": EN,
-  "findings:de": { findings: jsConst("FINDINGS_DE"), changes: jsConst("CHANGES_DE"), summaries: jsConst("SUMMARIES_DE") },
 };
 for (const lang of ["de", "es", "fr", "tr"]) packs[`i18n-${lang}.js`] = (await importJs(`i18n-${lang}.js`)).WORDS;
 for (const lang of LANGS) packs[`i18n-${lang}-home.js`] = (await importJs(`i18n-${lang}-home.js`)).HOME_WORDS;
@@ -27,7 +25,7 @@ const { BUILD_EXTRA } = await importJs("i18n-build-extra.js");
 const { AI_EXTRA } = await importJs("i18n-ai.js");
 for (const [lang, words] of Object.entries(BUILD_EXTRA)) packs[`build-extra:${lang}`] = words;
 for (const [lang, words] of Object.entries(AI_EXTRA)) packs[`ai-extra:${lang}`] = words;
-for (const lang of ["es", "fr", "tr"]) {
+for (const lang of ["de", "es", "fr", "tr"]) {
   const part = await importJs(`i18n-findings-${lang}.js`);
   packs[`findings:${lang}`] = { findings: part.FINDINGS_MORE[lang], changes: part.CHANGES_MORE[lang], summaries: part.SUMMARIES_MORE[lang] };
 }

@@ -97,9 +97,10 @@ for (const file of ["uplift", "stage", "for"]) {
 
 test("the background scroll listener and its rAF loop are gone; the reveal fallback stays gated", async () => {
   const ui = await read("docs/assets/js/ui.js");
+  const auraSource = await read("docs/assets/js/aura.js");
   const stars = await read("docs/assets/js/stars.js");
 
-  const aura = ui.slice(ui.indexOf("export function initAura"), ui.indexOf("export function initMagnetic"));
+  const aura = auraSource.slice(auraSource.indexOf("export function initAura"));
   assert.ok(aura.length > 0);
   assert.doesNotMatch(aura, /addEventListener\(\s*["']scroll["']/);
   assert.doesNotMatch(aura, /requestAnimationFrame/);
@@ -117,7 +118,7 @@ test("the background scroll listener and its rAF loop are gone; the reveal fallb
   assert.doesNotMatch(stars, /addEventListener\(\s*["']scroll["']/);
   assert.doesNotMatch(stars, /requestAnimationFrame/);
 
-  const reveal = ui.slice(ui.indexOf("export function attachScrollReveal"), ui.indexOf("export function initReveal"));
+  const reveal = auraSource.slice(auraSource.indexOf("export function attachScrollReveal"), auraSource.indexOf("export function initReveal"));
   const gate = reveal.indexOf('CSS?.supports?.("animation-timeline: view()")');
   const fallback = reveal.indexOf('window.addEventListener("scroll"');
   assert.ok(gate !== -1 && fallback !== -1 && gate < fallback, "the old-browser reveal fallback must stay behind its feature test");

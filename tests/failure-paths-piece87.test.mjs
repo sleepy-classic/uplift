@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { addStrings, loadAllLanguages, tFor } from "../docs/assets/js/i18n.js";
+import { ALL_KEYS, addStrings, loadAllLanguages, tFor } from "../docs/assets/js/i18n.js";
 import { BUILD_EXTRA } from "../docs/assets/js/i18n-build-extra.js";
 import { handleBuild } from "../shared/build.js";
 
@@ -32,7 +32,14 @@ const accountSource = await read("docs/assets/js/account.js");
 const uiSource = await read("docs/assets/js/ui.js");
 const appSource = await read("docs/assets/js/app.js");
 const PUBLISH_WORDS = extractObject(publishSource, "const PUBLISH_WORDS =", "\n};\n\nfunction words");
-const SIGNIN_STRINGS = extractObject(signinSource, "const STRINGS =", "\n};\n\nlet dialog");
+const SIGNIN_STRINGS = Object.fromEntries(
+  LANGS.map((lang) => [
+    lang,
+    Object.fromEntries(
+      ALL_KEYS.filter((key) => key.startsWith("signin.")).map((key) => [key.slice("signin.".length), tFor(key, lang)]),
+    ),
+  ]),
+);
 
 function englishLeak(text, lang, label) {
   assert.ok(typeof text === "string" && text.trim().length > 20, `${lang}:${label} must be a full sentence`);

@@ -174,7 +174,9 @@ test("the builder result panel has no hardcoded English and all languages carry 
 
 test("the phone menu says Menu, Konto, Preise and Meine Seiten in German", async () => {
   const nav = await read("docs/assets/js/nav.js");
-  assert.match(nav, /import \{ getLang, translationsReady \} from "\.\/i18n\.js\?v=/);
+  assert.doesNotMatch(nav, /from "\.\/i18n\.js/);
+  assert.match(nav, /globalThis\.__upliftLang/);
+  assert.match(nav, /globalThis\.__upliftTranslations/);
   for (const phrase of [
     'menu: "Menü"',
     'account: "Konto"',

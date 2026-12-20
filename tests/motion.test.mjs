@@ -45,7 +45,7 @@ test("the home hero pushes in for 20 seconds and lets the field show", async () 
 
 test("reveals follow the scroll position with transform and opacity only", async () => {
   const css = await read("docs/assets/css/uplift.css");
-  const ui = await read("docs/assets/js/ui.js");
+  const ui = await read("docs/assets/js/aura.js");
   const live = await read("docs/assets/js/live.js");
   // Modern engines run view-timeline reveals on the compositor, glued to scroll.
   assert.match(css, /animation-timeline: view\(\);/);
@@ -73,7 +73,7 @@ test("reveals follow the scroll position with transform and opacity only", async
 
 test("reveals wait for first paint and vary by kind", async () => {
   const css = await read("docs/assets/css/uplift.css");
-  const ui = await read("docs/assets/js/ui.js");
+  const ui = await read("docs/assets/js/aura.js");
   const live = await read("docs/assets/js/live.js");
   const paint = await read("docs/assets/js/paint.js");
   const pricing = await read("docs/assets/js/pricing.js");
@@ -93,7 +93,7 @@ test("reveals wait for first paint and vary by kind", async () => {
   // Section heads split into heading and lede; cards lift, rows settle.
   assert.match(ui, /revealTargets/);
   assert.match(ui, /getBoundingClientRect\(\)\.top > innerHeight\)/);
-  assert.match(pricing, /from "\.\/ui\.js\?v=1\.50\.0"/);
+  assert.match(pricing, /from "\.\/aura\.js\?v=1\.50\.0"/);
   assert.match(pricing, /initReveal\(\)/);
 });
 

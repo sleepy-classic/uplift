@@ -27,7 +27,7 @@ import {
 import { initPageView, recordEvent } from "./stats.js?v=1.50.0";
 import { initInstall } from "./install.js?v=1.50.0";
 import { initSettings } from "./settings.js?v=1.50.0";
-import { initLanguage, setLang } from "./i18n.js?v=1.50.0";
+import { initLanguage, setLang, tFor as translateFor } from "./i18n.js?v=1.50.0";
 import { canUse, normalizePlan, planFor, usageLine } from "./plans.js?v=1.0.0";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "./config.js?v=1.50.0";
 import {
@@ -384,112 +384,9 @@ function bindAuth() {
   if (els.signOut) els.signOut.addEventListener("click", onSignOut);
 }
 
-const AUTH_COPY = {
-  en: {
-    errorEmail: "Add a real email address, like you@your-shop.de, then try again.",
-    errorPassword: "The password needs at least 6 characters. Add more, then try again.",
-    errorMagicEmail: "Add your email first, then ask for the link.",
-    errorExisting: "This email already has an account. Sign in or set a password.",
-    errorWrongPassword: "Wrong password. Try again or use Set a password.",
-    errorNotConfirmed: "Check your email to confirm the address, then sign in.",
-    magicSent: "The link is on its way. Open it on this device to sign in.",
-    noPasswordHint: "No password yet? Set one.",
-    resetSent: "Check your email for the link to set a password.",
-    resetFailed: "The email could not be sent. Try again.",
-    errorRate: "Too many tries just now. Wait a minute and try again.",
-    errorExpired: "Your session has ended. Sign in again.",
-    errorNetwork: "This device cannot reach the account service. Check your connection and try again.",
-    errorGeneric: "That did not work. Check the details and try again.",
-    errorMailDaily: "Today's mail is used up. Try again tomorrow, or write to signtouplift@gmail.com.",
-    errorMailBusy: "Too many tries just now. Wait a minute, then ask for a new code.",
-    errorMailDown: "Mail stopped on our side. Try again later, or write to signtouplift@gmail.com.",
-    errorMailSetup: "Mail is not switched on yet. Write to signtouplift@gmail.com and I will send your code.",
-  },
-  de: {
-    errorEmail: "Geben Sie eine echte E-Mail-Adresse an, zum Beispiel sie@ihr-laden.de, und versuchen Sie es erneut.",
-    errorPassword: "Das Passwort braucht mindestens 6 Zeichen. Ergänzen Sie es und versuchen Sie es erneut.",
-    errorMagicEmail: "Geben Sie zuerst Ihre E-Mail an und fordern Sie dann den Link an.",
-    errorExisting: "Diese E-Mail hat schon ein Konto. Melden Sie sich an oder setzen Sie ein Passwort.",
-    errorWrongPassword: "Falsches Passwort. Versuchen Sie es erneut oder setzen Sie ein Passwort.",
-    errorNotConfirmed: "Bestätigen Sie die E-Mail, dann melden Sie sich an.",
-    magicSent: "Der Link ist unterwegs. Öffnen Sie ihn auf diesem Gerät, um sich anzumelden.",
-    noPasswordHint: "Noch kein Passwort? Setzen Sie eins.",
-    resetSent: "Prüfen Sie Ihre E-Mail. Der Link zum Setzen des Passworts ist unterwegs.",
-    resetFailed: "Die E-Mail konnte nicht gesendet werden. Versuchen Sie es erneut.",
-    errorRate: "Zu viele Versuche. Warten Sie eine Minute und versuchen Sie es erneut.",
-    errorExpired: "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an.",
-    errorNetwork: "Dieses Gerät erreicht den Kontodienst nicht. Prüfen Sie die Verbindung und versuchen Sie es erneut.",
-    errorGeneric: "Das hat nicht geklappt. Prüfen Sie die Angaben und versuchen Sie es erneut.",
-    errorMailDaily: "Das heutige E-Mail-Kontingent ist aufgebraucht. Versuchen Sie es morgen erneut oder schreiben Sie an signtouplift@gmail.com.",
-    errorMailBusy: "Zu viele Versuche. Warten Sie eine Minute und fordern Sie dann einen neuen Code an.",
-    errorMailDown: "Der E-Mail-Versand wurde auf unserer Seite gestoppt. Versuchen Sie es später erneut oder schreiben Sie an signtouplift@gmail.com.",
-    errorMailSetup: "Der E-Mail-Versand ist noch nicht eingeschaltet. Schreiben Sie an signtouplift@gmail.com, dann sende ich Ihnen den Code.",
-  },
-  es: {
-    errorEmail: "Añade un correo real, como tu@tu-tienda.es, e inténtalo otra vez.",
-    errorPassword: "La contraseña necesita al menos 6 caracteres. Añade más e inténtalo otra vez.",
-    errorMagicEmail: "Añade tu correo primero y luego pide el enlace.",
-    errorExisting: "Este correo ya tiene una cuenta. Inicia sesión o crea una contraseña.",
-    errorWrongPassword: "Contraseña incorrecta. Inténtalo otra vez o usa Crear una contraseña.",
-    errorNotConfirmed: "Revisa tu correo para confirmar la dirección y luego inicia sesión.",
-    magicSent: "El enlace va de camino. Ábrelo en este dispositivo para iniciar sesión.",
-    noPasswordHint: "¿Aún no tienes contraseña? Crea una.",
-    resetSent: "Revisa tu correo. El enlace para crear la contraseña va de camino.",
-    resetFailed: "No se pudo enviar el correo. Inténtalo otra vez.",
-    errorRate: "Demasiados intentos ahora mismo. Espera un minuto e inténtalo otra vez.",
-    errorExpired: "Tu sesión ha terminado. Inicia sesión de nuevo.",
-    errorNetwork: "Este dispositivo no puede conectar con el servicio de cuentas. Comprueba la conexión e inténtalo otra vez.",
-    errorGeneric: "No ha funcionado. Revisa los datos e inténtalo otra vez.",
-    errorMailDaily: "El correo de hoy se ha agotado. Inténtalo mañana o escribe a signtouplift@gmail.com.",
-    errorMailBusy: "Demasiados intentos ahora mismo. Espera un minuto y pide un código nuevo.",
-    errorMailDown: "El envío de correo se detuvo por nuestra parte. Inténtalo más tarde o escribe a signtouplift@gmail.com.",
-    errorMailSetup: "El envío de correo aún no está activado. Escribe a signtouplift@gmail.com y te enviaré el código.",
-  },
-  fr: {
-    errorEmail: "Ajoutez une vraie adresse e-mail, comme vous@votre-boutique.fr, puis réessayez.",
-    errorPassword: "Le mot de passe doit contenir au moins 6 caractères. Ajoutez-en, puis réessayez.",
-    errorMagicEmail: "Ajoutez d’abord votre e-mail, puis demandez le lien.",
-    errorExisting: "Cet e-mail a déjà un compte. Connectez-vous ou créez un mot de passe.",
-    errorWrongPassword: "Mot de passe incorrect. Réessayez ou utilisez Créer un mot de passe.",
-    errorNotConfirmed: "Vérifiez votre e-mail pour confirmer l’adresse, puis connectez-vous.",
-    magicSent: "Le lien est en route. Ouvrez-le sur cet appareil pour vous connecter.",
-    noPasswordHint: "Pas encore de mot de passe ? Créez-en un.",
-    resetSent: "Vérifiez votre e-mail. Le lien pour créer le mot de passe est en route.",
-    resetFailed: "L’e-mail n’a pas pu être envoyé. Réessayez.",
-    errorRate: "Trop d’essais en ce moment. Attendez une minute et réessayez.",
-    errorExpired: "Votre session est terminée. Connectez-vous de nouveau.",
-    errorNetwork: "Cet appareil ne peut pas joindre le service de compte. Vérifiez la connexion et réessayez.",
-    errorGeneric: "Cela n’a pas fonctionné. Vérifiez les informations et réessayez.",
-    errorMailDaily: "Le courrier du jour est épuisé. Réessayez demain ou écrivez à signtouplift@gmail.com.",
-    errorMailBusy: "Trop d’essais en ce moment. Attendez une minute, puis demandez un nouveau code.",
-    errorMailDown: "L’envoi d’e-mails s’est arrêté de notre côté. Réessayez plus tard ou écrivez à signtouplift@gmail.com.",
-    errorMailSetup: "L’envoi d’e-mails n’est pas encore activé. Écrivez à signtouplift@gmail.com et je vous enverrai le code.",
-  },
-  tr: {
-    errorEmail: "Gerçek bir e-posta ekleyin, örneğin siz@dukkaniniz.com, sonra tekrar deneyin.",
-    errorPassword: "Parola en az 6 karakter olmalı. Biraz daha ekleyip tekrar deneyin.",
-    errorMagicEmail: "Önce e-postanızı ekleyip sonra bağlantıyı isteyin.",
-    errorExisting: "Bu e-postanın zaten bir hesabı var. Giriş yapın veya parola oluşturun.",
-    errorWrongPassword: "Parola yanlış. Tekrar deneyin veya Parola oluştur düğmesini kullanın.",
-    errorNotConfirmed: "Adresi onaylamak için e-postanızı kontrol edip giriş yapın.",
-    magicSent: "Bağlantı yolda. Giriş yapmak için bu cihazda açın.",
-    noPasswordHint: "Henüz parolanız yok mu? Bir tane oluşturun.",
-    resetSent: "E-postanızı kontrol edin. Parola oluşturma bağlantısı yolda.",
-    resetFailed: "E-posta gönderilemedi. Tekrar deneyin.",
-    errorRate: "Şu anda çok fazla deneme yapıldı. Bir dakika bekleyip tekrar deneyin.",
-    errorExpired: "Oturumunuz bitti. Yeniden giriş yapın.",
-    errorNetwork: "Bu cihaz hesap hizmetine ulaşamıyor. Bağlantınızı kontrol edip tekrar deneyin.",
-    errorGeneric: "Bu işe yaramadı. Bilgileri kontrol edip tekrar deneyin.",
-    errorMailDaily: "Bugünün posta hakkı bitti. Yarın tekrar deneyin veya signtouplift@gmail.com adresine yazın.",
-    errorMailBusy: "Şu anda çok fazla deneme yapıldı. Bir dakika bekleyip yeni bir kod isteyin.",
-    errorMailDown: "Posta gönderimi bizim tarafımızda durdu. Daha sonra tekrar deneyin veya signtouplift@gmail.com adresine yazın.",
-    errorMailSetup: "Posta gönderimi henüz açık değil. signtouplift@gmail.com adresine yazın, kodunuzu göndereyim.",
-  },
-};
 
 function authCopy(key) {
-  const code = String(document.documentElement.lang || "en").slice(0, 2);
-  return (AUTH_COPY[code] || AUTH_COPY.en)[key] || AUTH_COPY.en[key];
+  return translateFor(`account.${key}`);
 }
 
 function setAuthHint(message = "") {

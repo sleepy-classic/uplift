@@ -5,18 +5,21 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { loadAllLanguages, tFor } from "../docs/assets/js/i18n.js";
+
+await loadAllLanguages();
 
 const root = process.cwd();
 const read = (file) => readFile(path.join(root, file), "utf8");
 
 test("the sign-in dialog names the existing email and offers both ways out", async () => {
   const js = await read("docs/assets/js/signin.js");
-  assert.match(js, /errorExisting: "This email already has an account\. Sign in or set a password\."/);
-  assert.match(js, /errorExisting: "Diese E-Mail hat schon ein Konto\. Melden Sie sich an oder setzen Sie ein Passwort\."/);
-  assert.match(js, /errorWrongPassword: "Wrong password\. Try again or use Set a password\."/);
-  assert.match(js, /errorWrongPassword: "Falsches Passwort\. Versuchen Sie es erneut oder setzen Sie ein Passwort\."/);
-  assert.match(js, /actionSignIn: "Sign in"/);
-  assert.match(js, /actionReset: "Set a password"/);
+  assert.equal(tFor("signin.errorExisting", "en"), "This email already has an account. Sign in or set a password.");
+  assert.equal(tFor("signin.errorExisting", "de"), "Diese E-Mail hat schon ein Konto. Melden Sie sich an oder setzen Sie ein Passwort.");
+  assert.equal(tFor("signin.errorWrongPassword", "en"), "Wrong password. Try again or use Set a password.");
+  assert.equal(tFor("signin.errorWrongPassword", "de"), "Falsches Passwort. Versuchen Sie es erneut oder setzen Sie ein Passwort.");
+  assert.equal(tFor("signin.actionSignIn", "en"), "Sign in");
+  assert.equal(tFor("signin.actionReset", "en"), "Set a password");
   assert.match(js, /data-signin-action-signin/);
   assert.match(js, /data-signin-action-reset/);
   assert.match(js, /showActions\(\{ signIn: true, reset: true \}\)/);
@@ -71,6 +74,6 @@ test("the account page offers the same two actions", async () => {
   assert.match(html, /data-auth-action-reset/);
   assert.match(js, /onResetPassword/);
   assert.match(js, /resetPasswordForEmail\(\{ email \}\)/);
-  assert.match(js, /errorExisting: "This email already has an account\. Sign in or set a password\."/);
-  assert.match(js, /errorWrongPassword: "Wrong password\. Try again or use Set a password\."/);
+  assert.equal(tFor("account.errorExisting", "en"), "This email already has an account. Sign in or set a password.");
+  assert.equal(tFor("account.errorWrongPassword", "en"), "Wrong password. Try again or use Set a password.");
 });
