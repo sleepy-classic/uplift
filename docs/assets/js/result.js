@@ -35,6 +35,7 @@ import {
 import { openPublish } from "./publish.js?v=1.50.0";
 import { readyReport } from "./ready-check.js?v=1.50.0";
 import { accessibilityLine, upgradeSummary } from "./upgrade-summary.js?v=1.50.0";
+import { renderKeptCard } from "./kept-card.js?v=1.50.0";
 import { badgeAlt, badgeLine } from "./badge.js?v=1.50.0";
 import { speedChip } from "./speed.js?v=1.50.0";
 import { saveCheck } from "./mine-store.js?v=1.50.0";
@@ -137,6 +138,10 @@ const els = {
   sumKept: q("[data-upgrade-summary-kept]"),
   sumChanges: q("[data-upgrade-summary-changes]"),
   upChanges: q("[data-upgrade-changes]"),
+  keptCard: q("[data-kept-card]"),
+  keptTitle: q("[data-kept-title]"),
+  keptAll: q("[data-kept-all]"),
+  keptList: q("[data-kept-list]"),
   ready: q("[data-ready-card]"),
   readyTitle: q("[data-ready-title]"),
   readyStatus: q("[data-ready-status]"),
@@ -1360,6 +1365,26 @@ function measureFill() {
   if (els.fillNote) els.fillNote.textContent = pass ? t("upgrade.fillPass") : t("upgrade.fillFail");
 }
 
+function renderKept() {
+  if (!els.keptCard) return;
+  const box = els.upForm?.querySelector('textarea[name="brief"]');
+  const brief = upgrade.answers?.brief || box?.value || readSavedAnswers()?.brief || "";
+  renderKeptCard(els.keptCard, {
+    brief,
+    html: upgrade.data?.html || "",
+    lang: getLang(),
+    box,
+    onFix: (prompt) => {
+      upgrade.answers = { ...(upgrade.answers || collectAnswers() || {}), brief: prompt };
+      writeSavedAnswers(upgrade.answers);
+      upgradeView("start");
+      box?.focus({ preventScroll: true });
+      box?.scrollIntoView({ block: "center" });
+      announce(prompt);
+    },
+  });
+}
+
 function renderUpgrade(data, { save = true } = {}) {
   upgrade.data = data;
   upgrade.baseHtml = data.html;
@@ -1390,6 +1415,7 @@ function renderUpgrade(data, { save = true } = {}) {
   renderSummary(data);
   renderChanges(data.changes);
   renderReady(data.html);
+  renderKept();
   upgradeView("result");
   if (els.upNote) els.upNote.hidden = true;
   const saving = save ? afterUpgrade(data) : Promise.resolve(null);
@@ -2132,6 +2158,7 @@ async function relocalize() {
     renderSummary(upgrade.data);
     renderChanges(upgrade.data.changes);
     renderReady(upgrade.data.html);
+    renderKept();
     if (els.engine) els.engine.textContent = engineLine(upgrade.data);
   }
   renderPlan();
@@ -2162,6 +2189,7 @@ async function run(url) {
   updateSaveLine(null);
   stopUpgrade();
   upgrade.data = null;
+  if (els.keptCard) els.keptCard.hidden = true;
   upgrade.style = categoryStyle(readCategory()) || "brand";
   upgrade.restored = false;
   const styleGroup = q("[data-preview-styles]");

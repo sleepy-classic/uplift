@@ -593,6 +593,114 @@ body:has(.preview.is-expanded) { overflow: hidden; }
   color: var(--text);
 }
 
+/* Piece 75: what your page kept. */
+.kept-card {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 16px 0 22px;
+  padding: clamp(16px, 3vw, 26px);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+}
+.kept-card[hidden] { display: none; }
+.kept-card__title {
+  margin: 0;
+  font-size: clamp(1.05rem, 4vw, 1.3rem);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.kept-card__all {
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--t-small);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.kept-card__list {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.kept-card__row {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  align-items: start;
+  gap: 6px 10px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md, 14px);
+  background: color-mix(in srgb, var(--bg-soft) 62%, transparent);
+}
+.kept-card__row:not(.is-kept) {
+  border-color: color-mix(in srgb, var(--accent) 46%, var(--line));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 7%, transparent), transparent), color-mix(in srgb, var(--bg-soft) 62%, transparent);
+}
+.kept-card__icon {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  color: var(--accent);
+}
+.kept-card__icon svg { display: block; width: 18px; height: 18px; }
+.kept-card__dot {
+  display: block;
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 26%, transparent);
+}
+.kept-card__text {
+  min-width: 0;
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--t-small);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.kept-card__row.is-kept .kept-card__text { color: var(--text); }
+.kept-card__fix {
+  grid-column: 2;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--line));
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--glass-hi), var(--glass)), var(--panel-tint);
+  color: var(--accent);
+  font: inherit;
+  font-size: var(--t-small);
+  font-weight: 650;
+  cursor: pointer;
+  transition: border-color 200ms var(--ease-out), background-color 200ms var(--ease-out), color 200ms var(--ease-out);
+}
+.kept-card__fix:hover,
+.kept-card__fix:focus-visible {
+  border-color: var(--accent);
+  background: var(--glass-hi);
+  color: var(--text);
+}
+@media (min-width: 600px) {
+  .kept-card__row:not(.is-kept) {
+    grid-template-columns: 20px minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .kept-card__fix { grid-column: 3; align-self: center; }
+}
+
 /* The original page is always kept. */
 .keep-original {
   display: grid;
@@ -910,7 +1018,7 @@ body:has(.preview.is-expanded) { overflow: hidden; }
 .preview-swatch {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 6px 14px -8px rgba(0, 0, 0, 0.5);
 }
-.offer, .quality, .share-row, .upgrade-form-card, .clean-state {
+.offer, .quality, .kept-card, .share-row, .upgrade-form-card, .clean-state {
   border-color: var(--mat-edge, var(--line-strong));
   border-radius: var(--r-lg);
   background:
@@ -931,7 +1039,7 @@ body:has(.preview.is-expanded) { overflow: hidden; }
 .findings { margin-top: var(--s-6); }
 .upgrade-section { gap: var(--s-4); }
 .finding, .clean-state, .plan-line, .research-report, .upgrade-progress,
-.upgrade-error, .upgrade-summary, .offer, .quality, .share-row,
+.upgrade-error, .upgrade-summary, .offer, .quality, .kept-card, .share-row,
 .upgrade-form-card, .waitlist {
   border-color: var(--mat-edge, var(--line-strong));
   border-bottom-color: rgba(0, 0, 0, 0.5);
@@ -986,6 +1094,7 @@ body:has(.preview.is-expanded) { overflow: hidden; }
 :root[data-theme="light"] .upgrade-summary,
 :root[data-theme="light"] .offer,
 :root[data-theme="light"] .quality,
+:root[data-theme="light"] .kept-card,
 :root[data-theme="light"] .share-row,
 :root[data-theme="light"] .upgrade-form-card,
 :root[data-theme="light"] .waitlist { border-bottom-color: rgba(60, 42, 18, 0.22); }
@@ -1000,6 +1109,7 @@ body:has(.preview.is-expanded) { overflow: hidden; }
   :root:not([data-theme="dark"]) .upgrade-summary,
   :root:not([data-theme="dark"]) .offer,
   :root:not([data-theme="dark"]) .quality,
+  :root:not([data-theme="dark"]) .kept-card,
   :root:not([data-theme="dark"]) .share-row,
   :root:not([data-theme="dark"]) .upgrade-form-card,
   :root:not([data-theme="dark"]) .waitlist { border-bottom-color: rgba(60, 42, 18, 0.22); }
@@ -1019,7 +1129,7 @@ html.cv .finding {
 /* ---- piece 34: system contrast, transparency and themed scrollbars ---- */
 @media (prefers-contrast: more) {
   .finding, .clean-state, .plan-line, .research-report, .upgrade-progress, .upgrade-error,
-  .upgrade-summary, .offer, .quality, .share-row, .upgrade-form-card, .waitlist,
+  .upgrade-summary, .offer, .quality, .kept-card, .share-row, .upgrade-form-card, .waitlist,
   .keep-original, .identity, .features, .fill, .ready-card, .badge-box, .share-btn,
   .preview__toolbar, .preview__stage, .preview-swatch, .upgrade-form__group,
   .upgrade-form-card select, .result-toolbar, .result-panel, .change-panel,
@@ -1030,7 +1140,7 @@ html.cv .finding {
     backdrop-filter: none !important;
   }
   .finding, .clean-state, .plan-line, .research-report, .upgrade-progress, .upgrade-error,
-  .upgrade-summary, .offer, .quality, .share-row, .upgrade-form-card, .waitlist,
+  .upgrade-summary, .offer, .quality, .kept-card, .share-row, .upgrade-form-card, .waitlist,
   .keep-original, .identity, .features, .fill, .ready-card, .badge-box,
   .preview__toolbar, .result-toolbar, .result-panel, .change-panel, .offer-card,
   .share-btn, .preview-swatch, .upgrade-form__group, .upgrade-form-card select,
@@ -1043,7 +1153,7 @@ html.cv .finding {
 }
 @media (prefers-reduced-transparency: reduce) {
   .finding, .clean-state, .plan-line, .research-report, .upgrade-progress, .upgrade-error,
-  .upgrade-summary, .offer, .quality, .share-row, .upgrade-form-card, .waitlist,
+  .upgrade-summary, .offer, .quality, .kept-card, .share-row, .upgrade-form-card, .waitlist,
   .keep-original, .identity, .features, .fill, .ready-card, .badge-box, .share-btn,
   .preview__toolbar, .preview__stage, .preview-swatch, .upgrade-form__group,
   .upgrade-form-card select, .result-toolbar, .result-panel, .change-panel,

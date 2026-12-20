@@ -18,10 +18,12 @@ const BUDGET = {
   // Time-sliced language, wall grid, result and account rendering adds the
   // shared 40 ms yield helper, manual locale formats and boot ordering:
   // +927 B index, +6 B pricing, +1109 B result. Account stays inside its limit.
+  // Piece 75 adds the kept-facts card to the result bundle: the shared brief
+  // fact extractor and checker plus the bilingual card module (+8282 B gzip).
   "index.html": { js: 44296, total: 210000 },
   "pricing.html": { js: 28217, total: 173000 },
   "account.html": { js: 31850, total: 182000 },
-  "result.html": { js: 72909, total: 220000 },
+  "result.html": { js: 81185, total: 220000 },
 };
 
 async function moduleFiles(files, seen = new Set()) {

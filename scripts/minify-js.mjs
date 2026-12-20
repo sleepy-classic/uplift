@@ -5,7 +5,7 @@
 //   node scripts/minify-js.mjs
 //
 // A language pack is still fetched on demand by the bundle, under /assets/js/.
-import { access, readdir, readFile, writeFile, mkdir, rm } from "node:fs/promises";
+import { access, copyFile, readdir, readFile, writeFile, mkdir, rm } from "node:fs/promises";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 
@@ -49,6 +49,11 @@ async function htmlFiles(dir) {
 
 await rm(build, { recursive: true, force: true });
 await copyTree(docs, build);
+// Browser modules may import the shared plain modules from the repo root.
+await mkdir(path.join(root, ".build/shared"), { recursive: true });
+for (const name of ["facts.js", "facts-check.js"]) {
+  await copyFile(path.join(root, "shared", name), path.join(root, ".build/shared", name));
+}
 await mkdir(outDir, { recursive: true });
 
 // A second run reads the entry list from the manifest, so the page HTML (which
