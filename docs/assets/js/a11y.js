@@ -5,8 +5,9 @@ import { externalCss, parseCss } from "./css-read.js?v=1.50.0";
 // no network call and no library: DOMParser is in the browser, and the tests
 // pass the page in as a string.
 //
-// Checked against WCAG 2.2 AA. This is a short, plain list of what the page
-// states about itself. It is not a legal statement and not a full audit.
+// This is a short, plain list of what the check measured on the page. It does
+// not judge conformance with a standard, and it is not a legal statement or a
+// full audit.
 
 const TEXT_RULES = [
   "h1", "h2", "h3", "h4", "h5", "h6", "p", "li", "a", "button", "label",
@@ -15,19 +16,19 @@ const TEXT_RULES = [
 
 const WORDING = {
   en: {
-    heading: "Accessibility — checked against WCAG 2.2 AA",
+    heading: "Accessibility — what the check measured",
     lede: "Seven checks on the page's own HTML and CSS. Five ran. Two need the page drawn in a browser, so they are not judged here.",
     pass: "Pass.",
     fail: "Fix this.",
     element: "Element:",
     rules: {
-      contrast: "Text and background contrast (1.4.3)",
-      alt: "Images with alt text (1.1.1)",
-      label: "Form fields with a label (1.3.1, 3.3.2)",
-      drag: "A control you can only drag (2.5.7)",
-      repeat: "The same information asked twice (3.3.7)",
-      tap: "Tap targets of 24 by 24 px (2.5.8)",
-      focus: "Visible focus, not hidden behind a sticky bar (2.4.11)",
+      contrast: "Text and background contrast",
+      alt: "Images with alt text",
+      label: "Form fields with a label",
+      drag: "A control you can only drag",
+      repeat: "The same information asked twice",
+      tap: "Tap targets of 24 by 24 px",
+      focus: "Visible focus, not hidden behind a sticky bar",
     },
     fixes: {
       contrast: "Raise the contrast to at least 4.5 to 1: darken the text or lighten the background.",
@@ -43,19 +44,19 @@ const WORDING = {
     clean: "Nothing to fix in the five checks that ran.",
   },
   de: {
-    heading: "Barrierefreiheit — geprüft gegen WCAG 2.2 AA",
+    heading: "Barrierefreiheit — was die Prüfung gemessen hat",
     lede: "Sieben Prüfungen am HTML und CSS der Seite. Fünf sind gelaufen. Zwei brauchen die Seite im Browser, deshalb stehen sie hier nicht.",
     pass: "Bestanden.",
     fail: "So beheben Sie das:",
     element: "Element:",
     rules: {
-      contrast: "Kontrast von Text und Hintergrund (1.4.3)",
-      alt: "Bilder mit Alternativtext (1.1.1)",
-      label: "Formularfelder mit Beschriftung (1.3.1, 3.3.2)",
-      drag: "Ein Bedienelement, das nur Ziehen erlaubt (2.5.7)",
-      repeat: "Dieselbe Angabe zweimal gefragt (3.3.7)",
-      tap: "Tippflächen von 24 mal 24 px (2.5.8)",
-      focus: "Sichtbarer Fokus, nicht hinter einer festen Leiste (2.4.11)",
+      contrast: "Kontrast von Text und Hintergrund",
+      alt: "Bilder mit Alternativtext",
+      label: "Formularfelder mit Beschriftung",
+      drag: "Ein Bedienelement, das nur Ziehen erlaubt",
+      repeat: "Dieselbe Angabe zweimal gefragt",
+      tap: "Tippflächen von 24 mal 24 px",
+      focus: "Sichtbarer Fokus, nicht hinter einer festen Leiste",
     },
     fixes: {
       contrast: "Kontrast auf mindestens 4,5 zu 1 heben: Text dunkler oder Hintergrund heller.",
@@ -71,19 +72,19 @@ const WORDING = {
     clean: "In den fünf gelaufenen Prüfungen ist nichts zu ändern.",
   },
   es: {
-    heading: "Accesibilidad — comprobada con WCAG 2.2 AA",
+    heading: "Accesibilidad — qué midió la comprobación",
     lede: "Siete comprobaciones sobre el HTML y el CSS de la página. Se hicieron cinco. Dos necesitan la página dibujada en un navegador, así que aquí no se juzgan.",
     pass: "Bien.",
     fail: "Corregir.",
     element: "Elemento:",
     rules: {
-      contrast: "Contraste de texto y fondo (1.4.3)",
-      alt: "Imágenes con texto alternativo (1.1.1)",
-      label: "Campos de formulario con etiqueta (1.3.1, 3.3.2)",
-      drag: "Un control que solo se arrastra (2.5.7)",
-      repeat: "Los mismos datos pedidos dos veces (3.3.7)",
-      tap: "Zonas táctiles de 24 por 24 px (2.5.8)",
-      focus: "Foco visible, no tapado por una barra fija (2.4.11)",
+      contrast: "Contraste de texto y fondo",
+      alt: "Imágenes con texto alternativo",
+      label: "Campos de formulario con etiqueta",
+      drag: "Un control que solo se arrastra",
+      repeat: "Los mismos datos pedidos dos veces",
+      tap: "Zonas táctiles de 24 por 24 px",
+      focus: "Foco visible, no tapado por una barra fija",
     },
     fixes: {
       contrast: "Sube el contraste a 4,5 a 1 como mínimo: oscurece el texto o aclara el fondo.",
@@ -99,19 +100,19 @@ const WORDING = {
     clean: "Nada que corregir en las cinco comprobaciones hechas.",
   },
   fr: {
-    heading: "Accessibilité — vérifiée selon WCAG 2.2 AA",
+    heading: "Accessibilité — ce que le contrôle a mesuré",
     lede: "Sept contrôles sur le HTML et le CSS de la page. Cinq ont tourné. Deux demandent la page dessinée dans un navigateur, ils ne sont donc pas jugés ici.",
     pass: "Bon.",
     fail: "À corriger.",
     element: "Élément :",
     rules: {
-      contrast: "Contraste du texte et du fond (1.4.3)",
-      alt: "Images avec texte alternatif (1.1.1)",
-      label: "Champs de formulaire avec libellé (1.3.1, 3.3.2)",
-      drag: "Un contrôle qui se fait seulement glisser (2.5.7)",
-      repeat: "La même information demandée deux fois (3.3.7)",
-      tap: "Zones tactiles de 24 par 24 px (2.5.8)",
-      focus: "Focus visible, pas caché derrière une barre fixe (2.4.11)",
+      contrast: "Contraste du texte et du fond",
+      alt: "Images avec texte alternatif",
+      label: "Champs de formulaire avec libellé",
+      drag: "Un contrôle qui se fait seulement glisser",
+      repeat: "La même information demandée deux fois",
+      tap: "Zones tactiles de 24 par 24 px",
+      focus: "Focus visible, pas caché derrière une barre fixe",
     },
     fixes: {
       contrast: "Montez le contraste à 4,5 pour 1 au moins : texte plus sombre ou fond plus clair.",
@@ -127,19 +128,19 @@ const WORDING = {
     clean: "Rien à corriger dans les cinq contrôles qui ont tourné.",
   },
   tr: {
-    heading: "Erişilebilirlik — WCAG 2.2 AA ile denetlendi",
+    heading: "Erişilebilirlik — kontrolün ölçtükleri",
     lede: "Sayfanın kendi HTML ve CSS'i üzerinde yedi kontrol. Beşi çalıştı. İkisi sayfanın tarayıcıda çizilmesini gerektiriyor, bu yüzden burada değerlendirilmiyor.",
     pass: "Uygun.",
     fail: "Düzeltin.",
     element: "Öğe:",
     rules: {
-      contrast: "Yazı ve arka plan karşıtlığı (1.4.3)",
-      alt: "Alternatif metni olan görseller (1.1.1)",
-      label: "Etiketi olan form alanları (1.3.1, 3.3.2)",
-      drag: "Yalnızca sürüklenen bir denetim (2.5.7)",
-      repeat: "Aynı bilginin iki kez istenmesi (3.3.7)",
-      tap: "24 x 24 px dokunma alanları (2.5.8)",
-      focus: "Görünür odak, sabit bir çubuğun arkasında değil (2.4.11)",
+      contrast: "Yazı ve arka plan karşıtlığı",
+      alt: "Alternatif metni olan görseller",
+      label: "Etiketi olan form alanları",
+      drag: "Yalnızca sürüklenen bir denetim",
+      repeat: "Aynı bilginin iki kez istenmesi",
+      tap: "24 x 24 px dokunma alanları",
+      focus: "Görünür odak, sabit bir çubuğun arkasında değil",
     },
     fixes: {
       contrast: "Karşıtlığı en az 4,5'e 1 çıkarın: yazıyı koyulaştırın ya da arka planı açın.",

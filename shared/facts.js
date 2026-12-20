@@ -28,6 +28,7 @@ const PAGE_CITY_STOP = new Set([
   "made", "willkommen", "welcome", "germany", "deutschland", "austria", "schweiz", "switzerland",
   "ihrer", "ihren", "unserer", "unseren", "dieser", "diesem", "dieses", "einem", "einen", "einer",
   "stadt", "town", "language", "sprache", "offer", "offering", "angebot", "preis", "preise", "price",
+  "text", "texto", "texte", "metin",
 ]);
 
 const CITY_STOP = new Set([

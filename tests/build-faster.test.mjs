@@ -171,7 +171,7 @@ test("build checks overlap and the copy system prompt is identical across langua
   const users = modelBodies.map((body) => body.contents?.[0]?.parts?.[0]?.text || "");
   assert.match(users[0], /^Write in German\./);
   assert.match(users[1], /^Write in English\./);
-  assert.equal(sha(JSON.stringify([firstPayload.build.files, secondPayload.build.files])), "95d6a5c36c901edb8daa1164b12ed8787bb0e18aa16ab25b5f7e1baf0427d584");
+  assert.equal(sha(JSON.stringify([firstPayload.build.files, secondPayload.build.files])), "e8f670d2d020b17199f74c414cc7b746f57fbdbfb889ca6ba35e300f38b5a978");
   assert.equal(sha(firstPayload.build.files["index.html"]), "d8e65272d006f8a076394daf4acfa348924b180d6c2013d5ce0012cf003b4855");
 });
 

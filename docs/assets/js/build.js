@@ -229,6 +229,7 @@ function legalValues() {
     const value = String(els.legalFields?.[key]?.value || "").replace(/\s+/g, " ").trim();
     if (value) out[key] = value;
   }
+  if (String(els.legalFields?.onlineSales?.value || "") === "yes") out.onlineSales = true;
   return out;
 }
 
@@ -245,10 +246,12 @@ function syncLegalPrefill() {
 function applyLegalValues(values) {
   if (!values || !els.legalFields) return;
   const legal = normaliseLegalDetails(values, "");
-  for (const key of ["name", "street", "postcode", "city", "email", "vatId"]) {
+  for (const key of ["name", "street", "postcode", "city", "email", "vatId", "onlineSales"]) {
     if (state.legalTouched[key]) continue;
     const input = els.legalFields[key];
-    if (input && legal[key]) input.value = legal[key];
+    if (!input) continue;
+    if (key === "onlineSales") input.value = legal.onlineSales === true ? "yes" : "no";
+    else if (legal[key]) input.value = legal[key];
   }
 }
 

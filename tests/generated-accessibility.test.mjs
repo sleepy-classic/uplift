@@ -55,31 +55,44 @@ test("the statement page is static HTML on the site stylesheet, needs no JS and 
 test("the statement uses the site language with no English fallback", () => {
   const en = accessibilityHtml("en");
   assert.match(en, /<html lang="en"/);
-  assert.match(en, /This website aims to meet WCAG 2\.2 AA in the parts that Uplift controls\./);
-  assert.match(en, /Text and backgrounds have readable contrast\./);
-  assert.match(en, /Keyboard focus is visible\./);
-  assert.match(en, /Images carry text alternatives\./);
-  assert.match(en, /Forms have labels and clear errors\./);
-  assert.match(en, /No drag-only controls\./);
-  assert.match(en, /Statement generated on/);
-  assert.doesNotMatch(en, /Barrierefreiheit|Erklärung zur|Diese Website|Textalternativen|Fehlermeldungen|Erstellt am|Zum Inhalt springen|Impressum|Datenschutz/);
+  assert.match(en, /What we built in for accessibility on this site, and what we did not check\./);
+  assert.match(en, /<h2>What was built in<\/h2>/);
+  assert.match(en, /Text is a readable size and can be zoomed\./);
+  assert.match(en, /Text and its background were checked for a contrast of at least 4\.5 to 1\./);
+  assert.match(en, /A visible focus outline shows where the keyboard is\./);
+  assert.match(en, /Every form field has a label\./);
+  assert.match(en, /An image gets a description when the picture carries meaning\./);
+  assert.match(en, /The site respects the reduced motion setting on your device\./);
+  assert.match(en, /<h2>What was not checked<\/h2>/);
+  assert.match(en, /This site was not audited\./);
+  assert.match(en, /No person tested it with a screen reader\./);
+  assert.match(en, /It is not certified\./);
+  assert.match(en, /Page updated on/);
+  assert.doesNotMatch(en, /Barrierefreiheit|Was eingebaut|Diese Website|Textalternativen|Fokusrahmen|Seite aktualisiert|Zum Inhalt springen|Impressum|Datenschutz/);
 
   const de = accessibilityHtml("de");
   assert.match(de, /<html lang="de"/);
-  assert.match(de, /Diese Website möchte WCAG 2\.2 AA in den Teilen erfüllen, die Uplift steuert\./);
-  assert.match(de, /Text und Hintergrund haben einen lesbaren Kontrast\./);
-  assert.match(de, /Der Tastaturfokus ist sichtbar\./);
-  assert.match(de, /Bilder haben Textalternativen\./);
-  assert.match(de, /Formulare haben Beschriftungen und klare Fehlermeldungen\./);
-  assert.match(de, /Keine Bedienelemente, die nur per Ziehen funktionieren\./);
-  assert.match(de, /Erstellt am/);
-  assert.doesNotMatch(de, /Accessibility statement|This website aims|What this site does|Readable contrast|Keyboard focus|text alternatives|drag-only|Statement generated|Skip to content|What we offer|Legal notice|Privacy|Contact about/);
+  assert.match(de, /Was wir auf dieser Website für die Barrierefreiheit eingebaut haben und was wir nicht geprüft haben\./);
+  assert.match(de, /<h2>Was eingebaut ist<\/h2>/);
+  assert.match(de, /Der Text ist gut lesbar und lässt sich vergrößern\./);
+  assert.match(de, /Text und Hintergrund wurden auf einen Kontrast von mindestens 4,5 zu 1 geprüft\./);
+  assert.match(de, /Ein sichtbarer Fokusrahmen zeigt, wo die Tastatur gerade ist\./);
+  assert.match(de, /Jedes Formularfeld hat eine Beschriftung\./);
+  assert.match(de, /Ein Bild bekommt eine Beschreibung, wenn das Bild eine Bedeutung trägt\./);
+  assert.match(de, /Die Website beachtet die Einstellung für reduzierte Bewegung auf Ihrem Gerät\./);
+  assert.match(de, /<h2>Was nicht geprüft wurde<\/h2>/);
+  assert.match(de, /Diese Website wurde nicht auditiert\./);
+  assert.match(de, /Keine Person hat sie mit einem Screenreader getestet\./);
+  assert.match(de, /Sie ist nicht zertifiziert\./);
+  assert.match(de, /Seite aktualisiert am/);
+  assert.doesNotMatch(de, /Accessibility on this site|What was built in|What was not checked|This site was not audited|No person tested|It is not certified|Page updated on|Skip to content|What we offer|Legal notice|Privacy|Contact about/);
 });
 
-test("the statement never contains compliant, certified or guaranteed", () => {
-  for (const lang of ["en", "de"]) {
-    const html = accessibilityHtml(lang);
-    assert.doesNotMatch(html, /compliant|certified|guaranteed/i);
+test("the statement makes no conformance claim and says it is not certified", () => {
+  const allowedNegative = /\b(?:not certified|nicht zertifiziert|no certificado|pas certifié|sertifikalı değil|not audited|nicht auditiert|no se ha auditado|n'a pas été audité|denetlenmedi)\b/gi;
+  for (const lang of ["en", "de", "es", "fr", "tr"]) {
+    const html = accessibilityHtml(lang).replace(allowedNegative, "");
+    assert.doesNotMatch(html, /compliant|certified|guaranteed|zertifiziert|konform|conforme|uyumlu|\bWCAG\b|BFSG-konform/i, `${lang}: no conformance claim`);
   }
 });
 

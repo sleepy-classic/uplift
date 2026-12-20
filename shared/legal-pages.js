@@ -7,6 +7,11 @@ import { extractFacts } from "./facts.js";
 
 const LEGAL_LIMITS = { name: 120, street: 160, postcode: 24, city: 100, email: 200, vatId: 40 };
 
+function legalOnline(value) {
+  if (value === true) return true;
+  return /^(?:1|true|yes|ja|si|sí|oui|evet|on)$/i.test(String(value ?? "").trim());
+}
+
 function legalText(value) {
   return String(value ?? "").replace(/\s+/g, " ").trim();
 }
@@ -95,12 +100,13 @@ export function normaliseLegalDetails(input, brief = "") {
     city: legalTrim(pick("city", "town", "locality") || parsed.city || prefill.city, LEGAL_LIMITS.city),
     email: legalTrim(pick("email", "emailAddress") || prefill.email, LEGAL_LIMITS.email),
     vatId: legalTrim(pick("vatId", "vatID", "vat", "ustId", "ustIdNr"), LEGAL_LIMITS.vatId),
+    ...(legalOnline(source.onlineSales ?? source.online ?? source.onlineBusiness ?? source.sellsOnline ?? source.bfsgOnline) ? { onlineSales: true } : {}),
   };
 }
 
 /** True when any legal detail is present (so a record can skip an empty column). */
 export function legalHasDetails(details) {
-  return Boolean(details && ["name", "street", "postcode", "city", "email", "vatId"].some((key) => legalText(details[key])));
+  return Boolean(details && (details.onlineSales === true || ["name", "street", "postcode", "city", "email", "vatId"].some((key) => legalText(details[key]))));
 }
 
 function legalGap(lang, key) {

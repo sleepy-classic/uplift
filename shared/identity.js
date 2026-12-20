@@ -43,7 +43,7 @@ export function luminance(hex) {
   return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
 }
 
-/** WCAG 2 contrast ratio, 1 to 21. */
+/** Contrast ratio, 1 to 21. */
 export function contrastRatio(a, b) {
   const la = luminance(a);
   const lb = luminance(b);

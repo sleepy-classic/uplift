@@ -44,12 +44,14 @@ test("the English statement for example.com has the five sections and the facts"
   const text = statementText(statement);
   assert.match(text, /Accessibility statement for Example Domain/);
   assert.match(text, /Example Domain is a website: for use in illustrative examples in documents\./);
-  assert.match(text, /WCAG 2\.2 level AA/);
+  assert.match(text, /What the automated check measured/);
   assert.match(text, /automated/);
-  assert.match(text, /partially compliant/i);
+  assert.match(text, /measured text and background contrast/);
+  assert.equal(statement.statusLabel, "Automated checks only");
+  assert.match(text, /not an audit/i);
   assert.match(text, /400%/);
   assert.match(text, /200%/);
-  assert.match(text, /partially compliant/i);
+  assert.doesNotMatch(text, /WCAG|compliant|conform|zertifiziert|certified/i);
   assert.ok(statement.facts.includes("This statement was made from an automated check, not a legal review"));
   assert.ok(statement.facts.includes("This is not legal advice"));
   for (const fact of statement.facts) {
@@ -65,12 +67,15 @@ test("the English statement for example.com has the five sections and the facts"
   assert.equal(statement.sections.find((section) => section.id === "contact").blankContact, true);
 });
 
-test("the generated statement never says fully compliant", () => {
+test("the generated statement makes no conformance claim in any language", () => {
   for (const lang of LANGS) {
     const text = statementText(exampleStatement(lang));
-    assert.doesNotMatch(text, /fully\s+compliant/i, `${lang} says fully compliant`);
-    assert.doesNotMatch(JSON.stringify(STATEMENT_WORDS[lang]), /fully\s+compliant/i, `${lang} words say fully compliant`);
-    assert.equal(exampleStatement(lang).status, "partially-compliant");
+    const pack = JSON.stringify(STATEMENT_WORDS[lang]);
+    for (const source of [text, pack]) {
+      assert.doesNotMatch(source, /WCAG|fully\s+compliant|partially\s+compliant|BFSG-konform|AA-konform|zertifiziert|certified|conforme|konform|uyumlu|uyumludur/i, `${lang} has no conformance claim`);
+    }
+    assert.equal(exampleStatement(lang).status, "automated-check");
+    assert.ok(exampleStatement(lang).statusLine.length > 20);
   }
 });
 
@@ -135,7 +140,8 @@ test("the statement is produced in all five languages with a local date", () => 
       assert.ok(section.heading.trim().length > 0, `${lang}:${section.id} heading is empty`);
       assert.ok(section.paragraphs.length > 0, `${lang}:${section.id} has no words`);
     }
-    assert.match(text, /WCAG 2\.2/);
+    assert.match(text, /automated|automatisch|automática|automatique|otomatik/i);
+    assert.doesNotMatch(text, /WCAG|compliant|conforme|konform|uyumlu/i);
     const date = new Date(CHECKED_AT);
     const expectedDate = new Intl.DateTimeFormat(STATEMENT_WORDS[lang].locale, {
       day: "numeric",

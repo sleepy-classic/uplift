@@ -1247,7 +1247,7 @@ function renderIdentity(identity, widgets) {
   }
   if (els.idContrast) {
     const c = identity.contrast || {};
-    els.idContrast.textContent = `${t("identity.contrast").replace("{ratio}", String(c.inkBg ?? ""))}${c.aa ? " · WCAG AA" : ""}`;
+    els.idContrast.textContent = t("identity.contrast").replace("{ratio}", String(c.inkBg ?? ""));
     els.idContrast.dataset.pass = c.aa ? "yes" : "no";
   }
 }

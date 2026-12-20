@@ -1278,6 +1278,7 @@ const PAGE_CITY_STOP = new Set([
   "made", "willkommen", "welcome", "germany", "deutschland", "austria", "schweiz", "switzerland",
   "ihrer", "ihren", "unserer", "unseren", "dieser", "diesem", "dieses", "einem", "einen", "einer",
   "stadt", "town", "language", "sprache", "offer", "offering", "angebot", "preis", "preise", "price",
+  "text", "texto", "texte", "metin",
 ]);
 
 const CITY_STOP = new Set([
@@ -2077,6 +2078,11 @@ function checkBuildFactPage(brief, files) {
 
 const LEGAL_LIMITS = { name: 120, street: 160, postcode: 24, city: 100, email: 200, vatId: 40 };
 
+function legalOnline(value) {
+  if (value === true) return true;
+  return /^(?:1|true|yes|ja|si|s\u00ed|oui|evet|on)$/i.test(String(value ?? "").trim());
+}
+
 function legalText(value) {
   return String(value ?? "").replace(/\s+/g, " ").trim();
 }
@@ -2165,12 +2171,13 @@ function normaliseLegalDetails(input, brief = "") {
     city: legalTrim(pick("city", "town", "locality") || parsed.city || prefill.city, LEGAL_LIMITS.city),
     email: legalTrim(pick("email", "emailAddress") || prefill.email, LEGAL_LIMITS.email),
     vatId: legalTrim(pick("vatId", "vatID", "vat", "ustId", "ustIdNr"), LEGAL_LIMITS.vatId),
+    ...(legalOnline(source.onlineSales ?? source.online ?? source.onlineBusiness ?? source.sellsOnline ?? source.bfsgOnline) ? { onlineSales: true } : {}),
   };
 }
 
 /** True when any legal detail is present (so a record can skip an empty column). */
 function legalHasDetails(details) {
-  return Boolean(details && ["name", "street", "postcode", "city", "email", "vatId"].some((key) => legalText(details[key])));
+  return Boolean(details && (details.onlineSales === true || ["name", "street", "postcode", "city", "email", "vatId"].some((key) => legalText(details[key]))));
 }
 
 function legalGap(lang, key) {
@@ -5189,6 +5196,167 @@ const CATEGORIES = {
   },
 };
 
+// Plain words for the generated accessibility page, in all five languages.
+// It says what was built in and what was not checked. It makes no conformance
+// claim. The BFSG paragraph is added only when the owner says customers can
+// buy or book online on the site.
+const ACCESSIBILITY_COPY = {
+  en: {
+    title: "Accessibility on this site",
+    navLabel: "Accessibility",
+    intro: "What we built in for accessibility on this site, and what we did not check.",
+    doneTitle: "What was built in",
+    items: [
+      "Text is a readable size and can be zoomed.",
+      "Text and its background were checked for a contrast of at least 4.5 to 1.",
+      "A visible focus outline shows where the keyboard is.",
+      "Every form field has a label.",
+      "An image gets a description when the picture carries meaning. Decorative images are left out for screen readers.",
+      "The site respects the reduced motion setting on your device.",
+    ],
+    notDoneTitle: "What was not checked",
+    notDone: [
+      "This site was not audited.",
+      "No person tested it with a screen reader.",
+      "It is not certified.",
+    ],
+    bfsg: "Customers can buy from you or book a time online on this site. The site therefore runs an electronic business service. As the operator, you may have duties under the BFSG (Barrierefreiheitsst\u00e4rkungsgesetz). Please get advice about your own business.",
+    scope: "This page covers the pages Uplift built. It does not cover content the owner adds later or other sites linked from here. If something is hard to use, tell the owner and they will look for a way to help.",
+    contactTitle: "Contact about accessibility",
+    contact: "If something is hard to use, tell the owner:",
+    fallback: "If something is hard to use, use the contact details on the contact page.",
+    generated: "Page updated on",
+    contactLinkLabel: "Contact",
+    skip: "Skip to content",
+    year: "All rights reserved.",
+    nav: { home: "Start", services: "What we offer", about: "About", contact: "Contact", impressum: "Legal", datenschutz: "Privacy", accessibility: "Accessibility" },
+  },
+  de: {
+    title: "Barrierefreiheit auf dieser Website",
+    navLabel: "Barrierefreiheit",
+    intro: "Was wir auf dieser Website f\u00fcr die Barrierefreiheit eingebaut haben und was wir nicht gepr\u00fcft haben.",
+    doneTitle: "Was eingebaut ist",
+    items: [
+      "Der Text ist gut lesbar und l\u00e4sst sich vergr\u00f6\u00dfern.",
+      "Text und Hintergrund wurden auf einen Kontrast von mindestens 4,5 zu 1 gepr\u00fcft.",
+      "Ein sichtbarer Fokusrahmen zeigt, wo die Tastatur gerade ist.",
+      "Jedes Formularfeld hat eine Beschriftung.",
+      "Ein Bild bekommt eine Beschreibung, wenn das Bild eine Bedeutung tr\u00e4gt. Rein dekorative Bilder werden f\u00fcr Screenreader ausgeblendet.",
+      "Die Website beachtet die Einstellung f\u00fcr reduzierte Bewegung auf Ihrem Ger\u00e4t.",
+    ],
+    notDoneTitle: "Was nicht gepr\u00fcft wurde",
+    notDone: [
+      "Diese Website wurde nicht auditiert.",
+      "Keine Person hat sie mit einem Screenreader getestet.",
+      "Sie ist nicht zertifiziert.",
+    ],
+    bfsg: "Kunden k\u00f6nnen bei Ihnen online auf dieser Website kaufen oder einen Termin buchen. Damit betreibt die Website einen elektronischen Gesch\u00e4ftsdienst. Als Betreiber k\u00f6nnen Sie Pflichten nach dem Barrierefreiheitsst\u00e4rkungsgesetz (BFSG) haben. Bitte lassen Sie sich f\u00fcr Ihren Betrieb beraten.",
+    scope: "Diese Seite gilt f\u00fcr die Seiten, die Uplift erstellt hat. Sie gilt nicht f\u00fcr Inhalte, die der Inhaber sp\u00e4ter erg\u00e4nzt, oder f\u00fcr andere hier verlinkte Websites. Wenn etwas schwer zu bedienen ist, sagen Sie es dem Inhaber. Er sucht nach einer L\u00f6sung.",
+    contactTitle: "Kontakt zur Barrierefreiheit",
+    contact: "Wenn etwas schwer zu bedienen ist, kontaktieren Sie den Inhaber:",
+    fallback: "Wenn etwas schwer zu bedienen ist, nutzen Sie die Kontaktdaten auf der Kontaktseite.",
+    generated: "Seite aktualisiert am",
+    contactLinkLabel: "Kontakt",
+    skip: "Zum Inhalt springen",
+    year: "Alle Rechte vorbehalten.",
+    nav: { home: "Start", services: "Angebot", about: "\u00dcber uns", contact: "Kontakt", impressum: "Impressum", datenschutz: "Datenschutz", accessibility: "Barrierefreiheit" },
+  },
+  es: {
+    title: "Accesibilidad en este sitio",
+    navLabel: "Accesibilidad",
+    intro: "Lo que hemos incorporado para la accesibilidad en este sitio y lo que no hemos comprobado.",
+    doneTitle: "Lo que se ha incorporado",
+    items: [
+      "El texto tiene un tama\u00f1o legible y se puede ampliar.",
+      "Se ha comprobado que el texto y su fondo tienen un contraste de al menos 4,5 a 1.",
+      "Un contorno visible de foco muestra d\u00f3nde est\u00e1 el teclado.",
+      "Todos los campos de formulario tienen una etiqueta.",
+      "Una imagen recibe una descripci\u00f3n cuando la imagen tiene significado. Las im\u00e1genes decorativas se ocultan a los lectores de pantalla.",
+      "El sitio respeta la opci\u00f3n de movimiento reducido de su dispositivo.",
+    ],
+    notDoneTitle: "Lo que no se ha comprobado",
+    notDone: [
+      "Este sitio no se ha auditado.",
+      "Ninguna persona lo ha probado con un lector de pantalla.",
+      "No est\u00e1 certificado.",
+    ],
+    bfsg: "Los clientes pueden comprarle o reservar una cita en l\u00ednea en este sitio. Por eso, el sitio presta un servicio comercial electr\u00f3nico. Como operador, puede tener obligaciones seg\u00fan la BFSG (Barrierefreiheitsst\u00e4rkungsgesetz). Consulte a un asesor para su negocio.",
+    scope: "Esta p\u00e1gina cubre las p\u00e1ginas que cre\u00f3 Uplift. No cubre el contenido que el propietario a\u00f1ada despu\u00e9s ni otros sitios enlazados desde aqu\u00ed. Si algo cuesta usar, d\u00edgaselo al propietario y buscar\u00e1 una forma de ayudarle.",
+    contactTitle: "Contacto sobre accesibilidad",
+    contact: "Si algo cuesta usar, d\u00edgaselo al propietario:",
+    fallback: "Si algo cuesta usar, use los datos de contacto de la p\u00e1gina de contacto.",
+    generated: "P\u00e1gina actualizada el",
+    contactLinkLabel: "Contacto",
+    skip: "Saltar al contenido",
+    year: "Todos los derechos reservados.",
+    nav: { home: "Inicio", services: "Servicios", about: "Sobre nosotros", contact: "Contacto", impressum: "Aviso legal", datenschutz: "Privacidad", accessibility: "Accesibilidad" },
+  },
+  fr: {
+    title: "Accessibilit\u00e9 sur ce site",
+    navLabel: "Accessibilit\u00e9",
+    intro: "Ce que nous avons int\u00e9gr\u00e9 pour l'accessibilit\u00e9 sur ce site et ce que nous n'avons pas v\u00e9rifi\u00e9.",
+    doneTitle: "Ce qui a \u00e9t\u00e9 int\u00e9gr\u00e9",
+    items: [
+      "Le texte est d'une taille lisible et peut \u00eatre agrandi.",
+      "Le texte et son fond ont \u00e9t\u00e9 v\u00e9rifi\u00e9s pour un contraste d'au moins 4,5 pour 1.",
+      "Un contour de focus visible montre o\u00f9 se trouve le clavier.",
+      "Chaque champ de formulaire a un libell\u00e9.",
+      "Une image re\u00e7oit une description lorsque l'image porte un sens. Les images d\u00e9coratives sont masqu\u00e9es aux lecteurs d'\u00e9cran.",
+      "Le site respecte le r\u00e9glage de mouvement r\u00e9duit de votre appareil.",
+    ],
+    notDoneTitle: "Ce qui n'a pas \u00e9t\u00e9 v\u00e9rifi\u00e9",
+    notDone: [
+      "Ce site n'a pas \u00e9t\u00e9 audit\u00e9.",
+      "Aucune personne ne l'a test\u00e9 avec un lecteur d'\u00e9cran.",
+      "Il n'est pas certifi\u00e9.",
+    ],
+    bfsg: "Les clients peuvent acheter chez vous ou r\u00e9server un cr\u00e9neau en ligne sur ce site. Le site ex\u00e9cute donc un service commercial \u00e9lectronique. En tant qu'exploitant, vous pouvez avoir des obligations au titre de la BFSG (Barrierefreiheitsst\u00e4rkungsgesetz). Faites-vous conseiller pour votre activit\u00e9.",
+    scope: "Cette page couvre les pages cr\u00e9\u00e9es par Uplift. Elle ne couvre pas le contenu ajout\u00e9 plus tard par le propri\u00e9taire ni les autres sites li\u00e9s depuis ici. Si quelque chose est difficile \u00e0 utiliser, dites-le au propri\u00e9taire : il cherchera un moyen de vous aider.",
+    contactTitle: "Contact sur l'accessibilit\u00e9",
+    contact: "Si quelque chose est difficile \u00e0 utiliser, dites-le au propri\u00e9taire :",
+    fallback: "Si quelque chose est difficile \u00e0 utiliser, utilisez les coordonn\u00e9es de la page de contact.",
+    generated: "Page mise \u00e0 jour le",
+    contactLinkLabel: "Contact",
+    skip: "Aller au contenu",
+    year: "Tous droits r\u00e9serv\u00e9s.",
+    nav: { home: "Accueil", services: "Offres", about: "\u00c0 propos", contact: "Contact", impressum: "Mentions l\u00e9gales", datenschutz: "Confidentialit\u00e9", accessibility: "Accessibilit\u00e9" },
+  },
+  tr: {
+    title: "Bu sitede eri\u015filebilirlik",
+    navLabel: "Eri\u015filebilirlik",
+    intro: "Bu sitede eri\u015filebilirlik i\u00e7in neler yapt\u0131k ve neleri kontrol etmedik.",
+    doneTitle: "Yerle\u015fik olanlar",
+    items: [
+      "Metinler okunakl\u0131 b\u00fcy\u00fckl\u00fckte ve yak\u0131nla\u015ft\u0131r\u0131labilir.",
+      "Metin ile arka plan\u0131n\u0131n en az 4,5'e 1 kar\u015f\u0131tl\u0131\u011f\u0131 kontrol edildi.",
+      "G\u00f6r\u00fcn\u00fcr bir odak \u00e7er\u00e7evesi klavyenin nerede oldu\u011funu g\u00f6sterir.",
+      "Her form alan\u0131n\u0131n bir etiketi var.",
+      "G\u00f6rsel bir anlam ta\u015f\u0131yorsa a\u00e7\u0131klama eklenir. S\u00fcs ama\u00e7l\u0131 g\u00f6rseller ekran okuyuculardan gizlenir.",
+      "Site, cihaz\u0131n\u0131zdaki hareketi azaltma ayar\u0131na uyar.",
+    ],
+    notDoneTitle: "Kontrol edilmeyenler",
+    notDone: [
+      "Bu site denetlenmedi.",
+      "Hi\u00e7bir ki\u015fi siteyi ekran okuyucuyla test etmedi.",
+      "Sertifikal\u0131 de\u011fil.",
+    ],
+    bfsg: "M\u00fc\u015fteriler bu sitede sizden \u00e7evrimi\u00e7i al\u0131\u015fveri\u015f yapabilir veya randevu alabilir. Bu nedenle site elektronik bir ticari hizmet y\u00fcr\u00fct\u00fcr. \u0130\u015fletmeci olarak BFSG (Barrierefreiheitsst\u00e4rkungsgesetz) kapsam\u0131nda y\u00fck\u00fcml\u00fcl\u00fckleriniz olabilir. Kendi i\u015finiz i\u00e7in dan\u0131\u015fmanl\u0131k al\u0131n.",
+    scope: "Bu sayfa Uplift'in olu\u015fturdu\u011fu sayfalar\u0131 kapsar. \u0130\u015fletme sahibinin sonradan ekledi\u011fi i\u00e7erikleri veya buradan ba\u011flant\u0131 verilen di\u011fer siteleri kapsamaz. Bir \u015feyi kullanmak zorsa i\u015fletme sahibine s\u00f6yleyin; size yard\u0131mc\u0131 olman\u0131n bir yolunu arayacakt\u0131r.",
+    contactTitle: "Eri\u015filebilirlik hakk\u0131nda ileti\u015fim",
+    contact: "Bir \u015feyi kullanmak zorsa i\u015fletme sahibine s\u00f6yleyin:",
+    fallback: "Bir \u015feyi kullanmak zorsa ileti\u015fim sayfas\u0131ndaki bilgileri kullan\u0131n.",
+    generated: "Sayfa g\u00fcncellendi:",
+    contactLinkLabel: "\u0130leti\u015fim",
+    skip: "\u0130\u00e7eri\u011fe ge\u00e7",
+    year: "T\u00fcm haklar\u0131 sakl\u0131d\u0131r.",
+    nav: { home: "Ana sayfa", services: "Hizmetler", about: "Hakk\u0131m\u0131zda", contact: "\u0130leti\u015fim", impressum: "Yasal bilgi", datenschutz: "Gizlilik", accessibility: "Eri\u015filebilirlik" },
+  },
+};
+
+function accessibilityCopy(language) {
+  return ACCESSIBILITY_COPY[String(language || "").toLowerCase()] || ACCESSIBILITY_COPY.en;
+}
+
 const COPY = {
   en: {
     nav: { home: "Start", services: "What we offer", about: "About", contact: "Contact", impressum: "Legal", datenschutz: "Privacy", accessibility: "Accessibility" },
@@ -5240,23 +5408,7 @@ const COPY = {
       liability: "We check our own content with care. We are not responsible for the content of external links. The provider of the linked page is responsible for it.",
       copyright: "The text and images on this site belong to the site owner unless another source is named. Please ask before you copy them.",
     },
-    accessibility: {
-      title: "Accessibility statement",
-      intro: "This website aims to meet WCAG 2.2 AA in the parts that Uplift controls.",
-      doneTitle: "What this site does",
-      items: [
-        "Text and backgrounds have readable contrast.",
-        "Keyboard focus is visible.",
-        "Images carry text alternatives.",
-        "Forms have labels and clear errors.",
-        "No drag-only controls.",
-      ],
-      scope: "This statement covers the pages that Uplift builds. It does not cover content the owner adds later or other services linked from this site, because those may follow different rules. If something is hard to use, contact the owner. The owner will read your message and look for a way to help. This statement is updated when the site changes.",
-      contactTitle: "Contact about accessibility",
-      contact: "If you find a barrier on this site, contact the owner:",
-      fallback: "If you find a barrier on this site, use the contact details on the contact page.",
-      generated: "Statement generated on",
-    },
+    accessibility: ACCESSIBILITY_COPY.en,
   },
   de: {
     nav: { home: "Start", services: "Angebot", about: "\u00dcber uns", contact: "Kontakt", impressum: "Impressum", datenschutz: "Datenschutz", accessibility: "Barrierefreiheit" },
@@ -5308,29 +5460,16 @@ const COPY = {
       liability: "Wir pr\u00fcfen unsere eigenen Inhalte sorgf\u00e4ltig. F\u00fcr Inhalte externer Links sind wir nicht verantwortlich. Der Anbieter der verlinkten Seite ist daf\u00fcr verantwortlich.",
       copyright: "Texte und Bilder auf dieser Seite geh\u00f6ren dem Seiteninhaber, sofern keine andere Quelle genannt ist. Bitte fragen Sie vor dem Kopieren.",
     },
-    accessibility: {
-      title: "Erkl\u00e4rung zur Barrierefreiheit",
-      intro: "Diese Website m\u00f6chte WCAG 2.2 AA in den Teilen erf\u00fcllen, die Uplift steuert.",
-      doneTitle: "Was diese Website tut",
-      items: [
-        "Text und Hintergrund haben einen lesbaren Kontrast.",
-        "Der Tastaturfokus ist sichtbar.",
-        "Bilder haben Textalternativen.",
-        "Formulare haben Beschriftungen und klare Fehlermeldungen.",
-        "Keine Bedienelemente, die nur per Ziehen funktionieren.",
-      ],
-      scope: "Diese Erkl\u00e4rung gilt f\u00fcr die Seiten, die Uplift erstellt. Sie gilt nicht f\u00fcr Inhalte, die der Inhaber sp\u00e4ter erg\u00e4nzt, oder f\u00fcr andere Dienste, die von dieser Website verlinkt sind, weil dort andere Regeln gelten k\u00f6nnen. Wenn etwas schwer zu bedienen ist, kontaktieren Sie den Inhaber. Der Inhaber liest Ihre Nachricht und sucht nach einer L\u00f6sung. Diese Erkl\u00e4rung wird aktualisiert, wenn sich die Website \u00e4ndert.",
-      contactTitle: "Kontakt zur Barrierefreiheit",
-      contact: "Wenn Sie auf dieser Website eine Barriere finden, kontaktieren Sie den Inhaber:",
-      fallback: "Wenn Sie auf dieser Website eine Barriere finden, nutzen Sie bitte die Kontaktdaten auf der Kontaktseite.",
-      generated: "Erstellt am",
-    },
+    accessibility: ACCESSIBILITY_COPY.de,
   },
 };
 
 const STATEMENT_MONTHS = {
   en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
   de: ["Januar", "Februar", "M\u00e4rz", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"],
+  es: ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"],
+  fr: ["janvier", "f\u00e9vrier", "mars", "avril", "mai", "juin", "juillet", "ao\u00fbt", "septembre", "octobre", "novembre", "d\u00e9cembre"],
+  tr: ["Ocak", "\u015eubat", "Mart", "Nisan", "May\u0131s", "Haziran", "Temmuz", "A\u011fustos", "Eyl\u00fcl", "Ekim", "Kas\u0131m", "Aral\u0131k"],
 };
 
 function statementDate(lang, value = new Date()) {
@@ -5959,15 +6098,17 @@ function accessibilityContactHtml(briefInfo, copy) {
   if (briefInfo.email) parts.push(`<a href="mailto:${esc(briefInfo.email)}" aria-label="${esc(emailAccessibleLabel(briefInfo))}">${esc(briefInfo.email)}</a>`);
   if (briefInfo.phone) parts.push(`<a href="tel:${esc(briefInfo.phone.replace(/[^\d+]/g, ""))}" aria-label="${esc(phoneAccessibleLabel(briefInfo))}">${esc(briefInfo.phone)}</a>`);
   if (briefInfo.address) parts.push(esc(briefInfo.address));
-  if (!parts.length) return `<p>${esc(a.fallback)} <a href="contact.html">${esc(copy.nav.contact)}</a></p>`;
+  if (!parts.length) return `<p>${esc(a.fallback)} <a href="contact.html">${esc(a.contactLinkLabel || copy.nav.contact)}</a></p>`;
   return `<p>${esc(a.contact)} ${parts.join(" \u00b7 ")}</p>`;
 }
 
-function accessibilityPage(briefInfo, copy, generated, rhythm = null) {
+function accessibilityPage(briefInfo, copy, generated, rhythm = null, legal = null) {
   const a = copy.accessibility;
+  const bfsg = legal?.onlineSales === true ? `<p>${esc(a.bfsg)}</p>` : "";
   return `<section class="page-intro shell surface-a"><p class="eyebrow">${esc(copy.nav.accessibility)}</p><h1>${accentHeadlineHtml(a.title, briefInfo.lang)}</h1><p class="lede">${esc(a.intro)}</p></section>
 <section class="section shell prose surface-b"><h2>${esc(a.doneTitle)}</h2><ul>${a.items.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>
-<p>${esc(a.scope)}</p>
+<h2>${esc(a.notDoneTitle)}</h2><ul>${a.notDone.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>
+${bfsg}<p>${esc(a.scope)}</p>
 <h2>${esc(a.contactTitle)}</h2>${accessibilityContactHtml(briefInfo, copy)}
 <p>${esc(a.generated)} <time datetime="${generated.iso}">${esc(generated.text)}</time>.</p></section>\n${ctaSection(briefInfo, copy, "a")}`;
 }
@@ -6288,6 +6429,20 @@ function createSite(input = {}) {
   briefInfo.style = normaliseStyle(input.style);
   const legal = normaliseLegalDetails(input.legal, briefInfo.brief);
   const copy = COPY[lang];
+  const rawLang = String(input.language || "").toLowerCase();
+  const accessLang = ACCESSIBILITY_COPY[rawLang] ? rawLang : lang;
+  const a11yCopy = accessLang === lang ? copy : (() => {
+    const a = ACCESSIBILITY_COPY[accessLang];
+    return {
+      ...copy,
+      skip: a.skip,
+      year: a.year,
+      nav: a.nav,
+      page: { ...copy.page, accessibility: a.navLabel },
+      accessibility: a,
+    };
+  })();
+  const a11yBrief = accessLang === lang ? briefInfo : { ...briefInfo, lang: accessLang };
   const palette = normalisePalette(input.image?.palette);
   const style = styleConfig(briefInfo.style, input.seed, palette);
   const design = pickDesign({
@@ -6334,7 +6489,7 @@ function createSite(input = {}) {
     "contact.html": pageShell({ ...common, report: nextImageReport(), shareUrl: shareMetaPageUrl(siteUrl, "contact.html"), title: titleFor(briefInfo, "contact", copy), description: descriptionFor(briefInfo, "contact", copy), active: "contact", body: contactPage(briefInfo, copy, rhythm) }),
     "impressum.html": pageShell({ ...common, quiet: true, report: nextImageReport(), shareUrl: shareMetaPageUrl(siteUrl, "impressum.html"), title: titleFor(briefInfo, "impressum", copy), description: descriptionFor(briefInfo, "impressum", copy), active: "impressum", body: renderLegalImpressumBody(lang, legal, generated) }),
     "datenschutz.html": pageShell({ ...common, quiet: true, report: nextImageReport(), shareUrl: shareMetaPageUrl(siteUrl, "datenschutz.html"), title: titleFor(briefInfo, "datenschutz", copy), description: descriptionFor(briefInfo, "datenschutz", copy), active: "datenschutz", body: renderLegalDatenschutzBody(lang, legal, generated) }),
-    "accessibility.html": pageShell({ ...common, report: nextImageReport(), noScript: true, shareUrl: shareMetaPageUrl(siteUrl, "accessibility.html"), title: titleFor(briefInfo, "accessibility", copy), description: clean(`${copy.accessibility.title}: ${briefInfo.name}. ${copy.accessibility.intro}`).slice(0, 160), active: "accessibility", body: accessibilityPage(briefInfo, copy, generated, rhythm) }),
+    "accessibility.html": pageShell({ ...common, briefInfo: a11yBrief, copy: a11yCopy, report: nextImageReport(), noScript: true, shareUrl: shareMetaPageUrl(siteUrl, "accessibility.html"), title: titleFor(a11yBrief, "accessibility", a11yCopy), description: clean(`${a11yCopy.accessibility.title}: ${a11yBrief.name}. ${a11yCopy.accessibility.intro}`).slice(0, 160), active: "accessibility", body: accessibilityPage(a11yBrief, a11yCopy, generated, rhythm, legal) }),
   };
   if (img && input.image?.data) files[img.key] = String(input.image.data).replace(/^data:[^;]+;base64,/i, "");
   const imageReport = imageReports.reduce((acc, item) => {

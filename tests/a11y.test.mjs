@@ -94,20 +94,26 @@ test("every check carries one plain fix sentence", () => {
   }
 });
 
-test("the wording is a statement of what ran, never a legal claim", async () => {
-  for (const lang of ["en", "de"]) {
+test("the wording describes what was measured, never a conformance claim", async () => {
+  for (const lang of ["en", "de", "es", "fr", "tr"]) {
     const results = checkAccessibility({ html: CLEAN, lang });
     assert.ok(results.length === 5);
+    const { accessibilityWords } = await import("../docs/assets/js/a11y.js");
+    const words = accessibilityWords(lang);
+    assert.match(words.heading, /measured|gemessen|midió|mesuré|ölçtükleri/i, `${lang}: heading says what was measured`);
+    for (const entry of results) assert.doesNotMatch(String(entry.title), /WCAG|\d\.\d\.\d/i, `${lang}:${entry.id} title has no standard reference`);
+    const pack = JSON.stringify(words);
+    assert.doesNotMatch(pack, /WCAG|compliant|conform|konform|uyumlu|certified|zertifiziert/i, `${lang}: no conformance wording`);
   }
   const { readFile } = await import("node:fs/promises");
   const source = await readFile("docs/assets/js/a11y.js", "utf8");
-  for (const banned of ["EAA compliant", "fully accessible", "WCAG compliant", "legally"]) {
+  for (const banned of ["EAA compliant", "fully accessible", "WCAG compliant", "legally", "WCAG", "AA"]) {
     assert.equal(source.includes(banned), false, `the block must not say ${banned}`);
   }
-  assert.ok(source.includes("checked against WCAG 2.2 AA"));
+  assert.ok(source.includes("what the check measured"));
 });
 
-test("the contrast maths matches the WCAG numbers", () => {
+test("the contrast maths matches the known ratio numbers", () => {
   const black = { r: 0, g: 0, b: 0, a: 1 };
   const white = { r: 255, g: 255, b: 255, a: 1 };
   assert.equal(Number(contrastRatio(black, white).toFixed(0)), 21);

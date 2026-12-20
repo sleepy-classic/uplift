@@ -159,6 +159,13 @@
                 <label class="field-label" for="build-legal-vat" data-i18n="build.legal.vat">VAT ID (optional)</label>
                 <input class="field-input" id="build-legal-vat" name="legal-vat" type="text" autocomplete="off" maxlength="40" data-legal-field="vatId">
               </div>
+              <div class="legal-field legal-field--online">
+                <label class="field-label" for="build-legal-online" data-i18n="build.legal.online">Can customers buy from you or book a time online on this site?</label>
+                <select class="field-input" id="build-legal-online" name="legal-online" data-legal-field="onlineSales">
+                  <option value="no" data-i18n="build.legal.onlineNo">No</option>
+                  <option value="yes" data-i18n="build.legal.onlineYes">Yes</option>
+                </select>
+              </div>
               <p class="small muted legal-details__prefill" data-i18n="build.legal.prefill">Filled from your brief when it already has them.</p>
             </div>
           </details>
