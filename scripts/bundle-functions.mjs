@@ -56,7 +56,7 @@ const TARGETS = [
   },
   {
     name: "upl-build",
-    shared: ["shared/urlguard.js", "shared/upgrade-images.js", "shared/audit.js", "shared/facts.js", "shared/facts-check.js", "shared/build-facts.js", "shared/legal-pages.js", "shared/design.js", "shared/rhythm.js", "shared/schema.js", "shared/meta.js", "shared/template-fixes.js", "shared/home-shape.js", "shared/site-details.js", "shared/build.js"],
+    shared: ["shared/urlguard.js", "shared/upgrade-images.js", "shared/audit.js", "shared/facts.js", "shared/facts-check.js", "shared/build-facts.js", "shared/legal-pages.js", "shared/design.js", "shared/rhythm.js", "shared/schema.js", "shared/meta.js", "shared/template-fixes.js", "shared/opening-hours.js", "shared/home-shape.js", "shared/third-party-guard.js", "shared/site-details.js", "shared/build.js"],
     handler: "supabase/functions/upl-build/handler.ts",
   },
   {
@@ -71,7 +71,7 @@ const TARGETS = [
   },
   {
     name: "upl-publish",
-    shared: ["shared/urlguard.js", "shared/upgrade-images.js", "shared/audit.js", "shared/facts.js", "shared/facts-check.js", "shared/build-facts.js", "shared/legal-pages.js", "shared/design.js", "shared/rhythm.js", "shared/schema.js", "shared/meta.js", "shared/template-fixes.js", "shared/home-shape.js", "shared/site-details.js", "shared/build.js", "shared/qr.js", "shared/png.js", "shared/link.js", "shared/search-pack.js", "shared/publish.js"],
+    shared: ["shared/urlguard.js", "shared/upgrade-images.js", "shared/audit.js", "shared/facts.js", "shared/facts-check.js", "shared/build-facts.js", "shared/legal-pages.js", "shared/design.js", "shared/rhythm.js", "shared/schema.js", "shared/meta.js", "shared/template-fixes.js", "shared/opening-hours.js", "shared/home-shape.js", "shared/third-party-guard.js", "shared/site-details.js", "shared/build.js", "shared/qr.js", "shared/png.js", "shared/link.js", "shared/search-pack.js", "shared/publish.js"],
     handler: "supabase/functions/upl-publish/handler.ts",
   },
 ];
@@ -80,6 +80,7 @@ function stripModuleSyntax(source) {
   return source
     .replace(/^import\s+[^;]+;?\s*$/gm, "")
     .replace(/^export\s+(async\s+function|function|const|let|class)\s/gm, "$1 ")
+    .replace(/^export\s+default\s+[^;]*;?\s*$/gm, "")
     .replace(/^export\s*\{[^}]*\};?\s*$/gm, "");
 }
 

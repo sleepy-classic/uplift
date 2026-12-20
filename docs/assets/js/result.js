@@ -1907,7 +1907,8 @@ function briefShareLine() {
 
 async function afterCheck(data, score) {
   const host = data.host || hostOf(state.url);
-  void recordEvent("check", { host, scoreBefore: score, score });
+  await recordEvent("check", { host, scoreBefore: score, score });
+  updateScoreCard({ host, before: Number(data.score) || 0, after: null });
   try {
     const session = await getSession();
     if (!session) return;
@@ -2210,11 +2211,13 @@ async function render(data, cached = false) {
   renderNotChecked();
   if (run !== renderRun) return;
   renderChecksSoon(data);
-  updateScoreCard({
-    host: data.host || hostOf(data.url),
-    before: Number(data.score) || 0,
-    after: null,
-  });
+  if (cached) {
+    updateScoreCard({
+      host: data.host || hostOf(data.url),
+      before: Number(data.score) || 0,
+      after: null,
+    });
+  }
   state.best = null;
   for (const finding of Array.isArray(data.findings) ? data.findings : []) {
     offerFinding(finding.id, findingText(finding).title);

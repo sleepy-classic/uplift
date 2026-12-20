@@ -40,7 +40,7 @@ const DAY_SPEC = `${DAY_RANGE_PART}(?:\\s*(?:,|/|&|\\band\\b|\\bund\\b)\\s*${DAY
 const TIME_RANGE_SRC = "\\d{1,2}(?:[:.]\\d{2})?\\s*(?:a\\.?m\\.?|p\\.?m\\.?)?\\s*(?:-|–|—|\\bto\\b|\\bbis\\b|\\buntil\\b)\\s*\\d{1,2}(?:[:.]\\d{2})?\\s*(?:a\\.?m\\.?|p\\.?m\\.?)?";
 const TIME_PARTS = /(\d{1,2})(?:[:.](\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?\s*(?:-|–|—|\bto\b|\bbis\b|\buntil\b)\s*(\d{1,2})(?:[:.](\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?/iu;
 
-function clean(value) {
+function cleanHours(value) {
   return String(value ?? "").replace(/\s+/g, " ").trim();
 }
 
@@ -111,7 +111,7 @@ function formatTime(part) {
 
 export function normalizeTimeRange(raw) {
   const match = TIME_PARTS.exec(String(raw || ""));
-  if (!match) return clean(raw).replace(/\s*(?:-|–|—|\bto\b|\bbis\b|\buntil\b)\s*/i, "–");
+  if (!match) return cleanHours(raw).replace(/\s*(?:-|–|—|\bto\b|\bbis\b|\buntil\b)\s*/i, "–");
   const start = to24(match[1], match[2], match[3]);
   const end = to24(match[4], match[5], match[6]);
   return `${formatTime(start)}–${formatTime(end)}`;
@@ -127,7 +127,7 @@ function addRow(map, key, rawTime, closed = false) {
 }
 
 export function parseOpeningHours(brief, lang = "en") {
-  const text = clean(brief);
+  const text = cleanHours(brief);
   const labels = DAY_LABELS[lang === "de" ? "de" : "en"];
   const map = new Map();
   let matchedAny = false;

@@ -1,5 +1,5 @@
 // GENERATED FILE \u2014 do not edit by hand.
-// Source: shared/urlguard.js + shared/upgrade-images.js + shared/audit.js + shared/facts.js + shared/facts-check.js + shared/build-facts.js + shared/legal-pages.js + shared/design.js + shared/rhythm.js + shared/schema.js + shared/meta.js + shared/template-fixes.js + shared/home-shape.js + shared/site-details.js + shared/build.js + supabase/functions/upl-build/handler.ts
+// Source: shared/urlguard.js + shared/upgrade-images.js + shared/audit.js + shared/facts.js + shared/facts-check.js + shared/build-facts.js + shared/legal-pages.js + shared/design.js + shared/rhythm.js + shared/schema.js + shared/meta.js + shared/template-fixes.js + shared/opening-hours.js + shared/home-shape.js + shared/third-party-guard.js + shared/site-details.js + shared/build.js + supabase/functions/upl-build/handler.ts
 // Rebuild with: npm run bundle
 
 // ---- shared/urlguard.js ----
@@ -1948,7 +1948,6 @@ function checkFacts(facts, pageText) {
 }
 
 const checkBriefFacts = checkFacts;
-export default checkFacts;
 
 // ---- shared/build-facts.js ----
 // Uplift \u2014 the fact guard on a generated site.
@@ -4385,6 +4384,236 @@ function pageBackground(html) {
   return "#ffffff";
 }
 
+// ---- shared/opening-hours.js ----
+// Uplift \u2014 opening hours parsed from a brief into a small, honest table.
+// Only days named in the brief are rows. Closed days stay closed. A brief
+// that gives only a time range gets one neutral row, never invented weekdays.
+
+const DAY_ORDER = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+
+const DAY_LABELS = {
+  en: {
+    mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday",
+    fri: "Friday", sat: "Saturday", sun: "Sunday",
+    hours: "Hours", daily: "Daily", day: "Day", time: "Hours", closed: "Closed",
+  },
+  de: {
+    mon: "Montag", tue: "Dienstag", wed: "Mittwoch", thu: "Donnerstag",
+    fri: "Freitag", sat: "Samstag", sun: "Sonntag",
+    hours: "Zeiten", daily: "T\u00e4glich", day: "Tag", time: "Zeiten", closed: "Geschlossen",
+  },
+};
+
+const DAY_ALIASES = {
+  mon: ["mon", "monday", "mo", "montag"],
+  tue: ["tue", "tues", "tuesday", "di", "dienstag"],
+  wed: ["wed", "wednesday", "mi", "mittwoch"],
+  thu: ["thu", "thur", "thurs", "thursday", "do", "donnerstag"],
+  fri: ["fri", "friday", "fr", "freitag"],
+  sat: ["sat", "saturday", "sa", "samstag"],
+  sun: ["sun", "sunday", "so", "sonntag"],
+};
+
+const ALIAS_TO_KEY = new Map();
+for (const [key, aliases] of Object.entries(DAY_ALIASES)) {
+  for (const alias of aliases) ALIAS_TO_KEY.set(alias, key);
+}
+
+const DAY_TOKEN = "(?:Mon(?:day)?|Mo(?:ntag)?|Tue(?:s(?:day)?)?|Di(?:enstag)?|Wed(?:nesday)?|Mi(?:ttwoch)?|Thu(?:rs(?:day)?)?|Do(?:nnerstag)?|Fri(?:day)?|Fr(?:eitag)?|Sat(?:urday)?|Sa(?:mstag)?|Sun(?:day)?|So(?:nntag)?)\\.?";
+const DAY_PART = `${DAY_TOKEN}(?:s)?`;
+const DAY_RANGE_PART = `${DAY_PART}\\s*(?:(?:-|\u2013|\u2014|\\bto\\b|\\bbis\\b|\\bthrough\\b|\\bthru\\b)\\s*${DAY_PART})?`;
+const DAY_SPEC = `${DAY_RANGE_PART}(?:\\s*(?:,|/|&|\\band\\b|\\bund\\b)\\s*${DAY_RANGE_PART})*`;
+
+const TIME_RANGE_SRC = "\\d{1,2}(?:[:.]\\d{2})?\\s*(?:a\\.?m\\.?|p\\.?m\\.?)?\\s*(?:-|\u2013|\u2014|\\bto\\b|\\bbis\\b|\\buntil\\b)\\s*\\d{1,2}(?:[:.]\\d{2})?\\s*(?:a\\.?m\\.?|p\\.?m\\.?)?";
+const TIME_PARTS = /(\d{1,2})(?:[:.](\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?\s*(?:-|\u2013|\u2014|\bto\b|\bbis\b|\buntil\b)\s*(\d{1,2})(?:[:.](\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?/iu;
+
+function cleanHours(value) {
+  return String(value ?? "").replace(/\s+/g, " ").trim();
+}
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function dayKey(token) {
+  const value = String(token || "").toLowerCase().replace(/\.$/, "").replace(/s$/, "");
+  if (ALIAS_TO_KEY.has(value)) return ALIAS_TO_KEY.get(value);
+  const withoutS = String(token || "").toLowerCase().replace(/\.$/, "");
+  return ALIAS_TO_KEY.get(withoutS) || "";
+}
+
+function addDayRange(out, startKey, endKey) {
+  const start = DAY_ORDER.indexOf(startKey);
+  const end = DAY_ORDER.indexOf(endKey);
+  if (start < 0 || end < 0) return;
+  if (start <= end) {
+    for (let index = start; index <= end; index += 1) out.push(DAY_ORDER[index]);
+    return;
+  }
+  for (let index = start; index < DAY_ORDER.length; index += 1) out.push(DAY_ORDER[index]);
+  for (let index = 0; index <= end; index += 1) out.push(DAY_ORDER[index]);
+}
+
+function expandDaySpec(spec) {
+  const out = [];
+  const normalized = String(spec || "")
+    .replace(/&/g, ",")
+    .replace(/\//g, ",")
+    .replace(/\s+(?:and|und)\s+/gi, ",");
+  for (const chunk of normalized.split(",")) {
+    const part = chunk.trim();
+    if (!part) continue;
+    const range = part.split(/\s*(?:-|\u2013|\u2014|\bto\b|\bbis\b|\bthrough\b|\bthru\b)\s*/i).map((item) => item.trim()).filter(Boolean);
+    if (range.length >= 2) {
+      const startKey = dayKey(range[0]);
+      const endKey = dayKey(range[range.length - 1]);
+      if (startKey && endKey) addDayRange(out, startKey, endKey);
+      continue;
+    }
+    const key = dayKey(part);
+    if (key) out.push(key);
+  }
+  return out;
+}
+
+function to24(hour, minute, suffix) {
+  let h = Number(hour);
+  if (!Number.isFinite(h)) return { hour: 0, minute: 0 };
+  const m = Number(minute || 0);
+  const s = String(suffix || "").replace(/\./g, "").toLowerCase();
+  if (s === "pm" && h < 12) h += 12;
+  if (s === "am" && h === 12) h = 0;
+  return { hour: h, minute: m };
+}
+
+function formatTime(part) {
+  const value = String(part.hour).padStart(2, "0");
+  return `${Number(value)}:${String(part.minute).padStart(2, "0")}`;
+}
+
+function normalizeTimeRange(raw) {
+  const match = TIME_PARTS.exec(String(raw || ""));
+  if (!match) return cleanHours(raw).replace(/\s*(?:-|\u2013|\u2014|\bto\b|\bbis\b|\buntil\b)\s*/i, "\u2013");
+  const start = to24(match[1], match[2], match[3]);
+  const end = to24(match[4], match[5], match[6]);
+  return `${formatTime(start)}\u2013${formatTime(end)}`;
+}
+
+function addRow(map, key, rawTime, closed = false) {
+  if (!key || map.has(key)) return;
+  map.set(key, {
+    key,
+    closed,
+    hours: closed ? "" : normalizeTimeRange(rawTime),
+  });
+}
+
+function parseOpeningHours(brief, lang = "en") {
+  const text = cleanHours(brief);
+  const labels = DAY_LABELS[lang === "de" ? "de" : "en"];
+  const map = new Map();
+  let matchedAny = false;
+
+  // Days with times or a closed marker: "Mon-Fri 6:30-18:00", "Sun closed".
+  const dayHours = new RegExp(`(${DAY_SPEC})\\s*[:,]?\\s*(?:(${TIME_RANGE_SRC})|(closed|geschlossen|zu))(?![\\p{L}])`, "giu");
+  for (const match of text.matchAll(dayHours)) {
+    matchedAny = true;
+    const keys = expandDaySpec(match[1]);
+    const closed = Boolean(match[3]);
+    for (const key of keys) addRow(map, key, match[2] || "", closed);
+  }
+
+  // "Closed on Sundays" / "Sonntags geschlossen" / "closed Sundays".
+  const closedDays = new RegExp(`(?:closed|geschlossen)\\s+(?:on\\s+|am\\s+|an\\s+|jeden\\s+)?(${DAY_SPEC})|(${DAY_SPEC})\\s+(?:closed|geschlossen)(?![\\p{L}])`, "giu");
+  for (const match of text.matchAll(closedDays)) {
+    const keys = expandDaySpec(match[1] || match[2] || "");
+    if (!keys.length) continue;
+    matchedAny = true;
+    for (const key of keys) addRow(map, key, "", true);
+  }
+
+  // "open daily 6:30-18:00" gives all seven days; that is not an invention.
+  const daily = new RegExp(`\\b(?:daily|every\\s+day|t\u00e4glich|taeglich)\\b\\s*[:,]?\\s*(${TIME_RANGE_SRC})`, "iu").exec(text);
+  if (daily && !map.size) {
+    matchedAny = true;
+    for (const key of DAY_ORDER) addRow(map, key, daily[1], false);
+  }
+
+  // A plain time range with no day: one neutral row, never invented weekdays.
+  if (!map.size) {
+    const labelled = new RegExp(`(?:opening\\s+hours|hours|open|\u00f6ffnungszeiten|geoeffnungszeiten|ge\u00f6ffnet)\\s*:?\\s*(${TIME_RANGE_SRC})`, "iu").exec(text);
+    const plain = labelled || new RegExp(`(${TIME_RANGE_SRC})`, "iu").exec(text);
+    if (plain) {
+      const range = plain[1] || "";
+      if (/\d{1,2}:\d{2}/.test(range) || /a\.?m\.?|p\.?m\.?/i.test(range)) {
+        matchedAny = true;
+        addRow(map, "hours", range, false);
+      }
+    }
+  }
+
+  if (!matchedAny || !map.size) return { rows: [], summary: "" };
+
+  const rows = [];
+  if (map.has("hours")) {
+    rows.push({ key: "hours", label: labels.hours, hours: map.get("hours").hours, closed: false });
+  } else {
+    for (const key of DAY_ORDER) {
+      if (!map.has(key)) continue;
+      const row = map.get(key);
+      rows.push({ key, label: labels[key], hours: row.hours, closed: row.closed });
+    }
+  }
+  return { rows, summary: summarizeRows(rows, lang) };
+}
+
+function summarizeRows(rows, lang = "en") {
+  if (!rows.length) return "";
+  const labels = DAY_LABELS[lang === "de" ? "de" : "en"];
+  if (rows.length === 1 && rows[0].key === "hours") return rows[0].hours;
+  const groups = [];
+  for (const row of rows) {
+    const last = groups[groups.length - 1];
+    const value = row.closed ? labels.closed : row.hours;
+    const dayIndex = DAY_ORDER.indexOf(row.key);
+    const lastIndex = last ? DAY_ORDER.indexOf(last.endKey) : -2;
+    if (last && last.value === value && dayIndex === lastIndex + 1) {
+      last.endKey = row.key;
+      last.endLabel = row.label;
+    } else {
+      groups.push({ startKey: row.key, endKey: row.key, startLabel: row.label, endLabel: row.label, value });
+    }
+  }
+  return groups
+    .map((group) => {
+      const days = group.startKey === group.endKey ? group.startLabel : `${group.startLabel}\u2013${group.endLabel}`;
+      return `${days} ${group.value}`;
+    })
+    .join(", ");
+}
+
+function hoursTableHtml(rows, lang = "en", options = {}) {
+  if (!Array.isArray(rows) || !rows.length) return "";
+  const labels = DAY_LABELS[lang === "de" ? "de" : "en"];
+  const cls = options.className ? ` ${escapeHtml(options.className)}` : "";
+  const caption = options.caption ? `<caption class="sr-only">${escapeHtml(options.caption)}</caption>` : "";
+  const body = rows
+    .map((row) => `<tr${row.closed ? ' class="is-closed"' : ""}><th scope="row">${escapeHtml(row.label)}</th><td>${escapeHtml(row.closed ? labels.closed : row.hours)}</td></tr>`)
+    .join("");
+  return `<table class="hours-table${cls}">${caption}<thead><tr><th scope="col">${escapeHtml(labels.day)}</th><th scope="col">${escapeHtml(labels.time)}</th></tr></thead><tbody>${body}</tbody></table>`;
+}
+
+function hoursRowsListHtml(rows, lang = "en") {
+  if (!Array.isArray(rows) || !rows.length) return "";
+  const labels = DAY_LABELS[lang === "de" ? "de" : "en"];
+  return `<ul class="hours-list">${rows.map((row) => `<li><span>${escapeHtml(row.label)}</span> <span>${escapeHtml(row.closed ? labels.closed : row.hours)}</span></li>`).join("")}</ul>`;
+}
+
 // ---- shared/home-shape.js ----
 // Uplift \u2014 the selling shape of a built home page.
 // Every block is built from brief facts only. Plain words, short lines and one
@@ -5014,6 +5243,659 @@ function buildHomePage({ briefInfo, copy, style, aiCopy = null, design = null, i
   }
   return blocks.join("\n");
 }
+
+// ---- shared/third-party-guard.js ----
+// Uplift \u2014 third-party guard.
+// Runs inside the build before a site is saved. It scans generated HTML and CSS
+// for anything that would load from a host that is not the site's own address.
+// Map and video embeds are replaced with local, click-free versions. Anything
+// that cannot be made safe stops the build and names the host.
+
+const OWN_HOSTS = ["uplift-nro00c.freebuff.site"];
+
+const PRIVACY_LINE = {
+  en: "Fonts are served from this site. No map or video loads until you click.",
+  de: "Schriften werden von dieser Seite geladen. Keine Karte und kein Video l\u00e4dt, bevor Sie klicken.",
+};
+
+const PLAIN_LINE = {
+  en: "Nothing loads from another company.",
+  de: "Nichts wird von einem anderen Unternehmen geladen.",
+};
+
+class ThirdPartyError extends Error {
+  constructor(host, detail = {}) {
+    super(`This page loads ${host}, a server run by another company. Uplift stopped the build before anything was saved. Remove or replace that request.`);
+    this.name = "ThirdPartyError";
+    this.code = "THIRD_PARTY";
+    this.host = host;
+    this.file = detail.file || "";
+    this.kind = detail.kind || "request";
+  }
+}
+
+function escHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function escXml(value) {
+  return escHtml(value);
+}
+
+function decodeGuardEntities(value) {
+  return String(value ?? "")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">");
+}
+
+function ownHostList(options = {}) {
+  const own = new Set(OWN_HOSTS.map((host) => host.toLowerCase()));
+  for (const value of options.ownHosts || []) {
+    const host = String(value || "").toLowerCase().trim();
+    if (host) own.add(host);
+  }
+  if (options.url) {
+    try {
+      const parsed = new URL(String(options.url));
+      if (parsed.hostname) own.add(parsed.hostname.toLowerCase());
+    } catch {
+      /* not a full URL */
+    }
+  }
+  return own;
+}
+
+function isOwnHost(host, ownHosts) {
+  const clean = String(host || "").toLowerCase().replace(/\.$/, "");
+  if (!clean) return true;
+  for (const own of ownHosts) {
+    if (clean === own || clean.endsWith(`.${own}`)) return true;
+  }
+  return false;
+}
+
+// Returns the external host for a URL, or null when the URL is local, a data
+// URI, a click-only scheme, or one of our own hosts.
+function hostOf(value, ownHosts = new Set(OWN_HOSTS)) {
+  let raw = decodeGuardEntities(String(value ?? "").trim());
+  if (!raw) return null;
+  if (/^(?:#|data:|blob:|mailto:|tel:|sms:|javascript:)/i.test(raw)) return null;
+  if (raw.startsWith("//")) raw = `https:${raw}`;
+  if (!/^https?:\/\//i.test(raw)) return null;
+  try {
+    const parsed = new URL(raw);
+    const host = parsed.hostname.toLowerCase();
+    if (!host || isOwnHost(host, ownHosts)) return null;
+    return host;
+  } catch {
+    return null;
+  }
+}
+
+function findHostsInText(text, ctx) {
+  const hosts = [];
+  const re = /(?:https?:)?\/\/[^\s"'()<>\\]+/gi;
+  for (const match of String(text || "").matchAll(re)) {
+    const value = match[0].replace(/[.,;]+$/, "");
+    const host = hostOf(value, ctx.ownHosts);
+    if (host) hosts.push(host);
+  }
+  return [...new Set(hosts)];
+}
+
+function parseAttrs(raw) {
+  const attrs = {};
+  const re = /([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+  for (const match of String(raw || "").matchAll(re)) {
+    const name = match[1].toLowerCase();
+    const value = match[2] ?? match[3] ?? match[4] ?? "";
+    attrs[name] = decodeGuardEntities(value);
+  }
+  return attrs;
+}
+
+function attrExternal(attrs, names, ctx) {
+  for (const name of names) {
+    const value = attrs[name];
+    if (!value) continue;
+    if (name === "srcset") {
+      for (const entry of String(value).split(",")) {
+        const candidate = entry.trim().split(/\s+/)[0];
+        const host = hostOf(candidate, ctx.ownHosts);
+        if (host) return { host, attr: name };
+      }
+    } else {
+      const host = hostOf(value, ctx.ownHosts);
+      if (host) return { host, attr: name };
+    }
+  }
+  return null;
+}
+
+function addAction(ctx, host, kind, action, replacement = "") {
+  if (!Array.isArray(ctx.actions)) return;
+  ctx.actions.push({
+    file: ctx.file || "",
+    host,
+    kind,
+    action,
+    ...(replacement ? { replacement } : {}),
+  });
+}
+
+function sanitizeCss(css, ctx) {
+  let out = String(css ?? "");
+
+  // External @font-face: remove the whole rule; the page falls back to local
+  // system fonts. Record the host that was removed.
+  out = out.replace(/@font-face\s*\{[^}]*\}/gi, (block) => {
+    const hosts = findHostsInText(block, ctx);
+    if (!hosts.length) return block;
+    for (const host of hosts) addAction(ctx, host, "font", "removed", "local fallback");
+    return "";
+  });
+
+  // External @import: remove the statement.
+  out = out.replace(/@import\s+[^;]+;/gi, (statement) => {
+    const hosts = findHostsInText(statement, ctx);
+    if (!hosts.length) return statement;
+    for (const host of hosts) addAction(ctx, host, "import", "removed");
+    return "";
+  });
+
+  // External url() in a declaration: replace with none and keep the rest of
+  // the stylesheet intact.
+  out = out.replace(/url\(\s*(['"]?)([^)'"]+)\1\s*\)/gi, (match, _quote, value) => {
+    const host = hostOf(value, ctx.ownHosts);
+    if (!host) return match;
+    addAction(ctx, host, "css-url", "replaced", "none");
+    return "none";
+  });
+
+  return out;
+}
+
+function sanitizeStyleAttr(tag, ctx) {
+  return String(tag).replace(/\bstyle\s*=\s*("([^"]*)"|'([^']*)')/i, (match, quoted, double, single) => {
+    const value = double ?? single ?? "";
+    const cleaned = sanitizeCss(value, ctx);
+    if (cleaned === value) return match;
+    return `style=${quoted[0]}${cleaned}${quoted[0]}`;
+  });
+}
+
+function isMapUrl(value) {
+  const text = String(value || "").toLowerCase();
+  if (!text) return false;
+  if (/openstreetmap\.org\/.*embed|bing\.com\/maps|mapbox\.com\/.*map|maps\.apple\.com/.test(text)) return true;
+  if (/google\.[a-z.]+\/maps/.test(text)) return true;
+  if (/maps\.google\.[a-z.]+\//.test(text)) return true;
+  if (/[?&](?:output=embed|q=).*/.test(text) && /google\.[a-z.]+\/maps/.test(text)) return true;
+  return false;
+}
+
+function isVideoUrl(value) {
+  const text = String(value || "").toLowerCase();
+  return /youtube(?:-nocookie)?\.com\/embed|youtu\.be\/|youtube\.com\/watch|youtube\.com\/shorts|player\.vimeo\.com\/video|vimeo\.com\/video|vimeo\.com\/\d+/.test(text);
+}
+
+function mapQueryFromSrc(src, ctx) {
+  try {
+    const parsed = new URL(String(src), "https://example.invalid/");
+    const query = parsed.searchParams.get("q")
+      || parsed.searchParams.get("query")
+      || parsed.searchParams.get("destination")
+      || parsed.searchParams.get("ll")
+      || parsed.searchParams.get("center")
+      || parsed.searchParams.get("sll");
+    if (query) return query;
+  } catch {
+    /* use fallback below */
+  }
+  return ctx.options?.mapQuery || ctx.options?.address || ctx.options?.city || ctx.options?.name || "";
+}
+
+function isGerman(ctx) {
+  return (ctx.lang || ctx.options?.lang || "en").toLowerCase().startsWith("de");
+}
+
+function staticMapMarkup(query, ctx) {
+  const de = isGerman(ctx);
+  const label = String(query || (de ? "Karte" : "Map")).replace(/\s+/g, " ").trim();
+  const href = label && query
+    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(label)}`
+    : "https://www.google.com/maps";
+  const alt = de
+    ? `Statische Karte von ${query || "der Umgebung"}`
+    : `Static map of ${query || "the area"}`;
+  const caption = de ? "Statische Karte. Die Karte l\u00e4dt erst, wenn Sie den Link \u00f6ffnen." : "Static map. The map loads only when you open the link.";
+  const linkLabel = de ? "Route \u00f6ffnen" : "Open route";
+  return `<figure class="static-embed static-embed--map" data-third-party-replaced="map"><img src="assets/static-map.svg" alt="${escHtml(alt)}" width="800" height="500" loading="lazy"><figcaption><span>${escHtml(caption)}</span><a href="${escHtml(href)}" target="_blank" rel="noopener noreferrer">${escHtml(linkLabel)}</a></figcaption></figure>`;
+}
+
+function videoInfo(src, ctx) {
+  const text = String(src || "");
+  let id = "";
+  let list = "";
+  let service = "YouTube";
+  let host = "www.youtube.com";
+  const watch = /(?:youtube\.com\/watch\?[^#]*\bv=|youtu\.be\/|youtube(?:-nocookie)?\.com\/embed\/|youtube\.com\/shorts\/)([\w-]{6,})/i.exec(text);
+  if (watch) id = watch[1];
+  try {
+    const parsed = new URL(text, "https://example.invalid/");
+    host = parsed.hostname.toLowerCase();
+    if (/youtube/i.test(host)) service = "YouTube";
+    if (/vimeo/i.test(host)) service = "Vimeo";
+    if (!id && parsed.searchParams.get("list")) {
+      list = parsed.searchParams.get("list");
+      if (parsed.searchParams.get("listType") === "search") service = "YouTube";
+    }
+    if (!id && /vimeo/i.test(host)) {
+      const vimeo = /\/video\/(\d+)|\/(\d+)/.exec(parsed.pathname);
+      id = vimeo?.[1] || vimeo?.[2] || "";
+    }
+  } catch {
+    /* keep defaults */
+  }
+  let watchHref = "https://www.youtube.com";
+  if (service === "Vimeo") watchHref = id ? `https://vimeo.com/${encodeURIComponent(id)}` : "https://vimeo.com";
+  else if (id) watchHref = `https://www.youtube.com/watch?v=${encodeURIComponent(id)}`;
+  else if (list) watchHref = `https://www.youtube.com/results?search_query=${encodeURIComponent(list)}`;
+  const label = list || `${service} video`;
+  return { host: hostOf(text, ctx.ownHosts) || host, service, id, list, label, watchHref };
+}
+
+function staticVideoMarkup(info, ctx) {
+  const de = isGerman(ctx);
+  const alt = de
+    ? `Vorschaubild f\u00fcr das Video auf ${info.service}`
+    : `Poster for the video on ${info.service}`;
+  const caption = de ? "Das Video l\u00e4dt erst nach Ihrem Klick." : "The video loads only after you click.";
+  const linkLabel = de
+    ? (info.service === "Vimeo" ? "Auf Vimeo ansehen" : "Auf YouTube ansehen")
+    : (info.service === "Vimeo" ? "Watch on Vimeo" : "Watch on YouTube");
+  return `<figure class="static-embed static-embed--video" data-third-party-replaced="video"><a class="static-embed__link" href="${escHtml(info.watchHref)}" target="_blank" rel="noopener noreferrer"><img src="assets/video-poster.svg" alt="${escHtml(alt)}" width="800" height="450" loading="lazy"></a><figcaption><span>${escHtml(caption)}</span><a href="${escHtml(info.watchHref)}" target="_blank" rel="noopener noreferrer">${escHtml(linkLabel)}</a></figcaption></figure>`;
+}
+
+function shouldKeepScriptType(type) {
+  const value = String(type || "").toLowerCase().trim();
+  if (!value || value === "module" || /javascript|ecmascript/.test(value)) return false;
+  return true;
+}
+
+function sanitizeHtml(html, ctx) {
+  const source = String(html ?? "");
+  const tokenRe = /<(script|style|iframe|video|audio|object)\b[^>]*>[\s\S]*?<\/\1>|<!--[\s\S]*?-->|<![^>]*>|<[^>]+>/gi;
+  let out = "";
+  let last = 0;
+  let mapReplacement = null;
+  let videoReplacement = null;
+
+  for (const match of source.matchAll(tokenRe)) {
+    out += source.slice(last, match.index);
+    const token = match[0];
+    last = match.index + token.length;
+
+    if (/^<!--/.test(token) || /^<!/.test(token)) {
+      out += token;
+      continue;
+    }
+
+    const tagMatch = /^<([a-zA-Z][\w:-]*)/.exec(token);
+    const tag = tagMatch ? tagMatch[1].toLowerCase() : "";
+    if (!tag) {
+      out += token;
+      continue;
+    }
+
+    const openEnd = token.indexOf(">");
+    const opening = openEnd >= 0 ? token.slice(0, openEnd + 1) : token;
+    const attrs = parseAttrs(opening.replace(/^<[^\s>]+/, "").replace(/\/?>$/, ""));
+
+    if (tag === "script") {
+      const srcHost = attrs.src ? hostOf(attrs.src, ctx.ownHosts) : null;
+      if (srcHost) throw new ThirdPartyError(srcHost, { file: ctx.file, kind: "script" });
+      const inner = token.replace(/^<script\b[^>]*>/i, "").replace(/<\/script>$/i, "");
+      if (!attrs.src && !shouldKeepScriptType(attrs.type)) {
+        const network = /\b(?:fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|importScripts|import\s*\()\b/i.test(inner);
+        if (network) {
+          const hosts = findHostsInText(inner, ctx);
+          if (hosts.length) throw new ThirdPartyError(hosts[0], { file: ctx.file, kind: "inline-script" });
+        }
+      }
+      out += token;
+      continue;
+    }
+
+    if (tag === "style") {
+      const inner = token.replace(/^<style\b[^>]*>/i, "").replace(/<\/style>$/i, "");
+      const cleaned = sanitizeCss(inner, ctx);
+      if (cleaned === inner) out += token;
+      else out += `${opening}${cleaned}</style>`;
+      continue;
+    }
+
+    if (tag === "iframe") {
+      const src = attrs.src || "";
+      const host = src ? hostOf(src, ctx.ownHosts) : null;
+      if (!host) {
+        out += sanitizeStyleAttr(token, ctx);
+        continue;
+      }
+      if (isMapUrl(src)) {
+        const query = mapQueryFromSrc(src, ctx);
+        addAction(ctx, host, "map", "replaced", "static-map");
+        mapReplacement = { query };
+        out += staticMapMarkup(query, ctx);
+        continue;
+      }
+      if (isVideoUrl(src)) {
+        const info = videoInfo(src, ctx);
+        addAction(ctx, host, "video", "replaced", "poster");
+        videoReplacement = info;
+        out += staticVideoMarkup(info, ctx);
+        continue;
+      }
+      throw new ThirdPartyError(host, { file: ctx.file, kind: "iframe" });
+    }
+
+    if (tag === "video" || tag === "audio" || tag === "object") {
+      const attrsExternal = attrExternal(attrs, ["src", "poster", "data", "srcset"], ctx);
+      const tokenHosts = attrsExternal ? [attrsExternal.host] : findHostsInText(token, ctx);
+      if (tokenHosts.length) {
+        for (const host of tokenHosts) addAction(ctx, host, tag === "video" ? "video" : tag, "removed");
+        continue;
+      }
+      out += sanitizeStyleAttr(token, ctx);
+      continue;
+    }
+
+    if (tag === "link") {
+      const rel = String(attrs.rel || "").toLowerCase();
+      const href = attrs.href || "";
+      const host = href ? hostOf(href, ctx.ownHosts) : null;
+      if (!host) {
+        out += sanitizeStyleAttr(token, ctx);
+        continue;
+      }
+      if (rel.split(/\s+/).includes("stylesheet")) {
+        throw new ThirdPartyError(host, { file: ctx.file, kind: "stylesheet" });
+      }
+      const loadRel = /(?:preload|prefetch|preconnect|dns-prefetch|modulepreload|icon|manifest|apple-touch-icon)/.test(rel);
+      if (loadRel) {
+        addAction(ctx, host, rel.includes("icon") ? "icon" : "preload", "removed");
+        continue;
+      }
+      // Canonical/alternate links are metadata, not a request. Keep them.
+      out += sanitizeStyleAttr(token, ctx);
+      continue;
+    }
+
+    if (tag === "img") {
+      const external = attrExternal(attrs, ["src", "srcset"], ctx);
+      if (external) {
+        addAction(ctx, external.host, "image", "removed");
+        continue;
+      }
+      out += sanitizeStyleAttr(token, ctx);
+      continue;
+    }
+
+    if (tag === "source" || tag === "track" || tag === "embed") {
+      const external = attrExternal(attrs, ["src", "srcset"], ctx);
+      if (external) {
+        addAction(ctx, external.host, tag === "embed" ? "embed" : "image", "removed");
+        continue;
+      }
+      out += sanitizeStyleAttr(token, ctx);
+      continue;
+    }
+
+    if (tag === "meta") {
+      const httpEquiv = String(attrs["http-equiv"] || "").toLowerCase();
+      if (httpEquiv === "refresh") {
+        const hosts = findHostsInText(attrs.content || "", ctx);
+        if (hosts.length) {
+          for (const host of hosts) addAction(ctx, host, "meta-refresh", "removed");
+          continue;
+        }
+      }
+      out += token;
+      continue;
+    }
+
+    if (tag === "image" || tag === "use") {
+      const external = attrExternal(attrs, ["href", "xlink:href"], ctx);
+      if (external) {
+        addAction(ctx, external.host, "svg-ref", "removed");
+        continue;
+      }
+      out += sanitizeStyleAttr(token, ctx);
+      continue;
+    }
+
+    // Any other element type: a link the visitor clicks is fine, everything
+    // else that loads a source is checked.
+    if (tag !== "a" && tag !== "area") {
+      const external = attrExternal(attrs, ["src", "srcset", "poster", "data"], ctx);
+      if (external) {
+        if (tag === "input" || tag === "body" || tag === "table" || tag === "td") {
+          addAction(ctx, external.host, external.attr, "removed");
+          continue;
+        }
+        throw new ThirdPartyError(external.host, { file: ctx.file, kind: tag });
+      }
+    }
+
+    out += sanitizeStyleAttr(token, ctx);
+  }
+
+  out += source.slice(last);
+  return { html: out, mapReplacement, videoReplacement };
+}
+
+function mapLabelLines(value) {
+  const words = String(value || "Map").replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
+  const lines = [];
+  let line = "";
+  for (const word of words) {
+    if ((line ? `${line} ${word}` : word).length > 26 && line) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = line ? `${line} ${word}` : word;
+    }
+    if (lines.length === 2) break;
+  }
+  if (line && lines.length < 2) lines.push(line);
+  return lines;
+}
+
+function staticMapSvg(query, lang) {
+  const de = String(lang || "en").toLowerCase().startsWith("de");
+  const lines = mapLabelLines(query || (de ? "Karte" : "Map"));
+  const text = lines.map((line, index) => `<text x="400" y="${360 + index * 26}" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#1f1a14">${escXml(line)}</text>`).join("");
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="${escXml(de ? "Statische Karte" : "Static map")}">
+<rect width="800" height="500" fill="#eae4d7"/>
+<path d="M-20 110 H820 M-20 380 H820 M160 -20 V520 M590 -20 V520" stroke="#cfc5b1" stroke-width="22" fill="none"/>
+<path d="M-20 110 H820 M-20 380 H820 M160 -20 V520 M590 -20 V520" stroke="#f8f5ee" stroke-width="10" fill="none"/>
+<path d="M330 520 L520 -20" stroke="#d5cbb8" stroke-width="14" fill="none"/>
+<path d="M330 520 L520 -20" stroke="#fbf8f2" stroke-width="5" fill="none"/>
+<rect x="195" y="150" width="100" height="70" rx="5" fill="#d8cfbd"/>
+<rect x="205" y="160" width="80" height="50" rx="3" fill="#c8bda8"/>
+<rect x="410" y="160" width="145" height="95" rx="5" fill="#dad1bf"/>
+<rect x="425" y="175" width="115" height="65" rx="3" fill="#c9bea8"/>
+<rect x="200" y="285" width="110" height="72" rx="5" fill="#d6ccb9"/>
+<rect x="625" y="280" width="130" height="78" rx="5" fill="#dcd3c1"/>
+<circle cx="400" cy="250" r="34" fill="#f8f5ee" opacity=".9"/>
+<path d="M400 205 C378 205 362 222 362 243 C362 273 400 315 400 315 C400 315 438 273 438 243 C438 222 422 205 400 205 Z" fill="#9a6828"/>
+<circle cx="400" cy="243" r="13" fill="#fbf7ef"/>
+${text}
+</svg>`;
+}
+
+function staticPosterSvg(label, lang) {
+  const de = String(lang || "en").toLowerCase().startsWith("de");
+  const lines = mapLabelLines(label || (de ? "Video" : "Video"));
+  const text = lines.map((line, index) => `<text x="400" y="${352 + index * 28}" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#fbf7ef">${escXml(line)}</text>`).join("");
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="${escXml(de ? "Video-Vorschaubild" : "Video poster")}">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#241c14"/><stop offset="1" stop-color="#0d0b09"/></linearGradient>
+</defs>
+<rect width="800" height="450" fill="url(#bg)"/>
+<circle cx="400" cy="205" r="76" fill="#fbf7ef" opacity=".14"/>
+<circle cx="400" cy="205" r="58" fill="#9a6828"/>
+<path d="M386 173 L386 237 L436 205 Z" fill="#fbf7ef"/>
+${text}
+<text x="400" y="402" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#d8cdb9">${escXml(de ? "Klicken zum Abspielen" : "Click to play")}</text>
+</svg>`;
+}
+
+function plainOutcome(actions, lang = "en") {
+  const de = String(lang).toLowerCase().startsWith("de");
+  if (!actions.length) return PLAIN_LINE[de ? "de" : "en"];
+  const maps = actions.filter((item) => item.kind === "map").length;
+  const videos = actions.filter((item) => item.kind === "video" && item.replacement === "poster").length;
+  const removed = actions.length - maps - videos;
+  const parts = [];
+  if (de) {
+    if (maps) parts.push(`die Karteneinbettung durch eine statische Karte${maps === 1 ? "" : ` (${maps}x)`}`);
+    if (videos) parts.push(`die Videoeinbettung durch ein lokales Vorschaubild${videos === 1 ? "" : ` (${videos}x)`}`);
+    const removedText = removed ? `${removed === 1 ? "eine externe Anfrage" : `${removed} externe Anfragen`} entfernt` : "";
+    const replacedText = parts.length ? `${parts.join(" und ")} ersetzt` : "";
+    const actionText = [replacedText, removedText].filter(Boolean).join(" und ");
+    return `Wir haben ${actionText}. ${PLAIN_LINE.de}`;
+  }
+  if (maps) parts.push(`${maps === 1 ? "the map embed" : `${maps} map embeds`} with a static map`);
+  if (videos) parts.push(`${videos === 1 ? "the video embed" : `${videos} video embeds`} with a local poster`);
+  const removedText = removed ? `${removed === 1 ? "one outside request" : `${removed} outside requests`} removed` : "";
+  const replacedText = parts.length ? `replaced ${parts.join(" and ")}` : "";
+  const actionText = [replacedText, removedText].filter(Boolean).join(" and ");
+  return `We ${actionText}. ${PLAIN_LINE.en}`;
+}
+
+function buildReport(actions, fileCount) {
+  const hosts = [...new Set(actions.map((item) => item.host))];
+  const plain = {
+    en: plainOutcome(actions, "en"),
+    de: plainOutcome(actions, "de"),
+  };
+  return {
+    ok: true,
+    clean: true,
+    findings: actions,
+    actions,
+    hosts,
+    checkedFiles: fileCount,
+    plain,
+    summary: plain.en,
+  };
+}
+
+function scanThirdParty(files, options = {}) {
+  try {
+    const result = guardThirdParty(files, options);
+    return result.report;
+  } catch (error) {
+    if (!(error instanceof ThirdPartyError)) throw error;
+    return {
+      ok: false,
+      clean: false,
+      blocked: true,
+      findings: [{ file: error.file, host: error.host, kind: error.kind, action: "blocked" }],
+      actions: [{ file: error.file, host: error.host, kind: error.kind, action: "blocked" }],
+      hosts: [error.host],
+      plain: {
+        en: `This page tried to load ${error.host}, another company.`,
+        de: `Diese Seite wollte ${error.host} laden, ein anderes Unternehmen.`,
+      },
+      summary: `This page tried to load ${error.host}, another company.`,
+    };
+  }
+}
+
+function guardThirdParty(files, options = {}) {
+  if (!files || typeof files !== "object") {
+    return { ok: true, files, report: buildReport([], 0) };
+  }
+  const ctx = {
+    ownHosts: ownHostList(options),
+    actions: [],
+    options,
+  };
+  const out = { ...files };
+  let mapSvgData = null;
+  let posterSvgData = null;
+
+  for (const [name, content] of Object.entries(files)) {
+    if (typeof content !== "string") continue;
+    if (/\.html?$/i.test(name)) {
+      const langMatch = /<html[^>]*\blang\s*=\s*["']?([a-z]{2})/i.exec(content);
+      const lang = langMatch?.[1] || options.lang || "en";
+      const fileCtx = { ...ctx, file: name, lang };
+      const result = sanitizeHtml(content, fileCtx);
+      if (result.html !== content) out[name] = result.html;
+      if (result.mapReplacement && !mapSvgData) mapSvgData = { query: result.mapReplacement.query, lang };
+      if (result.videoReplacement && !posterSvgData) posterSvgData = { label: result.videoReplacement.label, lang };
+    } else if (/\.css$/i.test(name)) {
+      const fileCtx = { ...ctx, file: name };
+      const cleaned = sanitizeCss(content, fileCtx);
+      if (cleaned !== content) out[name] = cleaned;
+    }
+  }
+
+  if (mapSvgData) {
+    out["assets/static-map.svg"] = out["assets/static-map.svg"] || staticMapSvg(mapSvgData.query, mapSvgData.lang);
+  }
+  if (posterSvgData) {
+    out["assets/video-poster.svg"] = out["assets/video-poster.svg"] || staticPosterSvg(posterSvgData.label, posterSvgData.lang);
+  }
+
+  const report = buildReport(ctx.actions, Object.keys(files).length);
+  return { ok: true, files: out, report };
+}
+
+function thirdPartyFailure(error) {
+  if (error instanceof ThirdPartyError) return { status: 422, code: "THIRD_PARTY", message: error.message, host: error.host };
+  return null;
+}
+
+function addThirdPartyPrivacyLine(files, lang = "en", report = null) {
+  if (!files || typeof files !== "object") return files;
+  if (!report || report.clean !== true) return files;
+  const key = String(lang || "en").toLowerCase().startsWith("de") ? "de" : "en";
+  const line = PRIVACY_LINE[key];
+  const html = files["datenschutz.html"];
+  if (typeof html !== "string" || html.includes(line)) return files;
+  const paragraph = `<p class="legal-privacy-line" data-third-party-line>${line}</p>`;
+  let next;
+  const beforeNote = /(<p class="legal-note[^"]*"[^>]*>[\s\S]*?<\/p>\s*<\/section>)/i;
+  if (beforeNote.test(html)) {
+    next = html.replace(beforeNote, `${paragraph}\n$1`);
+  } else if (/<\/section>/i.test(html)) {
+    next = html.replace(/<\/section>(?![\s\S]*<\/section>)/i, `${paragraph}\n</section>`);
+  } else {
+    next = `${html}\n${paragraph}`;
+  }
+  return { ...files, "datenschutz.html": next };
+}
+
+function thirdPartyPlainLine(report, lang = "en") {
+  const key = String(lang || "en").toLowerCase().startsWith("de") ? "de" : "en";
+  return report?.plain?.[key] || report?.plain?.en || PLAIN_LINE[key];
+}
+
+// Alias names kept small and predictable for callers.
+const checkThirdParty = guardThirdParty;
+const guardThirdPartyFiles = guardThirdParty;
 
 // ---- shared/site-details.js ----
 // Uplift \u2014 small, safe detail answer for the bot's ?details=1 request.

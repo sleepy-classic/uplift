@@ -565,6 +565,7 @@
 
 @media (max-width: 640px) {
   .market-note {
+    width: auto;
     margin-inline: var(--s-4);
     padding-block: var(--s-5);
   }

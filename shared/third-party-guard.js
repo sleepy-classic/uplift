@@ -40,7 +40,7 @@ function escXml(value) {
   return escHtml(value);
 }
 
-function decodeEntities(value) {
+function decodeGuardEntities(value) {
   return String(value ?? "")
     .replace(/&amp;/gi, "&")
     .replace(/&quot;/gi, '"')
@@ -78,7 +78,7 @@ function isOwnHost(host, ownHosts) {
 // Returns the external host for a URL, or null when the URL is local, a data
 // URI, a click-only scheme, or one of our own hosts.
 export function hostOf(value, ownHosts = new Set(OWN_HOSTS)) {
-  let raw = decodeEntities(String(value ?? "").trim());
+  let raw = decodeGuardEntities(String(value ?? "").trim());
   if (!raw) return null;
   if (/^(?:#|data:|blob:|mailto:|tel:|sms:|javascript:)/i.test(raw)) return null;
   if (raw.startsWith("//")) raw = `https:${raw}`;
@@ -110,7 +110,7 @@ function parseAttrs(raw) {
   for (const match of String(raw || "").matchAll(re)) {
     const name = match[1].toLowerCase();
     const value = match[2] ?? match[3] ?? match[4] ?? "";
-    attrs[name] = decodeEntities(value);
+    attrs[name] = decodeGuardEntities(value);
   }
   return attrs;
 }
