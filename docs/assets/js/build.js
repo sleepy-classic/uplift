@@ -79,6 +79,7 @@ const els = {
   iframe: document.querySelector("[data-preview-iframe]"),
   placeholders: document.querySelector("[data-placeholders]"),
   keptCard: document.querySelector("[data-kept-card]"),
+  searchLine: document.querySelector("[data-search-line]"),
   version: document.querySelector("[data-version]"),
   versionNote: document.querySelector("[data-version-note]"),
   changeForm: document.querySelector("[data-change-form]"),
@@ -115,6 +116,7 @@ const state = {
   busy: false,
   session: null,
   legalTouched: {},
+  searchPack: false,
 };
 
 let activeWait = null;
@@ -193,6 +195,12 @@ function bind() {
   els.keep?.addEventListener("click", onKeep);
   els.keepForm?.addEventListener("submit", onKeepSubmit);
   els.keepClose?.addEventListener("click", () => els.keepDialog?.close());
+  document.addEventListener("uplift:published", (event) => {
+    const payload = event.detail || {};
+    const version = Number(payload.site?.version);
+    state.searchPack = Boolean(payload.searchPack === true && state.build && version === Number(state.build.version));
+    renderSearchLine();
+  });
   if (els.iframe) {
     els.iframe.addEventListener("load", () => {
       bindPreviewLinks(els.iframe.contentDocument, state.build?.previews || {}, openPreviewPage);
@@ -345,6 +353,7 @@ function setLanguage(lang) {
   if (example && els.brief?.placeholder) {
     els.brief.placeholder = t("build.briefPlaceholder");
   }
+  renderSearchLine();
 }
 
 function fillExample(name) {
@@ -762,6 +771,7 @@ async function onRelook() {
 function applyPayload(payload, cached = false, reveal = false) {
   if (!payload?.build) return;
   state.build = payload.build;
+  state.searchPack = false;
   state.versions = Array.isArray(payload.versions) ? payload.versions : [{ version: payload.build.version, score: payload.build.score }];
   state.page = "index.html";
   const reduce = Boolean(matchMedia?.("(prefers-reduced-motion: reduce)").matches);
@@ -823,6 +833,7 @@ function renderBuild() {
   renderRhythm(build);
   renderPlaceholders(build.placeholders);
   renderKept(build);
+  renderSearchLine();
   renderPageTabs();
   renderVersion();
   renderPreview();
@@ -849,6 +860,12 @@ function renderKept(build) {
       els.change?.focus({ preventScroll: true });
     },
   });
+}
+
+function renderSearchLine() {
+  if (!els.searchLine) return;
+  els.searchLine.textContent = t("build.searchLine");
+  els.searchLine.hidden = !state.searchPack;
 }
 
 function renderPlaceholders(items) {

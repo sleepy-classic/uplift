@@ -212,6 +212,7 @@ test("a signed-out build publishes, gets real files and a 24-hour claim", async 
   assert.equal(payload.site.version, 1);
   assert.equal(payload.anon, true);
   assert.match(payload.claimKey, /^[a-f0-9]{40,64}$/);
+  assert.equal(payload.searchPack, true);
   assert.ok(payload.lines.whatsapp.includes(payload.site.address));
   assert.equal(db.store.published.length, 1);
   const row = db.store.published[0];
@@ -229,7 +230,17 @@ test("a signed-out build publishes, gets real files and a 24-hour claim", async 
     assert.equal((home.match(pattern) || []).length, 1, `published home has one ${key}`);
   }
   assert.ok(row.files["sitemap.xml"].includes("/s/baeckerei-sommer/services.html"));
-  assert.match(row.files["robots.txt"], /Sitemap:/);
+  assert.match(row.files["sitemap.xml"], /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
+  assert.ok(!row.files["sitemap.xml"].includes("404.html"));
+  assert.match(row.files["robots.txt"], /Sitemap: https:\/\/uplift\.test\/s\/baeckerei-sommer\/sitemap\.xml/);
+  assert.ok(row.files["404.html"].includes("This page is not here"));
+  assert.ok(row.files["404.html"].includes("https://uplift.test/s/baeckerei-sommer/404.html"));
+  for (const name of Object.keys(row.files).filter((file) => file.endsWith(".html"))) {
+    const html = row.files[name];
+    assert.equal((html.match(/rel="canonical"/g) || []).length, 1, `${name}: one canonical`);
+    const desc = /<meta name="description" content="([^"]*)"/.exec(html)?.[1] || "";
+    assert.ok(desc.length >= 120 && desc.length <= 155, `${name}: description ${desc.length}`);
+  }
   assert.match(row.files["qr.png"], /^data:image\/png;base64,/);
   assert.match(row.files["share.png"], /^data:image\/png;base64,/);
   const qr = readPngSize(row.files["qr.png"]);
@@ -346,6 +357,48 @@ test("a signed-in owner lists and publishes a single upgrade page", async () => 
   const list = await handlePublish(request("list", { token: "good-token" }), { env: ENV, fetch: db.fetch });
   assert.equal(list.status, 200);
   assert.equal((await list.json()).sites.length, 1);
+});
+
+test("a made-up or unsafe path answers 404 with the site 404 page, never the home page", async () => {
+  const db = makeBackend();
+  await handlePublish(request("publish", {
+    method: "POST",
+    key: "a".repeat(40),
+    body: { slug: "baeckerei-sommer", buildId: "build-1", version: 1 },
+  }), { env: ENV, fetch: db.fetch });
+  for (const file of ["made-up", "made-up/", "..%2Fsecret", "nope.html"]) {
+    const page = await handlePublish(request("serve", { query: `&slug=baeckerei-sommer&file=${file}` }), { env: ENV, fetch: db.fetch });
+    assert.equal(page.status, 404, `${file}: status 404`);
+    const html = await page.text();
+    assert.ok(html.includes("This page is not here"), `${file}: real 404 page`);
+    assert.ok(html.includes('href="index.html"'), `${file}: link home`);
+    assert.ok(!html.includes("Bakery from Leipzig."), `${file}: never the home page`);
+  }
+  const xml = await handlePublish(request("serve", { query: "&slug=baeckerei-sommer&file=sitemap.xml" }), { env: ENV, fetch: db.fetch });
+  assert.equal(xml.status, 200);
+  assert.match(xml.headers.get("content-type"), /xml/);
+  assert.match(await xml.text(), /<urlset/);
+  const robots = await handlePublish(request("serve", { query: "&slug=baeckerei-sommer&file=robots.txt" }), { env: ENV, fetch: db.fetch });
+  assert.equal(robots.status, 200);
+  assert.match(await robots.text(), /Sitemap: https:\/\/uplift\.test\/s\/baeckerei-sommer\/sitemap\.xml/);
+});
+
+test("published sitemap lists only pages the build really made", async () => {
+  const db = makeBackend();
+  delete db.store.builds[0].files["services.html"];
+  delete db.store.builds[0].files["about.html"];
+  const out = await handlePublish(request("publish", {
+    method: "POST",
+    key: "a".repeat(40),
+    body: { slug: "baeckerei-sommer", buildId: "build-1", version: 1 },
+  }), { env: ENV, fetch: db.fetch });
+  assert.equal(out.status, 200);
+  assert.equal((await out.json()).searchPack, true);
+  const sitemap = db.store.published[0].files["sitemap.xml"];
+  assert.ok(sitemap.includes("/s/baeckerei-sommer/contact.html"));
+  assert.ok(!sitemap.includes("/s/baeckerei-sommer/services.html"));
+  assert.ok(!sitemap.includes("/s/baeckerei-sommer/about.html"));
+  assert.ok(!sitemap.includes("404.html"));
 });
 
 test("the published CSP allows the project Supabase API origin and stays narrow", async () => {

@@ -23,10 +23,12 @@ const BUDGET = {
   // Piece 80 localizes the phone menu in five languages (+6 to +129 B on home,
   // pricing, account) and localizes the publish dialog with the stored kept
   // report on the result bundle (+5105 B).
+  // Piece 81 tells the /build result that the search pack was written after a
+  // publish (+28 B gzip on the result bundle, which shares the publish dialog).
   "index.html": { js: 44304, total: 210000 },
   "pricing.html": { js: 28318, total: 173000 },
   "account.html": { js: 31979, total: 182000 },
-  "result.html": { js: 86290, total: 220000 },
+  "result.html": { js: 86318, total: 220000 },
 };
 
 async function moduleFiles(files, seen = new Set()) {

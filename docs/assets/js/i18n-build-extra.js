@@ -81,6 +81,7 @@ export const BUILD_EXTRA = {
     "build.limitFree": "This free build stays in this browser for 24 hours. Ask for a change whenever you like.",
     "build.limitAccount": "Your free plan holds {limit} built sites. This build is saved in your account.",
     "build.limitAccountOne": "Your free plan holds 1 built site. This build is saved in your account.",
+    "build.searchLine": "Search engines can read every word of this page, and it ships with a sitemap.",
     "style.obsidianGold": "Obsidian Gold",
   },
   de: {
@@ -163,6 +164,7 @@ export const BUILD_EXTRA = {
     "build.limitFree": "Diese kostenlose Website bleibt 24 Stunden in diesem Browser. Bitten Sie jederzeit um eine Änderung.",
     "build.limitAccount": "Ihr kostenloser Plan enthält {limit} gebaute Websites. Dieser Bau ist in Ihrem Konto gespeichert.",
     "build.limitAccountOne": "Ihr kostenloser Plan enthält 1 gebaute Website. Dieser Bau ist in Ihrem Konto gespeichert.",
+    "build.searchLine": "Suchmaschinen können jedes Wort dieser Seite lesen, und sie wird mit einer Sitemap ausgeliefert.",
     "style.obsidianGold": "Obsidian-Gold",
   },
   es: {
@@ -245,6 +247,7 @@ export const BUILD_EXTRA = {
     "build.limitFree": "Esta creación gratuita se queda en este navegador durante 24 horas. Pida un cambio cuando quiera.",
     "build.limitAccount": "Tu plan gratuito admite {limit} sitios creados. Esta creación está guardada en tu cuenta.",
     "build.limitAccountOne": "Tu plan gratuito admite 1 sitio creado. Esta creación está guardada en tu cuenta.",
+    "build.searchLine": "Los motores de búsqueda pueden leer cada palabra de esta página y se publica con un mapa del sitio.",
     "style.obsidianGold": "Oro obsidiana",
   },
   fr: {
@@ -327,6 +330,7 @@ export const BUILD_EXTRA = {
     "build.limitFree": "Cette création gratuite reste dans ce navigateur pendant 24 heures. Demandez une modification quand vous voulez.",
     "build.limitAccount": "Votre forfait gratuit contient {limit} sites créés. Cette création est enregistrée dans votre compte.",
     "build.limitAccountOne": "Votre forfait gratuit contient 1 site créé. Cette création est enregistrée dans votre compte.",
+    "build.searchLine": "Les moteurs de recherche peuvent lire chaque mot de cette page, et elle est livrée avec un plan du site.",
     "style.obsidianGold": "Or obsidienne",
   },
   tr: {
@@ -409,6 +413,7 @@ export const BUILD_EXTRA = {
     "build.limitFree": "Bu ücretsiz kurulum 24 saat boyunca bu tarayıcıda kalır. İstediğiniz zaman bir değişiklik isteyin.",
     "build.limitAccount": "Ücretsiz planınızda {limit} kurulmuş site var. Bu kurulum hesabınızda kayıtlı.",
     "build.limitAccountOne": "Ücretsiz planınızda 1 kurulmuş site var. Bu kurulum hesabınızda kayıtlı.",
+    "build.searchLine": "Arama motorları bu sayfadaki her kelimeyi okuyabilir ve sayfa bir site haritasıyla yayınlanır.",
     "style.obsidianGold": "Obsidyen Altın",
   },
 };

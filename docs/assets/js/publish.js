@@ -402,6 +402,7 @@ function showSuccess(payload) {
     store(`uplift:publish:${current?.buildId || "last"}`, site.slug);
   }
   els.done.focus({ preventScroll: true });
+  document.dispatchEvent(new CustomEvent("uplift:published", { detail: payload }));
 }
 
 function publishError(error) {

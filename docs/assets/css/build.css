@@ -283,6 +283,7 @@
 .placeholder-list li::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); flex: none; }
 .placeholder-list li[data-empty]::before { background: var(--ok); }
 .change-panel { margin-top: var(--s-4); border-radius: var(--r-lg); padding: var(--s-5); }
+.result-search { margin: 0 0 var(--s-4); max-width: 62ch; }
 .change-form { display: grid; gap: 8px; margin-top: var(--s-3); }
 .change-form .btn { width: 100%; }
 .result-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: var(--s-4); }

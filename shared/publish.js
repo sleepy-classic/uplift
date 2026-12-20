@@ -3,6 +3,7 @@
 // are checked here; the service role never reaches a page.
 import { parseBrief } from "./build.js";
 import { shareMetaApply, shareMetaUrl, shareMetaValue } from "./meta.js";
+import { applySearchPack, htmlLangOf } from "./search-pack.js";
 import { dataUrl, qrPng, siteShareCardPng } from "./png.js";
 import { linkDisconnect, linkMakeCode, linkStatus } from "./link.js";
 
@@ -369,16 +370,6 @@ export function credit(html, origin, lang = "en", plan = "free") {
   return next.replace(/<\/body>/i, `${line}</body>`);
 }
 
-function sitemap(env, slug, files) {
-  const base = publishedUrl(env, slug);
-  const pages = Object.keys(files).filter((file) => file.endsWith(".html") && file !== "404.html");
-  const urls = (pages.length ? pages : ["index.html"]).map((file) => {
-    const loc = file === "index.html" ? `${base}/` : `${base}/${file}`;
-    return `<url><loc>${pubEsc(loc)}</loc></url>`;
-  }).join("");
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>\n`;
-}
-
 function offlineHtml(title, message, lang = "en") {
   return `<!doctype html>
 <html lang="${lang}">
@@ -636,10 +627,16 @@ export async function handlePublish(request, deps = {}) {
       base: `${address}/`,
     });
     page = credit(page, siteOrigin(env), "en");
-    const files = {
-      "index.html": page,
-      "404.html": offlineHtml("This page is not here", "The address is right, the page is not. Go back to the start.", "en"),
-    };
+    const packed = applySearchPack({ "index.html": page }, {
+      address,
+      language: htmlLangOf(rawHtml, "en"),
+      title,
+      description,
+      siteName: title,
+    });
+    if (!packed.pack?.written) return pubFailure(500, "SEARCH_PACK", "The page could not be kept with its search files. Try again.", headers);
+    const files = packed.files;
+    files["404.html"] = credit(files["404.html"], siteOrigin(env), htmlLangOf(rawHtml, "en"));
     const payload = {
       slug: rule.slug,
       host: null,
@@ -680,7 +677,7 @@ export async function handlePublish(request, deps = {}) {
       saved = Array.isArray(list) ? list[0] : null;
     }
     if (!saved) return pubFailure(502, "SAVE", "The page was saved, but the answer was empty.", headers);
-    return pubJson({ ok: true, site: editSite(saved, env, edit), key: key.key, freeLine: KEEP_FREE_LINE }, 200, headers);
+    return pubJson({ ok: true, site: editSite(saved, env, edit), key: key.key, freeLine: KEEP_FREE_LINE, searchPack: true }, 200, headers);
   }
 
   if (action === "link-code" || action === "link-disconnect") {
@@ -742,12 +739,7 @@ export async function handlePublish(request, deps = {}) {
   if (!build && !html) return pubFailure(400, "BUILD", "There is no built site to publish.", headers);
 
   const files = cleanFiles(build?.files || {});
-  if (html) {
-    files["index.html"] = html;
-    if (!files["404.html"]) {
-      files["404.html"] = offlineHtml("This page is not here", "The address is right, the page is not. Go back to the start.", "en");
-    }
-  }
+  if (html) files["index.html"] = html;
   if (!files["index.html"]) return pubFailure(400, "BUILD", "The build has no home page to publish.", headers);
 
   const briefInfo = brief ? parseBrief(brief, build?.language || "en") : null;
@@ -770,8 +762,20 @@ export async function handlePublish(request, deps = {}) {
     });
     files[name] = credit(files[name], siteOrigin(env), buildInfoLang(build, briefInfo), plan);
   }
-  files["sitemap.xml"] = sitemap(env, rule.slug, files);
-  files["robots.txt"] = `User-agent: *\nAllow: /\nSitemap: ${address}/sitemap.xml\n`;
+  const packed = applySearchPack(files, {
+    address,
+    briefInfo,
+    language: buildInfoLang(build, briefInfo),
+    title,
+    description,
+    siteName: briefInfo?.name || title,
+  });
+  if (!packed.pack?.written) return pubFailure(500, "SEARCH_PACK", "The site could not be published with its search files. Try again.", headers);
+  for (const oldKey of Object.keys(files)) {
+    if (!Object.prototype.hasOwnProperty.call(packed.files, oldKey)) delete files[oldKey];
+  }
+  Object.assign(files, packed.files);
+  files["404.html"] = credit(files["404.html"], siteOrigin(env), buildInfoLang(build, briefInfo), plan);
   files["qr.png"] = dataUrl(qrPng(address, 512));
   files["share.png"] = dataUrl(siteShareCardPng({ title, host: address.replace(/^https?:\/\//, ""), url: address }));
 
@@ -852,6 +856,7 @@ export async function handlePublish(request, deps = {}) {
     hours: ownerId ? null : ANON_PUBLISH_HOURS,
     freeSite: ownerId ? freeSiteReport({ ...free, available: false, row: { ...(free?.row || {}), used_at: new Date().toISOString(), site_slug: rule.slug } }, env) : null,
     lines: shareLines(env, rule.slug, title, buildInfoLang(build, briefInfo)),
+    searchPack: Boolean(packed.pack?.written),
   }, 200, headers);
 }
 
@@ -896,14 +901,20 @@ async function serveSite(request, fetchImpl, env, url) {
     });
   }
   const files = row.files && typeof row.files === "object" ? row.files : {};
-  let file = safeFile(rawFile);
-  if (!file) file = "index.html";
+  const safe = safeFile(rawFile);
+  const notHere = () => files["404.html"] || offlineHtml("This page is not here", "The address is right, the page is not. Go back to the start.", "en");
+  if (!safe) {
+    return new Response(notHere(), {
+      status: 404,
+      headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" },
+    });
+  }
+  let file = safe;
   if (file.endsWith("/")) file += "index.html";
   if (!file.includes(".")) file += ".html";
   if (file === "index" || file === "index/") file = "index.html";
   if (!Object.prototype.hasOwnProperty.call(files, file)) {
-    const fallback = files[file === "index.html" ? "404.html" : "404.html"] || offlineHtml("This page is not here", "The address is right, the page is not. Go back to the start.", "en");
-    return new Response(fallback, {
+    return new Response(notHere(), {
       status: 404,
       headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" },
     });
