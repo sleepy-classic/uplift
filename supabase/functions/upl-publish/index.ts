@@ -1,5 +1,5 @@
 // GENERATED FILE — do not edit by hand.
-// Source: shared/urlguard.js + shared/upgrade-images.js + shared/audit.js + shared/facts.js + shared/facts-check.js + shared/build-facts.js + shared/legal-pages.js + shared/design.js + shared/schema.js + shared/meta.js + shared/template-fixes.js + shared/build.js + shared/qr.js + shared/png.js + shared/link.js + shared/publish.js + supabase/functions/upl-publish/handler.ts
+// Source: shared/urlguard.js + shared/upgrade-images.js + shared/audit.js + shared/facts.js + shared/facts-check.js + shared/build-facts.js + shared/legal-pages.js + shared/design.js + shared/rhythm.js + shared/schema.js + shared/meta.js + shared/template-fixes.js + shared/build.js + shared/qr.js + shared/png.js + shared/link.js + shared/publish.js + supabase/functions/upl-publish/handler.ts
 // Rebuild with: npm run bundle
 
 // ---- shared/urlguard.js ----
@@ -2581,6 +2581,354 @@ function designSummary(design) {
   };
 }
 
+// ---- shared/rhythm.js ----
+// Uplift — piece 79: page rhythm.
+// Every built site gets two brand surfaces, one accent colour and one shape
+// rule before a single line of page HTML is written. The rules are decided
+// here, checked for contrast, and then carried as plain data into the build.
+
+const RHYTHM_VERSION = 1;
+const SHAPE_RULES = ["square", "rounded", "cut"];
+const SHAPE_RADIUSES = [8, 10, 12];
+const SURFACE_MIN_CONTRAST = 4.5;
+
+function rhythmClamp(value, min, max) {
+  return Math.min(max, Math.max(min, value));
+}
+
+function rhythmHash32(text) {
+  let hash = 0x811c9dc5;
+  const value = String(text || "");
+  for (let index = 0; index < value.length; index += 1) {
+    hash ^= value.charCodeAt(index);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return hash >>> 0;
+}
+
+function shapeFromBrief(brief) {
+  const text = String(brief || "");
+  const lower = text.toLowerCase();
+  const hash = rhythmHash32(lower);
+  let key = "";
+  if (/law|legal|kanzlei|rechtsanwalt|anwalt|notar|steuer|tax|account|audit|consult|beratung|finanz|finance|insurance|versicherung|bank|architekt|engineering|immobilien|real estate|recht|anwält/i.test(lower)) {
+    key = "square";
+  } else if (/gym|fitness|sport|training|physio|health|medizin|arzt|doctor|praxis|clinic|zahnarzt|dental|wellness|yoga|pilates|salon|friseur|barber|massage/i.test(lower)) {
+    key = "rounded";
+  } else if (/bakery|bäckerei|baeckerei|brot|bread|backwaren|pastry|patisserie|café|cafe|kaffee|coffee|restaurant|food|essen|bistro|handwerk|atelier|werkstatt|craft|florist|blumen|torte|cake/i.test(lower)) {
+    key = "cut";
+  } else {
+    key = SHAPE_RULES[hash % SHAPE_RULES.length];
+  }
+  if (key === "rounded") {
+    const radius = SHAPE_RADIUSES[hash % SHAPE_RADIUSES.length];
+    return {
+      key: "rounded",
+      rule: "radius",
+      label: "gently rounded corners",
+      radius: `${radius}px`,
+      corner: radius,
+      cut: "none",
+      angle: 0,
+    };
+  }
+  if (key === "cut") {
+    const size = 12 + (hash % 3) * 2;
+    return {
+      key: "cut",
+      rule: "cut",
+      label: "cut corners",
+      radius: "0px",
+      corner: 0,
+      cut: `polygon(0 0, calc(100% - ${size}px) 0, 100% ${size}px, 100% 100%, 0 100%)`,
+      cutSize: size,
+      angle: 45,
+    };
+  }
+  return {
+    key: "square",
+    rule: "square",
+    label: "square corners",
+    radius: "0px",
+    corner: 0,
+    cut: "none",
+    angle: 0,
+  };
+}
+
+function chooseShape(brief) {
+  return shapeFromBrief(brief);
+}
+
+function colourName(hex) {
+  const [hue, sat, light] = rgbToHsl(designHexToRgb(hex));
+  if (sat < 0.14) {
+    if (light > 0.86) return "cream";
+    if (light < 0.16) return "black";
+    return "grey";
+  }
+  if (light > 0.9) return "cream";
+  if (light < 0.12) return "black";
+  const degrees = ((hue % 360) + 360) % 360;
+  if (degrees < 15 || degrees >= 345) return "red";
+  if (degrees < 45) return "orange";
+  if (degrees < 65) return "gold";
+  if (degrees < 90) return "lime";
+  if (degrees < 160) return "green";
+  if (degrees < 200) return "teal";
+  if (degrees < 255) return "blue";
+  if (degrees < 290) return "violet";
+  if (degrees < 330) return "magenta";
+  return "pink";
+}
+
+function surfaceFromBackground(background, design, accent, accentInk) {
+  const dark = designLuminance(background) < 0.4;
+  const baseInk = dark ? design.palette.ink : design.palette.ink;
+  const ink = ensureContrast(baseInk, background, 7);
+  const muted = ensureContrast(design.palette.muted, background, SURFACE_MIN_CONTRAST);
+  if (contrastRatio(ink, background) < 7) return null;
+  if (contrastRatio(muted, background) < SURFACE_MIN_CONTRAST) return null;
+  if (contrastRatio(accent, background) < SURFACE_MIN_CONTRAST) return null;
+  if (contrastRatio(accentInk, accent) < SURFACE_MIN_CONTRAST) return null;
+  return {
+    background,
+    ink,
+    muted,
+    role: designLuminance(background) < 0.4 ? "dark" : "light",
+    inkContrast: contrastRatio(ink, background),
+    mutedContrast: contrastRatio(muted, background),
+    accentContrast: contrastRatio(accent, background),
+  };
+}
+
+function tryPair(backgrounds, design, accent, accentInk) {
+  const [first, second] = backgrounds.map((bg) => surfaceFromBackground(bg, design, accent, accentInk));
+  if (!first || !second) return null;
+  if (first.background === second.background) return null;
+  return [first, second];
+}
+
+function lightTint(hue, sat, light, hueShift = 0, satMul = 1) {
+  return hslToHex([hue + hueShift, rhythmClamp(sat * satMul, 0, 0.62), rhythmClamp(light, 0, 1)]);
+}
+
+function darkTint(hue, sat, light) {
+  return hslToHex([hue, rhythmClamp(sat * 1.35, 0.12, 0.6), rhythmClamp(light, 0, 1)]);
+}
+
+function pickSurfaces(design, accent, accentInk) {
+  const accentHsl = rgbToHsl(designHexToRgb(accent));
+  const paperHsl = rgbToHsl(designHexToRgb(design.palette.paper));
+  const hue = accentHsl[1] > 0.12 ? accentHsl[0] : paperHsl[0];
+  const sat = rhythmClamp(Math.max(0.14, Math.min(0.46, paperHsl[1] * 0.62)), 0.14, 0.46);
+  const brandDark = designLuminance(design.palette.paper) < 0.5;
+
+  const lightA = (light = 0.985, hueShift = 0, satMul = 0.9) => lightTint(hue, sat, light, hueShift, satMul);
+  const darkA = (light = 0.12) => darkTint(hue, sat, light);
+
+  const candidates = [];
+  if (brandDark) {
+    // A dark brand starts dark. Two dark tints of its own brand tint first.
+    candidates.push(["two-dark", darkA(0.1), darkA(0.2)]);
+    candidates.push(["two-dark", darkA(0.12), darkA(0.24)]);
+    candidates.push(["two-dark", darkA(0.06), darkA(0.14)]);
+    candidates.push(["light-dark", darkA(0.1), lightA(0.99)]);
+    candidates.push(["two-light", lightA(0.985), lightA(0.955, 8, 1.4)]);
+    candidates.push(["two-dark", darkA(0.03), darkA(0.08)]);
+  } else {
+    // A light brand starts light. Light and dark first; if the dark surface
+    // fails contrast, fall back to two light tints.
+    candidates.push(["light-dark", lightA(0.985), darkA(0.14)]);
+    candidates.push(["two-light", lightA(0.99), lightA(0.96, 10, 1.5)]);
+    candidates.push(["two-light", lightA(0.99), lightA(0.972, 6, 1.7)]);
+    candidates.push(["two-dark", darkA(0.1), darkA(0.2)]);
+    candidates.push(["two-dark", darkA(0.06), darkA(0.14)]);
+    candidates.push(["two-dark", darkA(0.03), darkA(0.08)]);
+  }
+
+  for (const [mode, first, second] of candidates) {
+    const pair = tryPair([first, second], design, accent, accentInk);
+    if (pair) return { mode, a: pair[0], b: pair[1] };
+  }
+
+  // Last resort: find any two different surfaces that pass every pair. A
+  // mid-tone accent can fail on both ordinary light and dark tints, so the
+  // final candidates move close to white or black with a brand tint.
+  for (const light of [0.99, 0.98, 0.97, 0.95, 0.93, 0.9]) {
+    for (const hueShift of [0, 12, 24]) {
+      const first = lightTint(hue, sat, light, 0, 0.9);
+      const second = lightTint(hue, sat, rhythmClamp(light - 0.025, 0.8, 0.98), hueShift, 1.7);
+      const pair = tryPair([first, second], design, accent, accentInk);
+      if (pair) return { mode: "two-light", a: pair[0], b: pair[1] };
+    }
+  }
+  for (const [firstL, secondL] of [[0.995, 0.985], [0.998, 0.99], [0.999, 0.994]]) {
+    const pair = tryPair([
+      lightTint(hue, sat, firstL, 0, 0.6),
+      lightTint(hue, sat, secondL, 18, 1.6),
+    ], design, accent, accentInk);
+    if (pair) return { mode: "two-light", a: pair[0], b: pair[1] };
+  }
+  for (const [firstL, secondL] of [[0.08, 0.16], [0.05, 0.12], [0.03, 0.08], [0.015, 0.045], [0.006, 0.02]]) {
+    for (const hueShift of [0, 16]) {
+      const pair = tryPair([
+        darkTint(hue, sat, firstL),
+        darkTint(hue + hueShift, sat, secondL),
+      ], design, accent, accentInk);
+      if (pair) return { mode: "two-dark", a: pair[0], b: pair[1] };
+    }
+  }
+  // The design palette already passes its own pair checks; keep one surface
+  // as the quiet base if a very unusual brand colour leaves no pair.
+  const fallbackBg = design.palette.paper;
+  const fallback = surfaceFromBackground(fallbackBg, design, accent, accentInk);
+  if (fallback) {
+    const other = surfaceFromBackground(ensureContrast(fallbackBg, accent, 4.5), design, accent, accentInk) || fallback;
+    return { mode: fallback.role === "dark" ? "two-dark" : "two-light", a: fallback, b: other };
+  }
+  return {
+    mode: "two-light",
+    a: { background: "#ffffff", ink: "#111111", muted: "#444444", role: "light", inkContrast: 21, mutedContrast: 9.7, accentContrast: contrastRatio(accent, "#ffffff") },
+    b: { background: "#f4f1ea", ink: "#111111", muted: "#444444", role: "light", inkContrast: 18, mutedContrast: 8.5, accentContrast: contrastRatio(accent, "#f4f1ea") },
+  };
+}
+
+function plainSentence(mode, accentName, shape, lang = "en") {
+  const surfaceEn = mode === "light-dark"
+    ? "A light tint and a dark tint"
+    : mode === "two-dark"
+      ? "Two dark tints"
+      : "Two light tints";
+  const surfaceDe = mode === "light-dark"
+    ? "Ein heller und ein dunkler Ton"
+    : mode === "two-dark"
+      ? "Zwei dunkle Töne"
+      : "Zwei helle Töne";
+  const accentDe = {
+    gold: "goldener",
+    orange: "oranger",
+    red: "roter",
+    green: "grüner",
+    teal: "türkiser",
+    blue: "blauer",
+    violet: "violetter",
+    magenta: "magentafarbener",
+    pink: "rosa",
+    lime: "limettengrüner",
+    cream: "cremefarbener",
+    grey: "grauer",
+    black: "schwarzer",
+  }[accentName] || "farbiger";
+  const shapeDe = shape.key === "square"
+    ? "eckige Ecken"
+    : shape.key === "cut"
+      ? "abgeschnittene Ecken"
+      : "leicht gerundete Ecken";
+  if (lang === "de") return `${surfaceDe} und ein ${accentDe} Akzent, ${shapeDe}.`;
+  return `${surfaceEn} and one ${accentName} accent, ${shape.label}.`;
+}
+
+function plainDetail(start, lang = "en") {
+  if (lang === "de") {
+    return `Startet ${start === "light" ? "hell" : "dunkel"}. Erster und letzter Abschnitt teilen sich diese Fläche. Rechtsseiten bleiben auf einer ruhigen Fläche.`;
+  }
+  return `Starts ${start}. The first and last sections share it. Legal pages keep one quiet surface.`;
+}
+
+function rhythmFor({ brief = "", design } = {}) {
+  if (!design || !design.palette) throw new Error("rhythmFor needs a design with a palette");
+  const accent = design.palette.accent;
+  const accentInk = ensureContrast(designContrastInk(accent), accent, 4.5);
+  const picked = pickSurfaces(design, accent, accentInk);
+  const shape = shapeFromBrief(brief);
+  const accentName = colourName(accent);
+  const start = picked.a.role === "dark" ? "dark" : "light";
+  const quiet = picked.a;
+  const reportEn = {
+    surfaces: picked.mode,
+    start,
+    accent: accentName,
+    shape: shape.key,
+    plain: plainSentence(picked.mode, accentName, shape, "en"),
+    detail: plainDetail(start, "en"),
+  };
+  const reportDe = {
+    surfaces: picked.mode,
+    start,
+    accent: accentName,
+    shape: shape.key,
+    plain: plainSentence(picked.mode, accentName, shape, "de"),
+    detail: plainDetail(start, "de"),
+  };
+  const rhythm = {
+    version: RHYTHM_VERSION,
+    start,
+    surfaces: { a: picked.a, b: picked.b },
+    quiet: "a",
+    mode: picked.mode,
+    accent: { colour: accent, ink: accentInk, name: accentName },
+    shape,
+    sequence: {
+      home: ["a", "b", "a", "b", "a"],
+      page: ["a", "b", "a"],
+      legal: ["a"],
+    },
+    plain: reportEn.plain,
+    report: {
+      surfaces: picked.mode,
+      start,
+      accent: accentName,
+      shape: shape.key,
+      plain: reportEn.plain,
+      detail: reportEn.detail,
+      en: reportEn.plain,
+      de: reportDe.plain,
+      plainDe: reportDe.plain,
+      detailEn: reportEn.detail,
+      detailDe: reportDe.detail,
+    },
+  };
+  return rhythm;
+}
+
+function rhythmSummary(rhythm) {
+  if (!rhythm) return null;
+  return {
+    version: rhythm.version,
+    start: rhythm.start,
+    mode: rhythm.mode,
+    surfaces: rhythm.surfaces,
+    quiet: rhythm.quiet,
+    accent: rhythm.accent,
+    shape: rhythm.shape,
+    sequence: rhythm.sequence,
+    plain: rhythm.report?.plain || "",
+    report: rhythm.report,
+  };
+}
+
+const chooseRhythm = rhythmFor;
+const decideRhythm = rhythmFor;
+
+function rhythmPairs(rhythm) {
+  const pairs = [];
+  for (const key of ["a", "b"]) {
+    const surface = rhythm.surfaces[key];
+    pairs.push(
+      { name: `ink on surface ${key}`, fg: surface.ink, bg: surface.background, min: 7 },
+      { name: `muted on surface ${key}`, fg: surface.muted, bg: surface.background, min: 4.5 },
+      { name: `accent on surface ${key}`, fg: rhythm.accent.colour, bg: surface.background, min: 4.5 },
+    );
+  }
+  pairs.push({ name: "button text on accent", fg: rhythm.accent.ink, bg: rhythm.accent.colour, min: 4.5 });
+  return pairs;
+}
+
+function rhythmPasses(rhythm) {
+  return rhythmPairs(rhythm).every((pair) => contrastRatio(pair.fg, pair.bg) >= pair.min);
+}
+
 // ---- shared/schema.js ----
 // Uplift — structured data for generated customer pages.
 // One LocalBusiness block on the home page only, built from facts the visitor
@@ -3947,6 +4295,7 @@ function pageBackground(html) {
 
 
 
+
 const BUILD_VERSION = "1.40.0";
 const MAX_BRIEF_CHARS = 1200;
 const MAX_CHANGE_CHARS = 300;
@@ -4202,6 +4551,19 @@ function cap(value) {
   return text ? text[0].toUpperCase() + text.slice(1) : text;
 }
 
+const ACCENT_STOP = new Set(["the", "and", "for", "with", "from", "your", "our", "you", "are", "but", "not", "that", "this", "will", "can", "have", "has", "und", "der", "die", "das", "mit", "für", "fur", "von", "aus", "ein", "eine", "einen", "dem", "den", "im", "in", "zu", "am", "an", "auf", "bei", "ist", "wir", "sie", "ihr", "ihre", "nicht", "oder", "aber"]);
+
+// One word in a headline may carry the accent. Everything else stays ink.
+function accentHeadlineHtml(text, lang = "en") {
+  const raw = String(text ?? "");
+  const matches = [...raw.matchAll(/[\p{L}\p{N}][\p{L}\p{N}'’]*/gu)]
+    .filter((match) => match[0].length >= 2 && !ACCENT_STOP.has(match[0].toLowerCase()));
+  if (!matches.length) return esc(raw);
+  const chosen = matches.reduce((best, match) => (match[0].length > best[0].length ? match : best), matches[0]);
+  const start = chosen.index || 0;
+  return `${esc(raw.slice(0, start))}<span class="accent-word">${esc(chosen[0])}</span>${esc(raw.slice(start + chosen[0].length))}`;
+}
+
 function stripEnd(value) {
   return clean(value).replace(/[.,;:!?]+$/, "");
 }
@@ -4424,7 +4786,7 @@ function imageSizeAttrs(image) {
   return width > 0 && height > 0 ? ` width="${width}" height="${height}"` : "";
 }
 
-function pageShell({ briefInfo, copy, title, description, active, body, image, design, schema = "", shareUrl = "", report = null, noScript = false }) {
+function pageShell({ briefInfo, copy, title, description, active, body, image, design, rhythm = null, quiet = false, schema = "", shareUrl = "", report = null, noScript = false }) {
   const imageMarkup = image && design?.layout !== "fullbleed"
     ? `<div class="media"><img src="assets/upload.${image.ext}" alt="${esc(image.alt)}" loading="eager" fetchpriority="high" decoding="async"></div>`
     : "";
@@ -4432,23 +4794,23 @@ function pageShell({ briefInfo, copy, title, description, active, body, image, d
     ? new Map([[`assets/upload.${image.ext}`, { width: image.width, height: image.height }]])
     : null;
   return normalizeImagesHtml(normalizeHeadingsHtml(`<!doctype html>
-<html lang="${briefInfo.lang}" data-design="${esc(design?.key || "")}" data-layout="${esc(design?.layout || "side")}">
+<html lang="${briefInfo.lang}" data-design="${esc(design?.key || "")}" data-layout="${esc(design?.layout || "side")}" data-rhythm="${esc(rhythm?.start || "light")}" data-shape="${esc(rhythm?.shape?.key || "square")}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 ${shareMetaTags({ title, description, siteName: briefInfo.name, url: shareUrl })}
-<meta name="theme-color" content="${esc(design?.palette?.paper || styleConfig(briefInfo.style || "brand", "", []).paper)}">
+<meta name="theme-color" content="${esc(rhythm?.surfaces?.a?.background || design?.palette?.paper || styleConfig(briefInfo.style || "brand", "", []).paper)}">
 <meta name="uplift:design" content="${esc(design?.key || "")}">
 ${schema ? `${schema}\n` : ""}<link rel="stylesheet" href="assets/style.css">
 ${noScript ? "" : `<script src="assets/site.js" defer></script>`}
 </head>
-<body>
+<body class="${quiet ? "page-legal" : "page-rhythm"}">
 <a class="skip" href="#main">${esc(copy.skip)}</a>
 ${headerHtml(briefInfo, copy, active)}
 ${imageMarkup}
-<main id="main">${body}</main>
+<main id="main"${quiet ? ' class="quiet-surface"' : ""}>${body}</main>
 ${footerHtml(briefInfo, copy)}
   </body>
 </html>`), { ensureCss: false, dimensions: imageDims, report, ignoreLogo: true });
@@ -4475,7 +4837,7 @@ function heroFacts(briefInfo, copy) {
   return `<aside class="fact-card" aria-label="${esc(copy.hours)}"><p class="eyebrow">${esc(copy.hours)}</p><p class="fact-value">${hoursText}</p>${briefInfo.preorders ? `<p class="fact-note">${esc(copy.preorder)}</p>` : ""}</aside>`;
 }
 
-function heroCopy(briefInfo, copy, aiCopy) {
+function heroCopy(briefInfo, copy, aiCopy, rhythm = null) {
   const offerText = briefInfo.offerings.join(", ");
   const city = briefInfo.city || copy.placeholders.city;
   const first = briefInfo.offerings[0] || briefInfo.categoryOffer;
@@ -4493,17 +4855,17 @@ function heroCopy(briefInfo, copy, aiCopy) {
     : `${briefInfo.name} is a ${briefInfo.categoryLabel.toLowerCase()} with a clear offer. ${briefInfo.categoryWords[0]} and ${briefInfo.categoryWords[1]} shape the day. We keep the information short and direct, so you find what you need without a detour.`;
   return `<div class="hero-copy">
 <p class="eyebrow">${esc(copy.heroLabel)} ${esc(city)}</p>
-<h1>${esc(h1)}</h1>
+<h1>${accentHeadlineHtml(h1, briefInfo.lang)}</h1>
 <p class="lede">${esc(intro)}</p>
 <p>${esc(detail)}</p>
-<div class="actions"><a class="button" href="contact.html">${esc(copy.nav.contact)}</a><a class="text-link" href="services.html">${esc(copy.nav.services)} →</a></div>
+<div class="actions"><a class="text-link" href="contact.html">${esc(copy.nav.contact)} →</a><a class="text-link" href="services.html">${esc(copy.nav.services)} →</a></div>
 </div>`;
 }
 
-function heroHtml(briefInfo, copy, style, aiCopy, design, image) {
-  const copyBlock = heroCopy(briefInfo, copy, aiCopy);
+function heroHtml(briefInfo, copy, style, aiCopy, design, image, rhythm = null) {
+  const copyBlock = heroCopy(briefInfo, copy, aiCopy, rhythm);
   const facts = heroFacts(briefInfo, copy);
-  const base = `hero hero--${style.key} hero--${design.layout}`;
+  const base = `hero hero--${style.key} hero--${design.layout} surface-a`;
   if (design.layout === "stacked") {
     return `<section class="${base}"><div class="shell hero-stack">${copyBlock}${facts}</div></section>`;
   }
@@ -4525,30 +4887,43 @@ function heroHtml(briefInfo, copy, style, aiCopy, design, image) {
   return `<section class="${base}"><div class="shell hero-grid">${copyBlock}${facts}</div></section>`;
 }
 
-function offerSection(briefInfo, copy) {
+function offerSection(briefInfo, copy, surface = "b") {
   const offerText = briefInfo.offerings.join(", ");
-  return `<section class="section shell"><div class="section-head"><p class="eyebrow">${esc(copy.offerHeading)}</p><h2>${esc(copy.offerHeading)}</h2></div>
+  return `<section class="section shell surface-${surface}"><div class="section-head"><p class="eyebrow">${esc(copy.offerHeading)}</p><h2>${esc(copy.offerHeading)}</h2></div>
 <p class="section-lede">${esc(briefInfo.lang === "de" ? `Das Angebot ist auf ${offerText} ausgerichtet. Jeder Punkt ist klar beschrieben, ohne leere Versprechen.` : `The offer focuses on ${offerText}. Each point is described clearly, without empty promises.`)}</p>
 <div class="cards">${serviceItems(briefInfo, copy).map((item) => `<article class="card"><h3>${esc(item.title)}</h3><p>${esc(item.text)}</p>${item.price ? `<p class="placeholder">${esc(item.price)}</p>` : ""}</article>`).join("")}</div>
 </section>`;
 }
 
-function aboutSection(briefInfo, copy) {
-  return `<section class="section section-alt"><div class="shell split"><div><p class="eyebrow">${esc(copy.aboutHeading)}</p><h2>${esc(copy.aboutHeading)}</h2></div><div><p>${esc(briefInfo.lang === "de" ? `Bei ${briefInfo.name} steht die Arbeit im Vordergrund. ${briefInfo.categoryWords[2]} braucht Zeit, und die nehmen wir uns.` : `At ${briefInfo.name}, the work comes first. ${briefInfo.categoryWords[2]} takes time, and we make that time.`)}</p><p>${esc(briefInfo.lang === "de" ? `Wenn Sie unsicher sind, fragen Sie einfach. Wir sagen, was möglich ist und was nicht.` : `If you are unsure, just ask. We say what is possible and what is not.`)}</p><a class="text-link" href="about.html">${esc(copy.readMore)} →</a></div></div></section>`;
+function aboutSection(briefInfo, copy, surface = "b") {
+  return `<section class="section surface-${surface}"><div class="shell split"><div><p class="eyebrow">${esc(copy.aboutHeading)}</p><h2>${esc(copy.aboutHeading)}</h2></div><div><p>${esc(briefInfo.lang === "de" ? `Bei ${briefInfo.name} steht die Arbeit im Vordergrund. ${briefInfo.categoryWords[2]} braucht Zeit, und die nehmen wir uns.` : `At ${briefInfo.name}, the work comes first. ${briefInfo.categoryWords[2]} takes time, and we make that time.`)}</p><p>${esc(briefInfo.lang === "de" ? `Wenn Sie unsicher sind, fragen Sie einfach. Wir sagen, was möglich ist und was nicht.` : `If you are unsure, just ask. We say what is possible and what is not.`)}</p><a class="text-link" href="about.html">${esc(copy.readMore)} →</a></div></div></section>`;
 }
 
-function contactSection(briefInfo, copy) {
+function contactSection(briefInfo, copy, surface = "b") {
   const hoursText = briefInfo.hours ? briefInfo.hours : `<span class="placeholder">${esc(copy.placeholders.hours)}</span>`;
-  return `<section class="section shell contact-strip"><div><p class="eyebrow">${esc(copy.contactHeading)}</p><h2>${esc(copy.contactHeading)}</h2><p>${displayAddress(briefInfo, copy)}</p></div><div><p><strong>${esc(copy.hours)}</strong><br>${hoursText}</p><p><strong>${esc(copy.phone)}</strong><br>${displayPhone(briefInfo, copy)}</p><a class="button" href="contact.html">${esc(copy.nav.contact)}</a></div></section>`;
+  return `<section class="section shell contact-strip surface-${surface}"><div><p class="eyebrow">${esc(copy.contactHeading)}</p><h2>${esc(copy.contactHeading)}</h2><p>${displayAddress(briefInfo, copy)}</p></div><div><p><strong>${esc(copy.hours)}</strong><br>${hoursText}</p><p><strong>${esc(copy.phone)}</strong><br>${displayPhone(briefInfo, copy)}</p><a class="text-link" href="contact.html">${esc(copy.nav.contact)} →</a></div></section>`;
 }
 
-function homePage(briefInfo, copy, style, aiCopy = null, design = null, image = null) {
+function ctaSection(briefInfo, copy, surface = "a") {
+  const heading = briefInfo.lang === "de" ? "Bereit für den nächsten Schritt?" : "Ready for the next step?";
+  const text = briefInfo.lang === "de"
+    ? "Schreiben Sie uns oder rufen Sie an. Wir melden uns mit einer klaren Antwort."
+    : "Send a message or call. We reply with a clear answer.";
+  return `<section class="section shell cta-section surface-${surface}"><div class="cta-box"><p class="eyebrow">${esc(copy.nav.contact)}</p><h2>${esc(heading)}</h2><p class="section-lede">${esc(text)}</p><a class="button" href="contact.html">${esc(copy.nav.contact)}</a></div></section>`;
+}
+
+function homePage(briefInfo, copy, style, aiCopy = null, design = null, image = null, rhythm = null) {
   const look = design || { layout: "side", order: ["offer", "about", "contact"] };
-  const sections = { offer: offerSection(briefInfo, copy), about: aboutSection(briefInfo, copy), contact: contactSection(briefInfo, copy) };
-  return `${heroHtml(briefInfo, copy, style, aiCopy, look, image)}\n${look.order.map((key) => sections[key]).join("\n")}`;
+  const rendered = look.order.map((key, index) => {
+    const surface = index % 2 === 0 ? "b" : "a";
+    if (key === "offer") return offerSection(briefInfo, copy, surface);
+    if (key === "about") return aboutSection(briefInfo, copy, surface);
+    return contactSection(briefInfo, copy, surface);
+  });
+  return `${heroHtml(briefInfo, copy, style, aiCopy, look, image, rhythm)}\n${rendered.join("\n")}\n${ctaSection(briefInfo, copy, "a")}`;
 }
 
-function servicesPage(briefInfo, copy) {
+function servicesPage(briefInfo, copy, rhythm = null) {
   const items = serviceItems(briefInfo, copy);
   const extra = briefInfo.lang === "de"
     ? `Das Angebot wird laufend geprüft. Wenn ein Punkt fehlt, fragen Sie nach: Wir sagen offen, ob wir ihn anbieten können. Preise und Termine stimmen wir vor der Arbeit ab.`
@@ -4556,15 +4931,15 @@ function servicesPage(briefInfo, copy) {
   const larger = briefInfo.lang === "de"
     ? `Für größere Mengen, besondere Termine oder eine feste Bestellung sprechen wir den Ablauf vorher durch. So wissen beide Seiten, was wann fertig ist. Auch Abholung, Übergabe und eine kurze Einweisung klären wir vorher, damit am Tag selbst keine Zeit verloren geht.`
     : `For larger quantities, a special date or a standing order, we talk the process through first. That way both sides know what will be ready and when. We also agree pickup, handover and a short introduction in advance, so the day itself runs without lost time.`;
-  return `<section class="page-intro shell"><p class="eyebrow">${esc(copy.nav.services)}</p><h1>${esc(copy.offerHeading)}</h1><p class="lede">${esc(briefInfo.lang === "de" ? `Was Sie bei ${briefInfo.name} bekommen, steht hier in klarer Sprache.` : `What you get at ${briefInfo.name} is set out here in plain language.`)}</p></section>
-<section class="section shell"><div class="cards cards--wide">${items.map((item) => `<article class="card"><h2>${esc(item.title)}</h2><p>${esc(item.text)}</p>${item.price ? `<p class="placeholder">${esc(item.price)}</p>` : ""}</article>`).join("")}</div>
+  return `<section class="page-intro shell surface-a"><p class="eyebrow">${esc(copy.nav.services)}</p><h1>${accentHeadlineHtml(copy.offerHeading, briefInfo.lang)}</h1><p class="lede">${esc(briefInfo.lang === "de" ? `Was Sie bei ${briefInfo.name} bekommen, steht hier in klarer Sprache.` : `What you get at ${briefInfo.name} is set out here in plain language.`)}</p></section>
+<section class="section shell surface-b"><div class="cards cards--wide">${items.map((item) => `<article class="card"><h2>${esc(item.title)}</h2><p>${esc(item.text)}</p>${item.price ? `<p class="placeholder">${esc(item.price)}</p>` : ""}</article>`).join("")}</div>
   <p class="section-lede">${esc(extra)}</p>
   <p class="section-lede">${esc(larger)}</p>
 <h2>${esc(briefInfo.lang === "de" ? "So läuft es ab" : "How it works")}</h2><ol class="steps"><li>${esc(briefInfo.lang === "de" ? "Sie sagen, was Sie brauchen." : "You tell us what you need.")}</li><li>${esc(briefInfo.lang === "de" ? "Wir bestätigen, was möglich ist." : "We confirm what is possible.")}</li><li>${esc(briefInfo.lang === "de" ? "Sie bekommen einen klaren Termin." : "You get a clear date.")}</li></ol>
-<p>${esc(briefInfo.lang === "de" ? "Bei Fragen zu einem Angebot erreichen Sie uns über die Kontaktseite. Wir antworten mit einer klaren Auskunft, nicht mit einer Standardnachricht." : "For a question about an item, reach us through the contact page. We answer with a clear statement, not a standard message.")}</p></section>`;
+<p>${esc(briefInfo.lang === "de" ? "Bei Fragen zu einem Angebot erreichen Sie uns über die Kontaktseite. Wir antworten mit einer klaren Auskunft, nicht mit einer Standardnachricht." : "For a question about an item, reach us through the contact page. We answer with a clear statement, not a standard message.")}</p></section>\n${ctaSection(briefInfo, copy, "a")}`;
 }
 
-function aboutPage(briefInfo, copy) {
+function aboutPage(briefInfo, copy, rhythm = null) {
   const city = briefInfo.city || copy.placeholders.city;
   const paragraphs = briefInfo.lang === "de"
     ? [
@@ -4582,11 +4957,11 @@ function aboutPage(briefInfo, copy) {
   const closing = briefInfo.lang === "de"
     ? `Gute Arbeit beginnt mit einer klaren Absprache. Deshalb hören wir zuerst zu und fragen nach, bevor wir anfangen. So entsteht kein Missverständnis und keine unnötige Arbeit. Wenn Sie ein Anliegen haben, das nicht in die Liste passt, sagen Sie es einfach. Wir prüfen es und geben eine ehrliche Antwort.`
     : `Good work starts with a clear agreement. That is why we listen first and ask questions before we begin. This avoids misunderstandings and unnecessary work. If you have a request that is not on the list, just tell us. We will check it and give an honest answer.`;
-  return `<section class="page-intro shell"><p class="eyebrow">${esc(copy.nav.about)}</p><h1>${esc(copy.aboutHeading)}</h1><p class="lede">${esc(briefInfo.lang === "de" ? `${briefInfo.name}, ${city}. Nah, direkt und ohne Umwege.` : `${briefInfo.name}, ${city}. Close, direct and without detours.`)}</p></section>
-<section class="section shell prose">${paragraphs.map((text) => `<p>${esc(text)}</p>`).join("")}<p>${esc(closing)}</p><h2>${esc(briefInfo.lang === "de" ? "Was uns wichtig ist" : "What matters to us")}</h2><p>${esc(briefInfo.lang === "de" ? "Wir sagen, was wir tun können. Wir versprechen nicht mehr, als wir halten können. Und wir nehmen uns Zeit für die Details, die den Unterschied machen." : "We say what we can do. We do not promise more than we can keep. And we take time for the details that make the difference.")}</p><a class="text-link" href="contact.html">${esc(copy.nav.contact)} →</a></section>`;
+  return `<section class="page-intro shell surface-a"><p class="eyebrow">${esc(copy.nav.about)}</p><h1>${accentHeadlineHtml(copy.aboutHeading, briefInfo.lang)}</h1><p class="lede">${esc(briefInfo.lang === "de" ? `${briefInfo.name}, ${city}. Nah, direkt und ohne Umwege.` : `${briefInfo.name}, ${city}. Close, direct and without detours.`)}</p></section>
+<section class="section shell prose surface-b">${paragraphs.map((text) => `<p>${esc(text)}</p>`).join("")}<p>${esc(closing)}</p><h2>${esc(briefInfo.lang === "de" ? "Was uns wichtig ist" : "What matters to us")}</h2><p>${esc(briefInfo.lang === "de" ? "Wir sagen, was wir tun können. Wir versprechen nicht mehr, als wir halten können. Und wir nehmen uns Zeit für die Details, die den Unterschied machen." : "We say what we can do. We do not promise more than we can keep. And we take time for the details that make the difference.")}</p><a class="text-link" href="contact.html">${esc(copy.nav.contact)} →</a></section>\n${ctaSection(briefInfo, copy, "a")}`;
 }
 
-function contactPage(briefInfo, copy) {
+function contactPage(briefInfo, copy, rhythm = null) {
   const hours = briefInfo.hours || `<span class="placeholder">${esc(copy.placeholders.hours)}</span>`;
   const phone = briefInfo.phone
     ? `<a href="tel:${esc(briefInfo.phone.replace(/[^\d+]/g, ""))}">${esc(briefInfo.phone)}</a>`
@@ -4597,8 +4972,8 @@ function contactPage(briefInfo, copy) {
   const email = briefInfo.email
     ? `<a href="mailto:${esc(briefInfo.email)}">${esc(briefInfo.email)}</a>`
     : `<span class="placeholder">${esc(copy.emailPlaceholder)}</span>`;
-  return `<section class="page-intro shell"><p class="eyebrow">${esc(copy.nav.contact)}</p><h1>${esc(copy.contactHeading)}</h1><p class="lede">${esc(briefInfo.lang === "de" ? "Ein Anruf, eine E-Mail oder ein Besuch. Sagen Sie uns kurz, worum es geht." : "A call, an email or a visit. Tell us briefly what you need.")}</p></section>
-<section class="section shell contact-grid"><div><h2>${esc(copy.contactHeading)}</h2><p>${esc(briefInfo.lang === "de" ? "Wir sind an folgenden Zeiten für Sie da. Bitte prüfen Sie vor einem Besuch, ob ein Termin nötig ist." : "We are here at the following times. Before a visit, please check whether an appointment is needed.")}</p><p>${esc(visitNote)}</p><dl class="contact-list"><dt>${esc(copy.hours)}</dt><dd>${hours}</dd><dt>${esc(copy.address)}</dt><dd>${displayAddress(briefInfo, copy)}</dd><dt>${esc(copy.phone)}</dt><dd>${phone}</dd><dt>${esc(copy.email)}</dt><dd>${email}</dd></dl></div><div class="card"><h2>${esc(briefInfo.lang === "de" ? "Kurz schreiben" : "Send a short note")}</h2><p>${esc(briefInfo.lang === "de" ? "Nennen Sie Ihren Namen, den Grund Ihrer Nachricht und eine Uhrzeit, zu der wir Sie erreichen können. Wir melden uns so bald wie möglich." : "Give your name, the reason for your message and a time when we can reach you. We reply as soon as we can.")}</p><p>${esc(briefInfo.lang === "de" ? "Bitte senden Sie keine vertraulichen Dokumente, bevor wir Ihnen den passenden Weg genannt haben." : "Please do not send confidential documents before we have given you the right route.")}</p></div></section>`;
+  return `<section class="page-intro shell surface-a"><p class="eyebrow">${esc(copy.nav.contact)}</p><h1>${accentHeadlineHtml(copy.contactHeading, briefInfo.lang)}</h1><p class="lede">${esc(briefInfo.lang === "de" ? "Ein Anruf, eine E-Mail oder ein Besuch. Sagen Sie uns kurz, worum es geht." : "A call, an email or a visit. Tell us briefly what you need.")}</p></section>
+<section class="section shell contact-grid surface-b"><div><h2>${esc(copy.contactHeading)}</h2><p>${esc(briefInfo.lang === "de" ? "Wir sind an folgenden Zeiten für Sie da. Bitte prüfen Sie vor einem Besuch, ob ein Termin nötig ist." : "We are here at the following times. Before a visit, please check whether an appointment is needed.")}</p><p>${esc(visitNote)}</p><dl class="contact-list"><dt>${esc(copy.hours)}</dt><dd>${hours}</dd><dt>${esc(copy.address)}</dt><dd>${displayAddress(briefInfo, copy)}</dd><dt>${esc(copy.phone)}</dt><dd>${phone}</dd><dt>${esc(copy.email)}</dt><dd>${email}</dd></dl></div><div class="card"><h2>${esc(briefInfo.lang === "de" ? "Kurz schreiben" : "Send a short note")}</h2><p>${esc(briefInfo.lang === "de" ? "Nennen Sie Ihren Namen, den Grund Ihrer Nachricht und eine Uhrzeit, zu der wir Sie erreichen können. Wir melden uns so bald wie möglich." : "Give your name, the reason for your message and a time when we can reach you. We reply as soon as we can.")}</p><p>${esc(briefInfo.lang === "de" ? "Bitte senden Sie keine vertraulichen Dokumente, bevor wir Ihnen den passenden Weg genannt haben." : "Please do not send confidential documents before we have given you the right route.")}</p></div></section>\n${ctaSection(briefInfo, copy, "a")}`;
 }
 
 function accessibilityContactHtml(briefInfo, copy) {
@@ -4611,25 +4986,38 @@ function accessibilityContactHtml(briefInfo, copy) {
   return `<p>${esc(a.contact)} ${parts.join(" · ")}</p>`;
 }
 
-function accessibilityPage(briefInfo, copy, generated) {
+function accessibilityPage(briefInfo, copy, generated, rhythm = null) {
   const a = copy.accessibility;
-  return `<section class="page-intro shell"><p class="eyebrow">${esc(copy.nav.accessibility)}</p><h1>${esc(a.title)}</h1><p class="lede">${esc(a.intro)}</p></section>
-<section class="section shell prose"><h2>${esc(a.doneTitle)}</h2><ul>${a.items.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>
+  return `<section class="page-intro shell surface-a"><p class="eyebrow">${esc(copy.nav.accessibility)}</p><h1>${accentHeadlineHtml(a.title, briefInfo.lang)}</h1><p class="lede">${esc(a.intro)}</p></section>
+<section class="section shell prose surface-b"><h2>${esc(a.doneTitle)}</h2><ul>${a.items.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>
 <p>${esc(a.scope)}</p>
 <h2>${esc(a.contactTitle)}</h2>${accessibilityContactHtml(briefInfo, copy)}
-<p>${esc(a.generated)} <time datetime="${generated.iso}">${esc(generated.text)}</time>.</p></section>`;
+<p>${esc(a.generated)} <time datetime="${generated.iso}">${esc(generated.text)}</time>.</p></section>\n${ctaSection(briefInfo, copy, "a")}`;
 }
 
-function baseCss(config, design = null) {
+function baseCss(config, design = null, rhythm = null) {
   const look = design || { radius: config.radius, border: "1px", layout: "side", motion: "none", displayStack: config.display, textStack: "var(--sans)" };
+  const surfaceA = rhythm?.surfaces?.a || { background: config.paper, ink: config.ink, muted: config.muted };
+  const surfaceB = rhythm?.surfaces?.b || { background: `color-mix(in srgb, ${config.paper} 91%, ${config.ink} 9%)`, ink: config.ink, muted: config.muted };
+  const shape = rhythm?.shape || { radius: "0px", cut: "none" };
+  const accent = rhythm?.accent?.colour || config.accent;
+  const accentInk = rhythm?.accent?.ink || config.accentInk;
   return `:root {
-  --paper: ${config.paper};
-  --ink: ${config.ink};
-  --muted: ${config.muted};
-  --accent: ${config.accent};
-  --accent-ink: ${config.accentInk};
-  --line: color-mix(in srgb, var(--ink) 18%, transparent);
-  --radius: ${look.radius};
+  --paper: ${surfaceA.background};
+  --ink: ${surfaceA.ink};
+  --muted: ${surfaceA.muted};
+  --accent: ${accent};
+  --accent-ink: ${accentInk};
+  --surface-a: ${surfaceA.background};
+  --surface-b: ${surfaceB.background};
+  --ink-a: ${surfaceA.ink};
+  --muted-a: ${surfaceA.muted};
+  --ink-b: ${surfaceB.ink};
+  --muted-b: ${surfaceB.muted};
+  --line: color-mix(in srgb, var(--ink) 20%, transparent);
+  --shape-radius: ${shape.radius};
+  --shape-cut: ${shape.cut};
+  --radius: ${shape.radius};
   --border: ${look.border};
   --step: ${config.scale};
   --gap: calc(20px * ${config.gap});
@@ -4640,23 +5028,26 @@ function baseCss(config, design = null) {
   --text: ${look.textStack};
 }
 *, *::before, *::after { box-sizing: border-box; }
-html { color-scheme: ${relativeLuminance(config.paper) < 0.5 ? "dark" : "light"}; scroll-behavior: smooth; overflow-x: hidden; text-size-adjust: 100%; }
-body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--text); font-size: calc(1rem * var(--step)); line-height: 1.65; overflow-x: hidden; }
-body::before { content: ""; position: fixed; inset: 0; pointer-events: none; background: radial-gradient(55% 42% at 92% 0%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 70%); z-index: -1; }
+html { color-scheme: ${relativeLuminance(surfaceA.background) < 0.5 ? "dark" : "light"}; scroll-behavior: smooth; overflow-x: hidden; text-size-adjust: 100%; }
+body { margin: 0; background: var(--surface-a); color: var(--ink-a); font-family: var(--text); font-size: calc(1rem * var(--step)); line-height: 1.65; overflow-x: hidden; }
+.surface-a, .quiet-surface { --ink: var(--ink-a); --muted: var(--muted-a); --line: color-mix(in srgb, var(--ink-a) 20%, transparent); --card-bg: color-mix(in srgb, var(--surface-a) 92%, var(--ink-a) 8%); background: var(--surface-a); color: var(--ink-a); }
+.surface-b { --ink: var(--ink-b); --muted: var(--muted-b); --line: color-mix(in srgb, var(--ink-b) 20%, transparent); --card-bg: color-mix(in srgb, var(--surface-b) 92%, var(--ink-b) 8%); background: var(--surface-b); color: var(--ink-b); }
+.quiet-surface .section, .quiet-surface .page-intro { background: var(--surface-a); }
 img, video, svg, iframe, canvas { max-width: 100%; height: auto; display: block; }
 table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
 pre, code { max-width: 100%; overflow-x: auto; white-space: pre-wrap; }
 h1, h2, h3, h4, h5, h6, p, li, a, blockquote, figcaption, label, summary, dd, dt, td, th { overflow-wrap: anywhere; }
 main, section, article, header, footer, nav, div, form { min-width: 0; }
 a { color: var(--ink); text-underline-offset: .22em; text-decoration-color: color-mix(in srgb, var(--ink) 45%, transparent); }
-a:hover { color: var(--accent); }
+a:hover { color: var(--ink); text-decoration-thickness: 2px; }
+.accent-word { color: var(--accent); font-style: normal; }
 h1, h2, h3, p, ul, ol, dl, figure { margin-top: 0; }
 h1, h2, h3, h4, h5, h6 { font-family: var(--display); line-height: 1.02; letter-spacing: -.03em; }
 h1 { font-size: clamp(2.6rem, 10vw, 6.4rem); font-weight: 500; max-width: 14ch; }
 h2 { font-size: clamp(1.65rem, 4.5vw, 2.7rem); font-weight: 500; }
 h3 { font-size: 1.2rem; }
 h4, h5, h6 { font-size: 1.05rem; font-weight: 600; line-height: 1.3; }
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: var(--shape-radius); }
 input:focus:not(:focus-visible), select:focus:not(:focus-visible), textarea:focus:not(:focus-visible) { outline: none; }
 p { margin-bottom: 1.2em; }
 .shell { width: min(1120px, 100%); margin-inline: auto; padding-inline: max(20px, 5vw); }
@@ -4665,7 +5056,10 @@ p { margin-bottom: 1.2em; }
 .site-header { border-bottom: var(--border) solid var(--line); }
 .header-inner { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding-block: 12px; }
 .site-brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; text-decoration: none; font-family: var(--display); font-size: 1.25rem; overflow-wrap: anywhere; }
-.brand-mark { width: 11px; height: 11px; border-radius: 50%; background: var(--accent); flex: none; }
+.brand-mark { width: 11px; height: 11px; flex: none; background: var(--ink); }
+.accent-word { color: var(--accent); }
+.button, .card, .fact-card, .badge, .brand-mark, .legal-card, .legal-gap, .media, .hero--fullbleed .hero-bleed__copy { border-radius: var(--shape-radius); clip-path: var(--shape-cut); }
+.badge { display: inline-flex; align-items: center; padding: 4px 10px; border: var(--border) solid var(--line); background: var(--card-bg); font-size: .78rem; }
 .site-nav { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .82rem; }
 .site-nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 .site-nav a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 2px; }
@@ -4675,14 +5069,13 @@ p { margin-bottom: 1.2em; }
 .eyebrow { font: 600 .72rem/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: .8rem; }
 .lede { font-size: clamp(1.08rem, 2.3vw, 1.4rem); color: var(--muted); max-width: 42ch; }
 .actions { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 1.8rem; }
-.button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 22px; border-radius: var(--radius); background: var(--accent); color: var(--accent-ink); font-weight: 700; text-decoration: none; }
-.button:hover { color: var(--accent-ink); filter: brightness(1.06); }
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 22px; background: var(--accent); color: var(--accent-ink); font-weight: 700; text-decoration: none; }
+.button:hover { color: var(--accent-ink); text-decoration: underline; }
 .text-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
-.fact-card, .card { border: var(--border) solid var(--line); border-radius: var(--radius); padding: var(--gap); background: color-mix(in srgb, var(--paper) 90%, var(--accent) 10%); }
+.fact-card, .card { border: var(--border) solid var(--line); padding: var(--gap); background: var(--card-bg); }
 .fact-value { font-family: var(--display); font-size: clamp(1.5rem, 4vw, 2.2rem); margin-bottom: .3rem; }
 .fact-note { color: var(--muted); font-size: .9rem; }
 .section { padding-block: clamp(52px, 8vw, 96px); }
-.section-alt { background: color-mix(in srgb, var(--paper) 92%, var(--ink) 8%); }
 .section-head { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: baseline; justify-content: space-between; margin-bottom: 1.4rem; }
 .section-head h2 { margin-bottom: 0; }
 .section-lede { max-width: 64ch; color: var(--muted); }
@@ -4692,6 +5085,8 @@ p { margin-bottom: 1.2em; }
 .card p:last-child { margin-bottom: 0; }
 .split { display: grid; gap: 24px; }
 .contact-grid { display: grid; gap: 24px; }
+.cta-box { display: grid; gap: 12px; max-width: 720px; }
+.cta-box .button { justify-self: start; margin-top: .6rem; }
 .contact-list { display: grid; grid-template-columns: max-content 1fr; gap: 8px 18px; margin: 0 0 1.4rem; }
 .contact-list dt { font-weight: 700; }
 .contact-list dd { margin: 0; overflow-wrap: anywhere; }
@@ -4705,22 +5100,19 @@ p { margin-bottom: 1.2em; }
 .footer-inner { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; justify-content: space-between; }
 .site-footer nav { display: flex; flex-wrap: wrap; gap: 12px; }
 .site-footer a { min-height: 44px; display: inline-flex; align-items: center; }
-.legal-card { width: calc(100% - 24px); max-width: 760px; box-sizing: border-box; margin: 0 auto clamp(20px, 4vw, 36px); background: color-mix(in srgb, var(--paper) 90%, var(--accent) 10%); border: var(--border) solid var(--line); border-radius: var(--radius); padding: clamp(20px, 4vw, 44px); display: grid; gap: 14px; overflow-wrap: anywhere; font-family: var(--text); }
+.legal-card { width: calc(100% - 24px); max-width: 760px; box-sizing: border-box; margin: 0 auto clamp(20px, 4vw, 36px); background: color-mix(in srgb, var(--surface-a) 94%, var(--ink-a) 6%); border: var(--border) solid var(--line); padding: clamp(20px, 4vw, 44px); display: grid; gap: 14px; overflow-wrap: anywhere; font-family: var(--text); }
 .legal-card h2, .legal-card h3 { font-family: var(--text); margin: 12px 0 0; }
 .legal-card h2 { font-size: clamp(1.2rem, 3vw, 1.55rem); line-height: 1.25; }
 .legal-card h3 { font-size: 1.05rem; line-height: 1.35; }
 .legal-card p { margin: 0; }
 .legal-card .legal-address, .legal-card .legal-name { font-weight: 600; }
 .legal-card .legal-note { margin-top: 8px; }
-.legal-gap { padding: 12px 14px; border: 1px dashed color-mix(in srgb, var(--accent) 65%, var(--line)); border-radius: calc(var(--radius) - 6px); background: color-mix(in srgb, var(--accent) 8%, transparent); color: var(--ink); }
-.legal-gap strong { color: var(--accent); }
-.media { width: min(1120px, calc(100% - 40px)); margin: 24px auto 0; border: var(--border) solid var(--line); border-radius: var(--radius); overflow: hidden; background: color-mix(in srgb, var(--paper) 88%, var(--ink) 12%); }
+.legal-gap { padding: 12px 14px; border: 1px dashed color-mix(in srgb, var(--ink) 65%, var(--line)); background: color-mix(in srgb, var(--surface-a) 94%, var(--ink-a) 6%); color: var(--ink); }
+.legal-gap strong { color: var(--ink); }
+.media { width: min(1120px, calc(100% - 40px)); margin: 24px auto 0; border: var(--border) solid var(--line); overflow: hidden; background: color-mix(in srgb, var(--surface-a) 88%, var(--ink-a) 12%); }
 .media img { display: block; width: auto; max-width: 100%; height: auto; max-height: 440px; object-fit: contain; margin-inline: auto; }
 .hero--neon h1, .hero--chrome h1 { text-transform: uppercase; letter-spacing: -.055em; }
-.hero--solar .button, .hero--hologram .button { border-radius: 999px; }
-.hero--liquid-aurora { background: radial-gradient(60% 70% at 80% 0%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 70%); }
-.hero--space { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 12%, var(--paper)), var(--paper)); }
-.hero--obsidian-gold h1 { color: var(--accent); }
+.hero--obsidian-gold h1 { color: var(--ink); }
 .hero--bold h1, h1.hero__title--bold { font-weight: 800; letter-spacing: -.05em; }
 .hero--stacked .hero-stack { display: grid; gap: clamp(24px, 4vw, 40px); justify-items: center; text-align: center; }
 .hero--stacked h1 { max-width: 18ch; margin-inline: auto; }
@@ -4728,16 +5120,16 @@ p { margin-bottom: 1.2em; }
 .hero--stacked .actions { justify-content: center; }
 .hero--stacked .fact-card { width: min(560px, 100%); text-align: left; }
 .hero--diagonal { position: relative; overflow: hidden; }
-.hero--diagonal .hero-band { position: absolute; inset: 0; z-index: -1; background: linear-gradient(112deg, color-mix(in srgb, var(--accent) 22%, var(--paper)) 0 44%, transparent 44.2%); }
+.hero--diagonal .hero-band { position: absolute; inset: 0; z-index: -1; background: linear-gradient(112deg, color-mix(in srgb, var(--surface-a) 86%, var(--ink-a) 14%) 0 44%, transparent 44.2%); }
 .hero--magazine .hero-mag { display: grid; gap: clamp(20px, 4vw, 36px); }
 .hero--magazine h1 { font-size: clamp(2.8rem, 8.5vw, 7rem); max-width: 12ch; }
 .hero--column .hero-column { max-width: 720px; }
 .hero--column .fact-card { margin-top: 28px; }
 .hero--fullbleed { padding-block: 0; }
-.hero--fullbleed .hero-bleed { position: relative; min-height: clamp(300px, 48vw, 540px); overflow: hidden; background: linear-gradient(120deg, color-mix(in srgb, var(--accent) 34%, var(--paper)), color-mix(in srgb, var(--ink) 18%, var(--paper))); }
+.hero--fullbleed .hero-bleed { position: relative; min-height: clamp(300px, 48vw, 540px); overflow: hidden; background: linear-gradient(120deg, color-mix(in srgb, var(--surface-a) 78%, var(--ink-a) 22%), color-mix(in srgb, var(--surface-a) 90%, var(--ink-a) 10%)); }
 .hero--fullbleed .hero-bleed--colour { min-height: clamp(150px, 20vw, 240px); }
 .hero--fullbleed .hero-bleed img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.hero--fullbleed .hero-bleed__copy { position: relative; margin-top: clamp(-96px, -8vw, -48px); background: var(--paper); border: var(--border) solid var(--line); border-radius: var(--radius); padding: clamp(22px, 4vw, 44px); display: grid; gap: clamp(20px, 4vw, 36px); }
+.hero--fullbleed .hero-bleed__copy { position: relative; margin-top: clamp(-96px, -8vw, -48px); background: var(--surface-a); border: var(--border) solid var(--line); padding: clamp(22px, 4vw, 44px); display: grid; gap: clamp(20px, 4vw, 36px); }
 .hero--fullbleed .fact-card { align-self: end; }
 .hero--rise .hero-copy > * { animation: upl-rise .7s cubic-bezier(.2,.7,.2,1) both; }
 .hero--rise .hero-copy > :nth-child(2) { animation-delay: .06s; }
@@ -4761,7 +5153,7 @@ p { margin-bottom: 1.2em; }
 @media (min-width: 760px) { .hero--magazine .hero-mag { grid-template-columns: repeat(12, 1fr); align-items: end; } .hero--magazine .hero-copy { grid-column: 1 / 8; } .hero--magazine .fact-card { grid-column: 9 / 13; } .hero--fullbleed .hero-bleed__copy { grid-template-columns: minmax(0, 1.4fr) minmax(220px, .6fr); align-items: end; } }
 @media (min-width: 760px) { .hero-grid { grid-template-columns: minmax(0, 1.5fr) minmax(230px, .7fr); } .split { grid-template-columns: 1fr 1fr; } .contact-grid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 520px) { h1 { font-size: clamp(2.35rem, 13vw, 4rem); } .site-nav { gap: 2px 10px; font-size: .76rem; } .header-inner { gap: 10px; } .card, .fact-card { padding: 16px; } .media { width: calc(100% - 40px); } }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
 `;
 }
 
@@ -4819,6 +5211,7 @@ function createSite(input = {}) {
   style.accent = design.palette.accent;
   style.accentInk = design.palette.accentInk;
   style.radius = design.radius;
+  const rhythm = rhythmFor({ brief: input.brief || briefInfo.brief, design });
   const placeholders = placeholderList(briefInfo, copy);
   const generated = statementDate(lang, input.generatedAt);
   const img = imageFile(input.image);
@@ -4829,7 +5222,7 @@ function createSite(input = {}) {
     imageReports.push(report);
     return report;
   };
-  const common = { briefInfo, copy, image: img, design };
+  const common = { briefInfo, copy, image: img, design, rhythm };
   const siteUrl = input.url || "";
   const schema = localBusinessJsonLd({
     name: briefInfo.name,
@@ -4839,15 +5232,15 @@ function createSite(input = {}) {
     url: input.url || "",
   });
   const files = {
-    "assets/style.css": baseCss(style, design),
+    "assets/style.css": baseCss(style, design, rhythm),
     "assets/site.js": baseJs(),
-    "index.html": pageShell({ ...common, report: nextImageReport(), schema, shareUrl: shareMetaPageUrl(siteUrl, "index.html"), title: titleFor(briefInfo, "home", copy), description: descriptionFor(briefInfo, "home", copy), active: "home", body: homePage(briefInfo, copy, style, input.aiCopy, design, img) }),
-    "services.html": pageShell({ ...common, report: nextImageReport(), shareUrl: shareMetaPageUrl(siteUrl, "services.html"), title: titleFor(briefInfo, "services", copy), description: descriptionFor(briefInfo, "services", copy), active: "services", body: servicesPage(briefInfo, copy) }),
-    "about.html": pageShell({ ...common, report: nextImageReport(), shareUrl: shareMetaPageUrl(siteUrl, "about.html"), title: titleFor(briefInfo, "about", copy), description: descriptionFor(briefInfo, "about", copy), active: "about", body: aboutPage(briefInfo, copy) }),
-    "contact.html": pageShell({ ...common, report: nextImageReport(), shareUrl: shareMetaPageUrl(siteUrl, "contact.html"), title: titleFor(briefInfo, "contact", copy), description: descriptionFor(briefInfo, "contact", copy), active: "contact", body: contactPage(briefInfo, copy) }),
-    "impressum.html": pageShell({ ...common, report: nextImageReport(), shareUrl: shareMetaPageUrl(siteUrl, "impressum.html"), title: titleFor(briefInfo, "impressum", copy), description: descriptionFor(briefInfo, "impressum", copy), active: "impressum", body: renderLegalImpressumBody(lang, legal, generated) }),
-    "datenschutz.html": pageShell({ ...common, report: nextImageReport(), shareUrl: shareMetaPageUrl(siteUrl, "datenschutz.html"), title: titleFor(briefInfo, "datenschutz", copy), description: descriptionFor(briefInfo, "datenschutz", copy), active: "datenschutz", body: renderLegalDatenschutzBody(lang, legal, generated) }),
-    "accessibility.html": pageShell({ ...common, report: nextImageReport(), noScript: true, shareUrl: shareMetaPageUrl(siteUrl, "accessibility.html"), title: titleFor(briefInfo, "accessibility", copy), description: clean(`${copy.accessibility.title}: ${briefInfo.name}. ${copy.accessibility.intro}`).slice(0, 160), active: "accessibility", body: accessibilityPage(briefInfo, copy, generated) }),
+    "index.html": pageShell({ ...common, report: nextImageReport(), schema, shareUrl: shareMetaPageUrl(siteUrl, "index.html"), title: titleFor(briefInfo, "home", copy), description: descriptionFor(briefInfo, "home", copy), active: "home", body: homePage(briefInfo, copy, style, input.aiCopy, design, img, rhythm) }),
+    "services.html": pageShell({ ...common, report: nextImageReport(), shareUrl: shareMetaPageUrl(siteUrl, "services.html"), title: titleFor(briefInfo, "services", copy), description: descriptionFor(briefInfo, "services", copy), active: "services", body: servicesPage(briefInfo, copy, rhythm) }),
+    "about.html": pageShell({ ...common, report: nextImageReport(), shareUrl: shareMetaPageUrl(siteUrl, "about.html"), title: titleFor(briefInfo, "about", copy), description: descriptionFor(briefInfo, "about", copy), active: "about", body: aboutPage(briefInfo, copy, rhythm) }),
+    "contact.html": pageShell({ ...common, report: nextImageReport(), shareUrl: shareMetaPageUrl(siteUrl, "contact.html"), title: titleFor(briefInfo, "contact", copy), description: descriptionFor(briefInfo, "contact", copy), active: "contact", body: contactPage(briefInfo, copy, rhythm) }),
+    "impressum.html": pageShell({ ...common, quiet: true, report: nextImageReport(), shareUrl: shareMetaPageUrl(siteUrl, "impressum.html"), title: titleFor(briefInfo, "impressum", copy), description: descriptionFor(briefInfo, "impressum", copy), active: "impressum", body: renderLegalImpressumBody(lang, legal, generated) }),
+    "datenschutz.html": pageShell({ ...common, quiet: true, report: nextImageReport(), shareUrl: shareMetaPageUrl(siteUrl, "datenschutz.html"), title: titleFor(briefInfo, "datenschutz", copy), description: descriptionFor(briefInfo, "datenschutz", copy), active: "datenschutz", body: renderLegalDatenschutzBody(lang, legal, generated) }),
+    "accessibility.html": pageShell({ ...common, report: nextImageReport(), noScript: true, shareUrl: shareMetaPageUrl(siteUrl, "accessibility.html"), title: titleFor(briefInfo, "accessibility", copy), description: clean(`${copy.accessibility.title}: ${briefInfo.name}. ${copy.accessibility.intro}`).slice(0, 160), active: "accessibility", body: accessibilityPage(briefInfo, copy, generated, rhythm) }),
   };
   if (img && input.image?.data) files[img.key] = String(input.image.data).replace(/^data:[^;]+;base64,/i, "");
   const imageReport = imageReports.reduce((acc, item) => {
@@ -4872,6 +5265,7 @@ function createSite(input = {}) {
     pages: scored.pages,
     style: style.key,
     design: designSummary(design),
+    rhythm: rhythmSummary(rhythm),
     seed: normaliseSeed(input.seed) || normalisePalette(input.image?.palette)[0] || "",
     language: lang,
     brief: briefInfo.brief,
@@ -5254,6 +5648,7 @@ function publicBuild(row, extras = {}) {
     previews: previewFiles(files, image),
     ...(row.facts ? { facts: row.facts } : {}),
     ...(row.legal ? { legal: row.legal } : {}),
+    ...(row.rhythm ? { rhythm: row.rhythm } : {}),
     ...extras,
   };
 }
@@ -5278,7 +5673,7 @@ async function insertBuild(fetchImpl, env, row) {
   }
 }
 
-async function saveBuild({ fetchImpl, env, ownerId, visitorHash, buildKey, input, files, placeholders, score, version, note, image, design, facts, legal }) {
+async function saveBuild({ fetchImpl, env, ownerId, visitorHash, buildKey, input, files, placeholders, score, version, note, image, design, facts, legal, rhythm }) {
   const row = {
     build_key: buildKey,
     owner_id: ownerId || null,
@@ -5296,6 +5691,7 @@ async function saveBuild({ fetchImpl, env, ownerId, visitorHash, buildKey, input
     design: design || null,
     ...(facts ? { facts } : {}),
     ...(legal ? { legal } : {}),
+    ...(rhythm ? { rhythm } : {}),
     expires_at: ownerId ? null : new Date(Date.now() + ANON_HOURS * 60 * 60 * 1000).toISOString(),
   };
   return insertBuild(fetchImpl, env, row);
@@ -5543,6 +5939,7 @@ async function performBuild({ body, ownerId, visitorHash, suppliedKey, fetchImpl
     design: created.design,
     facts: factReport,
     legal: legalHasDetails(legal) ? legal : null,
+    rhythm: created.rhythm || null,
   });
   if (!saved) {
     deps.logger?.("upl-build: save failed", ownerId ? "account" : "browser", buildKey.slice(0, 6));
@@ -5733,6 +6130,7 @@ async function handleBuild(request, deps = {}) {
       image: found.target.image,
       design: found.target.design || null,
       legal: found.target.legal || null,
+      rhythm: found.target.rhythm || null,
     }, newest + 1);
     if (!saved) return failure(502, "SAVE", "The change was built but could not be saved. Try again.");
     await deleteOldVersions(fetchImpl, env, found.target.build_key, saved.version);
@@ -5782,6 +6180,7 @@ async function handleBuild(request, deps = {}) {
       image: found.target.image,
       design: created.design,
       legal: found.target.legal || null,
+      rhythm: created.rhythm || null,
     }, newest + 1);
     if (!saved) return failure(502, "SAVE", "The new look was built but could not be saved. Try again.");
     await deleteOldVersions(fetchImpl, env, found.target.build_key, saved.version);

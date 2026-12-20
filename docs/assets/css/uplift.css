@@ -2264,6 +2264,7 @@ html.is-paused .is-counting::after { animation-play-state: paused !important; }
 
 .result-look { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin: 18px 0 4px; }
 .result-look__line { margin: 0; font-family: var(--serif); font-size: 1.05rem; }
+.result-rhythm { flex: 1 0 100%; margin: 0; color: var(--text-2); font-size: var(--t-small); }
 .result-look .btn { min-height: 40px; padding: 8px 16px; }
 
 @property --split {

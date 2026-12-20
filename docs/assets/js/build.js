@@ -86,6 +86,7 @@ const els = {
   publish: document.querySelector("[data-publish]"),
   relook: document.querySelector("[data-relook]"),
   lookStatus: document.querySelector("[data-look-status]"),
+  rhythmLine: document.querySelector("[data-rhythm-line]"),
   mySites: document.querySelector("[data-my-sites]"),
   keep: document.querySelector("[data-keep]"),
   keepStatus: document.querySelector("[data-keep-status]"),
@@ -493,6 +494,7 @@ async function restore() {
             score: saved.score || 100,
             brief: saved.brief || "",
             placeholders: saved.placeholders || [],
+            rhythm: saved.rhythm || null,
             previews: { "index.html": saved.preview },
             files: {},
           },
@@ -785,6 +787,7 @@ function rememberBuild(build) {
       score: build.score || 100,
       brief: build.brief || "",
       placeholders: Array.isArray(build.placeholders) ? build.placeholders.slice(0, 8) : [],
+      rhythm: build.rhythm || null,
       preview: build.previews?.["index.html"] || "",
     }));
   } catch {
@@ -800,10 +803,21 @@ function renderBuild() {
   const build = state.build;
   if (!build) return;
   if (els.score) els.score.textContent = String(build.score ?? 100);
+  renderRhythm(build);
   renderPlaceholders(build.placeholders);
   renderPageTabs();
   renderVersion();
   renderPreview();
+}
+
+function renderRhythm(build) {
+  if (!els.rhythmLine) return;
+  const report = build?.rhythm?.report;
+  const plain = report?.[state.lang] || report?.en || report?.plain || "";
+  const detail = state.lang === "de" ? (report?.detailDe || report?.detail || "") : (report?.detailEn || report?.detail || "");
+  const text = [plain, detail].filter(Boolean).join(" ");
+  els.rhythmLine.textContent = text;
+  els.rhythmLine.hidden = !text;
 }
 
 function renderPlaceholders(items) {
