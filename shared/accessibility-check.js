@@ -214,7 +214,7 @@ function matchesSelector(node, steps, ancestors) {
   return true;
 }
 
-function resolveVars(value, vars) {
+function a11yResolveVars(value, vars) {
   let out = String(value ?? "").replace(/!important/gi, "").trim();
   for (let step = 0; step < 6 && out.includes("var("); step += 1) {
     const before = out;
@@ -231,7 +231,7 @@ function resolveVars(value, vars) {
 function parseColor(value, vars) {
   let source = String(value ?? "").replace(/!important/gi, "").trim();
   if (!source || /color-mix|gradient|url\(/i.test(source)) return null;
-  source = resolveVars(source, vars).toLowerCase();
+  source = a11yResolveVars(source, vars).toLowerCase();
   if (!source || /color-mix|gradient|url\(|var\(/i.test(source)) return null;
   if (source === "transparent") return { r: 0, g: 0, b: 0, a: 0 };
   const hex = /#([0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{4}|[0-9a-f]{3})\b/.exec(source);
@@ -262,7 +262,7 @@ function parseColor(value, vars) {
   return null;
 }
 
-function luminance(color) {
+function a11yLuminance(color) {
   const channel = (value) => {
     const s = value / 255;
     return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
@@ -270,9 +270,9 @@ function luminance(color) {
   return 0.2126 * channel(color.r) + 0.7152 * channel(color.g) + 0.0722 * channel(color.b);
 }
 
-function contrastRatio(first, second) {
-  const a = luminance(first);
-  const b = luminance(second);
+function a11yContrastRatio(first, second) {
+  const a = a11yLuminance(first);
+  const b = a11yLuminance(second);
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 
@@ -325,7 +325,7 @@ function edgeStyle(node) {
 
 function parseLength(value, vars) {
   if (value === undefined) return null;
-  const raw = resolveVars(value, vars).trim().toLowerCase();
+  const raw = a11yResolveVars(value, vars).trim().toLowerCase();
   const match = /^(-?\d*\.?\d+)(px|rem|em)$/.exec(raw);
   if (!match) return null;
   const number = parseFloat(match[1]);
@@ -355,7 +355,7 @@ function countContrastAndTap(body, css) {
       const text = decodeEntities(token).replace(/\s+/g, " ").trim();
       const node = stack[stack.length - 1];
       if (!text || node.hidden || seen.has(node)) continue;
-      if (node.color && node.background && contrastRatio(node.color, node.background) < 4.5) {
+      if (node.color && node.background && a11yContrastRatio(node.color, node.background) < 4.5) {
         seen.add(node);
         lowContrast += 1;
       }

@@ -16,6 +16,7 @@ import { normaliseLegalDetails, legalHasDetails, renderLegalImpressumBody, rende
 import { rhythmFor, rhythmSummary } from "./rhythm.js";
 import { buildHomePage } from "./home-shape.js";
 import { guardThirdParty, addThirdPartyPrivacyLine, ThirdPartyError } from "./third-party-guard.js";
+import { wantsDetails, siteDetails } from "./site-details.js";
 import { parseOpeningHours, hoursTableHtml, hoursRowsListHtml } from "./opening-hours.js";
 
 export const BUILD_VERSION = "1.40.0";
@@ -1952,7 +1953,7 @@ async function guardBuildFacts({ brief, briefInfo, input, created, fetchImpl, en
 }
 
 /** The build work itself, with progress events, so JSON and NDJSON share one path. */
-async function performBuild({ body, ownerId, visitorHash, suppliedKey, fetchImpl, env, deps, onProgress = null, buildKey = "" }) {
+async function performBuild({ body, ownerId, visitorHash, suppliedKey, fetchImpl, env, deps, onProgress = null, buildKey = "", withDetails = false }) {
   const emit = (event) => {
     try {
       deps.onProgress?.(event);
@@ -2076,6 +2077,15 @@ async function performBuild({ body, ownerId, visitorHash, suppliedKey, fetchImpl
     anon: !ownerId,
     ...(ownerId ? {} : { buildKey: nextBuildKey }),
   };
+  if (withDetails) {
+    payload.details = siteDetails({
+      files: created.files,
+      rhythm: created.rhythm || saved.rhythm || null,
+      language,
+      thirdParty: thirdPartyReport,
+      searchPack: false,
+    });
+  }
   const address = typeof body.url === "string" ? body.url.trim() : "";
   const checked = address ? validateTargetUrl(address) : null;
   return checked?.ok ? attachUpgradeImageLinks(payload, { url: checked.url }) : payload;
@@ -2141,6 +2151,7 @@ export async function handleBuild(request, deps = {}) {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
   const url = new URL(request.url);
   const action = url.searchParams.get("action") || "";
+  const detailsWanted = wantsDetails(url);
   if (request.method === "GET" && action === "health") return json({ ok: true, version: BUILD_VERSION });
   if (!envValue(env, "SUPABASE_URL") || !envValue(env, "SUPABASE_SERVICE_ROLE_KEY")) {
     return failure(503, "NOT_CONFIGURED", "The builder is not set up on the server yet.");
@@ -2177,7 +2188,9 @@ export async function handleBuild(request, deps = {}) {
     });
     if (!found) return failure(ownerId || suppliedKey ? 404 : 401, "BUILD", ownerId || suppliedKey ? "That site is not here any more." : "This browser has no saved build.");
     const versions = found.rows.map((row) => ({ version: row.version, score: row.score, createdAt: row.created_at, note: row.note || "" }));
-    return json({ ok: true, build: publicBuild(found.target), versions, limit: ownerId ? await getSetting(fetchImpl, env) : 1, anon: !ownerId }, 200, headers);
+    const payload = { ok: true, build: publicBuild(found.target), versions, limit: ownerId ? await getSetting(fetchImpl, env) : 1, anon: !ownerId };
+    if (detailsWanted) payload.details = siteDetails({ files: found.target.files, rhythm: found.target.rhythm, language: found.target.language, thirdParty: found.target.third_party, searchPack: false });
+    return json(payload, 200, headers);
   }
 
   if (request.method === "GET" && action === "zip") {
@@ -2285,13 +2298,15 @@ export async function handleBuild(request, deps = {}) {
     if (!saved) return failure(502, "SAVE", "The change was built but could not be saved. Try again.");
     await deleteOldVersions(fetchImpl, env, found.target.build_key, saved.version);
     const rows = await readRows(fetchImpl, env, `upl_builds?select=*&build_key=eq.${encodeURIComponent(found.target.build_key)}&order=version.desc&limit=${MAX_VERSIONS}`);
-    return json({
+    const payload = {
       ok: true,
       build: publicBuild(saved),
       versions: (rows || []).map((row) => ({ version: row.version, score: row.score, createdAt: row.created_at, note: row.note || "" })),
       changedPage: changed.changedPage,
       anon: !ownerId,
-    }, 200, headers);
+    };
+    if (detailsWanted) payload.details = siteDetails({ files: changed.files, rhythm: found.target.rhythm, language: changeLang, thirdParty: changedThird.report, searchPack: false });
+    return json(payload, 200, headers);
   }
 
   if (action === "relook") {
@@ -2340,17 +2355,19 @@ export async function handleBuild(request, deps = {}) {
     if (!saved) return failure(502, "SAVE", "The new look was built but could not be saved. Try again.");
     await deleteOldVersions(fetchImpl, env, found.target.build_key, saved.version);
     const rows = await readRows(fetchImpl, env, `upl_builds?select=*&build_key=eq.${encodeURIComponent(found.target.build_key)}&order=version.desc&limit=${MAX_VERSIONS}`);
-    return json({
+    const payload = {
       ok: true,
       build: publicBuild(saved),
       versions: (rows || []).map((row) => ({ version: row.version, score: row.score, createdAt: row.created_at, note: row.note || "" })),
       anon: !ownerId,
-    }, 200, headers);
+    };
+    if (detailsWanted) payload.details = siteDetails({ files: created.files, rhythm: created.rhythm, language: lookLang, thirdParty: lookThird.report, searchPack: false });
+    return json(payload, 200, headers);
   }
 
   if (action !== "build") return failure(404, "ACTION", "That action is not known.");
 
-  const context = { body, ownerId, visitorHash, suppliedKey, fetchImpl, env, deps };
+  const context = { body, ownerId, visitorHash, suppliedKey, fetchImpl, env, deps, withDetails: detailsWanted };
   const wantsStream = body.stream === true || (request.headers.get("accept") || "").includes("application/x-ndjson");
   if (wantsStream) return streamBuild(context, headers);
   try {

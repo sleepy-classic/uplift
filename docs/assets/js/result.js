@@ -78,7 +78,7 @@ const els = {
   a11y: q("[data-a11y]"),
   template: q("[data-template]"),
   phone: q("[data-phone]"),
-  score: q("[data-score-card]"),
+  scoreCard: q("[data-score-card]"),
   badge: q("[data-badge-box]"),
   badgeImg: q("[data-badge-img]"),
   badgeCode: q("[data-badge-code]"),
@@ -1832,13 +1832,13 @@ function updateScoreCard({ host, before, after = null, style = "", fixes = [] })
   // The wall row lives on the apex host, so www points at the same card.
   const cardHost = host.replace(/^www\./i, "");
   const url = `/card?host=${encodeURIComponent(cardHost)}&v=1&lang=${getLang()}`;
-  if (els.score) {
-    els.score.href = url;
-    els.score.setAttribute("download", `uplift-score-${cardHost.replace(/[^a-z0-9.-]/gi, "-")}.png`);
+  if (els.scoreCard) {
+    els.scoreCard.href = url;
+    els.scoreCard.setAttribute("download", `uplift-score-${cardHost.replace(/[^a-z0-9.-]/gi, "-")}.png`);
     // A missing render leaves the plain page: the button never points at nothing.
     fetch(url, { method: "HEAD" })
       .then((response) => {
-        if (response.ok) els.score.hidden = false;
+        if (response.ok) els.scoreCard.hidden = false;
       })
       .catch(() => {});
   }

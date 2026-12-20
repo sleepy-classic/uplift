@@ -11,6 +11,8 @@
 // falls back to the safe template page when a fact cannot be kept. The model
 // never sees a key in the browser; the key lives only in this function.
 
+import { wantsDetails, siteDetails } from "../../../shared/site-details.js";
+
 const CACHE_TTL_MS = 10 * 60 * 1000;
 const CACHE_MAX_ENTRIES = 24;
 const TOTAL_BUDGET_MS = 140_000;
@@ -430,8 +432,24 @@ async function executeUpgrade(body: { url?: unknown; html?: unknown; style?: unk
   return { payload, cacheHit: false };
 }
 
+function upgradeDetails(payload: Record<string, any>) {
+  const html = typeof payload?.html === "string" ? payload.html : "";
+  const langMatch = /<html[^>]*\blang\s*=\s*["']?([a-z]{2})/i.exec(html);
+  const language = langMatch?.[1] || "en";
+  const marked = /data-third-party-replaced\s*=/i.test(html);
+  const thirdParty = payload?.thirdParty || (marked ? [{ action: "replaced" }] : null);
+  return siteDetails({
+    html,
+    rhythm: payload?.rhythm || null,
+    language,
+    thirdParty,
+    searchPack: false,
+  });
+}
+
 /** Stream progress as NDJSON lines, then the final payload. */
-function streamUpgrade(body: { url?: unknown; html?: unknown; style?: unknown; answers?: unknown }) {
+function streamUpgrade(body: { url?: unknown; html?: unknown; style?: unknown; answers?: unknown; __details?: unknown }) {
+  const withDetails = body.__details === true;
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
     async start(controller) {
@@ -447,7 +465,8 @@ function streamUpgrade(body: { url?: unknown; html?: unknown; style?: unknown; a
       send({ type: "progress", stage: "queued", status: "start" });
       try {
         const out = await executeUpgrade(body, (event) => send({ type: "progress", ...event }));
-        send({ type: "done", payload: out.payload });
+        const payload = withDetails ? { ...out.payload, details: upgradeDetails(out.payload) } : out.payload;
+        send({ type: "done", payload });
       } catch (error) {
         if (error instanceof HttpError) {
           send({ type: "error", error: { code: error.code, message: error.message } });
@@ -480,7 +499,9 @@ async function handle(request: Request) {
   if (request.method === "OPTIONS") {
     return new Response(null, { status: 204, headers: CORS });
   }
-  if (request.method === "GET" && new URL(request.url).searchParams.get("action") === "health") {
+  const url = new URL(request.url);
+  const detailsWanted = wantsDetails(url);
+  if (request.method === "GET" && url.searchParams.get("action") === "health") {
     return json({ ok: true, version: VERSION });
   }
   if (request.method !== "POST") {
@@ -494,10 +515,14 @@ async function handle(request: Request) {
     return failure(400, "BAD_BODY", "Send a JSON body like { \"url\": \"your-shop.de\" }.");
   }
   const wantsStream = body?.stream === true || (request.headers.get("accept") || "").includes("application/x-ndjson");
-  if (wantsStream) return streamUpgrade(body);
+  if (wantsStream) {
+    if (detailsWanted) body.__details = true;
+    return streamUpgrade(body);
+  }
 
   const out = await executeUpgrade(body, null);
-  return json(out.payload, 200, { "x-uplift-cache": out.cacheHit ? "hit" : "miss" });
+  const payload = detailsWanted ? { ...out.payload, details: upgradeDetails(out.payload) } : out.payload;
+  return json(payload, 200, { "x-uplift-cache": out.cacheHit ? "hit" : "miss" });
 }
 
 Deno.serve(async (request: Request) => {

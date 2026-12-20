@@ -4,6 +4,7 @@
 import { parseBrief } from "./build.js";
 import { shareMetaApply, shareMetaUrl, shareMetaValue } from "./meta.js";
 import { applySearchPack, htmlLangOf } from "./search-pack.js";
+import { wantsDetails, siteDetails } from "./site-details.js";
 import { dataUrl, qrPng, siteShareCardPng } from "./png.js";
 import { linkDisconnect, linkMakeCode, linkStatus } from "./link.js";
 
@@ -501,6 +502,7 @@ export async function handlePublish(request, deps = {}) {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
   const url = new URL(request.url);
   const action = url.searchParams.get("action") || "";
+  const detailsWanted = wantsDetails(url);
   if (request.method === "GET" && action === "health") return pubJson({ ok: true, version: PUBLISH_VERSION }, 200, headers);
   if (!pubEnv(env, "SUPABASE_URL") || !pubEnv(env, "SUPABASE_SERVICE_ROLE_KEY")) {
     return pubFailure(503, "NOT_CONFIGURED", "Publishing is not set up on the server yet.", headers);
@@ -848,7 +850,8 @@ export async function handlePublish(request, deps = {}) {
     });
   }
 
-  return pubJson({
+  const searchPack = Boolean(packed.pack?.written);
+  const answer = {
     ok: true,
     site: publicRow(saved, env),
     claimKey: ownerId ? undefined : claim,
@@ -856,8 +859,18 @@ export async function handlePublish(request, deps = {}) {
     hours: ownerId ? null : ANON_PUBLISH_HOURS,
     freeSite: ownerId ? freeSiteReport({ ...free, available: false, row: { ...(free?.row || {}), used_at: new Date().toISOString(), site_slug: rule.slug } }, env) : null,
     lines: shareLines(env, rule.slug, title, buildInfoLang(build, briefInfo)),
-    searchPack: Boolean(packed.pack?.written),
-  }, 200, headers);
+    searchPack,
+  };
+  if (detailsWanted) {
+    answer.details = siteDetails({
+      files,
+      rhythm: build?.rhythm || null,
+      language: buildInfoLang(build, briefInfo),
+      thirdParty: build?.third_party || null,
+      searchPack,
+    });
+  }
+  return pubJson(answer, 200, headers);
 }
 
 function buildInfoLang(build, briefInfo) {
