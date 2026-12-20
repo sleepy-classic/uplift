@@ -54,6 +54,49 @@ const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i;
 const MAIL_KINDS = ["magiclink", "recovery", "invite", "waitlist", "build"];
 const KINDS = MAIL_KINDS;
 
+// Stop sign-in mail before the provider's free daily allowance runs out.
+const MAIL_DAY_GUARD = 250;
+
+// Our own short failure codes and the one plain sentence a customer sees.
+// Provider words never go to the page.
+const MAIL_ERROR_CODES = Object.freeze([
+  "account_under_validation",
+  "not_enough_credits",
+  "rate_limited",
+  "daily_limit_near",
+  "send_failed",
+]);
+
+const MAIL_ERROR_MESSAGES = Object.freeze({
+  account_under_validation: "Mail is not switched on yet. Write to signtouplift@gmail.com and I will send your code.",
+  not_enough_credits: "Today's mail is used up. Try again tomorrow, or write to signtouplift@gmail.com.",
+  rate_limited: "Too many tries just now. Wait a minute, then ask for a new code.",
+  daily_limit_near: "Today's mail is used up. Try again tomorrow, or write to signtouplift@gmail.com.",
+  send_failed: "Mail stopped on our side. Try again later, or write to signtouplift@gmail.com.",
+});
+
+function mailErrorMessage(code) {
+  return MAIL_ERROR_MESSAGES[code] || MAIL_ERROR_MESSAGES.send_failed;
+}
+
+/** Map a provider code or HTTP status to one of our short codes. */
+function mapMailError(providerCode, status = 0) {
+  const raw = String(providerCode || "").trim().toLowerCase();
+  if (Number(status) === 429 || /^(rate_limited|rate_limit|too_many_requests)/.test(raw)) return "rate_limited";
+  if (raw === "account_under_validation" || raw.includes("under_validation")) return "account_under_validation";
+  if (raw === "not_enough_credits" || raw.includes("not_enough_credit") || raw.includes("insufficient_credit") || raw.includes("insufficient credits")) {
+    return "not_enough_credits";
+  }
+  if (raw.startsWith("daily_limit") || raw.includes("daily_limit")) return "daily_limit_near";
+  return "send_failed";
+}
+
+function mailErrorStatus(code) {
+  if (code === "rate_limited") return 429;
+  if (code === "send_failed") return 502;
+  return 503;
+}
+
 const SUBJECTS = {
   magiclink: { en: "Your Uplift sign-in code", de: "Dein Uplift-Anmeldecode" },
   recovery: { en: "Set a new Uplift password", de: "Neues Uplift-Passwort" },
@@ -300,11 +343,32 @@ async function refusal(response) {
   } catch {
     payload = null;
   }
+  const raw = payload?.code ?? payload?.error_code ?? payload?.error?.code ?? payload?.name ?? (typeof payload?.error === "string" ? payload.error : "");
   return {
     ok: false,
     status: response.status,
-    detail: String(payload?.message || payload?.code || payload?.name || payload?.error || "").slice(0, 300),
+    providerCode: String(raw || "").trim().toLowerCase().slice(0, 80),
   };
+}
+
+/** Count one send today in Supabase. A missing counter never blocks old tests or a live send. */
+async function takeDaySlot({ base, service, fetchImpl }) {
+  let response;
+  try {
+    response = await fetchImpl(`${base}/rest/v1/rpc/upl_mail_day_take`, {
+      method: "POST",
+      headers: serviceHeaders(service),
+      body: JSON.stringify({ p_limit: MAIL_DAY_GUARD }),
+    });
+  } catch {
+    return { ok: true, sent: 0, unavailable: true };
+  }
+  if (!response.ok) return { ok: true, sent: 0, unavailable: true };
+  const payload = await response.json().catch(() => null);
+  const row = Array.isArray(payload) ? payload[0] : payload;
+  const sent = Number(row?.sent ?? row?.count ?? (typeof row === "number" ? row : 0)) || 0;
+  const blocked = row?.ok === false || sent > MAIL_DAY_GUARD;
+  return { ok: !blocked, sent };
 }
 
 /** Build one provider payload from the shared sender configuration. */
@@ -449,9 +513,15 @@ async function handleMail(request, deps = {}) {
   const limit = await reserve({ base, service, hash, kind, fetchImpl });
   if (!limit.ok) {
     if (limit.reason === "rate") {
-      return json({ error: "rate_limited", retryAfter: limit.retryAfter }, 429);
+      return json({ error: "rate_limited", message: mailErrorMessage("rate_limited"), retryAfter: limit.retryAfter }, 429);
     }
     return json({ error: "rate_unavailable" }, 503);
+  }
+
+  const day = await takeDaySlot({ base, service, fetchImpl });
+  if (!day.ok) {
+    console.error(`upl-mail: day_guard provider=day_counter mapped=daily_limit_near sent=${day.sent}`);
+    return json({ error: "daily_limit_near", message: mailErrorMessage("daily_limit_near") }, 503);
   }
 
   let built = { link: "", token: "" };
@@ -478,13 +548,16 @@ async function handleMail(request, deps = {}) {
   try {
     sent = await sendMail({ ...send, email, subject, html, fetchImpl });
   } catch {
-    return json({ error: "send_failed" }, 502);
+    console.error(`upl-mail: ${send.provider} error provider=exception mapped=send_failed`);
+    return json({ error: "send_failed", message: mailErrorMessage("send_failed") }, 502);
   }
   await markProvider({ base, service, id: limit.id, provider: send.provider, fetchImpl });
   if (!sent.ok) {
-    // The provider's own words: a status and a short message, never the key or the link.
-    console.error(`upl-mail: ${send.provider} refused`, sent.status, sent.detail || "");
-    return json({ error: "send_failed" }, 502);
+    // Log the provider code and our code once. Never the key, address or provider text.
+    const providerCode = String(sent.providerCode || `http_${sent.status}`).trim().toLowerCase().slice(0, 80);
+    const mapped = mapMailError(providerCode, sent.status);
+    console.error(`upl-mail: ${send.provider} refused ${sent.status} provider=${providerCode} mapped=${mapped}`);
+    return json({ error: mapped, message: mailErrorMessage(mapped) }, mailErrorStatus(mapped));
   }
 
   return json({ ok: true, kind, provider: send.provider }, 200);

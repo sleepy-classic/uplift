@@ -55,6 +55,9 @@ function fakeServices(overrides = {}) {
     if (target.endsWith("/rest/v1/rpc/upl_mail_reserve")) {
       return overrides.reserve ? overrides.reserve() : jsonResponse({ ok: true, used: 1, id: 7 });
     }
+    if (target.endsWith("/rest/v1/rpc/upl_mail_day_take")) {
+      return overrides.day ? overrides.day() : jsonResponse({ ok: true, sent: 1, limit: 250 });
+    }
     if (target.includes("/rest/v1/upl_mail_log?")) {
       return overrides.stamp ? overrides.stamp() : new Response(null, { status: 204 });
     }
@@ -363,7 +366,7 @@ test("the fourth mail to one address in ten minutes is refused", async () => {
   assert.equal(calls.some((call) => call.url === BREVO_URL), false);
 });
 
-test("a Brevo refusal is a 502 and its words reach the log, not the key", async () => {
+test("a Brevo refusal is a 502 with a plain sentence, and logs provider and mapped codes", async () => {
   resetMailKeyCache();
   const { fetchImpl } = fakeServices({
     brevo: () => jsonResponse({
@@ -383,12 +386,21 @@ test("a Brevo refusal is a 502 and its words reach the log, not the key", async 
   } finally {
     console.error = log;
   }
+  const text = await response.text();
   assert.equal(response.status, 502);
-  assert.deepEqual(await response.json(), { error: "send_failed" });
+  assert.deepEqual(JSON.parse(text), {
+    error: "send_failed",
+    message: "Mail stopped on our side. Try again later, or write to signtouplift@gmail.com.",
+  });
+  assert.equal(text.includes("sender email"), false, "provider words never reach the page");
+  assert.equal(logged.length, 1, "one log line for one failure");
   const line = logged.join("\n");
   assert.match(line, /brevo refused 401/);
-  assert.match(line, /sender email/);
+  assert.match(line, /provider=unauthorized/);
+  assert.match(line, /mapped=send_failed/);
+  assert.doesNotMatch(line, /sender email/i, "no provider message in the log");
   assert.doesNotMatch(line, /xkeysib_secret_test/, "the key never reaches the log");
+  assert.equal(line.includes("a@shop.de"), false, "the address never reaches the log");
   assert.equal(line.includes(LINK.slice(0, 60)), false, "the link never reaches the log");
 });
 

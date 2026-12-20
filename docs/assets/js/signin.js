@@ -9,6 +9,7 @@ import {
   firstLetter,
   getSession,
   initials,
+  mailErrorText,
   resetPasswordForEmail,
   saveSession,
   sendMagicLink,
@@ -335,6 +336,7 @@ function errorCode(error) {
   return String(error?.code || "");
 }
 
+
 function isExisting(error) {
   return errorCode(error) === "user_already_exists" || /already registered|already exists/i.test(String(error?.message || ""));
 }
@@ -379,6 +381,8 @@ function setBusy(busy) {
 function friendly(error) {
   const code = errorCode(error);
   const message = String(error?.message || "");
+  const mailText = mailErrorText(error);
+  if (mailText) return mailText;
   if (isWrongPassword(error)) return t("errorWrongPassword");
   if (isExisting(error)) return t("errorExisting");
   if (code === "over_email_send_rate_limit" || /rate limit|too many/i.test(message)) return lang() === "de" ? "Zu viele Versuche. Warten Sie eine Minute." : "Too many tries. Wait a minute and try again.";
@@ -455,8 +459,8 @@ async function onResetRequest() {
     await resetPasswordForEmail({ email });
     clearActions();
     setStatus(t("resetSent"));
-  } catch {
-    setError(t("resetFailed"));
+  } catch (error) {
+    setError(mailErrorText(error) || t("resetFailed"));
   } finally {
     setBusy(false);
   }

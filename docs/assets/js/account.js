@@ -15,6 +15,7 @@ import {
   firstLetter,
   getSession,
   initials,
+  mailErrorText,
   resetPasswordForEmail,
   saveSession,
   sendMagicLink,
@@ -467,6 +468,7 @@ function authErrorCode(error) {
   return String(error?.code || "");
 }
 
+
 function isExistingAuth(error) {
   return authErrorCode(error) === "user_already_exists" || /already registered|already exists/i.test(String(error?.message || ""));
 }
@@ -478,6 +480,8 @@ function isWrongPassword(error) {
 function friendlyAuthError(error) {
   const code = authErrorCode(error);
   const message = String(error?.message || "");
+  const mailText = mailErrorText(error);
+  if (mailText) return mailText;
   if (isWrongPassword(error)) return authCopy("errorWrongPassword");
   if (isExistingAuth(error)) return authCopy("errorExisting");
   if (code === "over_email_send_rate_limit" || /rate limit|too many/i.test(message)) return "Too many tries. Wait a minute and try again.";
@@ -500,8 +504,8 @@ async function onResetPassword() {
     await resetPasswordForEmail({ email });
     clearAuthActions();
     setAuthStatus(authCopy("resetSent"));
-  } catch {
-    setAuthError(authCopy("resetFailed"));
+  } catch (error) {
+    setAuthError(mailErrorText(error) || authCopy("resetFailed"));
   } finally {
     setAuthBusy(false);
   }

@@ -20,6 +20,16 @@ export class AuthError extends Error {
   }
 }
 
+// The mail function maps failures to these five codes and sends one plain
+// sentence with each: account_under_validation, not_enough_credits,
+// rate_limited, daily_limit_near, send_failed.
+const MAIL_FALLBACK = "Try again.";
+
+/** The plain mail sentence for a named mail failure, or "" for any other error. */
+export function mailErrorText(error) {
+  return error?.mail ? (error?.message || "").trim() || MAIL_FALLBACK : "";
+}
+
 function messageFrom(payload, fallback) {
   return (
     payload?.error_description ||
@@ -193,9 +203,10 @@ function pageLang() {
 }
 
 /**
- * Our own mail function. It answers ok only when the mail is sent. Any other
- * answer (no key, a limit, a network fault) is a plain false, so the caller
- * can use the Supabase call instead.
+ * Our own mail function. It answers ok only when the mail is sent. A named
+ * mail failure throws with the plain sentence for the page, so no Supabase
+ * fallback sends another mail. Any other answer (no key, a network fault) is a
+ * plain false, so the caller can use the Supabase call instead.
  */
 export async function requestMail({ email, kind = "magiclink" }) {
   try {
@@ -206,8 +217,16 @@ export async function requestMail({ email, kind = "magiclink" }) {
       credentials: "omit",
     });
     const payload = await response.json().catch(() => null);
-    return Boolean(response.ok && payload?.ok === true);
-  } catch {
+    if (response.ok && payload?.ok === true) return true;
+    const code = payload?.error || payload?.code || "";
+    if (code && payload?.message) {
+      const failure = new AuthError(String(payload.message).trim(), response.status, code);
+      failure.mail = true;
+      throw failure;
+    }
+    return false;
+  } catch (error) {
+    if (error instanceof AuthError) throw error;
     return false;
   }
 }
