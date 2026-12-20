@@ -177,7 +177,7 @@ npx supabase functions deploy upl-link --project-ref lwxtgbleoysggleccprd --no-v
 
 **Gemini key tier:** If `GEMINI_API_KEY` is ever moved to a free-tier Google Cloud project, either change the privacy page first or stop sending customer briefs through it, because the free tier may use prompts to improve Google's products.
 
-For the database step, paste `supabase/deploy-2026-12-20.sql` into the Supabase SQL editor once. It runs migrations 0026 to 0030 in order and ends with the verify block; expect five `OK` lines.
+For tonight's deploy, paste `supabase/deploy-2026-12-20.sql` into the Supabase SQL editor, read the five `OK` lines from the verify block, then redeploy the six functions (`upl-upgrade`, `upl-build`, `upl-publish`, `upl-analyze`, `upl-assistant`, `upl-mail`), and only then deploy the site.
 
 Apply `supabase/migrations/0010_upl_published.sql` before `upl-publish` and
 `0011_upl_links.sql` before `upl-link` or the account Discord card.
