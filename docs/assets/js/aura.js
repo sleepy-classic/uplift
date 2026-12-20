@@ -1,6 +1,6 @@
 // Uplift — the live background and scroll reveals, without page words.
-import { initStars } from "./stars.js?v=1.50.0";
-import { afterFirstPaint } from "./paint.js?v=1.50.0";
+import { initStars } from "./stars.js?v=1.51.0";
+import { afterFirstPaint } from "./paint.js?v=1.51.0";
 
 export const reduceMotion = () => matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 

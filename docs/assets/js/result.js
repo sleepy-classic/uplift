@@ -1,14 +1,14 @@
 // Uplift — result screen. Reads the address from the URL hash, calls the
 // audit function, renders the score and the findings. No keys, no model.
-import { ANALYZE_ENDPOINT, VERSION } from "./config.js?v=1.50.0";
-import { startCraft } from "./craft.js?v=1.50.0";
-import { afterPaint, paintFirst } from "./paint.js?v=1.50.0";
-import { sharePage } from "../../lib/share.js?v=1.50.0";
-import { shareLine, sharePost, shareSubject } from "./share-text.js?v=1.50.0";
-import { copyText, flashCopied, mailtoUrl, publicResultUrl, whatsappUrl } from "./share.js?v=1.50.0";
-import { rankOf } from "./rank.js?v=1.50.0";
-import { categoryFromSearch, categoryStyle, withCategory } from "./categories.js?v=1.50.0";
-import "./support.js?v=1.50.0";
+import { ANALYZE_ENDPOINT, VERSION } from "./config.js?v=1.51.0";
+import { startCraft } from "./craft.js?v=1.51.0";
+import { afterPaint, paintFirst } from "./paint.js?v=1.51.0";
+import { sharePage } from "../../lib/share.js?v=1.51.0";
+import { shareLine, sharePost, shareSubject } from "./share-text.js?v=1.51.0";
+import { copyText, flashCopied, mailtoUrl, publicResultUrl, whatsappUrl } from "./share.js?v=1.51.0";
+import { rankOf } from "./rank.js?v=1.51.0";
+import { categoryFromSearch, categoryStyle, withCategory } from "./categories.js?v=1.51.0";
+import "./support.js?v=1.51.0";
 import {
   initTheme,
   initReveal,
@@ -22,28 +22,28 @@ import {
   formatBytes,
   formatDate,
   formatNumber,
-} from "./ui.js?v=1.50.0";
-import { fitCompare, initAllCompare } from "./slider.js?v=1.50.0";
-import { initCountUp, initPageLife } from "./live.js?v=1.50.0";
-import { generateUpgrade, getUpgradeJob, jobUnavailable, startUpgradeJob, stepUpgradeJob } from "../../lib/upgrade.js?v=1.50.0";
-import { clearStoredJob, loadStoredJob, runJobLoop, saveStoredJob, stepLabelKey } from "../../lib/upgrade-job.js?v=1.50.0";
+} from "./ui.js?v=1.51.0";
+import { fitCompare, initAllCompare } from "./slider.js?v=1.51.0";
+import { initCountUp, initPageLife } from "./live.js?v=1.51.0";
+import { generateUpgrade, getUpgradeJob, jobUnavailable, startUpgradeJob, stepUpgradeJob } from "../../lib/upgrade.js?v=1.51.0";
+import { clearStoredJob, loadStoredJob, runJobLoop, saveStoredJob, stepLabelKey } from "../../lib/upgrade-job.js?v=1.51.0";
 import {
   barPercent,
   progressLine,
   runUpgradeSteps,
-} from "../../lib/upgrade-progress.js?v=1.50.0";
-import { openPublish } from "./publish.js?v=1.50.0";
-import { readyReport } from "./ready-check.js?v=1.50.0";
-import { accessibilityLine, upgradeSummary } from "./upgrade-summary.js?v=1.50.0";
-import { renderKeptCard } from "./kept-card.js?v=1.50.0";
-import { badgeAlt, badgeLine } from "./badge.js?v=1.50.0";
-import { speedChip } from "./speed.js?v=1.50.0";
-import { saveCheck } from "./mine-store.js?v=1.50.0";
-import { accountRpc, getSession } from "./auth.js?v=1.50.0";
+} from "../../lib/upgrade-progress.js?v=1.51.0";
+import { openPublish } from "./publish.js?v=1.51.0";
+import { readyReport } from "./ready-check.js?v=1.51.0";
+import { accessibilityLine, upgradeSummary } from "./upgrade-summary.js?v=1.51.0";
+import { renderKeptCard } from "./kept-card.js?v=1.51.0";
+import { badgeAlt, badgeLine } from "./badge.js?v=1.51.0";
+import { speedChip } from "./speed.js?v=1.51.0";
+import { saveCheck } from "./mine-store.js?v=1.51.0";
+import { accountRpc, getSession } from "./auth.js?v=1.51.0";
 import { canUse, normalizePlan, researchChecklist, researchLinks, remaining, usageLine } from "./plans.js?v=1.0.0";
-import { initPageView, recordEvent } from "./stats.js?v=1.50.0";
-import { initSettings } from "./settings.js?v=1.50.0";
-import { enrichPreview, isThinAudit, PREVIEW_INTERACTIVE_CSS } from "./preview-demo.js?v=1.50.0";
+import { initPageView, recordEvent } from "./stats.js?v=1.51.0";
+import { initSettings } from "./settings.js?v=1.51.0";
+import { enrichPreview, isThinAudit, PREVIEW_INTERACTIVE_CSS } from "./preview-demo.js?v=1.51.0";
 import {
   actionSummaryText,
   actionText,
@@ -56,7 +56,7 @@ import {
   summaryText,
   t,
   translationsReady,
-} from "./i18n.js?v=1.50.0";
+} from "./i18n.js?v=1.51.0";
 import {
   PHONE_PROBLEM_CAP,
   categoryLabel,
@@ -68,7 +68,7 @@ import {
   showAllText,
   verdictLabel,
   verdictText,
-} from "./verdict.js?v=1.50.0";
+} from "./verdict.js?v=1.51.0";
 
 const q = (sel) => document.querySelector(sel);
 
@@ -222,7 +222,7 @@ const TABLES = { findings: {}, changes: {}, summaries: {}, actions: {} };
 async function loadWords() {
   const lang = getLang();
   if (lang === "en" || TABLES.findings[lang]) return;
-  const words = await import(`./i18n-findings-${lang}.js?v=1.50.0`);
+  const words = await import(`./i18n-findings-${lang}.js?v=1.51.0`);
   Object.assign(TABLES.findings, words.FINDINGS_MORE);
   Object.assign(TABLES.changes, words.CHANGES_MORE);
   Object.assign(TABLES.summaries, words.SUMMARIES_MORE);

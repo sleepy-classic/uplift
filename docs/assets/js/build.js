@@ -1,22 +1,22 @@
 // Uplift — the builder screen. The browser only sees files and a score. The
 // service role, the site key and the signed-out key stay on the server.
-import { debounce, paintFirst } from "./paint.js?v=1.50.0";
-import { VERSION } from "./config.js?v=1.50.0";
-import { getSession } from "./auth.js?v=1.50.0";
-import { initAura, initGlassLit, initTheme, registerServiceWorker } from "./ui.js?v=1.50.0";
-import { addStrings, getLang, initLanguage, t, translationsReady } from "./i18n.js?v=1.50.0";
-import { BUILD_EXTRA } from "./i18n-build-extra.js?v=1.50.0";
+import { debounce, paintFirst } from "./paint.js?v=1.51.0";
+import { VERSION } from "./config.js?v=1.51.0";
+import { getSession } from "./auth.js?v=1.51.0";
+import { initAura, initGlassLit, initTheme, registerServiceWorker } from "./ui.js?v=1.51.0";
+import { addStrings, getLang, initLanguage, t, translationsReady } from "./i18n.js?v=1.51.0";
+import { BUILD_EXTRA } from "./i18n-build-extra.js?v=1.51.0";
 
 addStrings(BUILD_EXTRA);
-import { openPublish } from "./publish.js?v=1.50.0";
-import { initPageLife } from "./live.js?v=1.50.0";
-import { readNdjson } from "../../lib/ndjson.js?v=1.50.0";
-import { hydrateFirstScreen } from "./hydrate.js?v=1.50.0";
-import { initSharpen } from "./sharpen.js?v=1.50.0";
-import { startBuildWarmup } from "./build-warmup.js?v=1.50.0";
-import { normaliseLegalDetails, prefillLegalDetails } from "../../../shared/legal-pages.js?v=1.50.0";
-import { renderKeptCard } from "./kept-card.js?v=1.50.0";
-import { bindPreviewLinks, resolvePreviewPage } from "./preview-links.js?v=1.50.0";
+import { openPublish } from "./publish.js?v=1.51.0";
+import { initPageLife } from "./live.js?v=1.51.0";
+import { readNdjson } from "../../lib/ndjson.js?v=1.51.0";
+import { hydrateFirstScreen } from "./hydrate.js?v=1.51.0";
+import { initSharpen } from "./sharpen.js?v=1.51.0";
+import { startBuildWarmup } from "./build-warmup.js?v=1.51.0";
+import { normaliseLegalDetails, prefillLegalDetails } from "../../../shared/legal-pages.js?v=1.51.0";
+import { renderKeptCard } from "./kept-card.js?v=1.51.0";
+import { bindPreviewLinks, resolvePreviewPage } from "./preview-links.js?v=1.51.0";
 
 const API = "/build/api";
 const PAGES = [

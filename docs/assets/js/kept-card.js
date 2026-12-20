@@ -2,8 +2,8 @@
 // Facts come from the brief; the page check runs on the built page's visible text.
 // The card only shows what the check found. Unknown fact kinds are left out.
 
-import { FACT_KINDS, extractFacts } from "../../../shared/facts.js?v=1.50.0";
-import { checkFacts } from "../../../shared/facts-check.js?v=1.50.0";
+import { FACT_KINDS, extractFacts } from "../../../shared/facts.js?v=1.51.0";
+import { checkFacts } from "../../../shared/facts-check.js?v=1.51.0";
 
 export const KEPT_WORDS = {
   en: {

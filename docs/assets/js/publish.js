@@ -1,7 +1,7 @@
 // Uplift — one dialog for a name and a public address. The address is checked
 // as it is typed, then the site, QR code, share card and three lines arrive.
-import { getSession } from "./auth.js?v=1.50.0";
-import { getLang } from "./i18n.js?v=1.50.0";
+import { getSession } from "./auth.js?v=1.51.0";
+import { getLang } from "./i18n.js?v=1.51.0";
 
 const API = "/publish/api";
 const CLAIM_KEY = "uplift:publish-claim";

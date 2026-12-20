@@ -18,8 +18,9 @@ import { buildHomePage } from "./home-shape.js";
 import { guardThirdParty, addThirdPartyPrivacyLine, ThirdPartyError } from "./third-party-guard.js";
 import { wantsDetails, siteDetails } from "./site-details.js";
 import { parseOpeningHours, hoursTableHtml, hoursRowsListHtml } from "./opening-hours.js";
+import { UPLIFT_VERSION } from "./version.js";
 
-export const BUILD_VERSION = "1.40.0";
+export const BUILD_VERSION = UPLIFT_VERSION;
 export const MAX_BRIEF_CHARS = 1200;
 export const MAX_CHANGE_CHARS = 300;
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;

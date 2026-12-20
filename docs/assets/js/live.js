@@ -1,7 +1,7 @@
 // Uplift — the desktop life layer: words, scroll reveals, pointer tilt and a
 // score count. Nothing runs when the system asks for less motion.
-import { afterFirstPaint } from "./paint.js?v=1.50.0";
-import { attachScrollReveal, readyReveals, revealTargets } from "./ui.js?v=1.50.0";
+import { afterFirstPaint } from "./paint.js?v=1.51.0";
+import { attachScrollReveal, readyReveals, revealTargets } from "./ui.js?v=1.51.0";
 
 const reduced = () => Boolean(matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
 const finePointer = () => Boolean(matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches);

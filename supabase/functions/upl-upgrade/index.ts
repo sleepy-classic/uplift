@@ -1,6 +1,9 @@
 // GENERATED FILE — do not edit by hand.
-// Source: shared/urlguard.js + shared/audit.js + shared/accessibility-check.js + shared/fetchpage.js + shared/design-system.js + shared/answers.js + shared/features.js + shared/model-providers.js + shared/schema.js + shared/meta.js + shared/page.js + shared/copy-guard.js + shared/upgrade-images.js + shared/upgrade.js + shared/sections.js + shared/identity.js + shared/life.js + shared/widgets.js + shared/template-fixes.js + shared/site-details.js + shared/ai.js + supabase/functions/upl-upgrade/handler.ts
+// Source: shared/version.js + shared/urlguard.js + shared/audit.js + shared/accessibility-check.js + shared/fetchpage.js + shared/design-system.js + shared/answers.js + shared/features.js + shared/model-providers.js + shared/schema.js + shared/meta.js + shared/page.js + shared/copy-guard.js + shared/upgrade-images.js + shared/upgrade.js + shared/sections.js + shared/identity.js + shared/life.js + shared/widgets.js + shared/template-fixes.js + shared/site-details.js + shared/ai.js + supabase/functions/upl-upgrade/handler.ts
 // Rebuild with: npm run bundle
+
+// ---- shared/version.js ----
+const UPLIFT_VERSION = "1.51.0";
 
 // ---- shared/urlguard.js ----
 // Uplift — URL guard. Blocks private, loopback and link-local targets so the
@@ -2302,6 +2305,7 @@ function shareMetaApply(html, data = {}) {
 
 
 
+
 const P = {
   en: {
     about: "About", offers: "What we offer", prices: "Prices", details: "Hours & directions",
@@ -3380,7 +3384,7 @@ var contactForm=document.querySelector("[data-contact-form]");if(contactForm&&!c
 ${shareMetaTags({ title, description, siteName: brandName, url: canonicalUrl })}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
-<meta name="generator" content="Uplift ${pEscape(options.version || "1.40.0")}">
+<meta name="generator" content="Uplift ${pEscape(options.version || UPLIFT_VERSION)}">
 ${schema ? `${schema}\n` : ""}<meta name="uplift:answers" content="${pEscape(JSON.stringify(answers))}">
 <meta name="uplift:features" content="${pEscape(JSON.stringify(detected.map((item) => item.kind)))}">
 <style>${`${root}${DESIGN_SYSTEM_CSS}${styleCss}${css}`.replace(/\n+/g, "").replace(/rgba\((\d+),(\d+),(\d+),([\d.]+)\)/g, (_, r, g, b, a) => "#" + [r, g, b, Math.round(Number(a) * 255)].map((n) => Number(n).toString(16).padStart(2, "0")).join("")).replace(/,\s+/g, ",").replace(/transparent/g, "#0000")}</style>
@@ -3761,6 +3765,7 @@ function attachUpgradeImageLinks(payload, input, service = "snap") {
 // form fields and images come from the original page. The design is Uplift's.
 //
 // Runs in Deno (edge function) and Node (tests). No dependencies.
+
 
 
 
@@ -4833,7 +4838,7 @@ function renderUpgrade(plan, page, options = {}) {
 ${shareMetaTags({ title, description, siteName: brandName, url: canonicalUrl })}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
-<meta name="generator" content="Uplift ${escapeHtml(options.version || "1.40.0")}">
+<meta name="generator" content="Uplift ${escapeHtml(options.version || UPLIFT_VERSION)}">
 <style>${root}${STYLE_CSS}${PAGE_CSS}</style>
 </head>
 <body>
@@ -5122,7 +5127,7 @@ function applyImageDimensions(page, brand, dimensions, base = "") {
   if (brand?.logo) apply(brand.logo);
 }
 
-function buildUpgradeReport({ html, url = "", finalUrl = "", plan = null, engine = "rules", version = "1.40.0", answers = null, imageDimensions = null, canonicalUrl = "", canonical = "", siteUrl = "", publicUrl = "", accessibilityCheck = checkAccessibility }) {
+function buildUpgradeReport({ html, url = "", finalUrl = "", plan = null, engine = "rules", version = UPLIFT_VERSION, answers = null, imageDimensions = null, canonicalUrl = "", canonical = "", siteUrl = "", publicUrl = "", accessibilityCheck = checkAccessibility }) {
   const page = extractPage(html, url, finalUrl);
   const merged = normalizeAnswers({ ...(page.savedAnswers || {}), ...(answers || {}) }, page);
   const rulesPlan = buildRulesPlan(page);
@@ -7574,11 +7579,12 @@ function siteDetails({ files = null, html = "", rhythm = null, language = "en", 
 
 
 
+
 const MAX_FACT_TEXT_CHARS = 120_000;
 const MAX_FACT_IMAGES = 12;
 const MAX_AI_PAGE_BYTES = 380_000;
 const MAX_MODEL_REPAIRS = 2;
-const AI_VERSION = "1.40.0";
+const AI_VERSION = UPLIFT_VERSION;
 
 // Repeated calls for the same page in one isolate (steps, retries, style
 // seeds) read the facts, page and before score once. Bounded, exact-match.

@@ -143,6 +143,16 @@ npm run bundle                                 # rebuild the generated function 
 
 No install step and no dependencies. The site has no build step.
 
+## After a deploy
+
+Run the live check against the public address:
+
+```bash
+tools/check-uplift-live.sh https://uplift-nro00c.freebuff.site
+```
+
+It creates one real test site on the live site each time it runs.
+
 ## Deploy the functions
 
 The functions are deployed already (project `lwxtgbleoysggleccprd`).
@@ -174,7 +184,7 @@ Apply `supabase/migrations/0010_upl_published.sql` before `upl-publish` and
 
 A Supabase Free project pauses after 7 days without activity. Send one small
 health GET per day from outside the browser. The route returns `200` with
-`{"ok":true,"version":"1.40.0"}` and reads no database row.
+`{"ok":true,"version":"1.51.0"}` and reads no database row.
 
 Run the script from any outside scheduler, or call the same URL with curl:
 
@@ -262,6 +272,8 @@ site works at `username.github.io/repo/` either way.
 
 ## Bump the version
 
-Change the version in `docs/assets/js/config.js`, `docs/sw.js`, every `?v=`
-in the HTML and the module imports, and run the tests. `tests/assets.test.mjs`
-fails when a local asset has no `?v=` or when the service worker version drifts.
+Set `version` in `package.json`; that is the one source the server health answer
+reads through `shared/version.js`. Set the same version in
+`docs/assets/js/config.js`, `docs/sw.js`, every `?v=` in the HTML and module
+imports, and every footer mark, then run the tests. `tests/asset-version.test.mjs`
+fails when the health answer, footer, config, service worker or asset tokens drift.

@@ -2,6 +2,8 @@
 // route then needs a signed, short-lived session token; the website worker puts
 // that token in an HttpOnly cookie. No email, IP or key is returned here.
 
+import { UPLIFT_VERSION } from "./version.js";
+
 const DEMOS = ["sommer", "meyer", "feld"];
 // The owner accounts. The email is read from a verified session on the server.
 const OWNER_EMAILS = ["brojruh@gmail.com"];
@@ -909,7 +911,7 @@ export async function handleOwner(request, deps = {}) {
   if (request.method === "GET" && demo) return publicDemo(fetchImpl, env, demo);
 
   const action = url.searchParams.get("action") || "";
-  if (request.method === "GET" && action === "health") return json({ ok: true, version: "1.40.0" });
+  if (request.method === "GET" && action === "health") return json({ ok: true, version: UPLIFT_VERSION });
 
   const expected = normalizeOwnerKey(envValue(env, "OWNER_KEY"));
   const ip = clientIp(request);

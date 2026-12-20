@@ -16,8 +16,8 @@ import {
   signInPassword,
   signOut,
   signUp,
-} from "./auth.js?v=1.50.0";
-import { t as translate } from "./i18n.js?v=1.50.0";
+} from "./auth.js?v=1.51.0";
+import { t as translate } from "./i18n.js?v=1.51.0";
 
 
 let dialog = null;

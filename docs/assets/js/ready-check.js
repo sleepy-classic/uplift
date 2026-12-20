@@ -4,7 +4,7 @@
 // server. The thresholds match shared/audit.js for the rules that can be
 // judged from the held HTML: title, meta description, language, one main
 // heading, image alt text, form labels, tap-to-call and page weight.
-import { READY_WORDS } from "./ready-words.js?v=1.50.0";
+import { READY_WORDS } from "./ready-words.js?v=1.51.0";
 
 const ENTITIES = {
   amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", ndash: "–", mdash: "—",

@@ -34,12 +34,13 @@ import {
   sectionsNote,
   validateSections,
 } from "./sections.js";
+import { UPLIFT_VERSION } from "./version.js";
 
 export const MAX_FACT_TEXT_CHARS = 120_000;
 export const MAX_FACT_IMAGES = 12;
 export const MAX_AI_PAGE_BYTES = 380_000;
 export const MAX_MODEL_REPAIRS = 2;
-export const AI_VERSION = "1.40.0";
+export const AI_VERSION = UPLIFT_VERSION;
 
 // Repeated calls for the same page in one isolate (steps, retries, style
 // seeds) read the facts, page and before score once. Bounded, exact-match.

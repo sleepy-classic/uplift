@@ -1,6 +1,9 @@
 // GENERATED FILE \u2014 do not edit by hand.
-// Source: shared/urlguard.js + shared/upgrade-images.js + shared/audit.js + shared/facts.js + shared/facts-check.js + shared/build-facts.js + shared/legal-pages.js + shared/design.js + shared/rhythm.js + shared/schema.js + shared/meta.js + shared/template-fixes.js + shared/opening-hours.js + shared/home-shape.js + shared/third-party-guard.js + shared/site-details.js + shared/build.js + supabase/functions/upl-build/handler.ts
+// Source: shared/version.js + shared/urlguard.js + shared/upgrade-images.js + shared/audit.js + shared/facts.js + shared/facts-check.js + shared/build-facts.js + shared/legal-pages.js + shared/design.js + shared/rhythm.js + shared/schema.js + shared/meta.js + shared/template-fixes.js + shared/opening-hours.js + shared/home-shape.js + shared/third-party-guard.js + shared/site-details.js + shared/build.js + supabase/functions/upl-build/handler.ts
 // Rebuild with: npm run bundle
+
+// ---- shared/version.js ----
+const UPLIFT_VERSION = "1.51.0";
 
 // ---- shared/urlguard.js ----
 // Uplift \u2014 URL guard. Blocks private, loopback and link-local targets so the
@@ -5995,7 +5998,8 @@ function siteDetails({ files = null, html = "", rhythm = null, language = "en", 
 
 
 
-const BUILD_VERSION = "1.40.0";
+
+const BUILD_VERSION = UPLIFT_VERSION;
 const MAX_BRIEF_CHARS = 1200;
 const MAX_CHANGE_CHARS = 300;
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;

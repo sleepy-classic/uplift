@@ -1,8 +1,8 @@
 // Uplift — warm the build function after the build page is usable.
 // One tiny health GET can boot a cold edge isolate before the visitor presses
 // Build. It sends no user data, fails silently and runs at most once a page.
-import { BUILD_HEALTH_ENDPOINT } from "./config.js?v=1.50.0";
-import { afterFirstPaint } from "./paint.js?v=1.50.0";
+import { BUILD_HEALTH_ENDPOINT } from "./config.js?v=1.51.0";
+import { afterFirstPaint } from "./paint.js?v=1.51.0";
 
 export const WARM_TIMEOUT_MS = 2000;
 export const WARM_INTERVAL_MS = 10 * 60 * 1000;

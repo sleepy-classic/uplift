@@ -7,8 +7,9 @@ import { applySearchPack, htmlLangOf } from "./search-pack.js";
 import { wantsDetails, siteDetails } from "./site-details.js";
 import { dataUrl, qrPng, siteShareCardPng } from "./png.js";
 import { linkDisconnect, linkMakeCode, linkStatus } from "./link.js";
+import { UPLIFT_VERSION } from "./version.js";
 
-export const PUBLISH_VERSION = "1.40.0";
+export const PUBLISH_VERSION = UPLIFT_VERSION;
 export const SLUG_MIN = 3;
 export const SLUG_MAX = 40;
 export const PUBLISHED_PREFIX = "/s/";

@@ -10,7 +10,7 @@
 //
 // No local imports: this file must deploy on its own.
 
-const VERSION = "1.50.0";
+const VERSION = "1.51.0";
 const TABLE = "upl_upgrade_jobs";
 const STEP_ORDER = ["read", "write"];
 // The page writer gets 130 s. The read step has its own 12 s, so the two

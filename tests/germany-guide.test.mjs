@@ -22,16 +22,16 @@ test("the German checklist page exists, is short German HTML, and has no new scr
   assert.match(html, /<html lang="de">/);
   assert.match(html, /<meta charset="utf-8">/);
   assert.match(html, /<link rel="icon" href="\/assets\/img\/favicon\.svg">/);
-  assert.match(html, /rel="stylesheet" href="assets\/css\/uplift\.min\.css\?v=1\.50\.0"/);
+  assert.match(html, /rel="stylesheet" href="assets\/css\/uplift\.min\.css\?v=1\.51\.0"/);
 
   const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)];
   assert.equal(scripts.length, 3, "the page keeps only the shared bootstrap, existing page bundle and speculation rules");
   assert.equal(scripts[0][1].trim(), "", "the shared bootstrap is inline, not a new file");
-  assert.match(scripts[1][1], /^ type="module" src="assets\/js\/pages\/impressum\.min\.js\?v=1\.50\.0"$/);
+  assert.match(scripts[1][1], /^ type="module" src="assets\/js\/pages\/impressum\.min\.js\?v=1\.51\.0"$/);
   assert.match(scripts[2][1], /^ type="speculationrules"$/);
 
   const srcs = [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map((match) => match[1]);
-  assert.deepEqual(srcs, ["assets/js/pages/impressum.min.js?v=1.50.0"], "the page reuses one existing bundle and adds no JS file");
+  assert.deepEqual(srcs, ["assets/js/pages/impressum.min.js?v=1.51.0"], "the page reuses one existing bundle and adds no JS file");
   assert.doesNotMatch(html, /assets\/js\/pages\/germany/);
   assert.doesNotMatch(html, /<script type="module">/, "no inline module script is added");
 });

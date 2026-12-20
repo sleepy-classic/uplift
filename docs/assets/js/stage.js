@@ -1,6 +1,6 @@
 // Uplift — the stage layer (v1.43): a phone menu, pointer depth on the hero
 // slab, and a password reveal. Small, interruptible, and still for less motion.
-import { paintFirst } from "./paint.js?v=1.50.0";
+import { paintFirst } from "./paint.js?v=1.51.0";
 
 const reduceQuery = matchMedia("(prefers-reduced-motion: reduce)");
 const fineQuery = matchMedia("(hover: hover) and (pointer: fine)");

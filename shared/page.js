@@ -8,6 +8,7 @@ import { normalizeAnswers } from "./answers.js";
 import { featuresFromPage } from "./features.js";
 import { localBusinessJsonLd } from "./schema.js";
 import { shareMetaTags, shareMetaUrl } from "./meta.js";
+import { UPLIFT_VERSION } from "./version.js";
 
 const P = {
   en: {
@@ -1087,7 +1088,7 @@ var contactForm=document.querySelector("[data-contact-form]");if(contactForm&&!c
 ${shareMetaTags({ title, description, siteName: brandName, url: canonicalUrl })}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
-<meta name="generator" content="Uplift ${pEscape(options.version || "1.40.0")}">
+<meta name="generator" content="Uplift ${pEscape(options.version || UPLIFT_VERSION)}">
 ${schema ? `${schema}\n` : ""}<meta name="uplift:answers" content="${pEscape(JSON.stringify(answers))}">
 <meta name="uplift:features" content="${pEscape(JSON.stringify(detected.map((item) => item.kind)))}">
 <style>${`${root}${DESIGN_SYSTEM_CSS}${styleCss}${css}`.replace(/\n+/g, "").replace(/rgba\((\d+),(\d+),(\d+),([\d.]+)\)/g, (_, r, g, b, a) => "#" + [r, g, b, Math.round(Number(a) * 255)].map((n) => Number(n).toString(16).padStart(2, "0")).join("")).replace(/,\s+/g, ",").replace(/transparent/g, "#0000")}</style>

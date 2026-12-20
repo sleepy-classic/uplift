@@ -1,4 +1,4 @@
-import { appliesToPhone, externalCss, parseCss } from "./css-read.js?v=1.50.0";
+import { appliesToPhone, externalCss, parseCss } from "./css-read.js?v=1.51.0";
 // Uplift — the template look check.
 //
 // Nine signs that a page was made from a template. All of them come from the

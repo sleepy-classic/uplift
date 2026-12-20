@@ -1,12 +1,12 @@
 // Uplift — landing page: scene, categories, examples, small features, intake.
-import { COMMUNITY_URL, VERSION } from "./config.js?v=1.50.0";
-import { categoryFromSearch, rememberCategory, storedCategory, withCategory } from "./categories.js?v=1.50.0";
-import { getSession } from "./auth.js?v=1.50.0";
-import { initInstall } from "./install.js?v=1.50.0";
+import { COMMUNITY_URL, VERSION } from "./config.js?v=1.51.0";
+import { categoryFromSearch, rememberCategory, storedCategory, withCategory } from "./categories.js?v=1.51.0";
+import { getSession } from "./auth.js?v=1.51.0";
+import { initInstall } from "./install.js?v=1.51.0";
 // The home page shows its own copy. The file comes with this script, so the
 // first headline never waits for a second round trip.
-import { HOME_WORDS as EN_HOME } from "./i18n-en-home.js?v=1.50.0";
-import "./support.js?v=1.50.0";
+import { HOME_WORDS as EN_HOME } from "./i18n-en-home.js?v=1.51.0";
+import "./support.js?v=1.51.0";
 import {
   initTheme,
   initReveal,
@@ -20,17 +20,17 @@ import {
   initTicker,
   progressStart,
   registerServiceWorker,
-} from "./ui.js?v=1.50.0";
-import { initAllCompare } from "./slider.js?v=1.50.0";
-import { addStrings, initLanguage, t, translationsReady } from "./i18n.js?v=1.50.0";
+} from "./ui.js?v=1.51.0";
+import { initAllCompare } from "./slider.js?v=1.51.0";
+import { addStrings, initLanguage, t, translationsReady } from "./i18n.js?v=1.51.0";
 
 addStrings({ en: EN_HOME });
-import { demoUrl, initDesigns } from "./design.js?v=1.50.0";
-import { initPageView } from "./stats.js?v=1.50.0";
-import { initSettings } from "./settings.js?v=1.50.0";
-import { initTour } from "./tour.js?v=1.50.0";
-import { initWords } from "./live.js?v=1.50.0";
-import { afterFirstPaint, paintFirst } from "./paint.js?v=1.50.0";
+import { demoUrl, initDesigns } from "./design.js?v=1.51.0";
+import { initPageView } from "./stats.js?v=1.51.0";
+import { initSettings } from "./settings.js?v=1.51.0";
+import { initTour } from "./tour.js?v=1.51.0";
+import { initWords } from "./live.js?v=1.51.0";
+import { afterFirstPaint, paintFirst } from "./paint.js?v=1.51.0";
 
 // Only what the first screen needs runs before paint. Everything else waits
 // until the browser has painted the hero, so first paint is not delayed.

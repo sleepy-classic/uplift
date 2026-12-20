@@ -6,6 +6,8 @@ import assert from "node:assert/strict";
 import { access, readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { versionedAsset } from "../worker/index.js";
+import { handleBuild, BUILD_VERSION } from "../shared/build.js";
+import { UPLIFT_VERSION } from "../shared/version.js";
 
 const root = process.cwd();
 const docs = path.join(root, "docs");
@@ -111,6 +113,25 @@ test("the visible footer version mark matches package.json", async () => {
     [],
     `visible footer version must match package.json ${version}:\n${problems.join("\n")}`,
   );
+});
+
+test("a build health answer and the page footer report the same version", async () => {
+  const html = await readFile(path.join(docs, "index.html"), "utf8");
+  const footerVersion = /<span\b[^>]*\bdata-version\b[^>]*>\s*([^<]+?)\s*<\/span>/i.exec(html)?.[1]?.trim();
+  assert.ok(footerVersion, "no visible footer version mark found in docs/index.html");
+  const response = await handleBuild(new Request("https://live.test/build/api?action=health"), {
+    env: {},
+    fetch: async () => {
+      throw new Error("health must not use the network");
+    },
+  });
+  assert.equal(response.status, 200);
+  const health = await response.json();
+  assert.equal(health.ok, true);
+  assert.equal(health.version, footerVersion);
+  assert.equal(health.version, BUILD_VERSION);
+  assert.equal(health.version, UPLIFT_VERSION);
+  assert.equal(health.version, version);
 });
 
 test("config, service worker and cache names embed the package.json version", async () => {

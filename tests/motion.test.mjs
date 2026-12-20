@@ -93,7 +93,7 @@ test("reveals wait for first paint and vary by kind", async () => {
   // Section heads split into heading and lede; cards lift, rows settle.
   assert.match(ui, /revealTargets/);
   assert.match(ui, /getBoundingClientRect\(\)\.top > innerHeight\)/);
-  assert.match(pricing, /from "\.\/aura\.js\?v=1\.50\.0"/);
+  assert.match(pricing, /from "\.\/aura\.js\?v=1\.51\.0"/);
   assert.match(pricing, /initReveal\(\)/);
 });
 
@@ -114,11 +114,11 @@ test("phones keep scroll depth and reveals but stop idle loops", async () => {
   assert.doesNotMatch(css, /orb\.svg/);
   // The demo frames no longer load before first paint.
   assert.doesNotMatch(index, /<iframe[^>]*data-compare-(?:before|after)[^>]*\ssrc=/);
-  assert.match(index, /<iframe data-compare-before data-demo-before data-src="demo\/sample-before\.html\?v=1\.50\.0"/);
-  assert.match(index, /<iframe data-compare-after data-demo-after data-src="demo\/sample-upgrade\.html\?v=1\.50\.0"/);
+  assert.match(index, /<iframe data-compare-before data-demo-before data-src="demo\/sample-before\.html\?v=1\.51\.0"/);
+  assert.match(index, /<iframe data-compare-after data-demo-after data-src="demo\/sample-upgrade\.html\?v=1\.51\.0"/);
   // The 135 KB home module waits for load: it is inert inside a template and
   // inserted as a module script on load, after the first paint.
-  assert.match(index, /<template data-late-module>\s*<script type="module" src="assets\/js\/pages\/home\.min\.js\?v=1\.50\.0"><\/script>\s*<\/template>/);
+  assert.match(index, /<template data-late-module>\s*<script type="module" src="assets\/js\/pages\/home\.min\.js\?v=1\.51\.0"><\/script>\s*<\/template>/);
   assert.match(index, /addEventListener\("load", \(\) => requestAnimationFrame\(\(\) => \{[\s\S]*?document\.head\.append\(s\)/);
   assert.match(app, /rootMargin: "700px 0px"/);
   assert.match(app, /setTimeout\(loadFrames, 1400\)/);

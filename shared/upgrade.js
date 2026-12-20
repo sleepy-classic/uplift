@@ -13,6 +13,7 @@ import { normalizeAnswers } from "./answers.js";
 import { shareMetaTags, shareMetaUrl } from "./meta.js";
 import { detectFeatures, verifyFeatures } from "./features.js";
 import { accessibilityReport, checkAccessibility } from "./accessibility-check.js";
+import { UPLIFT_VERSION } from "./version.js";
 
 export { accessibilityReport, checkAccessibility };
 
@@ -1078,7 +1079,7 @@ export function renderUpgrade(plan, page, options = {}) {
 ${shareMetaTags({ title, description, siteName: brandName, url: canonicalUrl })}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
-<meta name="generator" content="Uplift ${escapeHtml(options.version || "1.40.0")}">
+<meta name="generator" content="Uplift ${escapeHtml(options.version || UPLIFT_VERSION)}">
 <style>${root}${STYLE_CSS}${PAGE_CSS}</style>
 </head>
 <body>
@@ -1367,7 +1368,7 @@ function applyImageDimensions(page, brand, dimensions, base = "") {
   if (brand?.logo) apply(brand.logo);
 }
 
-export function buildUpgradeReport({ html, url = "", finalUrl = "", plan = null, engine = "rules", version = "1.40.0", answers = null, imageDimensions = null, canonicalUrl = "", canonical = "", siteUrl = "", publicUrl = "", accessibilityCheck = checkAccessibility }) {
+export function buildUpgradeReport({ html, url = "", finalUrl = "", plan = null, engine = "rules", version = UPLIFT_VERSION, answers = null, imageDimensions = null, canonicalUrl = "", canonical = "", siteUrl = "", publicUrl = "", accessibilityCheck = checkAccessibility }) {
   const page = extractPage(html, url, finalUrl);
   const merged = normalizeAnswers({ ...(page.savedAnswers || {}), ...(answers || {}) }, page);
   const rulesPlan = buildRulesPlan(page);

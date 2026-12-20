@@ -1,8 +1,8 @@
 // Uplift — account. Optional accounts only save work; the audit stays open.
 // Every read and write runs through the verified Supabase session. The screen
 // never supplies a user id.
-import { VERSION } from "./config.js?v=1.50.0";
-import { paintFirst } from "./paint.js?v=1.50.0";
+import { VERSION } from "./config.js?v=1.51.0";
+import { paintFirst } from "./paint.js?v=1.51.0";
 import {
   accountRequest,
   accountRpc,
@@ -23,20 +23,20 @@ import {
   signInPassword,
   signOut,
   signUp,
-} from "./auth.js?v=1.50.0";
-import { initPageView, recordEvent } from "./stats.js?v=1.50.0";
-import { initInstall } from "./install.js?v=1.50.0";
-import { initSettings } from "./settings.js?v=1.50.0";
-import { initLanguage, setLang, tFor as translateFor } from "./i18n.js?v=1.50.0";
+} from "./auth.js?v=1.51.0";
+import { initPageView, recordEvent } from "./stats.js?v=1.51.0";
+import { initInstall } from "./install.js?v=1.51.0";
+import { initSettings } from "./settings.js?v=1.51.0";
+import { initLanguage, setLang, tFor as translateFor } from "./i18n.js?v=1.51.0";
 import { canUse, normalizePlan, planFor, usageLine } from "./plans.js?v=1.0.0";
-import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "./config.js?v=1.50.0";
+import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "./config.js?v=1.51.0";
 import {
   formatDate,
   initAura,
   initGlassLit,
   initTheme,
   yieldBudget,
-} from "./ui.js?v=1.50.0";
+} from "./ui.js?v=1.51.0";
 
 const els = {
   signedOut: document.querySelector("[data-signed-out]"),

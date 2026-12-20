@@ -1,7 +1,7 @@
 // Uplift — one phone menu for every page. It copies the links the page already
 // has, so the menu never drifts from the header. Pages with their own
 // #site-nav (home) keep it and get the same language and theme controls.
-import { paintFirst } from "./paint.js?v=1.50.0";
+import { paintFirst } from "./paint.js?v=1.51.0";
 
 const panelId = "site-nav";
 

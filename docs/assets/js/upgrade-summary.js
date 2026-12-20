@@ -2,7 +2,7 @@
 // biggest changes. Every number comes from the upgrade answer. A missing or
 // zero count is left out, never guessed and never printed as "0".
 
-import { SUMMARY_WORDS } from "./summary-words.js?v=1.50.0";
+import { SUMMARY_WORDS } from "./summary-words.js?v=1.51.0";
 
 const CHANGE_ORDER = ["sections", "tapToCall", "firstScreen", "prices", "hours", "headline", "phoneLayout"];
 const ACCESSIBILITY_KEYS = [

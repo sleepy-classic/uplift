@@ -1,9 +1,9 @@
 // Uplift — pricing page: copy, language, theme and plan dialog.
-import { WAITLIST_ENDPOINT } from "./config.js?v=1.50.0";
-import { initAura, initReveal } from "./aura.js?v=1.50.0";
-import { COPY, LANGS } from "./pricing-copy.js?v=1.50.0";
-import { paintFirst } from "./paint.js?v=1.50.0";
-import { hydrateFirstScreen } from "./hydrate.js?v=1.50.0";
+import { WAITLIST_ENDPOINT } from "./config.js?v=1.51.0";
+import { initAura, initReveal } from "./aura.js?v=1.51.0";
+import { COPY, LANGS } from "./pricing-copy.js?v=1.51.0";
+import { paintFirst } from "./paint.js?v=1.51.0";
+import { hydrateFirstScreen } from "./hydrate.js?v=1.51.0";
 
 const STORE_KEY = "uplift:lang";
 const THEME_KEY = "uplift:theme";

@@ -335,8 +335,8 @@ function joinBase(base, pagePath) {
 
 async function localBuildVersion() {
   try {
-    const source = await readFile(path.join(ROOT, "shared/build.js"), "utf8");
-    return /export\s+const\s+BUILD_VERSION\s*=\s*["']([^"']+)["']/.exec(source)?.[1] || "";
+    const pkg = JSON.parse(await readFile(path.join(ROOT, "package.json"), "utf8"));
+    return typeof pkg?.version === "string" ? pkg.version.trim() : "";
   } catch {
     return "";
   }

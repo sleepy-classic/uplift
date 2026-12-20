@@ -7,6 +7,7 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 
 const root = process.cwd();
+const packageVersion = JSON.parse(await readFile(path.join(root, "package.json"), "utf8")).version;
 
 const TARGETS = [
   {
@@ -16,7 +17,7 @@ const TARGETS = [
   },
   {
     name: "upl-upgrade",
-    shared: ["shared/urlguard.js", "shared/audit.js", "shared/accessibility-check.js", "shared/fetchpage.js", "shared/design-system.js", "shared/answers.js", "shared/features.js", "shared/model-providers.js", "shared/schema.js", "shared/meta.js", "shared/page.js", "shared/copy-guard.js", "shared/upgrade-images.js", "shared/upgrade.js", "shared/sections.js", "shared/identity.js", "shared/life.js", "shared/widgets.js", "shared/template-fixes.js", "shared/site-details.js", "shared/ai.js"],
+    shared: ["shared/version.js", "shared/urlguard.js", "shared/audit.js", "shared/accessibility-check.js", "shared/fetchpage.js", "shared/design-system.js", "shared/answers.js", "shared/features.js", "shared/model-providers.js", "shared/schema.js", "shared/meta.js", "shared/page.js", "shared/copy-guard.js", "shared/upgrade-images.js", "shared/upgrade.js", "shared/sections.js", "shared/identity.js", "shared/life.js", "shared/widgets.js", "shared/template-fixes.js", "shared/site-details.js", "shared/ai.js"],
     handler: "supabase/functions/upl-upgrade/handler.ts",
   },
   {
@@ -26,7 +27,7 @@ const TARGETS = [
   },
   {
     name: "upl-owner",
-    shared: ["shared/owner.js"],
+    shared: ["shared/version.js", "shared/owner.js"],
     handler: "supabase/functions/upl-owner/handler.ts",
   },
   {
@@ -56,7 +57,7 @@ const TARGETS = [
   },
   {
     name: "upl-build",
-    shared: ["shared/urlguard.js", "shared/upgrade-images.js", "shared/audit.js", "shared/facts.js", "shared/facts-check.js", "shared/build-facts.js", "shared/legal-pages.js", "shared/design.js", "shared/rhythm.js", "shared/schema.js", "shared/meta.js", "shared/template-fixes.js", "shared/opening-hours.js", "shared/home-shape.js", "shared/third-party-guard.js", "shared/site-details.js", "shared/build.js"],
+    shared: ["shared/version.js", "shared/urlguard.js", "shared/upgrade-images.js", "shared/audit.js", "shared/facts.js", "shared/facts-check.js", "shared/build-facts.js", "shared/legal-pages.js", "shared/design.js", "shared/rhythm.js", "shared/schema.js", "shared/meta.js", "shared/template-fixes.js", "shared/opening-hours.js", "shared/home-shape.js", "shared/third-party-guard.js", "shared/site-details.js", "shared/build.js"],
     handler: "supabase/functions/upl-build/handler.ts",
   },
   {
@@ -71,7 +72,7 @@ const TARGETS = [
   },
   {
     name: "upl-publish",
-    shared: ["shared/urlguard.js", "shared/upgrade-images.js", "shared/audit.js", "shared/facts.js", "shared/facts-check.js", "shared/build-facts.js", "shared/legal-pages.js", "shared/design.js", "shared/rhythm.js", "shared/schema.js", "shared/meta.js", "shared/template-fixes.js", "shared/opening-hours.js", "shared/home-shape.js", "shared/third-party-guard.js", "shared/site-details.js", "shared/build.js", "shared/qr.js", "shared/png.js", "shared/link.js", "shared/search-pack.js", "shared/publish.js"],
+    shared: ["shared/version.js", "shared/urlguard.js", "shared/upgrade-images.js", "shared/audit.js", "shared/facts.js", "shared/facts-check.js", "shared/build-facts.js", "shared/legal-pages.js", "shared/design.js", "shared/rhythm.js", "shared/schema.js", "shared/meta.js", "shared/template-fixes.js", "shared/opening-hours.js", "shared/home-shape.js", "shared/third-party-guard.js", "shared/site-details.js", "shared/build.js", "shared/qr.js", "shared/png.js", "shared/link.js", "shared/search-pack.js", "shared/publish.js"],
     handler: "supabase/functions/upl-publish/handler.ts",
   },
 ];
@@ -93,7 +94,11 @@ for (const target of TARGETS) {
   ];
 
   for (const file of target.shared) {
-    const source = await readFile(path.join(root, file), "utf8");
+    // The version module reads package.json in tests; the single-file edge
+    // bundle cannot import JSON, so inline the same source value here.
+    const source = file === "shared/version.js"
+      ? `export const UPLIFT_VERSION = ${JSON.stringify(packageVersion)};\n`
+      : await readFile(path.join(root, file), "utf8");
     parts.push(`// ---- ${file} ----`, stripModuleSyntax(source).trim(), "");
   }
 

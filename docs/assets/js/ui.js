@@ -1,10 +1,10 @@
 // Uplift — shared UI: theme, reveal, waitlist, small format helpers.
-import { WAITLIST_ENDPOINT } from "./config.js?v=1.50.0";
-import { dateLocale, numberLocale, t } from "./i18n.js?v=1.50.0";
-import { afterFirstPaint, paintFirst } from "./paint.js?v=1.50.0";
-import { initAura, initReveal, reduceMotion } from "./aura.js?v=1.50.0";
+import { WAITLIST_ENDPOINT } from "./config.js?v=1.51.0";
+import { dateLocale, numberLocale, t } from "./i18n.js?v=1.51.0";
+import { afterFirstPaint, paintFirst } from "./paint.js?v=1.51.0";
+import { initAura, initReveal, reduceMotion } from "./aura.js?v=1.51.0";
 
-export { attachScrollReveal, initAura, initReveal, readyReveals, revealKind, revealTargets } from "./aura.js?v=1.50.0";
+export { attachScrollReveal, initAura, initReveal, readyReveals, revealKind, revealTargets } from "./aura.js?v=1.51.0";
 
 /** Yield to the next task only when the current slice passes its budget. */
 export function yieldBudget(ms = 40) {
@@ -557,7 +557,7 @@ export function initWaitlist() {
 export function registerServiceWorker() {
   if (!("serviceWorker" in navigator)) return;
   addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=1.50.0", { updateViaCache: "none" }).then((registration) => {
+    navigator.serviceWorker.register("sw.js?v=1.51.0", { updateViaCache: "none" }).then((registration) => {
       // Ask for a new worker now, and again when the tab comes back. A deploy
       // then reaches the phone without a manual cache clear.
       registration.update().catch(() => {});

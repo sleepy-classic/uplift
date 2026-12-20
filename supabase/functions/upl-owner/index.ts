@@ -1,11 +1,15 @@
 // GENERATED FILE — do not edit by hand.
-// Source: shared/owner.js + supabase/functions/upl-owner/handler.ts
+// Source: shared/version.js + shared/owner.js + supabase/functions/upl-owner/handler.ts
 // Rebuild with: npm run bundle
+
+// ---- shared/version.js ----
+const UPLIFT_VERSION = "1.51.0";
 
 // ---- shared/owner.js ----
 // Uplift — the owner console API. The owner key is checked once. Every console
 // route then needs a signed, short-lived session token; the website worker puts
 // that token in an HttpOnly cookie. No email, IP or key is returned here.
+
 
 const DEMOS = ["sommer", "meyer", "feld"];
 // The owner accounts. The email is read from a verified session on the server.
@@ -914,7 +918,7 @@ async function handleOwner(request, deps = {}) {
   if (request.method === "GET" && demo) return publicDemo(fetchImpl, env, demo);
 
   const action = url.searchParams.get("action") || "";
-  if (request.method === "GET" && action === "health") return json({ ok: true, version: "1.40.0" });
+  if (request.method === "GET" && action === "health") return json({ ok: true, version: UPLIFT_VERSION });
 
   const expected = normalizeOwnerKey(envValue(env, "OWNER_KEY"));
   const ip = clientIp(request);

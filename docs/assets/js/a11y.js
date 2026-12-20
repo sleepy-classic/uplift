@@ -1,4 +1,4 @@
-import { externalCss, parseCss } from "./css-read.js?v=1.50.0";
+import { externalCss, parseCss } from "./css-read.js?v=1.51.0";
 // Uplift — the accessibility check on the analysed page.
 //
 // It reads the page's own HTML and the colours and labels inside it. It needs

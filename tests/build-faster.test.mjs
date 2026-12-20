@@ -90,7 +90,7 @@ test("the upgrade fixture keeps byte-identical output and skips known image fetc
   assert.equal(result.repairs, 1);
   assert.deepEqual(kinds, ["sections", "write", "repair"]);
   assert.equal(imageFetches, 0, "known width and height need no image fetch");
-  assert.equal(sha(result.html), "f9634a35948847314db75c09f04e0ff87d33aa20ca3fcdfae8a32938e7aa6986");
+  assert.equal(sha(result.html), "faa05e0c0dc5d59c1cfa9015a75f54508fde00221982dc22b005d84a0b53cc20");
   const repairPrompt = prompts.find((item) => item.kind === "repair")?.prompt || "";
   assert.ok(repairPrompt.length < 5000, `repair prompt is ${repairPrompt.length} bytes`);
   assert.match(repairPrompt, /Existing classes:/);
