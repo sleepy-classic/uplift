@@ -5,14 +5,14 @@ import { readFile } from "node:fs/promises";
 import { createSite } from "../shared/build.js";
 import { LEGAL_TEMPLATES, renderLegalDatenschutzBody } from "../shared/legal-pages.js";
 
-const EN = "The brief is sent to Google's Gemini API to write the copy, and Google does not use it to improve its products or train models under the paid terms.";
-const DE = "Das Briefing wird an Googles Gemini API geschickt, um die Texte zu schreiben, und Google nutzt es nach den bezahlten Bedingungen nicht, um seine Produkte zu verbessern oder Modelle zu trainieren.";
+const EN = "To write the copy, we send your brief to Google's Gemini API. We use the paid API, where Google does not use prompts to improve its products; if that ever changes, we say so on this page first.";
+const DE = "Um die Texte zu schreiben, senden wir Ihr Briefing an Googles Gemini API. Wir nutzen die bezahlte API, bei der Google Eingaben nicht zur Verbesserung seiner Produkte verwendet; wenn sich das ändert, teilen wir es zuerst auf dieser Seite mit.";
 const BRIEFS = {
   en: "a bakery in Leipzig, dark bread, open 6:30 to 18:00, pre-orders",
   de: "eine Bäckerei in Leipzig, dunkles Brot, geöffnet 6:30 bis 18:00, Vorbestellungen",
 };
 
-test("generated privacy pages carry the paid-tier sentence in both languages", () => {
+test("generated privacy pages carry the model sentence in both languages", () => {
   assert.equal(LEGAL_TEMPLATES.en.datenschutz.modelText, EN);
   assert.equal(LEGAL_TEMPLATES.de.datenschutz.modelText, DE);
   for (const lang of ["en", "de"]) {
@@ -24,13 +24,16 @@ test("generated privacy pages carry the paid-tier sentence in both languages", (
     assert.match(site.files["datenschutz.html"], lang === "en" ? /operator must check it for their own business/i : /Anbieter muss sie für seinen eigenen Betrieb prüfen/, `${lang}: operator check stays`);
   }
   const allCopy = JSON.stringify([LEGAL_TEMPLATES.en.datenschutz, LEGAL_TEMPLATES.de.datenschutz]);
-  assert.doesNotMatch(allCopy, /free tier|unpaid|kostenlose Stufe|unbezahlt/i, "the copy matches the paid tier, not the free tier");
+  assert.doesNotMatch(allCopy, /free tier|unpaid|kostenlose Stufe|unbezahlt/i, "the copy states the paid path without an unconditional guarantee");
 });
 
-test("our own privacy page carries the German sentence", async () => {
+test("our own privacy page carries the sentence in English and German and README warns on a free-tier swap", async () => {
   const own = await readFile("docs/datenschutz.html", "utf8");
+  assert.ok(own.includes(EN), "own Datenschutz page has the English sentence");
   assert.ok(own.includes(DE), "own Datenschutz page has the German sentence");
-  assert.match(own, /<section lang="de">[\s\S]*?KI-Textbau[\s\S]*?<\/section>/);
+  assert.match(own, /AI copywriting \/ KI-Textbau[\s\S]*?<p lang="de">/);
+  const readme = await readFile("README.md", "utf8");
+  assert.ok(readme.includes("If `GEMINI_API_KEY` is ever moved to a free-tier Google Cloud project, either change the privacy page first or stop sending customer briefs through it, because the free tier may use prompts to improve Google's products."), "README warns about a free-tier key swap");
 });
 
 test("the privacy tier matches the build code path and its paid price table", async () => {
@@ -39,6 +42,10 @@ test("the privacy tier matches the build code path and its paid price table", as
   assert.match(build, /generativelanguage\.googleapis\.com\/v1beta\/models\/\$\{model\}:generateContent/);
   assert.match(build, /"x-goog-api-key": key/);
   assert.match(build, /GEMINI_PRICE_TABLE = \{[\s\S]*?tier: "paid"/);
-  assert.match(EN, /under the paid terms/);
-  assert.match(DE, /nach den bezahlten Bedingungen/);
+  assert.match(EN, /We use the paid API/);
+  assert.match(EN, /if that ever changes, we say so on this page first/);
+  assert.match(DE, /Wir nutzen die bezahlte API/);
+  assert.match(DE, /wenn sich das ändert, teilen wir es zuerst auf dieser Seite mit/);
+  assert.equal(EN.split(/(?<=\.)\s+/).length, 2, "English sentence is two sentences");
+  assert.equal(DE.split(/(?<=\.)\s+/).length, 2, "German sentence is two sentences");
 });

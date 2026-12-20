@@ -1760,6 +1760,32 @@ export function geminiCostCents(model, inputTokens, outputTokens, table = GEMINI
   return usd * 100;
 }
 
+/** Return the quota id when a Gemini 429 explicitly names a free-tier quota, else "". */
+export function freeTierQuotaWarning(status, bodyText) {
+  if (Number(status) !== 429) return "";
+  let parsed = null;
+  try {
+    parsed = JSON.parse(String(bodyText || ""));
+  } catch {
+    return "";
+  }
+  if (!parsed || typeof parsed !== "object") return "";
+  const error = parsed?.error && typeof parsed.error === "object" ? parsed.error : parsed;
+  const errorStatus = String(error?.status || "").toUpperCase();
+  const details = Array.isArray(error?.details) ? error.details : [];
+  const quotaFailure = details.some((detail) => /QuotaFailure/i.test(String(detail?.["@type"] || "")));
+  if (errorStatus !== "RESOURCE_EXHAUSTED" && !quotaFailure) return "";
+  if (!/(?:^|[^a-z])free[\s_-]?tier(?:[^a-z]|$)/i.test(String(bodyText || ""))) return "";
+  for (const detail of details) {
+    const violations = Array.isArray(detail?.violations) ? detail.violations : [];
+    for (const violation of violations) {
+      const id = String(violation?.quotaId || violation?.quotaMetric || "").trim();
+      if (id && /^[A-Za-z0-9_.:/-]{1,160}$/.test(id)) return id;
+    }
+  }
+  return "unknown";
+}
+
 // Fixed across every build and every language, so prompt caching can hit it.
 // The language and the brief go only in the variable user message after it.
 const BUILD_COPY_SYSTEM = [
@@ -1802,6 +1828,13 @@ async function composeWithModel({ brief, briefInfo, fetchImpl, env, logger, repa
         }),
       });
       if (!response.ok) {
+        if (response.status === 429) {
+          const bodyText = await response.text().catch(() => "");
+          const quota = freeTierQuotaWarning(response.status, bodyText);
+          if (quota) {
+            logger?.(`upl-build: warning free-tier quota error model=${model} status=${response.status} quota=${quota} check GEMINI_API_KEY billing and update the privacy page first`);
+          }
+        }
         logger?.("upl-build: copy request rejected", model, response.status);
         if (response.status === 404 || response.status === 400) continue;
         stopBuild(502, "WRITE", "The writing model did not answer. Your brief is still here. Try again in a minute.");

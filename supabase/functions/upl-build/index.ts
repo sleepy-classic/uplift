@@ -2202,7 +2202,7 @@ const LEGAL_TEMPLATES = {
       controllerText: "The controller for this website is the operator named here. The operator decides why and how personal data on this website is used.",
       dataHeading: "What we store and why",
       dataText: "Uplift builds and hosts this website. To do that, Uplift stores the brief you enter, the page files it generates, the legal details you enter and your email address if you give one. Uplift sends the brief to Google Gemini to write page copy. Uplift uses your email only to send the build link or a note you asked for. This website sets no cookies and uses no analytics or advertising.",
-      modelText: "The brief is sent to Google's Gemini API to write the copy, and Google does not use it to improve its products or train models under the paid terms.",
+      modelText: "To write the copy, we send your brief to Google's Gemini API. We use the paid API, where Google does not use prompts to improve its products; if that ever changes, we say so on this page first.",
       basisHeading: "Purpose and legal basis",
       basisText: "The purpose is to build, keep and show the website you asked for and to reply when you contact us. The legal basis is Art. 6(1)(b) GDPR (steps before a contract and the service you asked for) and Art. 6(1)(f) GDPR (safe and reliable operation). You can withdraw consent at any time with effect for the future.",
       recipientsHeading: "Recipients and processors",
@@ -2252,7 +2252,7 @@ const LEGAL_TEMPLATES = {
       controllerText: "Verantwortlich f\u00fcr diese Website ist der hier genannte Anbieter. Der Anbieter entscheidet, warum und wie personenbezogene Daten auf dieser Website genutzt werden.",
       dataHeading: "Was wir speichern und warum",
       dataText: "Uplift baut und hostet diese Website. Daf\u00fcr speichert Uplift das eingegebene Briefing, die erzeugten Seitendateien, die eingegebenen Rechtsangaben und Ihre E-Mail-Adresse, wenn Sie sie angeben. Uplift sendet das Briefing an Google Gemini, um Texte zu schreiben. Uplift nutzt Ihre E-Mail nur, um den Bau-Link oder eine gew\u00fcnschte Nachricht zu senden. Diese Website setzt keine Cookies und nutzt keine Analyse- oder Werbedienste.",
-      modelText: "Das Briefing wird an Googles Gemini API geschickt, um die Texte zu schreiben, und Google nutzt es nach den bezahlten Bedingungen nicht, um seine Produkte zu verbessern oder Modelle zu trainieren.",
+      modelText: "Um die Texte zu schreiben, senden wir Ihr Briefing an Googles Gemini API. Wir nutzen die bezahlte API, bei der Google Eingaben nicht zur Verbesserung seiner Produkte verwendet; wenn sich das \u00e4ndert, teilen wir es zuerst auf dieser Seite mit.",
       basisHeading: "Zweck und Rechtsgrundlage",
       basisText: "Der Zweck ist, die gew\u00fcnschte Website zu bauen, zu speichern und zu zeigen und auf Ihre Nachricht zu antworten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Schritte vor einem Vertrag und die gew\u00fcnschte Leistung) und Art. 6 Abs. 1 lit. f DSGVO (sicherer und zuverl\u00e4ssiger Betrieb). Eine Einwilligung k\u00f6nnen Sie jederzeit mit Wirkung f\u00fcr die Zukunft widerrufen.",
       recipientsHeading: "Empf\u00e4nger und Auftragsverarbeiter",
@@ -6675,6 +6675,32 @@ function geminiCostCents(model, inputTokens, outputTokens, table = GEMINI_PRICE_
   return usd * 100;
 }
 
+/** Return the quota id when a Gemini 429 explicitly names a free-tier quota, else "". */
+function freeTierQuotaWarning(status, bodyText) {
+  if (Number(status) !== 429) return "";
+  let parsed = null;
+  try {
+    parsed = JSON.parse(String(bodyText || ""));
+  } catch {
+    return "";
+  }
+  if (!parsed || typeof parsed !== "object") return "";
+  const error = parsed?.error && typeof parsed.error === "object" ? parsed.error : parsed;
+  const errorStatus = String(error?.status || "").toUpperCase();
+  const details = Array.isArray(error?.details) ? error.details : [];
+  const quotaFailure = details.some((detail) => /QuotaFailure/i.test(String(detail?.["@type"] || "")));
+  if (errorStatus !== "RESOURCE_EXHAUSTED" && !quotaFailure) return "";
+  if (!/(?:^|[^a-z])free[\s_-]?tier(?:[^a-z]|$)/i.test(String(bodyText || ""))) return "";
+  for (const detail of details) {
+    const violations = Array.isArray(detail?.violations) ? detail.violations : [];
+    for (const violation of violations) {
+      const id = String(violation?.quotaId || violation?.quotaMetric || "").trim();
+      if (id && /^[A-Za-z0-9_.:/-]{1,160}$/.test(id)) return id;
+    }
+  }
+  return "unknown";
+}
+
 // Fixed across every build and every language, so prompt caching can hit it.
 // The language and the brief go only in the variable user message after it.
 const BUILD_COPY_SYSTEM = [
@@ -6717,6 +6743,13 @@ async function composeWithModel({ brief, briefInfo, fetchImpl, env, logger, repa
         }),
       });
       if (!response.ok) {
+        if (response.status === 429) {
+          const bodyText = await response.text().catch(() => "");
+          const quota = freeTierQuotaWarning(response.status, bodyText);
+          if (quota) {
+            logger?.(`upl-build: warning free-tier quota error model=${model} status=${response.status} quota=${quota} check GEMINI_API_KEY billing and update the privacy page first`);
+          }
+        }
         logger?.("upl-build: copy request rejected", model, response.status);
         if (response.status === 404 || response.status === 400) continue;
         stopBuild(502, "WRITE", "The writing model did not answer. Your brief is still here. Try again in a minute.");
