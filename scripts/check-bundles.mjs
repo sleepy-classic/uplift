@@ -87,6 +87,7 @@ try {
   await copyTree(path.join(root, "shared"), path.join(temp, "shared"));
   await copyTree(path.join(root, "supabase/functions"), path.join(temp, "supabase/functions"));
   execFileSync(process.execPath, ["scripts/bundle-functions.mjs"], { cwd: temp, stdio: "ignore" });
+  await writeFile(path.join(temp, "package.json"), JSON.stringify({ type: "module" }));
   const names = await readdir(path.join(root, "supabase/functions"), { withFileTypes: true });
   for (const name of names) {
     if (!name.isDirectory()) continue;

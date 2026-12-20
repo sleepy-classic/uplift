@@ -73,16 +73,16 @@ const WORDS = {
   },
 };
 
-function clean(value) {
+function cleanSearch(value) {
   return String(value ?? "").replace(/[\u00a0\s]+/g, " ").trim();
 }
 
-function cap(value) {
-  const text = clean(value);
+function capSearch(value) {
+  const text = cleanSearch(value);
   return text ? text[0].toUpperCase() + text.slice(1) : text;
 }
 
-function escapeHtml(value) {
+function escapeSearchHtml(value) {
   return shareMetaEscape(value);
 }
 
@@ -107,11 +107,11 @@ function pageKeyFor(file) {
 /** Offerings from the brief with addresses, phone numbers and type words removed. */
 export function briefOffers(briefInfo = {}) {
   const typeWords = /^(?:a|an|the|ein|eine|einen|der|die|das)?\s*(?:law firm|gym|fitness studio|bakery|bäckerei|baeckerei|cafe|café|restaurant|shop|laden|studio|service|business|betrieb|anwaltskanzlei|rechtsanwaltskanzlei|fitnessstudio)\b/i;
-  const category = clean(briefInfo.categoryLabel).toLowerCase();
-  const name = clean(briefInfo.name).toLowerCase();
-  const city = clean(briefInfo.city).toLowerCase();
+  const category = cleanSearch(briefInfo.categoryLabel).toLowerCase();
+  const name = cleanSearch(briefInfo.name).toLowerCase();
+  const city = cleanSearch(briefInfo.city).toLowerCase();
   const offers = (Array.isArray(briefInfo.offerings) ? briefInfo.offerings : [])
-    .map((item) => clean(item))
+    .map((item) => cleanSearch(item))
     .filter((item) => {
       if (!item || item.length < 2) return false;
       if (/@|\b(?:phone|telefon|tel\.?|fax|email|e-mail)\b/i.test(item)) return false;
@@ -125,12 +125,12 @@ export function briefOffers(briefInfo = {}) {
       return true;
     });
   if (offers.length) return offers.slice(0, 3);
-  const fallback = clean(briefInfo.categoryOffer);
+  const fallback = cleanSearch(briefInfo.categoryOffer);
   return fallback ? [fallback] : [];
 }
 
 function cutWords(text, max) {
-  const source = clean(text);
+  const source = cleanSearch(text);
   if (source.length <= max) return source;
   let cut = source.slice(0, max);
   cut = cut.replace(/\s+\S*$/, "").replace(/[\s,;:–—-]+$/, "");
@@ -140,7 +140,7 @@ function cutWords(text, max) {
 
 function fitDescription(base, tail, lang) {
   const w = WORDS[lang] || WORDS.en;
-  const safeTail = clean(tail) || w.tails.page;
+  const safeTail = cleanSearch(tail) || w.tails.page;
   const maxBase = Math.max(32, 155 - safeTail.length - (base ? 2 : 0));
   let fact = cutWords(base, maxBase);
   let text = fact ? `${fact}${/[.!?]$/.test(fact) ? "" : "."} ${safeTail}` : safeTail;
@@ -159,11 +159,11 @@ export function searchDescription(briefInfo = null, pageKey = "page", lang = "en
   const w = WORDS[selected];
   const tail = w.tails[pageKey] || w.tails.page;
   if (!briefInfo) {
-    const base = clean(fallback) || (selected === "de" ? "Diese Website bietet klare Informationen." : "This website offers clear information.");
+    const base = cleanSearch(fallback) || (selected === "de" ? "Diese Website bietet klare Informationen." : "This website offers clear information.");
     return fitDescription(base, tail, selected);
   }
   const offers = briefOffers(briefInfo);
-  const place = clean(briefInfo.city);
+  const place = cleanSearch(briefInfo.city);
   const lead = places(offers.length ? offers.join(", ") : "", place);
   const details = [];
   if (briefInfo.hours) details.push(selected === "de" ? `geöffnet ${briefInfo.hours}` : `open ${briefInfo.hours}`);
@@ -180,25 +180,25 @@ export function searchDescription(briefInfo = null, pageKey = "page", lang = "en
     if (next.length <= maxFacts) base = next;
     else if (!base) base = cutWords(chunk, maxFacts);
   }
-  if (!base) base = cap(offers[0] || (selected === "de" ? "Klare Informationen" : "Clear information"));
-  return fitDescription(cap(base), tail, selected);
+  if (!base) base = capSearch(offers[0] || (selected === "de" ? "Klare Informationen" : "Clear information"));
+  return fitDescription(capSearch(base), tail, selected);
 }
 
 function places(offerText, city) {
-  const text = clean(offerText);
-  const place = clean(city);
+  const text = cleanSearch(offerText);
+  const place = cleanSearch(city);
   if (!text) return "";
   return place ? `${text} in ${place}` : text;
 }
 
 function titleOf(html) {
   const match = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(String(html || ""));
-  return clean(match?.[1] || "");
+  return cleanSearch(match?.[1] || "");
 }
 
 function setDescription(html, description) {
   let next = String(html || "");
-  const tag = `<meta name="description" content="${escapeHtml(description)}">`;
+  const tag = `<meta name="description" content="${escapeSearchHtml(description)}">`;
   next = next.replace(/[ \t]*<meta\b[^>]*\bname=["']description["'][^>]*>[ \t]*\r?\n?/gi, "");
   if (/<\/head>/i.test(next)) return next.replace(/<\/head>/i, `${tag}\n</head>`);
   return next;
@@ -206,7 +206,7 @@ function setDescription(html, description) {
 
 function ensureBase(html, base) {
   let next = String(html || "");
-  const tag = `<base href="${escapeHtml(base)}">`;
+  const tag = `<base href="${escapeSearchHtml(base)}">`;
   if (/<base\b[^>]*>/i.test(next)) return next.replace(/<base\b[^>]*>/i, tag);
   if (/<head(\s[^>]*)?>/i.test(next)) return next.replace(/<head(\s[^>]*)?>/i, (match) => `${match}${tag}`);
   return next;
@@ -230,7 +230,7 @@ function removeLocalBusiness(html) {
 
 function applyLocalBusiness(html, { briefInfo, address }) {
   if (!briefInfo) return String(html || "");
-  const name = clean(briefInfo.name);
+  const name = cleanSearch(briefInfo.name);
   if (!name) return String(html || "");
   const schema = localBusinessJsonLd({
     name,
@@ -268,15 +268,15 @@ function htmlLangOf(html, fallback = "en") {
 function nameFromHtml(html, title, lang) {
   const brand = /<a\b[^>]*class=["'][^"']*site-brand[^"']*["'][^>]*>([\s\S]*?)<\/a>/i.exec(String(html || ""));
   if (brand) {
-    const text = clean(brand[1].replace(/<[^>]*>/g, " ").replace(/&amp;/g, "&"));
+    const text = cleanSearch(brand[1].replace(/<[^>]*>/g, " ").replace(/&amp;/g, "&"));
     if (text) return text;
   }
   const heading = /<h1\b[^>]*>([\s\S]*?)<\/h1>/i.exec(String(html || ""));
   if (heading) {
-    const text = clean(heading[1].replace(/<[^>]*>/g, " "));
+    const text = cleanSearch(heading[1].replace(/<[^>]*>/g, " "));
     if (text) return text.slice(0, 80);
   }
-  return clean(title) || (lang === "de" ? "Website" : "Website");
+  return cleanSearch(title) || (lang === "de" ? "Website" : "Website");
 }
 
 export function buildNotFoundPage({ indexHtml = "", lang = "en", address = "", description = "", businessName = "" } = {}) {
@@ -289,29 +289,29 @@ export function buildNotFoundPage({ indexHtml = "", lang = "en", address = "", d
       ? opening.replace(/<html\b/i, `<html lang="${selected}"`)
       : `<html lang="${selected}">`;
   const title = titleOf(indexHtml);
-  const name = clean(businessName) || nameFromHtml(indexHtml, title, selected);
-  const fallbackHeader = `<header class="site-header"><div class="shell header-inner"><a class="site-brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><span>${escapeHtml(name)}</span></a></div></header>`;
-  const fallbackFooter = `<footer class="site-footer"><div class="shell footer-inner"><p>${escapeHtml(name)}</p><nav aria-label="${selected === "de" ? "Rechtliches" : "Legal"}"><a href="impressum.html">${selected === "de" ? "Impressum" : "Legal notice"}</a><a href="datenschutz.html">${selected === "de" ? "Datenschutz" : "Privacy"}</a></nav></div></footer>`;
+  const name = cleanSearch(businessName) || nameFromHtml(indexHtml, title, selected);
+  const fallbackHeader = `<header class="site-header"><div class="shell header-inner"><a class="site-brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><span>${escapeSearchHtml(name)}</span></a></div></header>`;
+  const fallbackFooter = `<footer class="site-footer"><div class="shell footer-inner"><p>${escapeSearchHtml(name)}</p><nav aria-label="${selected === "de" ? "Rechtliches" : "Legal"}"><a href="impressum.html">${selected === "de" ? "Impressum" : "Legal notice"}</a><a href="datenschutz.html">${selected === "de" ? "Datenschutz" : "Privacy"}</a></nav></div></footer>`;
   return `<!doctype html>
 ${htmlOpen}
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(w.title404)} — ${escapeHtml(name)}</title>
-<meta name="description" content="${escapeHtml(description)}">
+<title>${escapeSearchHtml(w.title404)} — ${escapeSearchHtml(name)}</title>
+<meta name="description" content="${escapeSearchHtml(description)}">
 <meta name="robots" content="noindex, follow">
-<base href="${escapeHtml(`${address}/`)}">
+<base href="${escapeSearchHtml(`${address}/`)}">
 ${styles || `<link rel="stylesheet" href="assets/style.css">`}
 </head>
 <body class="page-404">
-<a class="skip" href="#main">${escapeHtml(w.skip404)}</a>
+<a class="skip" href="#main">${escapeSearchHtml(w.skip404)}</a>
 ${header || fallbackHeader}
 <main id="main">
 <section class="page-intro shell surface-a">
 <p class="eyebrow">404</p>
-<h1>${escapeHtml(w.heading404)}</h1>
-<p class="lede">${escapeHtml(w.lede404)}</p>
-<div class="actions"><a class="text-link" href="index.html">${escapeHtml(w.home404)} →</a></div>
+<h1>${escapeSearchHtml(w.heading404)}</h1>
+<p class="lede">${escapeSearchHtml(w.lede404)}</p>
+<div class="actions"><a class="text-link" href="index.html">${escapeSearchHtml(w.home404)} →</a></div>
 </section>
 </main>
 ${footer || fallbackFooter}
@@ -350,14 +350,14 @@ export function applySearchPack(inputFiles = {}, options = {}) {
       pack: { written: false, version: SEARCH_PACK_VERSION, files: [], pages: [], address, lastmod: "" },
     };
   }
-  const briefText = clean(options.brief);
+  const briefText = cleanSearch(options.brief);
   const briefInfo = options.briefInfo || (briefText ? parseBrief(briefText, options.language || "en") : null);
   const language = briefInfo?.lang === "de" || options.language === "de" || htmlLangOf(source["index.html"]) === "de" ? "de" : "en";
   const lastmod = /^\d{4}-\d{2}-\d{2}$/.test(String(options.lastmod || ""))
     ? String(options.lastmod)
     : new Date().toISOString().slice(0, 10);
-  const title = clean(options.title) || titleOf(source["index.html"]) || briefInfo?.name || "Uplift site";
-  const siteName = clean(options.siteName) || briefInfo?.name || shareMetaValue(source["index.html"], "og:site_name") || title;
+  const title = cleanSearch(options.title) || titleOf(source["index.html"]) || briefInfo?.name || "Uplift site";
+  const siteName = cleanSearch(options.siteName) || briefInfo?.name || shareMetaValue(source["index.html"], "og:site_name") || title;
   const out = { ...source };
   const description404 = searchDescription(briefInfo, "notFound", language, options.description || "");
   out["404.html"] = buildNotFoundPage({
