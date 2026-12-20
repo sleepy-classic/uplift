@@ -39,13 +39,39 @@
                 <label class="field-label" for="build-brief" data-i18n="build.brief">The brief</label>
                 <span class="builder__count"><span data-brief-count>0</span>/1200</span>
               </div>
-              <textarea class="build-brief" id="build-brief" name="brief" maxlength="1200" rows="3" required aria-describedby="build-examples build-status" placeholder="a bakery in Leipzig, dark bread, open 6:30 to 18:00, pre-orders"></textarea>
+              <textarea class="build-brief" id="build-brief" name="brief" maxlength="1200" rows="3" required aria-describedby="build-examples build-status build-note" placeholder="a bakery in Leipzig, dark bread, open 6:30 to 18:00, pre-orders"></textarea>
+              <div class="build-prompt-tools">
+                <button class="text-button sharpen-link" type="button" data-sharpen-open aria-expanded="false" aria-controls="sharpen-panel" data-i18n="build.sharpen.open">Sharpen my prompt</button>
+                <p class="build-note small muted" id="build-note" data-build-note data-i18n="build.note">Without an account: one free build in this browser, kept for 24 hours. With an account, builds count against the free plan.</p>
+              </div>
               <div class="build-examples" id="build-examples">
                 <span class="small muted" data-i18n="build.try">Try one:</span>
                 <button type="button" class="example-chip" data-example="bakery" data-i18n="build.exampleBakery">Bakery · Leipzig</button>
                 <button type="button" class="example-chip" data-example="electrician" data-i18n="build.exampleElectrician">Electrician · Dresden</button>
                 <button type="button" class="example-chip" data-example="illustrator" data-i18n="build.exampleIllustrator">Illustrator · Berlin</button>
               </div>
+              <section class="sharpen-panel glass" id="sharpen-panel" data-sharpen-panel hidden aria-label="Sharpen my prompt" data-i18n-attr="aria-label:build.sharpen.open">
+                <div class="sharpen-step" data-sharpen-step="1">
+                  <label class="field-label" for="sharpen-business" data-i18n="build.sharpen.q1">What is the business or person called, and what does it do?</label>
+                  <input class="field-input" id="sharpen-business" name="sharpen-business" type="text" autocomplete="off" maxlength="180" data-sharpen-business placeholder="For example: Bäckerei Sommer, a bakery in Leipzig." data-i18n-attr="placeholder:build.sharpen.q1Hint">
+                  <p class="small muted sharpen-hint" data-i18n="build.sharpen.q1Hint">For example: Bäckerei Sommer, a bakery in Leipzig.</p>
+                </div>
+                <div class="sharpen-step" data-sharpen-step="2" hidden>
+                  <label class="field-label" for="sharpen-audience" data-i18n="build.sharpen.q2">Who is the site for?</label>
+                  <input class="field-input" id="sharpen-audience" name="sharpen-audience" type="text" autocomplete="off" maxlength="180" data-sharpen-audience placeholder="For example: customers who book, a shop, a studio." data-i18n-attr="placeholder:build.sharpen.q2Hint">
+                  <p class="small muted sharpen-hint" data-i18n="build.sharpen.q2Hint">For example: customers who book, a shop, a studio.</p>
+                </div>
+                <div class="sharpen-result" data-sharpen-result hidden>
+                  <label class="field-label" for="sharpen-result-text" data-i18n="build.sharpen.result">Your sharpened prompt</label>
+                  <textarea class="field-input sharpen-result__text" id="sharpen-result-text" name="sharpen-result-text" rows="6" data-sharpen-result-text></textarea>
+                </div>
+                <div class="sharpen-actions">
+                  <button class="text-button" type="button" data-sharpen-back hidden data-i18n="build.sharpen.back">Back</button>
+                  <button class="btn btn--quiet" type="button" data-sharpen-next data-i18n="build.sharpen.next">Next</button>
+                  <button class="btn" type="button" data-sharpen-use hidden data-i18n="build.sharpen.use">Use this prompt</button>
+                  <button class="text-button" type="button" data-sharpen-keep data-i18n="build.sharpen.keep">Keep my own</button>
+                </div>
+              </section>
             </div>
           </div>
 
@@ -115,7 +141,6 @@
           </div>
           <p class="build-status" data-build-status role="status" aria-live="polite"></p>
         </form>
-        <p class="build-note small muted" data-build-note data-i18n="build.note">Without an account: one free build in this browser, kept for 24 hours. With an account, builds count against the free plan.</p>
         <p class="build-example-link small"><a href="/example/" data-i18n="build.exampleLink">See a finished bakery site built from one line</a></p>
         </div>
         <aside class="build-example" aria-label="Example site" data-i18n-attr="aria-label:build.exampleAria">

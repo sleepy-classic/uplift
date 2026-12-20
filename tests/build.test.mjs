@@ -32,7 +32,7 @@ test("the build screen has one glass brief, eleven styles, the language switch a
   assert.doesNotMatch(js, /document\.querySelectorAll\("\[data-version\]"\)/);
   assert.match(js, /querySelectorAll\("button\[data-device\]"\)/);
   assert.doesNotMatch(js, /querySelectorAll\("\[data-device\]"\)/);
-  assert.doesNotMatch(html + js, /prompt|tokens|model/i);
+  assert.doesNotMatch(html + js, /tokens|model/i);
 });
 
 test("a bakery becomes seven pages in German and English, each at 100", () => {

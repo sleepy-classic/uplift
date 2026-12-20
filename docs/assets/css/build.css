@@ -177,6 +177,17 @@
   100% { transform: translateX(260%); opacity: 0.2; }
 }
 .build-note { margin-top: var(--s-3); max-width: 66ch; }
+.build-prompt-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+.build-prompt-tools .build-note { margin-top: 0; }
+.sharpen-link { justify-self: start; }
+.sharpen-panel { padding: 16px; border-radius: var(--r-lg); display: grid; gap: 12px; }
+.sharpen-panel[hidden], .sharpen-step[hidden], .sharpen-result[hidden] { display: none; }
+.sharpen-step, .sharpen-result { display: grid; gap: 6px; min-width: 0; }
+.sharpen-hint { margin: 0; }
+.sharpen-result__text { min-height: 132px; resize: vertical; font: 400 var(--t-small)/1.5 var(--font-sans); }
+.sharpen-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sharpen-actions .btn { min-height: 44px; }
+.sharpen-actions .text-button { padding-inline: 6px; }
 .build-example-link { margin-top: 6px; }
 .build-example-link a { display: inline-flex; min-height: 44px; align-items: center; color: var(--accent); text-underline-offset: 3px; }
 

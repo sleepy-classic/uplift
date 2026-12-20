@@ -12,6 +12,7 @@ import { openPublish } from "./publish.js?v=1.50.0";
 import { initPageLife } from "./live.js?v=1.50.0";
 import { readNdjson } from "../../lib/ndjson.js?v=1.50.0";
 import { hydrateFirstScreen } from "./hydrate.js?v=1.50.0";
+import { initSharpen } from "./sharpen.js?v=1.50.0";
 
 const API = "/build/api";
 const PAGES = [
@@ -174,6 +175,15 @@ function bind() {
   els.keep?.addEventListener("click", onKeep);
   els.keepForm?.addEventListener("submit", onKeepSubmit);
   els.keepClose?.addEventListener("click", () => els.keepDialog?.close());
+  initSharpen({
+    root: document,
+    brief: els.brief,
+    lines: () => ({
+      business: t("build.sharpen.businessLine"),
+      audience: t("build.sharpen.audienceLine"),
+      final: t("build.sharpen.finalLine"),
+    }),
+  });
   void restore();
   void refreshMySites();
 }
