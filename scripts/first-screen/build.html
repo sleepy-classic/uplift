@@ -5,7 +5,7 @@
         <div class="auth-slot" data-auth-slot></div>
         <a class="header-ai header-ai--build is-current" href="/build" aria-current="page" data-i18n="nav.build">Build a new site</a>
         <a class="header-ai" href="/wall" data-i18n="nav.wall">Wall</a>
-        <a class="header-ai" href="/account#published" data-my-sites hidden>My sites</a>
+        <a class="header-ai" href="/account#published" data-my-sites data-nav-word="mySites" hidden>My sites</a>
         <a class="header-ai" href="/" data-i18n="nav.check">Check my site</a>
         <div class="lang-switch" role="group" aria-label="Language" data-i18n-attr="aria-label:lang.label">
           <button type="button" data-lang-switch="en" aria-pressed="true" aria-label="English" data-i18n-attr="aria-label:lang.en">EN</button>
@@ -248,6 +248,12 @@
             <p class="small muted" data-version-note data-i18n="build.versionsNote">The last five versions stay here.</p>
           </section>
         </div>
+
+        <section class="kept-card glass" data-kept-card hidden aria-labelledby="kept-title">
+          <h3 class="h3 kept-card__title" id="kept-title" data-kept-title>What your page kept</h3>
+          <p class="kept-card__all" data-kept-all hidden></p>
+          <ul class="kept-card__list" data-kept-list hidden></ul>
+        </section>
 
         <section class="change-panel glass">
           <h3 class="h3" data-i18n="build.askChange">Ask for a change</h3>

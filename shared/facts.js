@@ -146,7 +146,7 @@ function findHours(input) {
   }
   const other = [
     new RegExp(`\\b(${TIME_RANGE})\\s*(?:Uhr|o'?clock)\\b`, "giu"),
-    new RegExp(`\\b(?:opening\\s+hours|hours|open|öffnungszeiten|geöffnet)\\s*:?\\s*(${TIME_RANGE})`, "giu"),
+    new RegExp(`(?:^|[^\\p{L}\\p{N}])(?:opening\\s+hours|hours|open|öffnungszeiten|geöffnet)\\s*:?\\s*(${TIME_RANGE})`, "giu"),
   ];
   for (const re of other) {
     for (const match of input.matchAll(re)) {

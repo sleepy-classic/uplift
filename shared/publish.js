@@ -851,7 +851,7 @@ export async function handlePublish(request, deps = {}) {
     anon: !ownerId,
     hours: ownerId ? null : ANON_PUBLISH_HOURS,
     freeSite: ownerId ? freeSiteReport({ ...free, available: false, row: { ...(free?.row || {}), used_at: new Date().toISOString(), site_slug: rule.slug } }, env) : null,
-    lines: shareLines(env, rule.slug, title),
+    lines: shareLines(env, rule.slug, title, buildInfoLang(build, briefInfo)),
   }, 200, headers);
 }
 
@@ -859,9 +859,16 @@ function buildInfoLang(build, briefInfo) {
   return build?.language === "de" || briefInfo?.lang === "de" ? "de" : "en";
 }
 
-export function shareLines(env, slug, title) {
+export function shareLines(env, slug, title, lang = "en") {
   const address = publishedUrl(env, slug);
-  const name = pubClean(title) || "My new site";
+  const name = pubClean(title) || (lang === "de" ? "Meine neue Website" : "My new site");
+  if (lang === "de") {
+    return {
+      whatsapp: `${name} ist online: ${address} — gemacht mit Uplift.`,
+      instagram: `${name} ist live. Tippen Sie auf den Link in meinem Profil: ${address}\nGemacht mit Uplift.`,
+      short: `${name}: ${address}`,
+    };
+  }
   return {
     whatsapp: `${name} is online: ${address} — made with Uplift.`,
     instagram: `${name} is live. Tap the link in my bio: ${address}\nMade with Uplift.`,

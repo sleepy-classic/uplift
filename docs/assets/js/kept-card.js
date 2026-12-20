@@ -202,7 +202,34 @@ function cleanRow(row) {
  * Run the check over the brief facts and the built page's visible text.
  * `facts` and `pageText` are optional for callers that already have them.
  */
-export function keptReport({ brief = "", html = "", facts = null, pageText = null, lang = "en" } = {}) {
+function reportFromStored(stored, lang = "en") {
+  const key = KEPT_WORDS[lang] ? lang : "en";
+  const source = Array.isArray(stored?.results) ? stored.results
+    : Array.isArray(stored?.items) ? stored.items
+    : Array.isArray(stored?.facts) ? stored.facts
+    : [];
+  const rows = source
+    .filter((row) => row && KIND_SET.has(row.kind) && STATUSES.has(row.status))
+    .map(cleanRow);
+  const invented = (Array.isArray(stored?.invented) ? stored.invented : [])
+    .filter((item) => item && KIND_SET.has(item.kind) && item.text)
+    .map((item) => cleanRow({ ...item, source: item.source || "page", status: "invented" }));
+  const allRows = [...rows, ...invented];
+  const allKept = rows.length > 0 && rows.every((row) => row.status === "kept") && invented.length === 0;
+  return {
+    lang: key,
+    rows,
+    invented,
+    allRows,
+    allKept,
+    line: allKept ? allKeptLine(rows.length, key) : "",
+    count: rows.length,
+    hidden: allRows.length === 0,
+  };
+}
+
+export function keptReport({ brief = "", html = "", facts = null, pageText = null, lang = "en", storedReport = null } = {}) {
+  if (storedReport) return reportFromStored(storedReport, lang);
   const key = KEPT_WORDS[lang] ? lang : "en";
   const briefFacts = Array.isArray(facts) ? facts : extractFacts(brief);
   const text = typeof pageText === "string" ? pageText : visibleText(html);
@@ -231,9 +258,9 @@ export function keptReport({ brief = "", html = "", facts = null, pageText = nul
  * Draw the card in `container`. Returns the report that was drawn.
  * A Fix this button writes the prompt into `box`, or into the page's brief box.
  */
-export function renderKeptCard(container, { brief = "", html = "", facts = null, pageText = null, lang = "en", box = null, onFix = null } = {}) {
-  if (!container) return keptReport({ brief, html, facts, pageText, lang });
-  const report = keptReport({ brief, html, facts, pageText, lang });
+export function renderKeptCard(container, { brief = "", html = "", facts = null, pageText = null, lang = "en", box = null, onFix = null, storedReport = null } = {}) {
+  if (!container) return keptReport({ brief, html, facts, pageText, lang, storedReport });
+  const report = keptReport({ brief, html, facts, pageText, lang, storedReport });
   const key = report.lang;
   const words = wordsFor(key);
   const doc = container.ownerDocument;

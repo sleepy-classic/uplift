@@ -1301,7 +1301,7 @@ function findHours(input) {
   }
   const other = [
     new RegExp(`\\b(${TIME_RANGE})\\s*(?:Uhr|o'?clock)\\b`, "giu"),
-    new RegExp(`\\b(?:opening\\s+hours|hours|open|\u00f6ffnungszeiten|ge\u00f6ffnet)\\s*:?\\s*(${TIME_RANGE})`, "giu"),
+    new RegExp(`(?:^|[^\\p{L}\\p{N}])(?:opening\\s+hours|hours|open|\u00f6ffnungszeiten|ge\u00f6ffnet)\\s*:?\\s*(${TIME_RANGE})`, "giu"),
   ];
   for (const re of other) {
     for (const match of input.matchAll(re)) {
@@ -4803,7 +4803,7 @@ function pageShell({ briefInfo, copy, title, description, active, body, image, d
 ${shareMetaTags({ title, description, siteName: briefInfo.name, url: shareUrl })}
 <meta name="theme-color" content="${esc(rhythm?.surfaces?.a?.background || design?.palette?.paper || styleConfig(briefInfo.style || "brand", "", []).paper)}">
 <meta name="uplift:design" content="${esc(design?.key || "")}">
-${schema ? `${schema}\n` : ""}<link rel="stylesheet" href="assets/style.css">
+${schema ? `${schema}\n` : ""}<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='8'%20fill='%2317151b'/%3E%3Cpath%20d='M8%2020l8-10%208%2010'%20fill='none'%20stroke='%23e8c26a'%20stroke-width='3'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E">\n<link rel="stylesheet" href="assets/style.css">
 ${noScript ? "" : `<script src="assets/site.js" defer></script>`}
 </head>
 <body class="${quiet ? "page-legal" : "page-rhythm"}">

@@ -15,15 +15,17 @@ import { hydrateFirstScreen } from "./hydrate.js?v=1.50.0";
 import { initSharpen } from "./sharpen.js?v=1.50.0";
 import { startBuildWarmup } from "./build-warmup.js?v=1.50.0";
 import { normaliseLegalDetails, prefillLegalDetails } from "../../../shared/legal-pages.js?v=1.50.0";
+import { renderKeptCard } from "./kept-card.js?v=1.50.0";
+import { bindPreviewLinks, resolvePreviewPage } from "./preview-links.js?v=1.50.0";
 
 const API = "/build/api";
 const PAGES = [
-  ["index.html", "Start"],
-  ["services.html", "Services"],
-  ["about.html", "About"],
-  ["contact.html", "Contact"],
-  ["impressum.html", "Legal"],
-  ["datenschutz.html", "Privacy"],
+  ["index.html", "build.pageStart"],
+  ["services.html", "build.pageServices"],
+  ["about.html", "build.pageAbout"],
+  ["contact.html", "build.pageContact"],
+  ["impressum.html", "build.pageLegal"],
+  ["datenschutz.html", "build.pagePrivacy"],
 ];
 const EXAMPLES = {
   bakery: {
@@ -76,6 +78,7 @@ const els = {
   stage: document.querySelector("[data-preview-stage]"),
   iframe: document.querySelector("[data-preview-iframe]"),
   placeholders: document.querySelector("[data-placeholders]"),
+  keptCard: document.querySelector("[data-kept-card]"),
   version: document.querySelector("[data-version]"),
   versionNote: document.querySelector("[data-version-note]"),
   changeForm: document.querySelector("[data-change-form]"),
@@ -190,6 +193,11 @@ function bind() {
   els.keep?.addEventListener("click", onKeep);
   els.keepForm?.addEventListener("submit", onKeepSubmit);
   els.keepClose?.addEventListener("click", () => els.keepDialog?.close());
+  if (els.iframe) {
+    els.iframe.addEventListener("load", () => {
+      bindPreviewLinks(els.iframe.contentDocument, state.build?.previews || {}, openPreviewPage);
+    });
+  }
   initSharpen({
     root: document,
     brief: els.brief,
@@ -475,6 +483,14 @@ async function api(action, options = {}) {
 
 async function restore() {
   const was = state.build ? `${state.build.id}:${state.build.version}` : "";
+  let cachedBuild = null;
+  try {
+    cachedBuild = JSON.parse(localStorage.getItem("uplift:last-build") || "null");
+  } catch {
+    cachedBuild = null;
+  }
+  const session = cachedBuild ? null : await getSession();
+  if (!cachedBuild && !session?.access_token) return false;
   try {
     const payload = await api("get");
     if (payload?.build) {
@@ -494,6 +510,7 @@ async function restore() {
             score: saved.score || 100,
             brief: saved.brief || "",
             placeholders: saved.placeholders || [],
+            facts: saved.facts || null,
             rhythm: saved.rhythm || null,
             previews: { "index.html": saved.preview },
             files: {},
@@ -768,12 +785,11 @@ function applyPayload(payload, cached = false, reveal = false) {
     });
     animateScore(payload.build.score ?? 100);
   }
-  if (payload.limit) {
-    if (els.note) {
-      els.note.textContent = payload.anon
-        ? "This free build stays in this browser for 24 hours. Ask for a change whenever you like."
-        : `Your free plan holds ${payload.limit} built site${Number(payload.limit) === 1 ? "" : "s"}. This build is saved in your account.`;
-    }
+  if (payload.limit && els.note) {
+    const count = Number(payload.limit) || 1;
+    els.note.textContent = payload.anon
+      ? t("build.limitFree")
+      : t(count === 1 ? "build.limitAccountOne" : "build.limitAccount").replace("{limit}", String(count));
   }
 }
 
@@ -787,6 +803,7 @@ function rememberBuild(build) {
       score: build.score || 100,
       brief: build.brief || "",
       placeholders: Array.isArray(build.placeholders) ? build.placeholders.slice(0, 8) : [],
+      facts: build.facts || null,
       rhythm: build.rhythm || null,
       preview: build.previews?.["index.html"] || "",
     }));
@@ -805,6 +822,7 @@ function renderBuild() {
   if (els.score) els.score.textContent = String(build.score ?? 100);
   renderRhythm(build);
   renderPlaceholders(build.placeholders);
+  renderKept(build);
   renderPageTabs();
   renderVersion();
   renderPreview();
@@ -818,6 +836,19 @@ function renderRhythm(build) {
   const text = [plain, detail].filter(Boolean).join(" ");
   els.rhythmLine.textContent = text;
   els.rhythmLine.hidden = !text;
+}
+
+function renderKept(build) {
+  if (!els.keptCard) return;
+  renderKeptCard(els.keptCard, {
+    storedReport: build?.facts || null,
+    lang: state.lang,
+    box: els.change,
+    onFix: () => {
+      els.change?.scrollIntoView({ block: "center" });
+      els.change?.focus({ preventScroll: true });
+    },
+  });
 }
 
 function renderPlaceholders(items) {
@@ -845,9 +876,10 @@ function renderPageTabs() {
     if (!state.build?.previews?.[file]) continue;
     const button = document.createElement("button");
     button.type = "button";
+    button.dataset.page = file;
     button.setAttribute("role", "tab");
     button.setAttribute("aria-selected", state.page === file ? "true" : "false");
-    button.textContent = label;
+    button.textContent = t(label);
     button.addEventListener("click", () => {
       state.page = file;
       for (const item of els.pageTabs.querySelectorAll('[role="tab"]')) {
@@ -860,6 +892,18 @@ function renderPageTabs() {
     });
     els.pageTabs.append(button);
   }
+}
+
+function openPreviewPage(page) {
+  const file = resolvePreviewPage(page, state.build?.previews || {});
+  if (!file) return;
+  state.page = file;
+  for (const item of els.pageTabs?.querySelectorAll('[role="tab"]') || []) {
+    const on = item.dataset.page === file;
+    item.setAttribute("aria-selected", on ? "true" : "false");
+    item.tabIndex = on ? 0 : -1;
+  }
+  renderPreview();
 }
 
 function syncPreviewChrome() {
@@ -890,13 +934,13 @@ function renderVersion() {
   for (const item of versions) {
     const option = document.createElement("option");
     option.value = String(item.version);
-    option.textContent = `Version ${item.version} · ${item.score}/100`;
+    option.textContent = t("build.versionOption").replace("{version}", String(item.version)).replace("{score}", String(item.score));
     els.version.append(option);
   }
   els.version.value = String(state.build?.version || versions[0].version);
   if (els.versionNote) {
     const latest = versions[0]?.version || 1;
-    els.versionNote.textContent = `Version ${state.build?.version || latest} of ${versions.length}. The last five versions stay here.`;
+    els.versionNote.textContent = t("build.versionNote").replace("{version}", String(state.build?.version || latest)).replace("{count}", String(versions.length));
   }
 }
 
@@ -935,7 +979,7 @@ async function onChange(event) {
     });
     applyPayload(payload);
     if (els.change) els.change.value = "";
-    if (els.changeStatus) els.changeStatus.textContent = `Version ${payload.build.version} is ready. Only the pages that needed it changed.`;
+    if (els.changeStatus) els.changeStatus.textContent = t("build.changeDone").replace("{version}", String(payload.build.version));
   } catch (error) {
     if (els.changeStatus) els.changeStatus.textContent = failureText(error, "build.statusChangeFail");
   } finally {

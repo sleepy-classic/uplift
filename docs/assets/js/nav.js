@@ -2,9 +2,52 @@
 // has, so the menu never drifts from the header. Pages with their own
 // #site-nav (home) keep it and get the same language and theme controls.
 import { paintFirst } from "./paint.js?v=1.50.0";
-import { translationsReady } from "./i18n.js?v=1.50.0";
+import { getLang, translationsReady } from "./i18n.js?v=1.50.0";
 
 const panelId = "site-nav";
+
+const NAV_WORDS = {
+  en: {
+    menu: "Menu", close: "Close menu", site: "Site", account: "Account", plans: "Plans", mySites: "My sites",
+    note: 'Leipzig, Germany · <a href="mailto:signtouplift@gmail.com">signtouplift@gmail.com</a><br>Invite a shop with the code <b>UP-1ED82</b>.',
+  },
+  de: {
+    menu: "Menü", close: "Menü schließen", site: "Website", account: "Konto", plans: "Preise", mySites: "Meine Seiten",
+    note: 'Leipzig, Deutschland · <a href="mailto:signtouplift@gmail.com">signtouplift@gmail.com</a><br>Laden Sie einen Shop mit dem Code <b>UP-1ED82</b> ein.',
+  },
+  es: {
+    menu: "Menú", close: "Cerrar menú", site: "Sitio", account: "Cuenta", plans: "Planes", mySites: "Mis sitios",
+    note: 'Leipzig, Alemania · <a href="mailto:signtouplift@gmail.com">signtouplift@gmail.com</a><br>Invita una tienda con el código <b>UP-1ED82</b>.',
+  },
+  fr: {
+    menu: "Menu", close: "Fermer le menu", site: "Site", account: "Compte", plans: "Offres", mySites: "Mes sites",
+    note: 'Leipzig, Allemagne · <a href="mailto:signtouplift@gmail.com">signtouplift@gmail.com</a><br>Invitez une boutique avec le code <b>UP-1ED82</b>.',
+  },
+  tr: {
+    menu: "Menü", close: "Menüyü kapat", site: "Site", account: "Hesap", plans: "Planlar", mySites: "Sitelerim",
+    note: 'Leipzig, Almanya · <a href="mailto:signtouplift@gmail.com">signtouplift@gmail.com</a><br><b>UP-1ED82</b> koduyla bir mağazayı davet edin.',
+  },
+};
+
+function navWords() {
+  const lang = getLang();
+  return NAV_WORDS[lang] || NAV_WORDS.en;
+}
+
+function applyNavWords() {
+  const words = navWords();
+  for (const node of document.querySelectorAll("[data-nav-word]")) {
+    const value = words[node.dataset.navWord];
+    if (value) node.textContent = value;
+  }
+  for (const node of document.querySelectorAll("[data-my-sites]:not([data-nav-word])")) {
+    node.textContent = words.mySites;
+  }
+  const panel = document.getElementById(panelId);
+  if (panel) panel.setAttribute("aria-label", words.site);
+  for (const close of document.querySelectorAll("[data-nav-close]")) close.setAttribute("aria-label", words.close);
+  for (const note of document.querySelectorAll("[data-nav-note]")) note.innerHTML = words.note;
+}
 
 function addMenuControls(panel, header) {
   if (!panel || !header || panel.querySelector(".site-nav__controls")) return;
@@ -49,6 +92,8 @@ function build() {
   const existing = document.getElementById(panelId);
   if (existing) {
     addMenuControls(existing, header);
+    applyNavWords();
+    document.addEventListener("uplift:lang", applyNavWords);
     return;
   }
   if (!header) return;
@@ -61,13 +106,13 @@ function build() {
   toggle.setAttribute("data-nav-toggle", "");
   toggle.setAttribute("aria-expanded", "false");
   toggle.setAttribute("aria-controls", panelId);
-  toggle.innerHTML = '<span class="nav-toggle__bars" aria-hidden="true"><i></i><i></i></span><span>Menu</span>';
+  toggle.innerHTML = '<span class="nav-toggle__bars" aria-hidden="true"><i></i><i></i></span><span data-nav-word="menu"></span>';
   header.append(toggle);
 
   const panel = document.createElement("nav");
   panel.className = "site-nav";
   panel.id = panelId;
-  panel.setAttribute("aria-label", "Site");
+  panel.setAttribute("aria-label", navWords().site);
 
   const top = document.createElement("div");
   top.className = "site-nav__top";
@@ -79,7 +124,7 @@ function build() {
   close.type = "button";
   close.className = "site-nav__close";
   close.setAttribute("data-nav-close", "");
-  close.setAttribute("aria-label", "Close menu");
+  close.setAttribute("aria-label", navWords().close);
   close.innerHTML =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>';
   top.append(brand, close);
@@ -92,12 +137,20 @@ function build() {
     const href = source.getAttribute("href");
     if (!href || seen.has(href) || href.startsWith("#")) return;
     seen.add(href);
+    const navWord = source.hasAttribute("data-my-sites") ? "mySites" : source.dataset.navWord || "";
     const link = source.cloneNode(true);
     link.hidden = false;
     link.removeAttribute("data-my-sites");
     link.removeAttribute("data-signin");
     link.removeAttribute("data-community");
     link.className = "";
+    if (navWord) {
+      link.textContent = "";
+      const label = document.createElement("span");
+      label.dataset.navWord = navWord;
+      label.textContent = navWords()[navWord] || "";
+      link.append(label);
+    }
     const mark = document.createElement("span");
     mark.setAttribute("aria-hidden", "true");
     mark.textContent = String(index + 1).padStart(2, "0");
@@ -106,25 +159,27 @@ function build() {
     index += 1;
   };
   actions.querySelectorAll("a.header-ai").forEach(add);
-  for (const [href, label] of [
-    ["/account", "Account"],
-    ["/pricing", "Plans"],
+  for (const [href, word] of [
+    ["/account", "account"],
+    ["/pricing", "plans"],
   ]) {
     if (seen.has(href)) continue;
     const link = document.createElement("a");
     link.href = href;
-    link.textContent = label;
+    link.dataset.navWord = word;
     add(link);
   }
 
   const note = document.createElement("p");
   note.className = "site-nav__note";
-  note.innerHTML =
-    'Leipzig, Germany · <a href="mailto:signtouplift@gmail.com">signtouplift@gmail.com</a><br>Invite a shop with the code <b>UP-1ED82</b>.';
+  note.dataset.navNote = "true";
+  note.innerHTML = navWords().note;
 
   panel.append(top, links, note);
   addMenuControls(panel, header);
   document.body.append(panel);
+  applyNavWords();
+  document.addEventListener("uplift:lang", applyNavWords);
 
   const setOpen = (open) => {
     if (open === panel.classList.contains("is-open")) return;

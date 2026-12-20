@@ -20,10 +20,13 @@ const BUDGET = {
   // +927 B index, +6 B pricing, +1109 B result. Account stays inside its limit.
   // Piece 75 adds the kept-facts card to the result bundle: the shared brief
   // fact extractor and checker plus the bilingual card module (+8282 B gzip).
-  "index.html": { js: 44296, total: 210000 },
-  "pricing.html": { js: 28217, total: 173000 },
-  "account.html": { js: 31850, total: 182000 },
-  "result.html": { js: 81185, total: 220000 },
+  // Piece 80 localizes the phone menu in five languages (+6 to +129 B on home,
+  // pricing, account) and localizes the publish dialog with the stored kept
+  // report on the result bundle (+5105 B).
+  "index.html": { js: 44304, total: 210000 },
+  "pricing.html": { js: 28318, total: 173000 },
+  "account.html": { js: 31979, total: 182000 },
+  "result.html": { js: 86290, total: 220000 },
 };
 
 async function moduleFiles(files, seen = new Set()) {
