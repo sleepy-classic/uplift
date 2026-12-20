@@ -27,10 +27,12 @@ const BUDGET = {
   // publish (+28 B gzip on the result bundle, which shares the publish dialog).
   // Piece 83 rebuilds pricing to the owner's 28,217 B gzip budget; the smaller
   // copy and the removed comparison script leave headroom under that cap.
-  "index.html": { js: 44304, total: 210000 },
+  // Piece 87 adds one plain sentence and next step for every customer failure
+  // path in five languages: +2048 B index, +2941 B account, +4384 B result.
+  "index.html": { js: 46400, total: 210000 },
   "pricing.html": { js: 28217, total: 173000 },
-  "account.html": { js: 31979, total: 182000 },
-  "result.html": { js: 86318, total: 220000 },
+  "account.html": { js: 35000, total: 182000 },
+  "result.html": { js: 90800, total: 220000 },
 };
 
 async function moduleFiles(files, seen = new Set()) {

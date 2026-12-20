@@ -55,7 +55,7 @@ async function request(path, { method = "GET", body, token, headers = {} } = {})
       credentials: "omit",
     });
   } catch {
-    throw new AuthError("We cannot reach the account service. Check your connection.");
+    throw new AuthError("We cannot reach the account service. Check your connection.", 0, "network");
   }
 
   let payload = null;
@@ -65,12 +65,13 @@ async function request(path, { method = "GET", body, token, headers = {} } = {})
     payload = null;
   }
   if (!response.ok) {
+    const code = String(payload?.error_code || payload?.code || (response.status === 429 ? "rate_limit" : response.status === 401 ? "session" : ""));
     throw new AuthError(
       messageFrom(payload, response.status === 429
         ? "Too many tries. Wait a minute and try again."
         : "That did not work. Check the details and try again."),
       response.status,
-      String(payload?.error_code || payload?.code || ""),
+      code,
     );
   }
   return payload;

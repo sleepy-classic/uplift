@@ -11,10 +11,10 @@ const read = (file) => readFile(path.join(root, file), "utf8");
 
 test("the sign-in dialog names the existing email and offers both ways out", async () => {
   const js = await read("docs/assets/js/signin.js");
-  assert.match(js, /errorExisting: "This email already has an account\."/);
-  assert.match(js, /errorExisting: "Diese E-Mail hat schon ein Konto\."/);
-  assert.match(js, /errorWrongPassword: "Wrong password\."/);
-  assert.match(js, /errorWrongPassword: "Falsches Passwort\."/);
+  assert.match(js, /errorExisting: "This email already has an account\. Sign in or set a password\."/);
+  assert.match(js, /errorExisting: "Diese E-Mail hat schon ein Konto\. Melden Sie sich an oder setzen Sie ein Passwort\."/);
+  assert.match(js, /errorWrongPassword: "Wrong password\. Try again or use Set a password\."/);
+  assert.match(js, /errorWrongPassword: "Falsches Passwort\. Versuchen Sie es erneut oder setzen Sie ein Passwort\."/);
   assert.match(js, /actionSignIn: "Sign in"/);
   assert.match(js, /actionReset: "Set a password"/);
   assert.match(js, /data-signin-action-signin/);
@@ -71,6 +71,6 @@ test("the account page offers the same two actions", async () => {
   assert.match(html, /data-auth-action-reset/);
   assert.match(js, /onResetPassword/);
   assert.match(js, /resetPasswordForEmail\(\{ email \}\)/);
-  assert.match(js, /errorExisting: "This email already has an account\."/);
-  assert.match(js, /errorWrongPassword: "Wrong password\."/);
+  assert.match(js, /errorExisting: "This email already has an account\. Sign in or set a password\."/);
+  assert.match(js, /errorWrongPassword: "Wrong password\. Try again or use Set a password\."/);
 });

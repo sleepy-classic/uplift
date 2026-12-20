@@ -147,6 +147,10 @@ function backend() {
       if (method === "POST") store.waitlist.push(body);
       return new Response("", { status: 200 });
     }
+    if (target.pathname.endsWith("/functions/v1/upl-mail")) {
+      store.mail = [...(store.mail || []), body];
+      return response({ ok: true });
+    }
     if (target.pathname.endsWith("/rest/v1/upl_builds")) {
       if (method === "POST") {
         sequence += 1;

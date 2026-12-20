@@ -1730,7 +1730,7 @@ async function composeWithModel({ brief, briefInfo, fetchImpl, env, logger, repa
       if (!response.ok) {
         logger?.("upl-build: copy request rejected", model, response.status);
         if (response.status === 404 || response.status === 400) continue;
-        return null;
+        stopBuild(502, "WRITE", "The writing model did not answer. Your brief is still here. Try again in a minute.");
       }
       const payload = await response.json();
       const parts = payload?.candidates?.[0]?.content?.parts;
@@ -1739,16 +1739,17 @@ async function composeWithModel({ brief, briefInfo, fetchImpl, env, logger, repa
       const parsed = JSON.parse(json);
       const headline = clean(String(parsed?.headline || "")).replace(/<[^>]+>/g, "").replace(/[*_`#]/g, "").slice(0, 120);
       const lede = clean(String(parsed?.lede || "")).replace(/<[^>]+>/g, "").replace(/[*_`#]/g, "").slice(0, 260);
-      if (!headline || !lede) return null;
+      if (!headline || !lede) stopBuild(502, "WRITE", "The writing model did not answer. Your brief is still here. Try again in a minute.");
       return { headline, lede, model };
     } catch (error) {
+      if (error instanceof BuildActionFailure) throw error;
       logger?.("upl-build: copy request failed", model, error?.name || "request");
-      return null;
+      stopBuild(502, "WRITE", "The writing model did not answer. Your brief is still here. Try again in a minute.");
     } finally {
       clearTimeout(timer);
     }
   }
-  return null;
+  stopBuild(502, "WRITE", "The writing model did not answer. Your brief is still here. Try again in a minute.");
 }
 
 class BuildActionFailure extends Error {
@@ -1886,12 +1887,16 @@ async function performBuild({ body, ownerId, visitorHash, suppliedKey, fetchImpl
 
   const briefInfo = parseBrief(brief, language);
   const legal = normaliseLegalDetails(body.legal || body.legalDetails || body.legalInfo, brief);
+  const timeBudget = buildTimeBudget(deps);
   emit({ stage: "copy", status: "start" });
   // The model copy and the recent-design read do not depend on each other.
   const [aiCopy, recent] = await Promise.all([
-    composeWithModel({ brief, briefInfo, fetchImpl, env, logger: deps.logger }).catch(() => null),
+    composeWithModel({ brief, briefInfo, fetchImpl, env, logger: deps.logger }),
     recentDesigns(fetchImpl, env),
   ]);
+  if (clock() - buildStarted > timeBudget) {
+    stopBuild(504, "TIMEOUT", "The build ran out of time. Your brief is still here. Try again.");
+  }
   emit({ stage: "copy", status: aiCopy ? "done" : "fallback" });
   deps.logger?.("upl-build: copy", aiCopy ? `model:${aiCopy.model}` : "rules", "style", style, "language", language);
   emit({ stage: "render", status: "start" });
@@ -1908,6 +1913,9 @@ async function performBuild({ body, ownerId, visitorHash, suppliedKey, fetchImpl
   if (buildFilesTotal(created.files) > MAX_BUILD_BYTES) stopBuild(413, "TOO_LARGE", "That picture is too large for the download. Use a smaller file.");
   const guarded = await guardBuildFacts({ brief, briefInfo, input, created, fetchImpl, env, deps, clock, started: buildStarted });
   created = guarded.created;
+  if (clock() - buildStarted > timeBudget) {
+    stopBuild(504, "TIMEOUT", "The build ran out of time. Your brief is still here. Try again.");
+  }
   const factReport = guarded.report;
   const thirdParty = guardSiteThirdParty(created.files, { lang: language, briefInfo, name: created.name, url: typeof body.url === "string" ? body.url : "" });
   created = { ...created, files: thirdParty.files };
@@ -2090,7 +2098,30 @@ export async function handleBuild(request, deps = {}) {
       body: JSON.stringify({ email, source: "build" }),
     });
     if (!response?.ok) return failure(502, "KEEP", "That email was not saved. Try again.");
-    return json({ ok: true, saved: true, hours: ANON_HOURS }, 200, headers);
+    const mailLang = String(body.lang || "").toLowerCase() === "de" ? "de" : "en";
+    const mailUrl = typeof body.url === "string" ? body.url : "";
+    let mailResponse = null;
+    try {
+      mailResponse = await fetchImpl(`${envValue(env, "SUPABASE_URL").replace(/\/+$/, "")}/functions/v1/upl-mail`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email, kind: "build", lang: mailLang, url: mailUrl }),
+      });
+    } catch {
+      return failure(502, "KEEP_SENT", "The email did not send because the mail service is not reachable. Try again.");
+    }
+    const mailPayload = await mailResponse.json().catch(() => null);
+    if (!mailResponse.ok || mailPayload?.ok === false) {
+      const code = String(mailPayload?.error || mailPayload?.code || "");
+      if (mailResponse.status === 429 || code === "rate_limited") {
+        return failure(429, "KEEP_RATE", "The mail service is busy right now, so your email did not send. Wait a minute, then try again.");
+      }
+      if (code === "daily_limit_near" || code === "not_enough_credits") {
+        return failure(503, "KEEP_DAILY", "The mail service has reached its daily limit, so your email did not send. Try again tomorrow.");
+      }
+      return failure(502, "KEEP_SENT", "The email did not send because the mail service is not reachable. Try again.");
+    }
+    return json({ ok: true, saved: true, sent: true, hours: ANON_HOURS }, 200, headers);
   }
 
   if (action === "change") {

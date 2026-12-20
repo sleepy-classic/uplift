@@ -278,15 +278,20 @@ if (form) {
   const input = form.querySelector('input[name="url"]');
   const message = form.querySelector("[data-intake-msg]");
   const button = form.querySelector("button[type='submit']");
+  input?.addEventListener("input", () => {
+    input.removeAttribute("aria-invalid");
+  });
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (button?.disabled) return;
     const value = (input?.value || "").trim();
     if (!hasAddress(value)) {
+      input?.setAttribute("aria-invalid", "true");
       if (message) message.textContent = t("hero.empty");
       input?.focus();
       return;
     }
+    input?.removeAttribute("aria-invalid");
     const hash = withCategory(`u=${encodeURIComponent(value)}`, category);
     await paintFirst(() => {
       if (message) message.textContent = "";

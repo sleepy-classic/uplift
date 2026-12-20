@@ -300,6 +300,7 @@
 .keep-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: var(--s-3); }
 .keep-actions .btn { flex: 1 1 150px; }
 .keep-error { color: var(--high); font-size: var(--t-small); margin: 0; overflow-wrap: anywhere; }
+.keep-error[hidden] { display: none; }
 
 @media (min-width: 640px) {
   .style-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }

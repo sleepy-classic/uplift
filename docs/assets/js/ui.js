@@ -634,10 +634,15 @@ export function initWaitlist() {
     const done = root.querySelector("[data-waitlist-done]");
     if (!form || !input || !button) continue;
 
+    input.addEventListener("input", () => {
+      input.removeAttribute("aria-invalid");
+    });
+
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       const email = input.value.trim();
       if (!isEmail(email)) {
+        input.setAttribute("aria-invalid", "true");
         setMessage(message, t("wait.bad"), "error");
         input.focus();
         return;
@@ -648,6 +653,10 @@ export function initWaitlist() {
       button.disabled = true;
       labelNode.textContent = t("wait.saving");
       setMessage(message, "", null);
+      input.removeAttribute("aria-invalid");
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort("timeout"), 15000);
+      let timedOut = false;
 
       try {
         const response = await fetch(WAITLIST_ENDPOINT, {
@@ -658,6 +667,7 @@ export function initWaitlist() {
             source: root.dataset.source || "landing",
             ...(waitlistHost() ? { host: waitlistHost() } : {}),
           }),
+          signal: controller.signal,
         });
         let payload = null;
         try {
@@ -675,14 +685,22 @@ export function initWaitlist() {
           }
           return;
         }
-        if (response.status === 400 && payload?.error?.message) {
-          setMessage(message, payload.error.message, "error");
+        if (response.status === 400) {
+          input.setAttribute("aria-invalid", "true");
+          setMessage(message, t("wait.bad"), "error");
+          input.focus();
+          return;
+        }
+        if (response.status === 429) {
+          setMessage(message, t("wait.rate"), "error");
           return;
         }
         setMessage(message, t("wait.failed"), "error");
-      } catch {
-        setMessage(message, t("wait.offline"), "error");
+      } catch (error) {
+        timedOut = error?.name === "AbortError" && controller.signal.reason === "timeout";
+        setMessage(message, t(timedOut ? "wait.timeout" : "wait.offline"), "error");
       } finally {
+        clearTimeout(timer);
         button.disabled = false;
         labelNode.textContent = label;
       }

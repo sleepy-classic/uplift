@@ -38,10 +38,20 @@ const STRINGS = {
     haveAccount: "Already have an account? Sign in.",
     free: "New accounts get one free published site. No card. No tracker.",
     close: "Close",
-    errorEmail: "Add a real email address, like you@your-shop.de.",
-    errorPassword: "The password needs at least 6 characters.",
-    errorExisting: "This email already has an account.",
-    errorWrongPassword: "Wrong password.",
+    passwordPlaceholder: "At least 6 characters",
+    errorEmail: "Add a real email address, like you@your-shop.de, then try again.",
+    errorPassword: "The password needs at least 6 characters. Add more, then try again.",
+    errorExisting: "This email already has an account. Sign in or set a password.",
+    errorWrongPassword: "Wrong password. Try again or use Set a password.",
+    errorRate: "Too many tries just now. Wait a minute and try again.",
+    errorExpired: "Your session has ended. Sign in again.",
+    errorNetwork: "This device cannot reach the account service. Check your connection and try again.",
+    errorGeneric: "That did not work. Check the details and try again.",
+    errorNotConfirmed: "Check your email to confirm the address, then sign in.",
+    errorMailDaily: "Today's mail is used up. Try again tomorrow, or write to signtouplift@gmail.com.",
+    errorMailBusy: "Too many tries just now. Wait a minute, then ask for a new code.",
+    errorMailDown: "Mail stopped on our side. Try again later, or write to signtouplift@gmail.com.",
+    errorMailSetup: "Mail is not switched on yet. Write to signtouplift@gmail.com and I will send your code.",
     noPasswordHint: "No password yet? Set one.",
     actionSignIn: "Sign in",
     actionReset: "Set a password",
@@ -73,10 +83,20 @@ const STRINGS = {
     haveAccount: "Sie haben schon ein Konto? Anmelden.",
     free: "Neue Konten bekommen eine freie veröffentlichte Seite. Keine Karte. Kein Tracker.",
     close: "Schließen",
-    errorEmail: "Geben Sie eine echte E-Mail-Adresse an, zum Beispiel sie@ihr-laden.de.",
-    errorPassword: "Das Passwort braucht mindestens 6 Zeichen.",
-    errorExisting: "Diese E-Mail hat schon ein Konto.",
-    errorWrongPassword: "Falsches Passwort.",
+    passwordPlaceholder: "Mindestens 6 Zeichen",
+    errorEmail: "Geben Sie eine echte E-Mail-Adresse an, zum Beispiel sie@ihr-laden.de, und versuchen Sie es erneut.",
+    errorPassword: "Das Passwort braucht mindestens 6 Zeichen. Ergänzen Sie es und versuchen Sie es erneut.",
+    errorExisting: "Diese E-Mail hat schon ein Konto. Melden Sie sich an oder setzen Sie ein Passwort.",
+    errorWrongPassword: "Falsches Passwort. Versuchen Sie es erneut oder setzen Sie ein Passwort.",
+    errorRate: "Zu viele Versuche. Warten Sie eine Minute und versuchen Sie es erneut.",
+    errorExpired: "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an.",
+    errorNetwork: "Dieses Gerät erreicht den Kontodienst nicht. Prüfen Sie die Verbindung und versuchen Sie es erneut.",
+    errorGeneric: "Das hat nicht geklappt. Prüfen Sie die Angaben und versuchen Sie es erneut.",
+    errorNotConfirmed: "Bestätigen Sie die E-Mail, dann melden Sie sich an.",
+    errorMailDaily: "Das heutige E-Mail-Kontingent ist aufgebraucht. Versuchen Sie es morgen erneut oder schreiben Sie an signtouplift@gmail.com.",
+    errorMailBusy: "Zu viele Versuche. Warten Sie eine Minute und fordern Sie dann einen neuen Code an.",
+    errorMailDown: "Der E-Mail-Versand wurde auf unserer Seite gestoppt. Versuchen Sie es später erneut oder schreiben Sie an signtouplift@gmail.com.",
+    errorMailSetup: "Der E-Mail-Versand ist noch nicht eingeschaltet. Schreiben Sie an signtouplift@gmail.com, dann sende ich Ihnen den Code.",
     noPasswordHint: "Noch kein Passwort? Setzen Sie eins.",
     actionSignIn: "Anmelden",
     actionReset: "Passwort setzen",
@@ -108,10 +128,20 @@ const STRINGS = {
     haveAccount: "¿Ya tienes cuenta? Inicia sesión.",
     free: "Las cuentas nuevas reciben una página publicada gratis. Sin tarjeta. Sin rastreadores.",
     close: "Cerrar",
-    errorEmail: "Añade un correo real, como tu@tu-tienda.es.",
-    errorPassword: "La contraseña necesita al menos 6 caracteres.",
-    errorExisting: "Este correo ya tiene una cuenta.",
-    errorWrongPassword: "Contraseña incorrecta.",
+    passwordPlaceholder: "Al menos 6 caracteres",
+    errorEmail: "Añade un correo real, como tu@tu-tienda.es, e inténtalo otra vez.",
+    errorPassword: "La contraseña necesita al menos 6 caracteres. Añade más e inténtalo otra vez.",
+    errorExisting: "Este correo ya tiene una cuenta. Inicia sesión o crea una contraseña.",
+    errorWrongPassword: "Contraseña incorrecta. Inténtalo otra vez o usa Crear una contraseña.",
+    errorRate: "Demasiados intentos ahora mismo. Espera un minuto e inténtalo otra vez.",
+    errorExpired: "Tu sesión ha terminado. Inicia sesión de nuevo.",
+    errorNetwork: "Este dispositivo no puede conectar con el servicio de cuentas. Comprueba la conexión e inténtalo otra vez.",
+    errorGeneric: "No ha funcionado. Revisa los datos e inténtalo otra vez.",
+    errorNotConfirmed: "Revisa tu correo para confirmar la dirección y luego inicia sesión.",
+    errorMailDaily: "El correo de hoy se ha agotado. Inténtalo mañana o escribe a signtouplift@gmail.com.",
+    errorMailBusy: "Demasiados intentos ahora mismo. Espera un minuto y pide un código nuevo.",
+    errorMailDown: "El envío de correo se detuvo por nuestra parte. Inténtalo más tarde o escribe a signtouplift@gmail.com.",
+    errorMailSetup: "El envío de correo aún no está activado. Escribe a signtouplift@gmail.com y te enviaré el código.",
     noPasswordHint: "¿Aún no tienes contraseña? Crea una.",
     actionSignIn: "Iniciar sesión",
     actionReset: "Crear una contraseña",
@@ -143,10 +173,20 @@ const STRINGS = {
     haveAccount: "Vous avez déjà un compte ? Connectez-vous.",
     free: "Les nouveaux comptes reçoivent une page publiée gratuite. Sans carte. Sans traqueur.",
     close: "Fermer",
-    errorEmail: "Ajoutez une vraie adresse e-mail, comme vous@votre-boutique.fr.",
-    errorPassword: "Le mot de passe doit contenir au moins 6 caractères.",
-    errorExisting: "Cet e-mail a déjà un compte.",
-    errorWrongPassword: "Mot de passe incorrect.",
+    passwordPlaceholder: "Au moins 6 caractères",
+    errorEmail: "Ajoutez une vraie adresse e-mail, comme vous@votre-boutique.fr, puis réessayez.",
+    errorPassword: "Le mot de passe doit contenir au moins 6 caractères. Ajoutez-en, puis réessayez.",
+    errorExisting: "Cet e-mail a déjà un compte. Connectez-vous ou créez un mot de passe.",
+    errorWrongPassword: "Mot de passe incorrect. Réessayez ou utilisez Créer un mot de passe.",
+    errorRate: "Trop d’essais en ce moment. Attendez une minute et réessayez.",
+    errorExpired: "Votre session est terminée. Connectez-vous de nouveau.",
+    errorNetwork: "Cet appareil ne peut pas joindre le service de compte. Vérifiez la connexion et réessayez.",
+    errorGeneric: "Cela n’a pas fonctionné. Vérifiez les informations et réessayez.",
+    errorNotConfirmed: "Vérifiez votre e-mail pour confirmer l’adresse, puis connectez-vous.",
+    errorMailDaily: "Le courrier du jour est épuisé. Réessayez demain ou écrivez à signtouplift@gmail.com.",
+    errorMailBusy: "Trop d’essais en ce moment. Attendez une minute, puis demandez un nouveau code.",
+    errorMailDown: "L’envoi d’e-mails s’est arrêté de notre côté. Réessayez plus tard ou écrivez à signtouplift@gmail.com.",
+    errorMailSetup: "L’envoi d’e-mails n’est pas encore activé. Écrivez à signtouplift@gmail.com et je vous enverrai le code.",
     noPasswordHint: "Pas encore de mot de passe ? Créez-en un.",
     actionSignIn: "Se connecter",
     actionReset: "Créer un mot de passe",
@@ -178,10 +218,20 @@ const STRINGS = {
     haveAccount: "Hesabınız var mı? Giriş yapın.",
     free: "Yeni hesaplar bir ücretsiz yayımlanmış site alır. Kart yok. İzleyici yok.",
     close: "Kapat",
-    errorEmail: "Gerçek bir e-posta ekleyin, örneğin siz@dukkaniniz.com.",
-    errorPassword: "Parola en az 6 karakter olmalı.",
-    errorExisting: "Bu e-postanın zaten bir hesabı var.",
-    errorWrongPassword: "Parola yanlış.",
+    passwordPlaceholder: "En az 6 karakter",
+    errorEmail: "Gerçek bir e-posta ekleyin, örneğin siz@dukkaniniz.com, sonra tekrar deneyin.",
+    errorPassword: "Parola en az 6 karakter olmalı. Biraz daha ekleyip tekrar deneyin.",
+    errorExisting: "Bu e-postanın zaten bir hesabı var. Giriş yapın veya parola oluşturun.",
+    errorWrongPassword: "Parola yanlış. Tekrar deneyin veya Parola oluştur düğmesini kullanın.",
+    errorRate: "Şu anda çok fazla deneme yapıldı. Bir dakika bekleyip tekrar deneyin.",
+    errorExpired: "Oturumunuz bitti. Yeniden giriş yapın.",
+    errorNetwork: "Bu cihaz hesap hizmetine ulaşamıyor. Bağlantınızı kontrol edip tekrar deneyin.",
+    errorGeneric: "Bu işe yaramadı. Bilgileri kontrol edip tekrar deneyin.",
+    errorNotConfirmed: "Adresi onaylamak için e-postanızı kontrol edip giriş yapın.",
+    errorMailDaily: "Bugünün posta hakkı bitti. Yarın tekrar deneyin veya signtouplift@gmail.com adresine yazın.",
+    errorMailBusy: "Şu anda çok fazla deneme yapıldı. Bir dakika bekleyip yeni bir kod isteyin.",
+    errorMailDown: "Posta gönderimi bizim tarafımızda durdu. Daha sonra tekrar deneyin veya signtouplift@gmail.com adresine yazın.",
+    errorMailSetup: "Posta gönderimi henüz açık değil. signtouplift@gmail.com adresine yazın, kodunuzu göndereyim.",
     noPasswordHint: "Henüz parolanız yok mu? Bir tane oluşturun.",
     actionSignIn: "Giriş yap",
     actionReset: "Parola oluştur",
@@ -239,17 +289,17 @@ function buildDialog() {
       <form class="signin-form" data-signin-form novalidate>
         <div class="signin-field" data-signin-name-field hidden>
           <label class="field-label" for="signin-name">${esc(t("name"))}</label>
-          <input class="field-input" id="signin-name" name="name" type="text" autocomplete="name" maxlength="80">
+          <input class="field-input" id="signin-name" name="name" type="text" autocomplete="name" maxlength="80" aria-describedby="signin-error">
         </div>
         <div class="signin-field">
           <label class="field-label" for="signin-email">${esc(t("email"))}</label>
-          <input class="field-input" id="signin-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@your-shop.de" required>
+          <input class="field-input" id="signin-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@your-shop.de" aria-describedby="signin-error" required>
         </div>
         <div class="signin-field" data-signin-password-field>
           <label class="field-label" for="signin-password">${esc(t("password"))}</label>
-          <input class="field-input" id="signin-password" name="password" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters">
+          <input class="field-input" id="signin-password" name="password" type="password" autocomplete="current-password" minlength="6" placeholder="${esc(t("passwordPlaceholder"))}" aria-describedby="signin-error">
         </div>
-        <p class="signin-error" data-signin-error role="alert" hidden></p>
+        <p class="signin-error" id="signin-error" data-signin-error role="alert" hidden></p>
         <p class="signin-hint" data-signin-hint hidden></p>
         <div class="signin-actions" data-signin-actions hidden>
           <button class="btn btn--quiet signin-action" type="button" data-signin-action-signin>${esc(t("actionSignIn"))}</button>
@@ -303,10 +353,13 @@ function buildDialog() {
   });
 }
 
-function setError(message = "") {
+function setError(message = "", field = null) {
   if (!els?.error) return;
   els.error.textContent = message;
   els.error.hidden = !message;
+  for (const input of [els.name, els.email, els.password]) input?.removeAttribute("aria-invalid");
+  const target = field === "name" ? els.name : field === "email" ? els.email : field === "password" ? els.password : null;
+  if (message && target) target.setAttribute("aria-invalid", "true");
 }
 
 function setStatus(message = "") {
@@ -378,16 +431,35 @@ function setBusy(busy) {
   }
 }
 
+function mailErrorKey(error) {
+  const code = errorCode(error);
+  const message = String(error?.message || "");
+  if (code === "account_under_validation") return "errorMailSetup";
+  if (code === "not_enough_credits" || code === "daily_limit_near") return "errorMailDaily";
+  if (code === "rate_limited") return "errorMailBusy";
+  if (code === "send_failed") return "errorMailDown";
+  if (/not switched on/i.test(message)) return "errorMailSetup";
+  if (/mail is used up/i.test(message)) return "errorMailDaily";
+  if (/too many tries/i.test(message)) return "errorMailBusy";
+  if (/mail stopped/i.test(message)) return "errorMailDown";
+  return "";
+}
+
 function friendly(error) {
   const code = errorCode(error);
   const message = String(error?.message || "");
   const mailText = mailErrorText(error);
-  if (mailText) return mailText;
+  if (lang() === "en") {
+    if (mailText) return mailText;
+  }
+  if (mailText) return t(mailErrorKey(error) || "errorGeneric");
   if (isWrongPassword(error)) return t("errorWrongPassword");
   if (isExisting(error)) return t("errorExisting");
-  if (code === "over_email_send_rate_limit" || /rate limit|too many/i.test(message)) return lang() === "de" ? "Zu viele Versuche. Warten Sie eine Minute." : "Too many tries. Wait a minute and try again.";
-  if (code === "email_not_confirmed" || /email not confirmed/i.test(message)) return lang() === "de" ? "Bestätigen Sie die E-Mail, dann melden Sie sich an." : "Check your email to confirm the address, then sign in.";
-  return lang() === "de" ? "Das hat nicht geklappt. Prüfen Sie die Angaben." : "That did not work. Check the details and try again.";
+  if (code === "network") return t("errorNetwork");
+  if (code === "rate_limit" || code === "over_email_send_rate_limit" || /rate limit|too many/i.test(message)) return t("errorRate");
+  if (code === "session" || code === "session_expired") return t("errorExpired");
+  if (code === "email_not_confirmed" || /email not confirmed/i.test(message)) return t("errorNotConfirmed");
+  return t("errorGeneric");
 }
 
 function validEmail(value) {
@@ -403,12 +475,12 @@ async function onSubmit(event) {
   setStatus("");
   clearActions();
   if (!validEmail(email)) {
-    setError(t("errorEmail"));
+    setError(t("errorEmail"), "email");
     els.email?.focus();
     return;
   }
   if (tab === "password" && password.length < 6) {
-    setError(t("errorPassword"));
+    setError(t("errorPassword"), "password");
     els.password?.focus();
     return;
   }
@@ -422,7 +494,7 @@ async function onSubmit(event) {
       } else {
         setMode("signin");
         if (els.email) els.email.value = email;
-        setStatus(lang() === "de" ? "Prüfen Sie die E-Mail, bestätigen Sie die Adresse und melden Sie sich an." : "Check your email to confirm the address, then sign in.");
+        setStatus(t("errorNotConfirmed"));
       }
     } else {
       await signInPassword({ email, password });
@@ -431,14 +503,14 @@ async function onSubmit(event) {
     }
   } catch (error) {
     if (isExisting(error)) {
-      setError(t("errorExisting"));
+      setError(t("errorExisting"), "email");
       showActions({ signIn: true, reset: true });
     } else if (isWrongPassword(error)) {
-      setError(t("errorWrongPassword"));
+      setError(t("errorWrongPassword"), "password");
       setHint(t("noPasswordHint"));
       showActions({ reset: true });
     } else {
-      setError(friendly(error));
+      setError(friendly(error), mailErrorKey(error) ? "email" : null);
     }
   } finally {
     setBusy(false);
@@ -450,7 +522,7 @@ async function onResetRequest() {
   setError("");
   setStatus("");
   if (!validEmail(email)) {
-    setError(t("errorEmail"));
+    setError(t("errorEmail"), "email");
     els.email?.focus();
     return;
   }
@@ -460,7 +532,8 @@ async function onResetRequest() {
     clearActions();
     setStatus(t("resetSent"));
   } catch (error) {
-    setError(mailErrorText(error) || t("resetFailed"));
+    if (mailErrorText(error)) setError(t(mailErrorKey(error) || "errorGeneric"), "email");
+    else setError(friendly(error));
   } finally {
     setBusy(false);
   }
@@ -470,7 +543,7 @@ async function onMagic() {
   const email = String(els.email?.value || "").trim().toLowerCase();
   setError("");
   if (!validEmail(email)) {
-    setError(t("errorEmail"));
+    setError(t("errorEmail"), "email");
     els.email?.focus();
     return;
   }
@@ -480,7 +553,7 @@ async function onMagic() {
     setStatus(t("magicSent"));
     startResend();
   } catch (error) {
-    setError(friendly(error));
+    setError(friendly(error), mailErrorKey(error) ? "email" : null);
   } finally {
     setBusy(false);
   }

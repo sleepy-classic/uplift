@@ -146,11 +146,11 @@
           <form class="account-form" id="auth-form-panel" data-auth-form novalidate>
             <div class="account-field" data-name-field hidden>
               <label class="field-label" for="account-name">Your name <span class="muted">(optional)</span></label>
-              <input class="field-input" id="account-name" name="name" type="text" autocomplete="name" maxlength="80" placeholder="Alex">
+              <input class="field-input" id="account-name" name="name" type="text" autocomplete="name" maxlength="80" placeholder="Alex" aria-describedby="account-auth-error">
             </div>
             <div class="account-field">
               <label class="field-label" for="account-email">Email</label>
-              <input class="field-input" id="account-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@your-shop.de" required>
+              <input class="field-input" id="account-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@your-shop.de" aria-describedby="account-auth-error" required>
             </div>
             <div class="account-field">
               <div class="account-field__top">
@@ -158,11 +158,11 @@
                 <button class="account-forgot" type="button" data-forgot>Forgot your password?</button>
               </div>
               <div class="password-wrap">
-                <input class="field-input" id="account-password" name="password" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters" required>
+                <input class="field-input" id="account-password" name="password" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters" aria-describedby="account-auth-error" required>
               </div>
               <p class="account-hint small muted" data-password-hint hidden>Use at least 6 characters.</p>
             </div>
-            <p class="account-form__error" data-auth-error role="alert" hidden></p>
+            <p class="account-form__error" id="account-auth-error" data-auth-error role="alert" hidden></p>
             <p class="account-form__hint" data-auth-hint hidden></p>
             <div class="account-form__actions" data-auth-actions hidden>
               <button class="btn btn--quiet" type="button" data-auth-action-signin>Sign in</button>

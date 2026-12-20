@@ -152,6 +152,7 @@ function bind() {
     if (els.count) els.count.textContent = String(els.brief.value.length);
   }, 120);
   els.brief?.addEventListener("input", () => {
+    els.brief.removeAttribute("aria-invalid");
     countBrief();
     syncLegalPrefill();
   });
@@ -308,6 +309,15 @@ const BUILD_ERROR_KEYS = {
   CHECK: "build.statusCheck",
   TOO_LARGE: "build.statusTooLarge",
   SAVE: "build.statusSave",
+  NETWORK: "build.statusNetwork",
+  STREAM: "build.statusStream",
+  WRITE: "build.statusWrite",
+  TIMEOUT: "build.statusTimeout",
+  SESSION: "build.statusSession",
+  KEEP: "build.statusKeepFail",
+  KEEP_SENT: "build.statusKeepSentFail",
+  KEEP_RATE: "build.statusKeepRate",
+  KEEP_DAILY: "build.statusKeepDaily",
 };
 
 function failureText(error, fallbackKey = "build.statusFailed", keys = FIELD_ERROR_KEYS) {
@@ -476,16 +486,19 @@ async function api(action, options = {}) {
     if (error?.name === "AbortError") throw error;
     if (error?.stream) {
       const failure = new Error(error.message || t("build.statusFailed"));
-      failure.code = error.code || "";
+      failure.code = error.code || "STREAM";
       failure.status = error.status || response.status;
       throw failure;
     }
-    payload = null;
+    const offline = new Error(t("build.statusNetwork"));
+    offline.code = "NETWORK";
+    offline.status = response.status;
+    throw offline;
   }
   if (!response.ok || payload?.ok === false) {
     const message = payload?.error?.message || (response.status === 429 ? t("build.statusTooMany") : t("build.statusFailed"));
     const error = new Error(message);
-    error.code = payload?.error?.code || "";
+    error.code = payload?.error?.code || (response.status === 429 ? "RATE_LIMIT" : response.status === 401 ? "SESSION" : "");
     error.status = response.status;
     throw error;
   }
@@ -672,10 +685,12 @@ async function onBuild(event) {
   const briefInput = String(els.brief?.value || "");
   const brief = briefInput.replace(/\s+/g, " ").trim();
   if (brief.length < 8) {
+    els.brief?.setAttribute("aria-invalid", "true");
     setStatus(t("build.statusBrief"), "error");
     els.brief?.focus();
     return;
   }
+  els.brief?.removeAttribute("aria-invalid");
   state.busy = true;
   if (els.submit) els.submit.disabled = true;
   if (els.submitLabel) els.submitLabel.textContent = t("build.waitButton");
@@ -683,6 +698,9 @@ async function onBuild(event) {
   setStatus("");
   const controller = new AbortController();
   buildAbort = controller;
+  const timeoutTimer = setTimeout(() => {
+    if (!controller.signal.aborted) controller.abort("timeout");
+  }, 155000);
   const wait = startBuildWait();
   await paintFirst();
   try {
@@ -711,9 +729,14 @@ async function onBuild(event) {
   } catch (error) {
     wait.fail();
     if (els.brief && !els.brief.value) els.brief.value = briefInput;
-    if (error?.name === "AbortError") setStatus(t("build.waitButton"));
-    else setStatus(failureText(error, "build.statusFailed", BUILD_ERROR_KEYS), "error");
+    if (error?.name === "AbortError") {
+      const timedOut = controller.signal.reason === "timeout";
+      setStatus(t(timedOut ? "build.statusTimeout" : "build.statusFailed"), "error");
+    } else {
+      setStatus(failureText(error, "build.statusFailed", BUILD_ERROR_KEYS), "error");
+    }
   } finally {
+    clearTimeout(timeoutTimer);
     if (buildAbort === controller) buildAbort = null;
     state.busy = false;
     els.form?.removeAttribute("aria-busy");
@@ -1108,6 +1131,7 @@ async function onKeepSubmit(event) {
       els.keepError.hidden = false;
     }
     els.keepEmail.setAttribute("aria-invalid", "true");
+    els.keepEmail.focus();
     return;
   }
   els.keepEmail.removeAttribute("aria-invalid");
@@ -1116,14 +1140,18 @@ async function onKeepSubmit(event) {
   if (button) button.disabled = true;
   await paintFirst();
   try {
-    await api("keep", { method: "POST", body: { email } });
+    await api("keep", {
+      method: "POST",
+      body: { email, lang: state.lang, url: `${location.origin}/build` },
+    });
     els.keepDialog?.close();
     if (els.keepStatus) els.keepStatus.textContent = t("build.statusKept");
   } catch (error) {
     if (els.keepError) {
-      els.keepError.textContent = failureText(error, "build.statusKeepFail");
+      els.keepError.textContent = failureText(error, "build.statusKeepFail", BUILD_ERROR_KEYS);
       els.keepError.hidden = false;
     }
+    els.keepEmail.focus();
   } finally {
     if (button) button.disabled = false;
   }
