@@ -37,9 +37,9 @@ test("the home hero pushes in for 20 seconds and lets the field show", async () 
   assert.match(css, /\.hero__media \{[^}]*mask-image: linear-gradient\(180deg, transparent 0, #000 9%, #000 88%, transparent 100%\)/);
   assert.match(forCss, /@keyframes hero-drift \{ from \{ transform: scale\(1\.005\); \} to \{ transform: scale\(1\.02\); \} \}/);
   assert.match(forCss, /animation: hero-drift 20s ease-in-out infinite alternate/);
-  assert.match(css, /animation: hero-scroll linear both;\n  animation-timeline: scroll\(root block\);/);
-  assert.match(css, /@keyframes hero-scroll \{[\s\S]*?translate3d\(0, -1\.4%, 0\)[\s\S]*?translate3d\(0, 2\.2%, 0\)/);
-  assert.match(forCss, /animation: for-hero-scroll linear both;\n  animation-timeline: scroll\(root block\);/);
+  assert.match(css, /animation: hero-depth linear both;\n      animation-duration: auto;\n      animation-timeline: scroll\(root block\);\n      animation-range: 0% 100%;/);
+  assert.match(css, /@keyframes hero-depth \{ from \{ translate: 0 -1\.4%; \} to \{ translate: 0 2\.2%; \} \}/);
+  assert.match(forCss, /animation: for-hero-scroll linear both;\n      animation-duration: auto;\n      animation-timeline: scroll\(root block\);\n      animation-range: 0% 100%;/);
   assert.match(forCss, /@keyframes for-hero-scroll \{[\s\S]*?translate3d\(0, -1\.4%, 0\)[\s\S]*?translate3d\(0, 2\.2%, 0\)/);
 });
 
@@ -102,16 +102,14 @@ test("phones keep scroll depth and reveals but stop idle loops", async () => {
   const stage = await read("docs/assets/css/stage.css");
   const index = await read("docs/index.html");
   const app = await read("docs/assets/js/app.js");
-  assert.match(css, /@keyframes hero-depth \{\s*from \{ translate: 0 -1\.4%; \}\s*to \{ translate: 0 2\.2%; \}\s*\}/);
-  assert.match(css, /:root \.aura__one, :root \.aura__two, :root \.aura__three \{ animation: none; \}/);
-  assert.match(css, /:root \.scene__wash \{ animation: none; \}/);
+  assert.match(css, /@keyframes hero-depth \{ from \{ translate: 0 -1\.4%; \} to \{ translate: 0 2\.2%; \} \}/);
+  assert.match(css, /\.aura span::before \{ animation: none; \}/);
+  assert.match(css, /\.scene__wash::before \{ animation: none; \}/);
   assert.match(css, /:root \.hero__media img \{ animation: none; \}/);
-  assert.match(css, /@supports \(animation-timeline: scroll\(root block\)\) \{[\s\S]*?:root \.aura__one \{ animation: aura-par-one linear both; animation-timeline: scroll\(root block\); \}/);
-  assert.match(css, /:root \.hero__media img \{ animation: hero-depth linear both; animation-timeline: scroll\(root block\); \}/);
-  assert.match(css, /@supports \(animation-timeline: scroll\(root block\)\) \{[\s\S]*?\.aura__one\{[^}]*animation-timeline:auto,auto,scroll\(root block\)/);
-  assert.match(css, /\.aura__one\{--par-y:\.14;--par-x:\.05;animation:aura-one 9s[^}]*\}\n\.aura__two/);
+  assert.match(css, /@supports \(animation-timeline: scroll\(\)\) \{[\s\S]*?@media \(max-width: 719px\) \{\s*:root \.hero__media img \{\s*animation: hero-depth linear both;\s*animation-duration: auto;\s*animation-timeline: scroll\(root block\);\s*animation-range: 0% 100%;/);
+  assert.match(css, /\.aura__one::before\{[^}]*animation:aura-one 9s[^}]*\}\n\.aura__two::before/);
   assert.match(css, /\.reveal-fallback \[data-reveal\]:not\(\.is-in\) \{/);
-  assert.match(stage, /@supports \(animation-timeline: scroll\(root block\)\) \{[\s\S]*?animation: hero-drift 34s ease-in-out infinite alternate, hero-depth linear both;/);
+  assert.match(stage, /@supports \(animation-timeline: scroll\(\)\) \{[\s\S]*?animation: hero-drift 34s ease-in-out infinite alternate, hero-depth linear both;/);
   assert.match(stage, /orb\.png/);
   assert.doesNotMatch(css, /orb\.svg/);
   // The demo frames no longer load before first paint.
@@ -139,10 +137,14 @@ test("scroll depth runs on CSS timelines, never on a root property write", async
   assert.doesNotMatch(ui, /current \+= \(target - current\)/);
   assert.doesNotMatch(ui, /setProperty\("--sy"/);
   assert.doesNotMatch(ui, /setProperty\("--bgp"/);
-  assert.match(css, /animation-timeline:auto,auto,scroll\(root block\)/);
-  assert.match(css, /animation-timeline: scroll\(root block\);/);
-  assert.match(css, /@keyframes hero-scroll/);
+  assert.match(css, /@supports \(animation-timeline: scroll\(\)\)/);
+  assert.match(css, /animation-duration: auto;\s*animation-timeline: scroll\(root block\);\s*animation-range: 0% 100%;/);
   assert.match(css, /@keyframes wash-scroll/);
+  // The section palette follows an IntersectionObserver line, not a scroll listener.
+  const scene = ui.slice(ui.indexOf("export function initScrollScene"), ui.indexOf("/** Glass panels"));
+  assert.match(scene, /IntersectionObserver/);
+  assert.doesNotMatch(scene, /addEventListener\("scroll"/);
+  assert.doesNotMatch(scene, /requestAnimationFrame/);
   // Scene colours touch only the small wash layer, so style invalidation stays tiny.
   assert.match(ui, /wash\.dataset\.scene = scene/);
   assert.doesNotMatch(ui, /root\.dataset\.scene/);

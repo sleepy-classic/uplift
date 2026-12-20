@@ -48,10 +48,18 @@
   object-position: center 48%;
   transform: translate3d(0, 0, 0) scale(1.12);
   will-change: transform;
-  animation: for-hero-scroll linear both;
-  animation-timeline: scroll(root block);
 }
-@keyframes for-hero-scroll { from { transform: translate3d(0, -1.4%, 0) scale(1.12); } to { transform: translate3d(0, 2.2%, 0) scale(1.12); } }
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes for-hero-scroll { from { transform: translate3d(0, -1.4%, 0) scale(1.12); } to { transform: translate3d(0, 2.2%, 0) scale(1.12); } }
+    .for-hero__media img {
+      animation: for-hero-scroll linear both;
+      animation-duration: auto;
+      animation-timeline: scroll(root block);
+      animation-range: 0% 100%;
+    }
+  }
+}
 .for-hero__ink {
   position: absolute;
   inset: 0;

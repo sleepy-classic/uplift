@@ -179,8 +179,8 @@ export function initReveal() {
 
 /** The live background on every page: three light layers, one scroll depth,
  *  no frames while the tab is hidden, and a still picture for less motion.
- *  The scroll value is read once per frame and written straight to --sy, so
- *  the layers stay glued on a fast flick instead of trailing behind. */
+ *  Scroll depth is handled by CSS scroll timelines; no scroll listener or
+ *  requestAnimationFrame loop writes background values here. */
 export function initAura() {
   const root = document.documentElement;
   if (root.dataset.auraBound === "1") return;
@@ -298,7 +298,8 @@ export function onceInView(element, callback, options = {}) {
   observer.observe(element);
 }
 
-/** The section scene follows the scroll. Offsets are cached on resize. */
+/** The section scene follows the scroll without a scroll listener. The wash
+ *  palette switches when the 45% line crosses into the next section. */
 export function initScrollScene() {
   const sections = Array.from(document.querySelectorAll("[data-section]"));
   const wash = document.querySelector(".scene__wash");
@@ -311,38 +312,38 @@ export function initScrollScene() {
     apply(0);
     return;
   }
+  let current = -1;
   let tops = [];
   const measure = () => {
     const y = scrollY || 0;
     tops = sections.map((section) => section.getBoundingClientRect().top + y);
   };
-  measure();
-
-  let sceneTarget = -1;
-  let frame = 0;
-  const check = () => {
-    frame = 0;
-    const mid = scrollY + innerHeight * 0.45;
+  const update = () => {
+    const y = scrollY || 0;
+    const mid = y + innerHeight * 0.45;
     let index = 0;
     for (let i = 0; i < tops.length; i += 1) {
       if (mid >= tops[i]) index = i;
     }
-    if (index !== sceneTarget) {
-      sceneTarget = index;
+    if (index !== current) {
+      current = index;
       apply(index);
     }
   };
-  const onScroll = () => {
-    if (!frame) frame = requestAnimationFrame(check);
-  };
+  measure();
+  update();
+  if (!("IntersectionObserver" in window)) return;
+  const observer = new IntersectionObserver(() => update(), {
+    rootMargin: "-44.8% 0px -55% 0px",
+    threshold: 0,
+  });
+  for (const section of sections) observer.observe(section);
   const remeasure = () => {
     measure();
-    onScroll();
+    update();
   };
-  addEventListener("scroll", onScroll, { passive: true });
   addEventListener("resize", remeasure, { passive: true });
   addEventListener("load", remeasure, { passive: true });
-  check();
 }
 
 /** Glass panels brighten a little as they enter the viewport. */

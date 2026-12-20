@@ -23,11 +23,17 @@
   animation: hero-drift 34s ease-in-out infinite alternate;
 }
 /* Scroll depth adds to the drift on its own property, so both run together. */
-@supports (animation-timeline: scroll(root block)) {
+@supports (animation-timeline: scroll()) {
   @media (prefers-reduced-motion: no-preference) {
+    @keyframes hero-depth {
+      from { translate: 0 -1.4%; }
+      to { translate: 0 2.2%; }
+    }
     .hero__media img {
       animation: hero-drift 34s ease-in-out infinite alternate, hero-depth linear both;
+      animation-duration: 34s, auto;
       animation-timeline: auto, scroll(root block);
+      animation-range: normal, 0% 100%;
     }
   }
 }

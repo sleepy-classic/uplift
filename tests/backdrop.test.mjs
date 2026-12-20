@@ -26,7 +26,7 @@ const manifest = JSON.parse(await readFile(path.join(docs, "assets/js/pages/mani
 
 test("the aura moves in 6 to 12 second cycles", async () => {
   const css = await read("docs/assets/css/uplift.css");
-  const block = /\/\* Live background[\s\S]*?html\.is-paused \.aura span\{animation-play-state:paused\}/.exec(css)?.[0] || "";
+  const block = /\/\* Live background[\s\S]*?html\.is-paused \.aura span,html\.is-paused \.aura span::before\{animation-play-state:paused\}/.exec(css)?.[0] || "";
   assert.ok(block, "the aura block must exist");
   const durations = [...block.matchAll(/animation:[^;}]*?(\d+(?:\.\d+)?)s/g)].map((m) => Number(m[1]));
   assert.ok(durations.length >= 3, "every aura layer needs an animation");
@@ -53,11 +53,11 @@ test("the scroll moves each layer at its own speed and shifts the glow", async (
   // The depth runs on CSS scroll timelines, not a root custom property.
   assert.doesNotMatch(css, /var\(--sy|var\(--bgp/);
   for (const layer of ["one", "two", "three"]) {
-    assert.match(css, new RegExp(`\\.aura__${layer}\\{[^}]*aura-par-${layer} linear both;animation-timeline:auto,auto,scroll\\(root block\\)`));
-    assert.match(css, new RegExp(`@keyframes aura-par-${layer}\\{from\\{translate:[^}]+\\}to\\{translate:[^}]+\\}\\}`));
+    assert.match(css, new RegExp(`\\.aura__${layer} \\{\\s*animation: aura-par-${layer} linear both;\\s*animation-duration: auto;\\s*animation-timeline: scroll\\(root block\\);\\s*animation-range: 0% 100%;\\s*\\}`));
+    assert.match(css, new RegExp(`@keyframes aura-par-${layer} \\{ from \\{ translate:[^}]+\\} to \\{ translate:[^}]+\\} \\}`));
   }
-  assert.match(css, /\.scene__wash\{[^}]*animation:wash-drift 11s var\(--ease-in-out\) infinite alternate,wash-scroll linear both;animation-timeline:auto,scroll\(root block\)/);
-  assert.match(css, /@keyframes wash-scroll\{from\{opacity:\.82;translate:0 0\}to\{opacity:1;translate:0 -4vh\}\}/);
+  assert.match(css, /\.scene__wash \{[^}]*animation: wash-scroll linear both;\s*animation-duration: auto;\s*animation-timeline: scroll\(root block\);\s*animation-range: 0% 100%;/);
+  assert.match(css, /@keyframes wash-scroll \{ from \{ opacity: \.82; translate: 0 0; \} to \{ opacity: 1; translate: 0 -4vh; \} \}/);
   // Scene colours are written on the wash layer, never on :root.
   assert.match(css, /\.scene__wash\[data-scene="check"\] \{ --scene-a: #cdbb9c/);
   assert.doesNotMatch(css, /:root \{\n--scene-a: #e6d6b8;[\s\S]*?transition: --scene-a/);
@@ -67,8 +67,10 @@ test("less motion keeps a still picture, not a missing one", async () => {
   const css = await read("docs/assets/css/uplift.css");
   const reduced = /@media \(prefers-reduced-motion: reduce\) \{\n:root \{ transition: none; \}[\s\S]*?\n\}/.exec(css)?.[0] || "";
   assert.ok(reduced, "the still-picture block must exist");
-  assert.match(reduced, /\.aura span\{animation:none !important;translate:none !important;opacity:\.9\}/);
+  assert.match(reduced, /\.aura span\{animation:none !important;translate:none !important;opacity:1\}/);
+  assert.match(reduced, /\.aura span::before\{animation:none !important;opacity:\.9\}/);
   assert.match(reduced, /\.scene__wash\{animation:none !important;/);
+  assert.match(reduced, /\.scene__wash::before\{animation:none !important;transform:none !important\}/);
   assert.doesNotMatch(css, /\.scene__wash \{ display: none/);
   assert.match(reduced, /\.aura__one\{transform:translate3d/);
 });
@@ -76,7 +78,7 @@ test("less motion keeps a still picture, not a missing one", async () => {
 test("a hidden tab pauses the light", async () => {
   const css = await read("docs/assets/css/uplift.css");
   const ui = await read("docs/assets/js/ui.js");
-  assert.match(css, /html\.is-paused \.aura span\{animation-play-state:paused\}/);
+  assert.match(css, /html\.is-paused \.aura span,html\.is-paused \.aura span::before\{animation-play-state:paused\}/);
   assert.match(ui, /root\.classList\.toggle\("is-paused", document\.hidden\)/);
   assert.match(ui, /document\.addEventListener\("visibilitychange", pause\)/);
   assert.doesNotMatch(ui, /setProperty\("--sy"/, "no root custom property is written on scroll");
@@ -144,7 +146,7 @@ test("the background is built on every page that loads our styles", async () => 
 test("the page sits above the light, so text keeps its contrast", async () => {
   const css = await read("docs/assets/css/uplift.css");
   assert.match(css, /\.page\{position:relative;z-index:1\}/);
-  const rules = [...css.matchAll(/\.aura__(?:one|two|three)\{([^}]*radial-gradient[^}]*)\}/g)].map((m) => m[1]);
+  const rules = [...css.matchAll(/\.aura__(?:one|two|three)::before\{([^}]*radial-gradient[^}]*)\}/g)].map((m) => m[1]);
   assert.equal(rules.length, 3, "one rule per aura layer");
   const alphas = rules.flatMap((body) => [...body.matchAll(/,\.(\d+)\)/g)].map((m) => Number(`.${m[1]}`)));
   assert.ok(alphas.length >= 6, "the three layers need a colour and a mid stop");

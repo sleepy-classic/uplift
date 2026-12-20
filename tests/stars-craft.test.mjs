@@ -78,7 +78,7 @@ test("the field thins and glass loses its backdrop blur on a phone", async () =>
 
 test("the three aura layers still drift in 6 to 12 second cycles", async () => {
   const css = await read("docs/assets/css/uplift.css");
-  const block = /\/\* Live background[\s\S]*?html\.is-paused \.aura span\{animation-play-state:paused\}/.exec(css)?.[0] || "";
+  const block = /\/\* Live background[\s\S]*?html\.is-paused \.aura span,html\.is-paused \.aura span::before\{animation-play-state:paused\}/.exec(css)?.[0] || "";
   assert.ok(block, "the aura block must exist");
   const durations = [...block.matchAll(/animation:[^;}]*?(\d+(?:\.\d+)?)s/g)].map((m) => Number(m[1]));
   assert.ok(durations.length >= 3, "every aura layer needs an animation");
@@ -94,11 +94,12 @@ test("the scroll moves each layer at its own speed and shifts the glow", async (
   // The depth runs on compositor scroll timelines, not root custom properties.
   assert.doesNotMatch(css, /var\(--sy|var\(--bgp/);
   for (const layer of ["one", "two", "three"]) {
-    assert.match(css, new RegExp(`\\.aura__${layer}\\{[^}]*aura-par-${layer} linear both;animation-timeline:auto,auto,scroll\\(root block\\)`));
-    assert.match(css, new RegExp(`@keyframes aura-par-${layer}\\{from\\{translate:[^}]+\\}to\\{translate:[^}]+\\}\\}`));
+    assert.match(css, new RegExp(`\\.aura__${layer}::before\\{[^}]*animation:aura-${layer} `));
+    assert.match(css, new RegExp(`\\.aura__${layer} \\{\\s*animation: aura-par-${layer} linear both;\\s*animation-duration: auto;\\s*animation-timeline: scroll\\(root block\\);\\s*animation-range: 0% 100%;\\s*\\}`));
+    assert.match(css, new RegExp(`@keyframes aura-par-${layer} \\{ from \\{ translate:[^}]+\\} to \\{ translate:[^}]+\\} \\}`));
   }
-  assert.match(css, /\.scene__wash\{[^}]*animation:wash-drift 11s var\(--ease-in-out\) infinite alternate,wash-scroll linear both;animation-timeline:auto,scroll\(root block\)/);
-  assert.match(css, /@keyframes wash-scroll\{from\{opacity:\.82;translate:0 0\}to\{opacity:1;translate:0 -4vh\}\}/);
+  assert.match(css, /\.scene__wash::before\{[^}]*animation:wash-drift 11s/);
+  assert.match(css, /@keyframes wash-scroll \{ from \{ opacity: \.82; translate: 0 0; \} to \{ opacity: 1; translate: 0 -4vh; \} \}/);
 });
 
 test("a static CSS gradient stays under the canvas for the no-canvas case", async () => {
