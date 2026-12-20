@@ -15,6 +15,7 @@ import { buildFactRepairInstruction, buildFactReport, buildFactVisibleText, buil
 import { normaliseLegalDetails, legalHasDetails, renderLegalImpressumBody, renderLegalDatenschutzBody } from "./legal-pages.js";
 import { rhythmFor, rhythmSummary } from "./rhythm.js";
 import { buildHomePage } from "./home-shape.js";
+import { guardThirdParty, addThirdPartyPrivacyLine, ThirdPartyError } from "./third-party-guard.js";
 
 export const BUILD_VERSION = "1.40.0";
 export const MAX_BRIEF_CHARS = 1200;
@@ -390,6 +391,7 @@ export function parseBrief(raw, language = "en") {
     .filter((part) => !part.match(/\b(?:straße|str\.|weg|platz|gasse|allee)\b/i))
     .filter((part) => !part.match(/^(?:a|an|ein|eine|einen|der|die|das)\s+(?:bakery|bäckerei|baeckerei|cafe|café|restaurant|shop|laden|electrician|elektriker)\b/i))
     .filter((part) => !part.match(/^(?:a|an)\s+(?:bakery|shop|studio|service)\b/i))
+    .filter((part) => !/^(?:please\s+)?(?:show|with|include|add)?\s*(?:a|an|the|eine|einen)?\s*(?:google\s+)?(?:map|karte|youtube|video|vimeo|film|clip)\b/i.test(part))
     .slice(0, 4);
   const offerings = offeringParts.length ? offeringParts : [category.offer];
   const preorders = /vorbestell|pre[- ]?order|reservier|reserve|pick[- ]?up|abhol/i.test(brief);
@@ -406,6 +408,11 @@ export function parseBrief(raw, language = "en") {
   const localName = lang === "de"
     ? `${nameLabel}${city ? ` ${city}` : " in Ihrer Stadt"}`
     : name;
+  const wantsMap = /\b(?:map|karte|anfahrt|route|standort|location)\b/i.test(brief);
+  const videoMatch = /(?:youtube\.com\/watch\?[^\s]*\bv=|youtu\.be\/|youtube(?:-nocookie)?\.com\/embed\/)([\w-]{6,})/i.exec(brief);
+  const wantsVideo = /\b(?:youtube|video|vimeo|film|clip)\b/i.test(brief) || Boolean(videoMatch);
+  const videoId = videoMatch ? videoMatch[1] : "";
+  const mapQuery = address || city || "";
 
   return {
     brief,
@@ -424,6 +431,10 @@ export function parseBrief(raw, language = "en") {
     offerings,
     preorders,
     prices,
+    wantsMap,
+    wantsVideo,
+    videoId,
+    mapQuery,
     hasSeed: false,
   };
 }
@@ -638,8 +649,28 @@ function ctaSection(briefInfo, copy, surface = "a") {
   return `<section class="section shell cta-section surface-${surface}"><div class="cta-box"><p class="eyebrow">${esc(copy.nav.contact)}</p><h2>${esc(heading)}</h2><p class="section-lede">${esc(text)}</p><a class="button" href="contact.html">${esc(copy.nav.contact)}</a></div></section>`;
 }
 
+function mediaSection(briefInfo) {
+  const de = briefInfo.lang === "de";
+  const blocks = [];
+  if (briefInfo.wantsMap) {
+    const query = briefInfo.mapQuery || briefInfo.address || briefInfo.city || briefInfo.name || "";
+    const src = `https://www.google.com/maps?q=${encodeURIComponent(query)}&output=embed`;
+    blocks.push(`<section class="section shell media-embed surface-b" data-block="map"><h2>${de ? "Anfahrt" : "Find us"}</h2><iframe src="${esc(src)}" title="${de ? "Karte" : "Map"}" loading="lazy"></iframe></section>`);
+  }
+  if (briefInfo.wantsVideo) {
+    const query = briefInfo.name || briefInfo.brief.slice(0, 60);
+    const src = briefInfo.videoId
+      ? `https://www.youtube.com/embed/${encodeURIComponent(briefInfo.videoId)}`
+      : `https://www.youtube.com/embed?listType=search&list=${encodeURIComponent(query)}`;
+    blocks.push(`<section class="section shell media-embed surface-a" data-block="video"><h2>${de ? "Video" : "Video"}</h2><iframe src="${esc(src)}" title="${de ? "Video" : "Video"}" loading="lazy" allowfullscreen></iframe></section>`);
+  }
+  return blocks.join("\n");
+}
+
 function homePage(briefInfo, copy, style, aiCopy = null, design = null, image = null, rhythm = null) {
-  return buildHomePage({ briefInfo, copy, style, aiCopy, design, image });
+  const base = buildHomePage({ briefInfo, copy, style, aiCopy, design, image });
+  const media = mediaSection(briefInfo);
+  return media ? `${base}\n${media}` : base;
 }
 
 function servicesPage(briefInfo, copy, rhythm = null) {
@@ -826,6 +857,17 @@ p { margin-bottom: 1.2em; }
 .legal-card p { margin: 0; }
 .legal-card .legal-address, .legal-card .legal-name { font-weight: 600; }
 .legal-card .legal-note { margin-top: 8px; }
+.legal-card .legal-privacy-line { margin: 14px 0 0; padding-top: 14px; border-top: var(--border) solid var(--line); font-weight: 600; }
+.media-embed { display: grid; gap: clamp(16px, 3vw, 26px); }
+.media-embed > h2 { margin-bottom: 0; }
+.static-embed { width: 100%; max-width: 760px; margin: 0; border: var(--border) solid var(--line); border-radius: var(--shape-radius); background: var(--card-bg); overflow: hidden; }
+.static-embed img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.static-embed--map img { aspect-ratio: 16 / 10; }
+.static-embed__link { display: block; }
+.static-embed__link img { transition: transform .25s ease; }
+.static-embed__link:hover img, .static-embed__link:focus-visible img { transform: scale(1.02); }
+.static-embed figcaption { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; justify-content: space-between; padding: 12px 16px; color: var(--muted); font-size: .92rem; line-height: 1.45; }
+.static-embed figcaption a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
 .legal-gap { padding: 12px 14px; border: 1px dashed color-mix(in srgb, var(--ink) 65%, var(--line)); background: color-mix(in srgb, var(--surface-a) 94%, var(--ink-a) 6%); color: var(--ink); }
 .legal-gap strong { color: var(--ink); }
 .media { width: min(1120px, calc(100% - 40px)); margin: 24px auto 0; border: var(--border) solid var(--line); overflow: hidden; background: color-mix(in srgb, var(--surface-a) 88%, var(--ink-a) 12%); }
@@ -1428,6 +1470,7 @@ function publicBuild(row, extras = {}) {
     ...(row.facts ? { facts: row.facts } : {}),
     ...(row.legal ? { legal: row.legal } : {}),
     ...(row.rhythm ? { rhythm: row.rhythm } : {}),
+    ...(row.third_party ? { thirdParty: row.third_party } : {}),
     ...extras,
   };
 }
@@ -1452,7 +1495,7 @@ async function insertBuild(fetchImpl, env, row) {
   }
 }
 
-async function saveBuild({ fetchImpl, env, ownerId, visitorHash, buildKey, input, files, placeholders, score, version, note, image, design, facts, legal, rhythm }) {
+async function saveBuild({ fetchImpl, env, ownerId, visitorHash, buildKey, input, files, placeholders, score, version, note, image, design, facts, legal, rhythm, thirdParty }) {
   const row = {
     build_key: buildKey,
     owner_id: ownerId || null,
@@ -1471,6 +1514,7 @@ async function saveBuild({ fetchImpl, env, ownerId, visitorHash, buildKey, input
     ...(facts ? { facts } : {}),
     ...(legal ? { legal } : {}),
     ...(rhythm ? { rhythm } : {}),
+    ...(thirdParty ? { third_party: thirdParty } : {}),
     expires_at: ownerId ? null : new Date(Date.now() + ANON_HOURS * 60 * 60 * 1000).toISOString(),
   };
   return insertBuild(fetchImpl, env, row);
@@ -1569,6 +1613,28 @@ class BuildActionFailure extends Error {
 
 function stopBuild(status, code, message) {
   throw new BuildActionFailure(status, code, message);
+}
+
+function guardSiteThirdParty(files, { lang = "en", briefInfo = null, name = "", url = "" } = {}) {
+  try {
+    const guarded = guardThirdParty(files, {
+      lang,
+      url,
+      mapQuery: briefInfo?.mapQuery || "",
+      address: briefInfo?.address || "",
+      city: briefInfo?.city || "",
+      name: name || briefInfo?.name || "",
+    });
+    return {
+      files: addThirdPartyPrivacyLine(guarded.files, lang, guarded.report),
+      report: guarded.report,
+    };
+  } catch (error) {
+    if (error instanceof ThirdPartyError) {
+      stopBuild(422, "THIRD_PARTY", error.message);
+    }
+    throw error;
+  }
 }
 
 function buildTimeBudget(deps) {
@@ -1695,6 +1761,10 @@ async function performBuild({ body, ownerId, visitorHash, suppliedKey, fetchImpl
   const guarded = await guardBuildFacts({ brief, briefInfo, input, created, fetchImpl, env, deps, clock, started: buildStarted });
   created = guarded.created;
   const factReport = guarded.report;
+  const thirdParty = guardSiteThirdParty(created.files, { lang: language, briefInfo, name: created.name, url: typeof body.url === "string" ? body.url : "" });
+  created = { ...created, files: thirdParty.files };
+  const thirdPartyReport = thirdParty.report;
+  deps.logger?.(`upl-build: third-party findings=${thirdPartyReport.findings.length} hosts=${thirdPartyReport.hosts.join(",") || "none"} clean=${thirdPartyReport.clean}`);
   emit({ stage: "render", status: "done" });
   // A new build always gets a new key. Reusing an expired browser key would
   // collide with its old version 1 and leave the visitor unable to build again.
@@ -1719,6 +1789,7 @@ async function performBuild({ body, ownerId, visitorHash, suppliedKey, fetchImpl
     facts: factReport,
     legal: legalHasDetails(legal) ? legal : null,
     rhythm: created.rhythm || null,
+    thirdParty: thirdPartyReport,
   });
   if (!saved) {
     deps.logger?.("upl-build: save failed", ownerId ? "account" : "browser", buildKey.slice(0, 6));
@@ -1891,6 +1962,10 @@ export async function handleBuild(request, deps = {}) {
       language: found.target.language,
       seed: found.target.seed,
     }, change);
+    const changeLang = normaliseLanguage(found.target.language);
+    const changeBrief = parseBrief(found.target.brief || "", changeLang);
+    const changedThird = guardSiteThirdParty(changed.files, { lang: changeLang, briefInfo: changeBrief, name: changeBrief.name });
+    changed.files = changedThird.files;
     const scored = scoreFiles(changed.files);
     if (scored.score < 100) return failure(422, "CHECK", "The change did not pass our page check. Nothing was saved. Try another change.");
     const allRows = await readRows(fetchImpl, env, `upl_builds?select=*&build_key=eq.${encodeURIComponent(found.target.build_key)}&order=version.desc&limit=10`);
@@ -1910,6 +1985,7 @@ export async function handleBuild(request, deps = {}) {
       design: found.target.design || null,
       legal: found.target.legal || null,
       rhythm: found.target.rhythm || null,
+      thirdParty: changedThird.report,
     }, newest + 1);
     if (!saved) return failure(502, "SAVE", "The change was built but could not be saved. Try again.");
     await deleteOldVersions(fetchImpl, env, found.target.build_key, saved.version);
@@ -1943,6 +2019,10 @@ export async function handleBuild(request, deps = {}) {
       recentDesigns: recent,
     });
     if (created.score < 100) return failure(422, "CHECK", "The new look did not pass our page check. Nothing was saved. Try again.");
+    const lookLang = normaliseLanguage(found.target.language);
+    const lookBrief = parseBrief(found.target.brief || "", lookLang);
+    const lookThird = guardSiteThirdParty(created.files, { lang: lookLang, briefInfo: lookBrief, name: lookBrief.name });
+    created.files = lookThird.files;
     const allRows = await readRows(fetchImpl, env, `upl_builds?select=*&build_key=eq.${encodeURIComponent(found.target.build_key)}&order=version.desc&limit=10`);
     const newest = Math.max(...(allRows?.length ? allRows : found.rows).map((row) => Number(row.version) || 1));
     const saved = await saveVersionWithRetry({
@@ -1960,6 +2040,7 @@ export async function handleBuild(request, deps = {}) {
       design: created.design,
       legal: found.target.legal || null,
       rhythm: created.rhythm || null,
+      thirdParty: lookThird.report,
     }, newest + 1);
     if (!saved) return failure(502, "SAVE", "The new look was built but could not be saved. Try again.");
     await deleteOldVersions(fetchImpl, env, found.target.build_key, saved.version);

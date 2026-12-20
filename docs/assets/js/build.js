@@ -79,6 +79,7 @@ const els = {
   iframe: document.querySelector("[data-preview-iframe]"),
   placeholders: document.querySelector("[data-placeholders]"),
   keptCard: document.querySelector("[data-kept-card]"),
+  networkLine: document.querySelector("[data-network-line]"),
   searchLine: document.querySelector("[data-search-line]"),
   version: document.querySelector("[data-version]"),
   versionNote: document.querySelector("[data-version-note]"),
@@ -521,6 +522,7 @@ async function restore() {
             placeholders: saved.placeholders || [],
             facts: saved.facts || null,
             rhythm: saved.rhythm || null,
+            thirdParty: saved.thirdParty || null,
             previews: { "index.html": saved.preview },
             files: {},
           },
@@ -815,6 +817,7 @@ function rememberBuild(build) {
       placeholders: Array.isArray(build.placeholders) ? build.placeholders.slice(0, 8) : [],
       facts: build.facts || null,
       rhythm: build.rhythm || null,
+      thirdParty: build.thirdParty || null,
       preview: build.previews?.["index.html"] || "",
     }));
   } catch {
@@ -833,6 +836,7 @@ function renderBuild() {
   renderRhythm(build);
   renderPlaceholders(build.placeholders);
   renderKept(build);
+  renderNetworkLine(build);
   renderSearchLine();
   renderPageTabs();
   renderVersion();
@@ -860,6 +864,14 @@ function renderKept(build) {
       els.change?.focus({ preventScroll: true });
     },
   });
+}
+
+function renderNetworkLine(build) {
+  if (!els.networkLine) return;
+  const report = build?.thirdParty;
+  const plain = report?.plain?.[state.lang] || report?.plain?.en || report?.summary || "";
+  els.networkLine.textContent = plain;
+  els.networkLine.hidden = !plain;
 }
 
 function renderSearchLine() {
