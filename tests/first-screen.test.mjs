@@ -56,7 +56,7 @@ test("the served pricing and build HTML carry the real English first screen once
     assert.equal(text(price[0]), expected[key]);
   }
   assert.equal((pricing.match(/data-copy="plan\.(?:free|premium|max)\.price"/g) || []).length, 3);
-  assert.match(text(priceDoc.querySelector(".pricing-lede")), /Check your page for free/);
+  assert.match(text(priceDoc.querySelector(".pricing-lede")), /No card, no checkout and no trial today/);
 
   const build = await read("docs/build.html");
   const { document: buildDoc } = parseHTML(build);

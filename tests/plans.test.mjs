@@ -97,7 +97,7 @@ test("a Free page carries the badge and Premium and Max do not", () => {
   assert.doesNotMatch(cleaned, /Gemacht mit Uplift/);
 });
 
-test("the pricing page has three plans, the code line, the table and the FAQ", async () => {
+test("the pricing page has three plans, the code line and the FAQ", async () => {
   const html = await read("docs/pricing.html");
   assert.match(html, /24\.99/);
   assert.match(html, /49\.99/);
@@ -106,18 +106,18 @@ test("the pricing page has three plans, the code line, the table and the FAQ", a
   assert.match(html, /data-plan-card="free"/);
   assert.match(html, /data-plan-card="premium"/);
   assert.match(html, /data-plan-card="max"/);
-  assert.match(html, /data-compare-table/);
+  assert.doesNotMatch(html, /data-compare-table/, "the old comparison table is gone");
   assert.match(html, /data-open-plan="premium"/);
   assert.match(html, /data-open-plan="max"/);
   assert.match(html, /data-plan-form/);
-  for (const key of ["cancel", "refund", "site", "code", "hosting", "domain", "limit", "month"]) {
+  for (const key of ["cancel", "build", "limit", "code", "vat"]) {
     assert.match(html, new RegExp(`faq\\.${key}\\.q`));
     assert.match(html, new RegExp(`faq\\.${key}\\.a`));
   }
   const css = await read("docs/assets/css/pricing.css");
-  assert.match(css, /position:\s*sticky/);
-  assert.match(css, /grid-template-columns:\s*1fr/);
-  assert.match(css, /data-active-plan="premium"/);
+  assert.match(css, /grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/);
+  assert.match(css, /@media \(max-width: 900px\)[\s\S]*?\.plan-grid[\s\S]*?grid-template-columns:\s*1fr/);
+  assert.match(css, /@media \(max-width: 640px\)/);
   const js = await read("docs/assets/js/pricing.js");
   assert.match(js, /source:\s*"pricing"/);
   assert.match(js, /Plan: \$\{planName\}/);
@@ -133,7 +133,7 @@ test("the pricing page states the exact prices, limits and code ownership in all
   const html = await read("docs/pricing.html");
   assert.deepEqual(PRICING_LANGS, ["en", "de", "es", "fr", "tr"]);
   const keys = Object.keys(PRICING_COPY.en).sort();
-  assert.equal(keys.length, 130);
+  assert.equal(keys.length, 96);
   for (const lang of PRICING_LANGS) {
     assert.deepEqual(Object.keys(PRICING_COPY[lang]).sort(), keys, `${lang} has every pricing key`);
     assert.equal(PRICING_COPY[lang]["plan.free.name"], "Free");
@@ -148,21 +148,21 @@ test("the pricing page states the exact prices, limits and code ownership in all
   assert.equal(PRICING_COPY.en["plan.free.cadence"], "forever");
   assert.equal(PRICING_COPY.en["plan.premium.cadence"], "a month");
   assert.equal(PRICING_COPY.en["plan.max.cadence"], "a month");
-  assert.equal(PRICING_COPY.en["plan.free.under"], "Free forever, no card. The badge stays; the code comes with Premium.");
-  assert.equal(PRICING_COPY.en["hero.title"], "Free to look.<br>19 EUR to keep the code.");
+  assert.equal(PRICING_COPY.en["plan.free.under"], "Free forever, no card. The badge stays on Free pages.");
+  assert.equal(PRICING_COPY.en["hero.title"], "Build your page free.<br>Pay monthly when you want more.");
   assert.equal(PRICING_COPY.en["code.title"], "The code for one site: 19 € once.");
-  assert.equal(PRICING_COPY.en["code.lede"], "No subscription. You get the HTML file and keep it. The badge stays on this one.");
+  assert.equal(PRICING_COPY.en["code.lede"], "No subscription. One site, one full page set. You get the HTML and CSS and keep the badge on this one.");
   assert.equal(PRICING_COPY.en["code.button"], "Ask for the code");
   assert.equal(PRICING_COPY.de["plan.premium.price"], "24,99 €");
   assert.equal(PRICING_COPY.de["plan.max.price"], "49,99 €");
-  assert.equal(PRICING_COPY.de["plan.free.under"], "Dauerhaft kostenlos, keine Karte. Das Zeichen bleibt; den Code gibt es mit Premium.");
+  assert.equal(PRICING_COPY.de["plan.free.under"], "Dauerhaft kostenlos, keine Karte. Das Zeichen bleibt auf Free-Seiten.");
   assert.equal(PRICING_COPY.de["code.title"], "Der Code für eine Seite: einmalig 19 €.");
   const limits = {
-    en: ["1 site a month", "5 sites a month", "Unlimited sites a month"],
-    de: ["1 Website im Monat", "5 Websites im Monat", "Unbegrenzte Websites im Monat"],
-    es: ["1 sitio al mes", "5 sitios al mes", "Sitios ilimitados al mes"],
-    fr: ["1 site par mois", "5 sites par mois", "Sites illimités par mois"],
-    tr: ["Ayda 1 site", "Ayda 5 site", "Ayda sınırsız site"],
+    en: ["One build a month", "Five builds a month", "No build limit"],
+    de: ["Ein Build im Monat", "Fünf Builds im Monat", "Kein Build-Limit"],
+    es: ["Un build al mes", "Cinco builds al mes", "Sin límite de builds"],
+    fr: ["Un build par mois", "Cinq builds par mois", "Sans limite de builds"],
+    tr: ["Ayda bir build", "Ayda beş build", "Build sınırı yok"],
   };
   for (const lang of PRICING_LANGS) {
     assert.deepEqual(
@@ -171,29 +171,25 @@ test("the pricing page states the exact prices, limits and code ownership in all
       `${lang} limits match the plan numbers`,
     );
   }
-  const keep = "You keep the code. The finished page is yours, as HTML and CSS you can host anywhere.";
+  const keep = "The code is included. Download the HTML and CSS and host it anywhere.";
   assert.equal(PRICING_COPY.en["plan.premium.keep"], keep);
   assert.equal(PRICING_COPY.en["plan.max.keep"], keep);
   assert.equal(PRICING_COPY.en["address.line"], "A free site lives on our own address at uplift-nro00c.freebuff.site/s/your-name. No plan adds a custom domain today.");
   assert.equal(PRICING_COPY.en["plan.max.5"], "Three team seats");
-  assert.equal(PRICING_COPY.en["compare.domain"], "Custom domain");
-  assert.equal(PRICING_COPY.en["faq.domain.q"], "Can I use my own domain?");
-  assert.match(PRICING_COPY.en["faq.domain.a"], /uplift-nro00c\.freebuff\.site\/s\/your-name/);
-  assert.match(PRICING_COPY.en["faq.domain.a"], /not built yet/);
+  assert.equal(PRICING_COPY.en["faq.vat.q"], "Is VAT included?");
   for (const lang of PRICING_LANGS) {
     assert.equal(PRICING_COPY[lang]["plan.premium.keep"].length > 20, true, `${lang} explains code ownership`);
     assert.equal(PRICING_COPY[lang]["plan.max.keep"].length > 20, true, `${lang} explains code ownership on Max`);
-    assert.equal(PRICING_COPY[lang]["faq.domain.a"].includes("uplift-nro00c.freebuff.site/s/"), true, `${lang} FAQ names our address`);
+    assert.equal(PRICING_COPY[lang]["faq.vat.a"].length > 10, true, `${lang} answers the VAT question`);
   }
-  assert.match(html, /data-copy="plan\.free\.limit">1 site a month</);
-  assert.match(html, /data-copy="plan\.premium\.limit">5 sites a month</);
-  assert.match(html, /data-copy="plan\.max\.limit">Unlimited sites a month</);
+  assert.match(html, /data-copy="plan\.free\.limit">One build a month</);
+  assert.match(html, /data-copy="plan\.premium\.limit">Five builds a month</);
+  assert.match(html, /data-copy="plan\.max\.limit">No build limit</);
   assert.match(html, new RegExp(`data-copy="plan\\.premium\\.keep">${keep.replaceAll(".", "\\.")}<`));
   assert.match(html, new RegExp(`data-copy="plan\\.max\\.keep">${keep.replaceAll(".", "\\.")}<`));
   assert.match(html, /data-copy="address\.line">A free site lives on our own address at uplift-nro00c\.freebuff\.site\/s\/your-name\. No plan adds a custom domain today\.</);
   assert.doesNotMatch(html, /custom domain help|DNS records|point it at the page/i);
-  assert.doesNotMatch(html, /data-copy="compare\.domain"[^\n]*data-copy="compare\.yes"/);
-  assert.match(html, /data-copy="compare\.domain">Custom domain<.*data-plan-col="max" data-copy="compare\.no">No</);
+  assert.doesNotMatch(html, /data-compare-table/);
 });
 
 test("the account and result pages show the plan and its limit", async () => {

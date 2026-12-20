@@ -48,9 +48,9 @@ test("the pricing page raw HTML contains all three plans, prices and limits with
   const cards = [...document.querySelectorAll("[data-plan-card]")];
   assert.deepEqual(cards.map((card) => card.getAttribute("data-plan-card")), ["free", "premium", "max"]);
   const expected = {
-    free: { name: "Free", price: "0 €", cadence: "forever", limit: "1 site a month" },
-    premium: { name: "Premium", price: "24.99 €", cadence: "a month", limit: "5 sites a month" },
-    max: { name: "Max", price: "49.99 €", cadence: "a month", limit: "Unlimited sites a month" },
+    free: { name: "Free", price: "0 €", cadence: "forever", limit: "One build a month" },
+    premium: { name: "Premium", price: "24.99 €", cadence: "a month", limit: "Five builds a month" },
+    max: { name: "Max", price: "49.99 €", cadence: "a month", limit: "No build limit" },
   };
   for (const card of cards) {
     const key = card.getAttribute("data-plan-card");
@@ -65,7 +65,7 @@ test("the pricing page raw HTML contains all three plans, prices and limits with
   const text = document.body.textContent.replace(/\s+/g, " ");
   assert.ok(text.includes(`${CODE_PRICE} € once`), "the one-time code price is text");
   assert.equal((html.match(/data-plan-card=/g) || []).length, 3, "three plan cards in source, no duplicate block");
-  assert.ok(text.includes("24.99 €") && text.includes("49.99 €") && text.includes("5 sites a month"));
+  assert.ok(text.includes("24.99 €") && text.includes("49.99 €") && text.includes("Five builds a month"));
 
   assert.equal(PLANS.free.priceLine, "0 €");
   assert.equal(PLANS.premium.priceLine, "24.99 €");

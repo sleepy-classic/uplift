@@ -16,11 +16,12 @@
 .pricing-title {
   margin: var(--s-3) 0 0;
   font-family: var(--font-sans);
-  font-size: clamp(2.9rem, 11vw, 5.8rem);
+  font-size: clamp(2.35rem, 8.5vw, 5.2rem);
   font-weight: 500;
-  line-height: 0.98;
+  line-height: 1.02;
   letter-spacing: -0.04em;
   text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 
 .pricing-title em {
@@ -55,6 +56,10 @@
   align-items: stretch;
 }
 
+.plan-grid .plan-card {
+  min-width: 0;
+}
+
 .plan-card {
   position: relative;
   display: flex;
@@ -64,7 +69,6 @@
   border-radius: var(--r-xl);
   border: 1px solid var(--line);
   background:
-    radial-gradient(120% 80% at 0% 0%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 60%),
     linear-gradient(165deg, var(--glass-hi), var(--glass)),
     var(--panel-tint);
   box-shadow: var(--card-shadow);
@@ -108,10 +112,11 @@
 
 .plan-card__for {
   margin: 0;
-  min-height: 2.9em;
+  min-height: 3.1em;
   color: var(--text-2);
   font-size: var(--t-small);
   line-height: 1.45;
+  overflow-wrap: anywhere;
 }
 
 .plan-card__price {
@@ -140,23 +145,27 @@
 }
 
 .plan-card__limit {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: -8px 0 0;
+  margin: 0;
   color: var(--text);
   font-size: 0.95rem;
   font-weight: 650;
   line-height: 1.4;
 }
 
-.plan-card__limit::before {
-  content: "";
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--accent);
+.plan-card__reason {
+  margin: calc(var(--s-4) * -1 + 3px) 0 0;
+  color: var(--text-2);
+  font-size: 0.84rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.plan-card__everything {
+  margin: 0;
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 650;
+  line-height: 1.45;
 }
 
 .plan-card__keep {
@@ -196,7 +205,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--text-3);
   opacity: 0.8;
 }
 
@@ -215,7 +224,7 @@
 
 .keep-strip__list {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--s-3) var(--s-5);
   margin: 0;
   padding: 0;
@@ -225,61 +234,11 @@
 .keep-strip__item {
   margin: 0;
   padding-left: var(--s-3);
-  border-left: 2px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  border-left: 2px solid var(--line);
   color: var(--text);
   font-size: var(--t-small);
   line-height: 1.45;
   overflow-wrap: anywhere;
-}
-
-.keep-strip__note {
-  margin: var(--s-3) 0 0;
-  color: var(--text-2);
-  font-size: var(--t-small);
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-
-/* ------------------------------------------------------------ price meta */
-.price-meta {
-  display: block;
-  color: var(--text-2);
-  font-size: var(--t-micro);
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-}
-
-.price-meta > span {
-  display: none;
-}
-
-html[lang="en"] .price-meta > span[lang="en"],
-html[lang="de"] .price-meta > span[lang="de"],
-html[lang="es"] .price-meta > span[lang="es"],
-html[lang="fr"] .price-meta > span[lang="fr"],
-html[lang="tr"] .price-meta > span[lang="tr"] {
-  display: inline;
-}
-
-.plan-card__money {
-  margin: calc(var(--s-4) * -1 + var(--s-1)) 0 0;
-}
-
-.pricing-title__money {
-  margin: var(--s-2) 0 0;
-}
-
-.code-line__money {
-  margin: calc(var(--s-2) * -1) 0 0;
-}
-
-.keep-strip__money {
-  margin-top: var(--s-1);
-}
-
-.compare-table .price-meta {
-  margin-top: 2px;
-  font-weight: 400;
 }
 
 /* --------------------------------------------------------------- code line */
@@ -386,6 +345,28 @@ html[lang="tr"] .price-meta > span[lang="tr"] {
 
 .compare-table [data-plan-col="premium"] {
   background: color-mix(in srgb, var(--accent) 5%, transparent);
+}
+
+/* ------------------------------------------------------------- market note */
+.market-note {
+  max-width: 980px;
+  margin-top: var(--s-9);
+  padding-block: var(--s-6);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.market-note .h2 {
+  margin: 0 0 var(--s-3);
+}
+
+.market-note p {
+  max-width: 68ch;
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--t-body, 1rem);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
 }
 
 /* ------------------------------------------------------------------- FAQ */
@@ -513,19 +494,24 @@ html[lang="tr"] .price-meta > span[lang="tr"] {
 
 /* ----------------------------------------------------------------- phone */
 @media (max-width: 900px) {
+  .plan-grid {
+    grid-template-columns: 1fr;
+    gap: var(--s-4);
+  }
+
+  .plan-card__for {
+    min-height: 0;
+  }
+
   .keep-strip__list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: 1fr;
+    gap: var(--s-3);
   }
 }
 
 @media (max-width: 640px) {
   .keep-strip {
     padding: var(--s-4);
-  }
-
-  .keep-strip__list {
-    grid-template-columns: 1fr;
-    gap: var(--s-3);
   }
 }
 
@@ -535,7 +521,6 @@ html[lang="tr"] .price-meta > span[lang="tr"] {
   }
 
   .plan-grid {
-    grid-template-columns: 1fr;
     gap: var(--s-3);
   }
 
@@ -579,6 +564,11 @@ html[lang="tr"] .price-meta > span[lang="tr"] {
 }
 
 @media (max-width: 640px) {
+  .market-note {
+    margin-inline: var(--s-4);
+    padding-block: var(--s-5);
+  }
+
   /* Keep the plans and language buttons visible without a sideways scroll. */
   .pricing-page .site-header__inner {
     display: grid;

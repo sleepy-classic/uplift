@@ -25,8 +25,10 @@ const BUDGET = {
   // report on the result bundle (+5105 B).
   // Piece 81 tells the /build result that the search pack was written after a
   // publish (+28 B gzip on the result bundle, which shares the publish dialog).
+  // Piece 83 rebuilds pricing to the owner's 28,217 B gzip budget; the smaller
+  // copy and the removed comparison script leave headroom under that cap.
   "index.html": { js: 44304, total: 210000 },
-  "pricing.html": { js: 28318, total: 173000 },
+  "pricing.html": { js: 28217, total: 173000 },
   "account.html": { js: 31979, total: 182000 },
   "result.html": { js: 86318, total: 220000 },
 };

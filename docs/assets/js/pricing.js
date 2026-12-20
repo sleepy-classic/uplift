@@ -1,4 +1,4 @@
-// Uplift — pricing page: copy, language, theme, compare tabs and plan dialog.
+// Uplift — pricing page: copy, language, theme and plan dialog.
 import { WAITLIST_ENDPOINT } from "./config.js?v=1.50.0";
 import { initAura, initReveal } from "./ui.js?v=1.50.0";
 import { COPY, LANGS } from "./pricing-copy.js?v=1.50.0";
@@ -173,21 +173,6 @@ function initTheme() {
   });
 }
 
-function initCompare() {
-  const table = document.querySelector("[data-compare-table]");
-  const tabs = [...document.querySelectorAll("[data-compare-tab]")];
-  if (!table || !tabs.length) return;
-  for (const tab of tabs) {
-    tab.addEventListener("click", () => {
-      const plan = tab.dataset.compareTab || "free";
-      table.dataset.activePlan = plan;
-      for (const other of tabs) {
-        other.setAttribute("aria-selected", other === tab ? "true" : "false");
-      }
-    });
-  }
-}
-
 function init() {
   hydrateFirstScreen();
   let saved = "";
@@ -214,7 +199,6 @@ function init() {
   initTheme();
   initAura();
   initReveal();
-  initCompare();
   for (const button of document.querySelectorAll("[data-open-plan]")) {
     button.addEventListener("click", () => openPlan(button.dataset.openPlan));
   }
