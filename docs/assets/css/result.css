@@ -41,6 +41,96 @@ color: var(--text-2);
 text-decoration: none;
 }
 
+.verdict {
+  max-width: 760px;
+  margin: 0 auto var(--s-5);
+  padding: var(--s-4) var(--s-5);
+  border: 1px solid var(--line-strong);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--r-md);
+  background: var(--panel-tint);
+}
+.verdict__label {
+  margin: 0 0 6px;
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+.verdict__text {
+  margin: 0;
+  font-size: clamp(1.05rem, 4.2vw, 1.35rem);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.passes {
+  display: grid;
+  gap: var(--s-3);
+  max-width: 760px;
+  margin: 0 auto var(--s-6);
+}
+.passes[hidden] { display: none; }
+.passes__title {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+.passes__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.pass-item {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--panel-tint);
+}
+.pass-item__mark {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ok) 20%, transparent);
+  color: var(--ok);
+}
+.pass-item__mark svg { width: 12px; height: 12px; }
+.pass-item__body { display: grid; gap: 2px; min-width: 0; }
+.pass-item__title { font-size: var(--t-small); font-weight: 600; color: var(--text); }
+.pass-item__why { font-size: var(--t-small); color: var(--text-2); }
+.not-checked {
+  max-width: 760px;
+  margin: var(--s-5) auto 0;
+  padding: var(--s-3) var(--s-4);
+  border-top: 1px solid var(--line);
+  color: var(--text-2);
+  font-size: var(--t-small);
+  line-height: 1.5;
+}
+.problems-more { justify-self: start; }
+.problems-more[hidden] { display: none; }
+@media (min-width: 720px) {
+  .problems-more { display: none; }
+}
+@media (max-width: 719px) {
+  .finding.problem-extra { display: none; }
+  .findings.is-expanded .finding.problem-extra { display: grid; }
+}
+
 .score-block {
 display: grid;
 gap: var(--s-5);

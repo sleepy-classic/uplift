@@ -139,6 +139,16 @@
       </section>
 
       <section data-result hidden>
+        <section class="verdict" data-verdict aria-labelledby="verdict-label">
+          <p class="verdict__label" id="verdict-label" data-verdict-label>The verdict</p>
+          <p class="verdict__text" data-verdict-text></p>
+        </section>
+
+        <section class="passes" data-passes hidden aria-labelledby="passes-title">
+          <p class="passes__title" id="passes-title" data-passes-title></p>
+          <ul class="passes__list" data-passes-list></ul>
+        </section>
+
         <div class="score-block">
           <div class="score-ring glass">
             <canvas data-ring aria-hidden="true"></canvas>
@@ -190,6 +200,7 @@
 
         <h2 class="h2" id="findings-title" data-i18n="result.findings">What to fix</h2>
         <div class="findings" data-findings role="region" aria-labelledby="findings-title"></div>
+        <p class="not-checked" data-not-checked></p>
         <section class="a11y-block" data-generated hidden aria-labelledby="generated-title"></section>
         <section class="a11y-block" data-a11y hidden aria-labelledby="a11y-title"></section>
         <section class="a11y-block" data-template hidden aria-labelledby="template-title"></section>

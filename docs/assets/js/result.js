@@ -57,6 +57,18 @@ import {
   t,
   translationsReady,
 } from "./i18n.js?v=1.50.0";
+import {
+  PHONE_PROBLEM_CAP,
+  categoryLabel,
+  notCheckedText,
+  passFindings,
+  passesHeading,
+  problemItems,
+  setAuditWords,
+  showAllText,
+  verdictLabel,
+  verdictText,
+} from "./verdict.js?v=1.50.0";
 
 const q = (sel) => document.querySelector(sel);
 
@@ -74,7 +86,13 @@ const els = {
   score: q("[data-score]"),
   summary: q("[data-summary]"),
   meta: q("[data-meta]"),
+  verdictLabel: q("[data-verdict-label]"),
+  verdictText: q("[data-verdict-text]"),
+  passes: q("[data-passes]"),
+  passesTitle: q("[data-passes-title]"),
+  passesList: q("[data-passes-list]"),
   findings: q("[data-findings]"),
+  notChecked: q("[data-not-checked]"),
   a11y: q("[data-a11y]"),
   template: q("[data-template]"),
   phone: q("[data-phone]"),
@@ -209,6 +227,9 @@ async function loadWords() {
   Object.assign(TABLES.changes, words.CHANGES_MORE);
   Object.assign(TABLES.summaries, words.SUMMARIES_MORE);
   if (words.ACTIONS_MORE) Object.assign(TABLES.actions, words.ACTIONS_MORE);
+  if (words.AUDIT_MORE) {
+    for (const [code, pack] of Object.entries(words.AUDIT_MORE)) setAuditWords(code, pack);
+  }
   setFindingTables(TABLES);
 }
 const WAIT_KEYS = ["upgrade.step.read", "upgrade.step.facts", "upgrade.step.write", "upgrade.step.save"];
@@ -597,60 +618,137 @@ function renderChecksSoon(data) {
 
 let findingsRun = 0;
 
+function renderVerdict(data) {
+  const lang = getLang();
+  if (els.verdictLabel) els.verdictLabel.textContent = verdictLabel(lang);
+  if (els.verdictText) {
+    els.verdictText.textContent = verdictText(data, lang, (item) =>
+      item.kind === "action" ? actionText(item.raw).title : findingText(item.raw).title);
+  }
+}
+
+function renderPasses(actions) {
+  if (!els.passes || !els.passesList) return;
+  const passes = passFindings(actions);
+  if (!passes.length) {
+    els.passes.hidden = true;
+    els.passesList.replaceChildren();
+    return;
+  }
+  if (els.passesTitle) els.passesTitle.textContent = passesHeading(getLang());
+  const items = passes.map((raw) => {
+    const finding = actionText(raw);
+    const item = document.createElement("li");
+    item.className = "pass-item";
+    item.dataset.actionId = finding.id || "";
+    const mark = document.createElement("span");
+    mark.className = "pass-item__mark";
+    mark.setAttribute("aria-hidden", "true");
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", "m4 12 5 5L20 6");
+    path.setAttribute("fill", "none");
+    path.setAttribute("stroke", "currentColor");
+    path.setAttribute("stroke-width", "2");
+    svg.append(path);
+    mark.append(svg);
+    const body = document.createElement("div");
+    body.className = "pass-item__body";
+    const title = document.createElement("b");
+    title.className = "pass-item__title";
+    title.textContent = finding.title;
+    const why = document.createElement("span");
+    why.className = "pass-item__why";
+    why.textContent = finding.why;
+    body.append(title, why);
+    item.append(mark, body);
+    return item;
+  });
+  els.passesList.replaceChildren(...items);
+  els.passes.hidden = false;
+}
+
+function renderNotChecked() {
+  if (els.notChecked) els.notChecked.textContent = notCheckedText(getLang());
+}
+
 async function renderFindings(findings, actions = null) {
   if (!els.findings) return;
   const run = (findingsRun += 1);
   els.findings.replaceChildren();
+  els.findings.classList.remove("is-expanded");
   const list = Array.isArray(findings) ? findings : [];
   const actionList = Array.isArray(actions?.findings) ? actions.findings : [];
+  const items = problemItems(actions, list);
   if (actionList.length) {
     const intro = document.createElement("p");
     intro.className = "action-summary";
     intro.dataset.actionSummary = "";
     intro.textContent = actionSummaryText(actions);
     els.findings.append(intro);
-    const group = document.createElement("div");
-    group.className = "action-group";
-    for (const action of actionList) {
-      if (run !== findingsRun) return;
-      group.append(actionCard(action));
-    }
-    if (run !== findingsRun) return;
-    els.findings.append(group);
   }
 
-  const actionFailures = actionList.filter((action) => action.status === "fail").length;
-  if (els.clean) els.clean.hidden = list.length > 0 || actionFailures > 0;
+  if (els.clean) els.clean.hidden = items.length > 0;
 
-  for (const severity of severityLabels()) {
-    const group = list.filter((finding) => finding.severity === severity.key);
-    if (!group.length) continue;
+  const groups = [];
+  for (const item of items) {
+    let group = groups.find((entry) => entry.category === item.category);
+    if (!group) {
+      group = { category: item.category, items: [] };
+      groups.push(group);
+    }
+    group.items.push(item);
+  }
 
+  let problemIndex = 0;
+  for (const group of groups) {
     const section = document.createElement("section");
-    section.className = "severity-group";
+    section.className = "severity-group problem-group";
+    section.dataset.category = group.category;
     const head = document.createElement("h3");
     head.className = "severity-head";
-    head.dataset.severity = severity.key;
     const dot = document.createElement("span");
     dot.className = "severity-head__dot";
     dot.setAttribute("aria-hidden", "true");
     const text = document.createElement("span");
-    text.textContent = severity.label;
+    text.textContent = categoryLabel(group.category, getLang());
     const count = document.createElement("span");
     count.className = "severity-head__count";
-    count.textContent = String(group.length);
+    count.textContent = String(group.items.length);
     head.append(dot, text, count);
 
     const cards = document.createElement("div");
     cards.style.display = "grid";
     cards.style.gap = "12px";
-    for (const finding of group) {
+    for (const item of group.items) {
       if (run !== findingsRun) return;
-      cards.append(findingCard(finding));
+      const card = item.kind === "action" ? actionCard(item.raw) : findingCard(item.raw);
+      card.classList.add("problem-item");
+      card.dataset.problemIndex = String(problemIndex);
+      if (problemIndex >= PHONE_PROBLEM_CAP) card.classList.add("problem-extra");
+      cards.append(card);
+      problemIndex += 1;
     }
     if (run !== findingsRun) return;
     section.append(head, cards);
     els.findings.append(section);
+  }
+
+  if (items.length > PHONE_PROBLEM_CAP) {
+    const more = document.createElement("button");
+    more.type = "button";
+    more.className = "btn btn--quiet problems-more";
+    more.dataset.problemsMore = "";
+    more.setAttribute("aria-expanded", "false");
+    more.textContent = showAllText(items.length, getLang());
+    more.addEventListener("click", () => {
+      els.findings.classList.add("is-expanded");
+      more.setAttribute("aria-expanded", "true");
+      more.hidden = true;
+    });
+    els.findings.append(more);
   }
 }
 
@@ -2106,7 +2204,10 @@ async function render(data, cached = false) {
   }
   if (els.summary) els.summary.textContent = summaryText(data);
   renderMeta(data);
+  renderVerdict(data);
+  renderPasses(data.actions);
   await renderFindings(data.findings, data.actions);
+  renderNotChecked();
   if (run !== renderRun) return;
   renderChecksSoon(data);
   updateScoreCard({
@@ -2198,7 +2299,10 @@ async function relocalize() {
   if (state.data) {
     if (els.summary) els.summary.textContent = summaryText(state.data);
     renderMeta(state.data);
+    renderVerdict(state.data);
+    renderPasses(state.data.actions);
     await renderFindings(state.data.findings, state.data.actions);
+    renderNotChecked();
     if (run !== relocalizeRun) return;
     renderChecksSoon(state.data);
     state.best = null;
