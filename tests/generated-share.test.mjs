@@ -113,8 +113,8 @@ test("a built site with a known address gets a canonical and og:url on every pag
     "services.html": "https://bakery.example/services.html",
     "about.html": "https://bakery.example/about.html",
     "contact.html": "https://bakery.example/contact.html",
-    "imprint.html": "https://bakery.example/imprint.html",
-    "privacy.html": "https://bakery.example/privacy.html",
+    "impressum.html": "https://bakery.example/impressum.html",
+    "datenschutz.html": "https://bakery.example/datenschutz.html",
     "accessibility.html": "https://bakery.example/accessibility.html",
   };
   for (const file of PAGE_FILES) {

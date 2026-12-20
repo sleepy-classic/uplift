@@ -14,6 +14,7 @@ import { readNdjson } from "../../lib/ndjson.js?v=1.50.0";
 import { hydrateFirstScreen } from "./hydrate.js?v=1.50.0";
 import { initSharpen } from "./sharpen.js?v=1.50.0";
 import { startBuildWarmup } from "./build-warmup.js?v=1.50.0";
+import { normaliseLegalDetails, prefillLegalDetails } from "../../../shared/legal-pages.js?v=1.50.0";
 
 const API = "/build/api";
 const PAGES = [
@@ -21,8 +22,8 @@ const PAGES = [
   ["services.html", "Services"],
   ["about.html", "About"],
   ["contact.html", "Contact"],
-  ["imprint.html", "Legal"],
-  ["privacy.html", "Privacy"],
+  ["impressum.html", "Legal"],
+  ["datenschutz.html", "Privacy"],
 ];
 const EXAMPLES = {
   bakery: {
@@ -93,6 +94,8 @@ const els = {
   keepEmail: document.querySelector("#keep-email"),
   keepError: document.querySelector("[data-keep-error]"),
   keepClose: document.querySelector("[data-keep-close]"),
+  legalDetails: document.querySelector("[data-legal-details]"),
+  legalFields: Object.fromEntries([...document.querySelectorAll("[data-legal-field]")].map((input) => [input.getAttribute("data-legal-field"), input])),
 };
 
 const WAIT_STEP_KEYS = ["build.waitReading", "build.waitWords", "build.waitRestyle", "build.waitFast"];
@@ -107,6 +110,7 @@ const state = {
   device: "phone",
   busy: false,
   session: null,
+  legalTouched: {},
 };
 
 let activeWait = null;
@@ -140,7 +144,15 @@ function bind() {
   const countBrief = debounce(() => {
     if (els.count) els.count.textContent = String(els.brief.value.length);
   }, 120);
-  els.brief?.addEventListener("input", countBrief);
+  els.brief?.addEventListener("input", () => {
+    countBrief();
+    syncLegalPrefill();
+  });
+  Object.entries(els.legalFields || {}).forEach(([key, input]) => {
+    input.addEventListener("input", () => {
+      state.legalTouched[key] = true;
+    });
+  });
   els.styles.forEach((button, index) => {
     button.addEventListener("click", () => {
       void paintFirst(() => selectStyle(button.getAttribute("data-style")));
@@ -186,8 +198,38 @@ function bind() {
       final: t("build.sharpen.finalLine"),
     }),
   });
+  syncLegalPrefill();
   void restore();
   void refreshMySites();
+}
+
+function legalValues() {
+  const out = {};
+  for (const key of ["name", "street", "postcode", "city", "email", "vatId"]) {
+    const value = String(els.legalFields?.[key]?.value || "").replace(/\s+/g, " ").trim();
+    if (value) out[key] = value;
+  }
+  return out;
+}
+
+function syncLegalPrefill() {
+  if (!els.legalFields) return;
+  const found = prefillLegalDetails(String(els.brief?.value || ""));
+  for (const key of ["name", "street", "postcode", "city", "email"]) {
+    if (state.legalTouched[key]) continue;
+    const input = els.legalFields[key];
+    if (input) input.value = found[key] || "";
+  }
+}
+
+function applyLegalValues(values) {
+  if (!values || !els.legalFields) return;
+  const legal = normaliseLegalDetails(values, "");
+  for (const key of ["name", "street", "postcode", "city", "email", "vatId"]) {
+    if (state.legalTouched[key]) continue;
+    const input = els.legalFields[key];
+    if (input && legal[key]) input.value = legal[key];
+  }
 }
 
 function onPublish() {
@@ -625,6 +667,7 @@ async function onBuild(event) {
         style: state.style,
         seed: state.seedTouched ? els.seed?.value || "" : "",
         language: state.lang,
+        legal: legalValues(),
         stream: true,
         ...(state.image ? { image: { name: state.image.name, type: state.image.type, data: state.image.data, palette: state.image.palette } } : {}),
       },
@@ -711,6 +754,7 @@ function applyPayload(payload, cached = false, reveal = false) {
     els.result.classList.remove("is-entering", "is-revealed");
   }
   els.result.hidden = false;
+  applyLegalValues(payload.build.legal);
   rememberBuild(payload.build);
   renderBuild();
   if (shouldReveal) {

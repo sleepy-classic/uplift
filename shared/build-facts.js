@@ -21,7 +21,9 @@ const FACT_LABELS = {
 export function buildFactVisibleText(files) {
   if (!files || typeof files !== "object") return "";
   return Object.keys(files)
-    .filter((name) => name.endsWith(".html"))
+    // The legal pages are fixed templates with operator fields, not copy from
+    // the brief; "in Uplift" there is not an invented city from the model.
+    .filter((name) => name.endsWith(".html") && name !== "impressum.html" && name !== "datenschutz.html")
     .sort()
     .map((name) => decodeEntities(stripTags(String(files[name] ?? ""))))
     .join("\n")

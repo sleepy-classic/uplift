@@ -54,9 +54,9 @@ test("Impressum uses § 5 DDG and the current consumer dispute resolution wordin
   ]) {
     const first = createSite({ brief, style: "brand", language: lang });
     const second = createSite({ brief, style: "brand", language: lang });
-    const imprint = first.files["imprint.html"];
+    const imprint = first.files["impressum.html"];
     assert.ok(imprint.includes(heading), `${lang}: imprint cites § 5 DDG`);
-    assert.ok(first.files["privacy.html"].length > 0, `${lang}: privacy page exists`);
+    assert.ok(first.files["datenschutz.html"].length > 0, `${lang}: privacy page exists`);
     assert.deepEqual(first.files, second.files, `${lang}: generated output is deterministic`);
   }
 });
@@ -70,13 +70,13 @@ test("every generated customer imprint cites § 5 DDG and carries no retired dis
   ];
   for (const input of inputs) {
     const site = createSite(input);
-    const imprint = site.files["imprint.html"];
+    const imprint = site.files["impressum.html"];
     assert.match(imprint, /§ 5 DDG/);
     assert.doesNotMatch(imprint, /\bTMG\b/);
     assert.doesNotMatch(imprint, /\bODR\b/i);
     assert.doesNotMatch(imprint, /OS-Plattform/i);
     assert.doesNotMatch(imprint, /Online-Streitbeilegung/i);
     assert.doesNotMatch(imprint, /ec\.europa\.eu\/consumers/i);
-    assertCurrentLegalText(site.files["privacy.html"], `${input.language}: privacy`);
+    assertCurrentLegalText(site.files["datenschutz.html"], `${input.language}: privacy`);
   }
 });

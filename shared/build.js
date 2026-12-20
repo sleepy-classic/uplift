@@ -12,6 +12,7 @@ import { attachUpgradeImageLinks } from "./upgrade-images.js";
 import { extractFacts } from "./facts.js";
 import { checkFacts } from "./facts-check.js";
 import { buildFactRepairInstruction, buildFactReport, buildFactVisibleText, buildFactNeedsRepair } from "./build-facts.js";
+import { normaliseLegalDetails, legalHasDetails, renderLegalImpressumBody, renderLegalDatenschutzBody } from "./legal-pages.js";
 
 export const BUILD_VERSION = "1.40.0";
 export const MAX_BRIEF_CHARS = 1200;
@@ -25,7 +26,7 @@ export const BUILD_ACCOUNT_HOURLY = 20;
 export const ANON_HOURS = 24;
 export const BUILD_TIME_BUDGET_MS = 140_000;
 export const FACT_REPAIR_MIN_MS = 25_000;
-export const PAGE_FILES = ["index.html", "services.html", "about.html", "contact.html", "imprint.html", "privacy.html", "accessibility.html"];
+export const PAGE_FILES = ["index.html", "services.html", "about.html", "contact.html", "impressum.html", "datenschutz.html", "accessibility.html"];
 
 export const BUILD_STYLES = [
   { key: "brand", en: "Brand", de: "Marke", display: "var(--serif)", paper: "#fbf7ef", ink: "#18130e", muted: "#5a4e41", accent: "#9a6828", radius: "18px", scale: "1", gap: "1" },
@@ -98,7 +99,7 @@ const CATEGORIES = {
 
 const COPY = {
   en: {
-    nav: { home: "Start", services: "What we offer", about: "About", contact: "Contact", imprint: "Legal", privacy: "Privacy", accessibility: "Accessibility" },
+    nav: { home: "Start", services: "What we offer", about: "About", contact: "Contact", impressum: "Legal", datenschutz: "Privacy", accessibility: "Accessibility" },
     skip: "Skip to content",
     year: "All rights reserved.",
     heroLabel: "Made for",
@@ -128,7 +129,7 @@ const COPY = {
     },
     facts: { place: "Where", offer: "Focus", contact: "Next step" },
     readMore: "Read more",
-    page: { services: "What we offer", about: "About us", contact: "Contact", imprint: "Legal notice", privacy: "Privacy", accessibility: "Accessibility" },
+    page: { services: "What we offer", about: "About us", contact: "Contact", impressum: "Legal notice", datenschutz: "Privacy", accessibility: "Accessibility" },
     legalNote: "This page is a working draft. Fill in the fields marked as placeholders before you publish it.",
     privacy: {
       intro: "This website is a small, static site. It does not set its own cookies and it does not use an advertising or analytics service.",
@@ -166,7 +167,7 @@ const COPY = {
     },
   },
   de: {
-    nav: { home: "Start", services: "Angebot", about: "Über uns", contact: "Kontakt", imprint: "Impressum", privacy: "Datenschutz", accessibility: "Barrierefreiheit" },
+    nav: { home: "Start", services: "Angebot", about: "Über uns", contact: "Kontakt", impressum: "Impressum", datenschutz: "Datenschutz", accessibility: "Barrierefreiheit" },
     skip: "Zum Inhalt springen",
     year: "Alle Rechte vorbehalten.",
     heroLabel: "Gemacht für",
@@ -196,7 +197,7 @@ const COPY = {
     },
     facts: { place: "Wo", offer: "Schwerpunkt", contact: "Nächster Schritt" },
     readMore: "Mehr lesen",
-    page: { services: "Unser Angebot", about: "Über uns", contact: "Kontakt", imprint: "Impressum", privacy: "Datenschutz", accessibility: "Barrierefreiheit" },
+    page: { services: "Unser Angebot", about: "Über uns", contact: "Kontakt", impressum: "Impressum", datenschutz: "Datenschutz", accessibility: "Barrierefreiheit" },
     legalNote: "Diese Seite ist ein Entwurf. Füllen Sie die als Platzhalter markierten Felder aus, bevor Sie sie veröffentlichen.",
     privacy: {
       intro: "Diese Website ist eine kleine, statische Seite. Sie setzt keine eigenen Cookies und nutzt keinen Werbe- oder Analysedienst.",
@@ -429,8 +430,7 @@ function placeholderList(briefInfo, copy) {
   if (!briefInfo.phone) add("phone", "contact");
   if (!briefInfo.email) add("email", "contact");
   if (!briefInfo.prices) add("prices", "services");
-  add("owner", "imprint");
-  add("register", "imprint");
+  add("owner", "impressum");
   return list;
 }
 
@@ -474,7 +474,7 @@ function navHtml(briefInfo, copy, active) {
   ];
   return `<nav class="site-nav" aria-label="${briefInfo.lang === "de" ? "Hauptnavigation" : "Main navigation"}">${items
     .map(([href, key]) => `<a href="${href}"${active === key ? ' aria-current="page"' : ""}>${esc(copy.nav[key])}</a>`)
-    .join("")}<a href="imprint.html">${esc(copy.nav.imprint)}</a></nav>`;
+    .join("")}<a href="impressum.html"${active === "impressum" ? ' aria-current="page"' : ""}>${esc(copy.nav.impressum)}</a></nav>`;
 }
 
 function headerHtml(briefInfo, copy, active) {
@@ -482,7 +482,7 @@ function headerHtml(briefInfo, copy, active) {
 }
 
 function footerHtml(briefInfo, copy) {
-  return `<footer class="site-footer"><div class="shell footer-inner"><p>© <span data-year>2026</span> ${esc(briefInfo.name)}. ${esc(copy.year)}</p><nav aria-label="${briefInfo.lang === "de" ? "Rechtliches" : "Legal"}"><a href="imprint.html">${esc(copy.nav.imprint)}</a><a href="privacy.html">${esc(copy.nav.privacy)}</a><a href="accessibility.html">${esc(copy.nav.accessibility)}</a></nav></div></footer>`;
+  return `<footer class="site-footer"><div class="shell footer-inner"><p>© <span data-year>2026</span> ${esc(briefInfo.name)}. ${esc(copy.year)}</p><nav aria-label="${briefInfo.lang === "de" ? "Rechtliches" : "Legal"}"><a href="impressum.html">${esc(copy.nav.impressum)}</a><a href="datenschutz.html">${esc(copy.nav.datenschutz)}</a><a href="accessibility.html">${esc(copy.nav.accessibility)}</a></nav></div></footer>`;
 }
 
 function imageSizeAttrs(image) {
@@ -668,27 +668,6 @@ function contactPage(briefInfo, copy) {
 <section class="section shell contact-grid"><div><h2>${esc(copy.contactHeading)}</h2><p>${esc(briefInfo.lang === "de" ? "Wir sind an folgenden Zeiten für Sie da. Bitte prüfen Sie vor einem Besuch, ob ein Termin nötig ist." : "We are here at the following times. Before a visit, please check whether an appointment is needed.")}</p><p>${esc(visitNote)}</p><dl class="contact-list"><dt>${esc(copy.hours)}</dt><dd>${hours}</dd><dt>${esc(copy.address)}</dt><dd>${displayAddress(briefInfo, copy)}</dd><dt>${esc(copy.phone)}</dt><dd>${phone}</dd><dt>${esc(copy.email)}</dt><dd>${email}</dd></dl></div><div class="card"><h2>${esc(briefInfo.lang === "de" ? "Kurz schreiben" : "Send a short note")}</h2><p>${esc(briefInfo.lang === "de" ? "Nennen Sie Ihren Namen, den Grund Ihrer Nachricht und eine Uhrzeit, zu der wir Sie erreichen können. Wir melden uns so bald wie möglich." : "Give your name, the reason for your message and a time when we can reach you. We reply as soon as we can.")}</p><p>${esc(briefInfo.lang === "de" ? "Bitte senden Sie keine vertraulichen Dokumente, bevor wir Ihnen den passenden Weg genannt haben." : "Please do not send confidential documents before we have given you the right route.")}</p></div></section>`;
 }
 
-function imprintPage(briefInfo, copy) {
-  const owner = briefInfo.lang === "de" ? "Name und Anschrift des Anbieters" : "Name and address of the provider";
-  return `<section class="page-intro shell"><p class="eyebrow">${esc(copy.nav.imprint)}</p><h1>${esc(copy.page.imprint)}</h1><p class="lede">${esc(copy.imprint.intro)}</p></section>
-<section class="section shell prose"><h2>${esc(copy.imprint.legal)}</h2><p>${esc(copy.imprint.owner)}: <span class="placeholder">${esc(copy.placeholders.owner)}</span>, <span class="placeholder">${esc(copy.placeholders.address)}</span></p>
-<p>${esc(briefInfo.name)}. ${esc(briefInfo.city || copy.placeholders.city)}.</p>
-<h2>${esc(copy.imprint.contact)}</h2><p>${esc(copy.phone)}: ${displayPhone(briefInfo, copy)}. ${esc(copy.email)}: ${displayEmail(briefInfo, copy)}.</p>
-<h2>${esc(copy.imprint.responsible)}</h2><p>${esc(copy.placeholders.owner)}. ${owner}.</p>
-<h2>${esc(copy.imprint.register)}</h2><p>${esc(copy.placeholders.register)}. ${esc(copy.legalNote)}</p>
-<h2>${esc(copy.imprint.liability)}</h2><p>${esc(copy.imprint.copyright)}</p>
-<p>${esc(copy.imprint.liability)}</p><p>${esc(briefInfo.lang === "de" ? "Diese Angaben sind ein Entwurf und müssen vor der Veröffentlichung durch die echten Daten des Anbieters ersetzt werden. Dazu gehören der vollständige Name, die ladungsfähige Anschrift und eine erreichbare Kontaktmöglichkeit. Bei einem eingetragenen Betrieb kommen Registergericht und Registernummer dazu. Die Pflichtangaben hängen von der Rechtsform und dem Angebot ab. Im Zweifel hilft eine kurze rechtliche Prüfung." : "These details are a draft and must be replaced with the provider's real data before publication. This includes the full name, a serviceable address and a way to make contact. A registered business also needs the register court and number. The required details depend on the legal form and the offer. A short legal review helps if you are unsure.")}</p></section>`;
-}
-
-function privacyPage(briefInfo, copy) {
-  return `<section class="page-intro shell"><p class="eyebrow">${esc(copy.nav.privacy)}</p><h1>${esc(copy.page.privacy)}</h1><p class="lede">${esc(copy.privacy.intro)}</p></section>
-<section class="section shell prose"><h2>${esc(briefInfo.lang === "de" ? "Hosting" : "Hosting")}</h2><p>${esc(copy.privacy.host)}</p>
-<h2>${esc(briefInfo.lang === "de" ? "Kontakt" : "Contact")}</h2><p>${esc(copy.privacy.contact)}</p>
-<h2>${esc(briefInfo.lang === "de" ? "Ihre Rechte" : "Your rights")}</h2><p>${esc(copy.privacy.rights)}</p>
-<h2>${esc(briefInfo.lang === "de" ? "Externe Inhalte" : "External content")}</h2><p>${esc(copy.privacy.external)}</p>
-<p>${esc(copy.legalNote)}</p></section>`;
-}
-
 function accessibilityContactHtml(briefInfo, copy) {
   const a = copy.accessibility;
   const parts = [];
@@ -793,6 +772,15 @@ p { margin-bottom: 1.2em; }
 .footer-inner { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; justify-content: space-between; }
 .site-footer nav { display: flex; flex-wrap: wrap; gap: 12px; }
 .site-footer a { min-height: 44px; display: inline-flex; align-items: center; }
+.legal-card { width: calc(100% - 24px); max-width: 760px; box-sizing: border-box; margin: 0 auto clamp(20px, 4vw, 36px); background: color-mix(in srgb, var(--paper) 90%, var(--accent) 10%); border: var(--border) solid var(--line); border-radius: var(--radius); padding: clamp(20px, 4vw, 44px); display: grid; gap: 14px; overflow-wrap: anywhere; font-family: var(--text); }
+.legal-card h2, .legal-card h3 { font-family: var(--text); margin: 12px 0 0; }
+.legal-card h2 { font-size: clamp(1.2rem, 3vw, 1.55rem); line-height: 1.25; }
+.legal-card h3 { font-size: 1.05rem; line-height: 1.35; }
+.legal-card p { margin: 0; }
+.legal-card .legal-address, .legal-card .legal-name { font-weight: 600; }
+.legal-card .legal-note { margin-top: 8px; }
+.legal-gap { padding: 12px 14px; border: 1px dashed color-mix(in srgb, var(--accent) 65%, var(--line)); border-radius: calc(var(--radius) - 6px); background: color-mix(in srgb, var(--accent) 8%, transparent); color: var(--ink); }
+.legal-gap strong { color: var(--accent); }
 .media { width: min(1120px, calc(100% - 40px)); margin: 24px auto 0; border: var(--border) solid var(--line); border-radius: var(--radius); overflow: hidden; background: color-mix(in srgb, var(--paper) 88%, var(--ink) 12%); }
 .media img { display: block; width: auto; max-width: 100%; height: auto; max-height: 440px; object-fit: contain; margin-inline: auto; }
 .hero--neon h1, .hero--chrome h1 { text-transform: uppercase; letter-spacing: -.055em; }
@@ -879,6 +867,7 @@ export function createSite(input = {}) {
   const lang = normaliseLanguage(input.language);
   const briefInfo = parseBrief(input.brief, lang);
   briefInfo.style = normaliseStyle(input.style);
+  const legal = normaliseLegalDetails(input.legal, briefInfo.brief);
   const copy = COPY[lang];
   const palette = normalisePalette(input.image?.palette);
   const style = styleConfig(briefInfo.style, input.seed, palette);
@@ -923,8 +912,8 @@ export function createSite(input = {}) {
     "services.html": pageShell({ ...common, report: nextImageReport(), shareUrl: shareMetaPageUrl(siteUrl, "services.html"), title: titleFor(briefInfo, "services", copy), description: descriptionFor(briefInfo, "services", copy), active: "services", body: servicesPage(briefInfo, copy) }),
     "about.html": pageShell({ ...common, report: nextImageReport(), shareUrl: shareMetaPageUrl(siteUrl, "about.html"), title: titleFor(briefInfo, "about", copy), description: descriptionFor(briefInfo, "about", copy), active: "about", body: aboutPage(briefInfo, copy) }),
     "contact.html": pageShell({ ...common, report: nextImageReport(), shareUrl: shareMetaPageUrl(siteUrl, "contact.html"), title: titleFor(briefInfo, "contact", copy), description: descriptionFor(briefInfo, "contact", copy), active: "contact", body: contactPage(briefInfo, copy) }),
-    "imprint.html": pageShell({ ...common, report: nextImageReport(), shareUrl: shareMetaPageUrl(siteUrl, "imprint.html"), title: titleFor(briefInfo, "imprint", copy), description: descriptionFor(briefInfo, "imprint", copy), active: "imprint", body: imprintPage(briefInfo, copy) }),
-    "privacy.html": pageShell({ ...common, report: nextImageReport(), shareUrl: shareMetaPageUrl(siteUrl, "privacy.html"), title: titleFor(briefInfo, "privacy", copy), description: descriptionFor(briefInfo, "privacy", copy), active: "privacy", body: privacyPage(briefInfo, copy) }),
+    "impressum.html": pageShell({ ...common, report: nextImageReport(), shareUrl: shareMetaPageUrl(siteUrl, "impressum.html"), title: titleFor(briefInfo, "impressum", copy), description: descriptionFor(briefInfo, "impressum", copy), active: "impressum", body: renderLegalImpressumBody(lang, legal, generated) }),
+    "datenschutz.html": pageShell({ ...common, report: nextImageReport(), shareUrl: shareMetaPageUrl(siteUrl, "datenschutz.html"), title: titleFor(briefInfo, "datenschutz", copy), description: descriptionFor(briefInfo, "datenschutz", copy), active: "datenschutz", body: renderLegalDatenschutzBody(lang, legal, generated) }),
     "accessibility.html": pageShell({ ...common, report: nextImageReport(), noScript: true, shareUrl: shareMetaPageUrl(siteUrl, "accessibility.html"), title: titleFor(briefInfo, "accessibility", copy), description: clean(`${copy.accessibility.title}: ${briefInfo.name}. ${copy.accessibility.intro}`).slice(0, 160), active: "accessibility", body: accessibilityPage(briefInfo, copy, generated) }),
   };
   if (img && input.image?.data) files[img.key] = String(input.image.data).replace(/^data:[^;]+;base64,/i, "");
@@ -954,6 +943,7 @@ export function createSite(input = {}) {
     language: lang,
     brief: briefInfo.brief,
     name: briefInfo.name,
+    legal,
     image: img ? { mime: input.image.mime || input.image.type, name: input.image.name || "picture", ext: img.ext, palette } : null,
     imageReport,
     source: "rules",
@@ -1330,6 +1320,7 @@ function publicBuild(row, extras = {}) {
     image,
     previews: previewFiles(files, image),
     ...(row.facts ? { facts: row.facts } : {}),
+    ...(row.legal ? { legal: row.legal } : {}),
     ...extras,
   };
 }
@@ -1354,7 +1345,7 @@ async function insertBuild(fetchImpl, env, row) {
   }
 }
 
-async function saveBuild({ fetchImpl, env, ownerId, visitorHash, buildKey, input, files, placeholders, score, version, note, image, design, facts }) {
+async function saveBuild({ fetchImpl, env, ownerId, visitorHash, buildKey, input, files, placeholders, score, version, note, image, design, facts, legal }) {
   const row = {
     build_key: buildKey,
     owner_id: ownerId || null,
@@ -1371,6 +1362,7 @@ async function saveBuild({ fetchImpl, env, ownerId, visitorHash, buildKey, input
     note: note || "",
     design: design || null,
     ...(facts ? { facts } : {}),
+    ...(legal ? { legal } : {}),
     expires_at: ownerId ? null : new Date(Date.now() + ANON_HOURS * 60 * 60 * 1000).toISOString(),
   };
   return insertBuild(fetchImpl, env, row);
@@ -1571,6 +1563,7 @@ async function performBuild({ body, ownerId, visitorHash, suppliedKey, fetchImpl
   emit({ stage: "limits", status: "done" });
 
   const briefInfo = parseBrief(brief, language);
+  const legal = normaliseLegalDetails(body.legal || body.legalDetails || body.legalInfo, brief);
   emit({ stage: "copy", status: "start" });
   // The model copy and the recent-design read do not depend on each other.
   const [aiCopy, recent] = await Promise.all([
@@ -1580,7 +1573,7 @@ async function performBuild({ body, ownerId, visitorHash, suppliedKey, fetchImpl
   emit({ stage: "copy", status: aiCopy ? "done" : "fallback" });
   deps.logger?.("upl-build: copy", aiCopy ? `model:${aiCopy.model}` : "rules", "style", style, "language", language);
   emit({ stage: "render", status: "start" });
-  const input = { brief, style, seed, language, image, aiCopy, salt, recentKeys: recent.map((item) => item.key), recentDesigns: recent };
+  const input = { brief, style, seed, language, image, aiCopy, legal, salt, recentKeys: recent.map((item) => item.key), recentDesigns: recent };
   let created = createSite(input);
   if (created.score < 100) {
     const failing = Object.entries(created.pages || {})
@@ -1616,6 +1609,7 @@ async function performBuild({ body, ownerId, visitorHash, suppliedKey, fetchImpl
     image: image ? { ...image, ext: created.image?.ext } : null,
     design: created.design,
     facts: factReport,
+    legal: legalHasDetails(legal) ? legal : null,
   });
   if (!saved) {
     deps.logger?.("upl-build: save failed", ownerId ? "account" : "browser", buildKey.slice(0, 6));
@@ -1805,6 +1799,7 @@ export async function handleBuild(request, deps = {}) {
       note: changed.note,
       image: found.target.image,
       design: found.target.design || null,
+      legal: found.target.legal || null,
     }, newest + 1);
     if (!saved) return failure(502, "SAVE", "The change was built but could not be saved. Try again.");
     await deleteOldVersions(fetchImpl, env, found.target.build_key, saved.version);
@@ -1832,6 +1827,7 @@ export async function handleBuild(request, deps = {}) {
       seed: found.target.seed,
       language: found.target.language,
       image: found.target.image,
+      legal: found.target.legal || null,
       salt,
       recentKeys: recent.map((item) => item.key),
       recentDesigns: recent,
@@ -1852,6 +1848,7 @@ export async function handleBuild(request, deps = {}) {
       note: "New look",
       image: found.target.image,
       design: created.design,
+      legal: found.target.legal || null,
     }, newest + 1);
     if (!saved) return failure(502, "SAVE", "The new look was built but could not be saved. Try again.");
     await deleteOldVersions(fetchImpl, env, found.target.build_key, saved.version);

@@ -124,6 +124,45 @@
             </div>
           </div>
 
+          <details class="legal-details" data-legal-details>
+            <summary><span data-i18n="build.legal.open">Add legal details</span></summary>
+            <div class="legal-details__body">
+              <p class="small muted legal-details__note" data-i18n="build.legal.note">Optional. These details fill the Impressum and Datenschutz pages. The site builds either way.</p>
+              <div class="legal-grid legal-grid--two">
+                <div class="legal-field">
+                  <label class="field-label" for="build-legal-name" data-i18n="build.legal.name">Operator name</label>
+                  <input class="field-input" id="build-legal-name" name="legal-name" type="text" autocomplete="organization" maxlength="120" data-legal-field="name">
+                </div>
+                <div class="legal-field">
+                  <label class="field-label" for="build-legal-email" data-i18n="build.legal.email">Email</label>
+                  <input class="field-input" id="build-legal-email" name="legal-email" type="email" autocomplete="email" maxlength="200" data-legal-field="email">
+                </div>
+              </div>
+              <div class="legal-address" role="group" aria-labelledby="build-legal-address-label">
+                <span class="field-label" id="build-legal-address-label" data-i18n="build.legal.address">Address</span>
+                <div class="legal-grid legal-grid--address">
+                  <div class="legal-field">
+                    <label class="field-label" for="build-legal-street" data-i18n="build.legal.street">Street and number</label>
+                    <input class="field-input" id="build-legal-street" name="legal-street" type="text" autocomplete="address-line1" maxlength="160" data-legal-field="street">
+                  </div>
+                  <div class="legal-field">
+                    <label class="field-label" for="build-legal-postcode" data-i18n="build.legal.postcode">Postcode</label>
+                    <input class="field-input" id="build-legal-postcode" name="legal-postcode" type="text" autocomplete="postal-code" maxlength="24" data-legal-field="postcode">
+                  </div>
+                  <div class="legal-field">
+                    <label class="field-label" for="build-legal-city" data-i18n="build.legal.city">City</label>
+                    <input class="field-input" id="build-legal-city" name="legal-city" type="text" autocomplete="address-level2" maxlength="100" data-legal-field="city">
+                  </div>
+                </div>
+              </div>
+              <div class="legal-field legal-field--vat">
+                <label class="field-label" for="build-legal-vat" data-i18n="build.legal.vat">VAT ID (optional)</label>
+                <input class="field-input" id="build-legal-vat" name="legal-vat" type="text" autocomplete="off" maxlength="40" data-legal-field="vatId">
+              </div>
+              <p class="small muted legal-details__prefill" data-i18n="build.legal.prefill">Filled from your brief when it already has them.</p>
+            </div>
+          </details>
+
           <button class="btn build-submit" type="submit" data-build-submit>
             <span data-build-submit-label data-i18n="build.buildIt">Build it</span>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>

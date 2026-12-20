@@ -51,7 +51,7 @@ await rm(build, { recursive: true, force: true });
 await copyTree(docs, build);
 // Browser modules may import the shared plain modules from the repo root.
 await mkdir(path.join(root, ".build/shared"), { recursive: true });
-for (const name of ["facts.js", "facts-check.js"]) {
+for (const name of ["facts.js", "facts-check.js", "legal-pages.js"]) {
   await copyFile(path.join(root, "shared", name), path.join(root, ".build/shared", name));
 }
 await mkdir(outDir, { recursive: true });

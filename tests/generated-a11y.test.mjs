@@ -186,7 +186,7 @@ test("the result page carries a checked, not certified report in all five langua
 
 test("builder site pages and CSS carry the same basics", () => {
   const site = createSite({ brief: "Bakery in Leipzig with fresh bread, open 9:00-18:00, Lindenstraße 14, 04105 Leipzig", language: "de" });
-  for (const file of ["index.html", "services.html", "about.html", "contact.html", "imprint.html", "privacy.html", "accessibility.html"]) {
+  for (const file of ["index.html", "services.html", "about.html", "contact.html", "impressum.html", "datenschutz.html", "accessibility.html"]) {
     const html = site.files[file];
     const list = levels(html);
     assert.equal(list.filter((level) => level === 1).length, 1, `${file} has one h1`);

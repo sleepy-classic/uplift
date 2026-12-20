@@ -56,7 +56,7 @@ const TARGETS = [
   },
   {
     name: "upl-build",
-    shared: ["shared/urlguard.js", "shared/upgrade-images.js", "shared/audit.js", "shared/facts.js", "shared/facts-check.js", "shared/build-facts.js", "shared/design.js", "shared/schema.js", "shared/meta.js", "shared/template-fixes.js", "shared/build.js"],
+    shared: ["shared/urlguard.js", "shared/upgrade-images.js", "shared/audit.js", "shared/facts.js", "shared/facts-check.js", "shared/build-facts.js", "shared/legal-pages.js", "shared/design.js", "shared/schema.js", "shared/meta.js", "shared/template-fixes.js", "shared/build.js"],
     handler: "supabase/functions/upl-build/handler.ts",
   },
   {
@@ -71,7 +71,7 @@ const TARGETS = [
   },
   {
     name: "upl-publish",
-    shared: ["shared/urlguard.js", "shared/upgrade-images.js", "shared/audit.js", "shared/facts.js", "shared/facts-check.js", "shared/build-facts.js", "shared/design.js", "shared/schema.js", "shared/meta.js", "shared/template-fixes.js", "shared/build.js", "shared/qr.js", "shared/png.js", "shared/link.js", "shared/publish.js"],
+    shared: ["shared/urlguard.js", "shared/upgrade-images.js", "shared/audit.js", "shared/facts.js", "shared/facts-check.js", "shared/build-facts.js", "shared/legal-pages.js", "shared/design.js", "shared/schema.js", "shared/meta.js", "shared/template-fixes.js", "shared/build.js", "shared/qr.js", "shared/png.js", "shared/link.js", "shared/publish.js"],
     handler: "supabase/functions/upl-publish/handler.ts",
   },
 ];

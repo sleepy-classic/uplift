@@ -1,5 +1,5 @@
 // GENERATED FILE \u2014 do not edit by hand.
-// Source: shared/urlguard.js + shared/upgrade-images.js + shared/audit.js + shared/facts.js + shared/facts-check.js + shared/build-facts.js + shared/design.js + shared/schema.js + shared/meta.js + shared/template-fixes.js + shared/build.js + supabase/functions/upl-build/handler.ts
+// Source: shared/urlguard.js + shared/upgrade-images.js + shared/audit.js + shared/facts.js + shared/facts-check.js + shared/build-facts.js + shared/legal-pages.js + shared/design.js + shared/schema.js + shared/meta.js + shared/template-fixes.js + shared/build.js + supabase/functions/upl-build/handler.ts
 // Rebuild with: npm run bundle
 
 // ---- shared/urlguard.js ----
@@ -270,6 +270,8 @@ function countWords(text) {
 function findPhoneNumber(text) {
   const clean = decodeEntities(String(text ?? "")).replace(/[\u00a0\u202f]/g, " ");
   for (const match of clean.matchAll(/(?:\+|00)?\d(?:[\d \t().\/-]{5,}\d)/g)) {
+    // A GST/VAT ID such as DE123456789 is not a phone number.
+    if (match.index > 0 && /[A-Za-z]/.test(clean[match.index - 1])) continue;
     const value = match[0].replace(/\s+/g, " ").trim();
     const digits = value.replace(/\D+/g, "");
     if (digits.length < 7 || digits.length > 18) continue;
@@ -1875,7 +1877,9 @@ const FACT_LABELS = {
 function buildFactVisibleText(files) {
   if (!files || typeof files !== "object") return "";
   return Object.keys(files)
-    .filter((name) => name.endsWith(".html"))
+    // The legal pages are fixed templates with operator fields, not copy from
+    // the brief; "in Uplift" there is not an invented city from the model.
+    .filter((name) => name.endsWith(".html") && name !== "impressum.html" && name !== "datenschutz.html")
     .sort()
     .map((name) => decodeEntities(stripTags(String(files[name] ?? ""))))
     .join("\n")
@@ -1967,6 +1971,309 @@ function checkBuildFactPage(brief, files) {
   if (!facts.length) return { skipped: true, facts, results: null, report: null };
   const results = checkFacts(facts, buildFactVisibleText(files));
   return { skipped: false, facts, results, report: buildFactReport(facts, results) };
+}
+
+// ---- shared/legal-pages.js ----
+// Uplift \u2014 the legal pages of a generated customer site.
+// One template per language. Fields come from the customer or from facts the
+// brief already contains. Missing required fields become plain gap sentences;
+// no name, street, number or email is ever made up.
+
+
+const LEGAL_LIMITS = { name: 120, street: 160, postcode: 24, city: 100, email: 200, vatId: 40 };
+
+function legalText(value) {
+  return String(value ?? "").replace(/\s+/g, " ").trim();
+}
+
+function legalTrim(value, max) {
+  return legalText(value).slice(0, max);
+}
+
+function legalEsc(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function legalAddressParts(value) {
+  const line = legalText(value);
+  if (!line) return { street: "", postcode: "", city: "" };
+  const german = /^(.+?\s+\d+[a-zA-Z]?)\s*,\s*(\d{4,5}|[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2})\s+([^,]+)$/u.exec(line);
+  if (german) return { street: legalTrim(german[1], LEGAL_LIMITS.street), postcode: legalTrim(german[2], LEGAL_LIMITS.postcode), city: legalTrim(german[3], LEGAL_LIMITS.city) };
+  const cityFirst = /^(.+?\s+\d+[a-zA-Z]?)\s*,\s*([^,]+)$/u.exec(line);
+  if (cityFirst) {
+    const postcodeMatch = /\b(\d{4,5}|[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2})\b/u.exec(cityFirst[2]);
+    return {
+      street: legalTrim(cityFirst[1], LEGAL_LIMITS.street),
+      postcode: postcodeMatch ? legalTrim(postcodeMatch[1], LEGAL_LIMITS.postcode) : "",
+      city: legalTrim(cityFirst[2].replace(/\b(?:\d{4,5}|[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2})\b/gu, " ").replace(/^[\s,]+|[\s,]+$/g, ""), LEGAL_LIMITS.city),
+    };
+  }
+  return { street: legalTrim(line, LEGAL_LIMITS.street), postcode: "", city: "" };
+}
+
+function legalOperatorName(brief) {
+  const text = legalText(brief);
+  if (!text) return "";
+  const legalForm = /\b([A-Z\u00c4\u00d6\u00dc][\p{L}&.'-]+(?:\s+[A-Z\u00c4\u00d6\u00dc][\p{L}&.'-]+){0,4}\s+(?:GmbH|mbH|UG|AG|KG|OHG|e\.\s*K\.|e\.\s*V\.))\b/u.exec(text);
+  if (legalForm) return legalTrim(legalForm[1], LEGAL_LIMITS.name);
+  const named = /\b((?:[A-Z\u00c4\u00d6\u00dc][\p{L}&.'-]+\s+){1,4}[A-Z\u00c4\u00d6\u00dc][\p{L}&.'-]+)\s*(?:,|\s+(?:in|aus|at|is|ist)\b)/u.exec(text);
+  if (named) return legalTrim(named[1], LEGAL_LIMITS.name);
+  return "";
+}
+
+/** Read what the brief's fact extractor already knows for the legal fields. */
+function prefillLegalDetails(brief) {
+  const text = legalText(brief);
+  const facts = extractFacts(text);
+  const fact = (kind) => facts.find((item) => item.kind === kind)?.text || "";
+  const name = legalOperatorName(text);
+  const email = fact("email") || (text.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i)?.[0] || "").toLowerCase();
+  const city = fact("city");
+  const streetFact = fact("address");
+  let street = streetFact;
+  let postcode = "";
+  const postcodeNearCity = city
+    ? new RegExp(`\\b(\\d{4,5}|[A-Z]{1,2}\\d[A-Z\\d]?\\s?\\d[A-Z]{2})\\s+${city.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&")}\\b`, "u").exec(text)
+    : null;
+  if (postcodeNearCity) postcode = postcodeNearCity[1];
+  return {
+    name: legalTrim(name, LEGAL_LIMITS.name),
+    street: legalTrim(street, LEGAL_LIMITS.street),
+    postcode: legalTrim(postcode, LEGAL_LIMITS.postcode),
+    city: legalTrim(city, LEGAL_LIMITS.city),
+    email: legalTrim(email, LEGAL_LIMITS.email),
+    vatId: "",
+  };
+}
+
+/** Merge customer fields with the brief prefill. Never add a fact that is not there. */
+function normaliseLegalDetails(input, brief = "") {
+  const prefill = prefillLegalDetails(brief);
+  const source = input && typeof input === "object" ? input : {};
+  const pick = (...keys) => {
+    for (const key of keys) {
+      const value = legalText(source[key]);
+      if (value) return value;
+    }
+    return "";
+  };
+  const fullAddress = pick("address", "fullAddress");
+  const parsed = fullAddress ? legalAddressParts(fullAddress) : { street: "", postcode: "", city: "" };
+  return {
+    name: legalTrim(pick("name", "operator", "operatorName", "businessName") || prefill.name, LEGAL_LIMITS.name),
+    street: legalTrim(pick("street", "streetAddress", "addressLine") || parsed.street || prefill.street, LEGAL_LIMITS.street),
+    postcode: legalTrim(pick("postcode", "postalCode", "zip", "zipCode") || parsed.postcode || prefill.postcode, LEGAL_LIMITS.postcode),
+    city: legalTrim(pick("city", "town", "locality") || parsed.city || prefill.city, LEGAL_LIMITS.city),
+    email: legalTrim(pick("email", "emailAddress") || prefill.email, LEGAL_LIMITS.email),
+    vatId: legalTrim(pick("vatId", "vatID", "vat", "ustId", "ustIdNr"), LEGAL_LIMITS.vatId),
+  };
+}
+
+/** True when any legal detail is present (so a record can skip an empty column). */
+function legalHasDetails(details) {
+  return Boolean(details && ["name", "street", "postcode", "city", "email", "vatId"].some((key) => legalText(details[key])));
+}
+
+function legalGap(lang, key) {
+  const text = LEGAL_TEMPLATES[lang].gaps[key] || LEGAL_TEMPLATES.en.gaps[key];
+  const label = lang === "de" ? "Fehlt" : "Missing";
+  return `<p class="legal-gap" data-legal-gap="${legalEsc(key)}"><strong>${legalEsc(label)}:</strong> ${legalEsc(text)}</p>`;
+}
+
+function legalAddressHtml(lang, details) {
+  const t = LEGAL_TEMPLATES[lang];
+  const street = legalText(details.street);
+  const postcode = legalText(details.postcode);
+  const city = legalText(details.city);
+  const complete = Boolean(street && postcode && city);
+  if (complete) {
+    return `<p class="legal-address">${legalEsc(street)},<br>${legalEsc(postcode)} ${legalEsc(city)}</p>`;
+  }
+  const parts = [];
+  if (street) parts.push(`${legalEsc(street)},`);
+  if (postcode || city) parts.push(`${legalEsc(postcode)} ${legalEsc(city)}`.trim());
+  return `${parts.length ? `<p class="legal-address">${parts.join("<br>")}</p>` : ""}${legalGap(lang, "address")}`;
+}
+
+function legalEmailHtml(lang, details) {
+  const email = legalText(details.email);
+  if (!email) return legalGap(lang, "email");
+  return `<p><a href="mailto:${legalEsc(email)}">${legalEsc(email)}</a></p>`;
+}
+
+function legalNameHtml(lang, details) {
+  const name = legalText(details.name);
+  if (!name) return legalGap(lang, "name");
+  return `<p class="legal-name">${legalEsc(name)}</p>`;
+}
+
+function legalImpressumBody(lang, details, generated) {
+  const t = LEGAL_TEMPLATES[lang].impressum;
+  const vat = legalText(details.vatId);
+  return `<section class="page-intro shell"><p class="eyebrow">${legalEsc(t.eyebrow)}</p><h1>${legalEsc(t.title)}</h1><p class="lede">${legalEsc(t.lede)}</p></section>
+<section class="section shell prose legal-card">
+<h2>${legalEsc(t.legalHeading)}</h2>
+<h3>${legalEsc(t.providerHeading)}</h3>
+<p class="small muted">${legalEsc(t.nameLabel)}</p>
+${legalNameHtml(lang, details)}
+<h3>${legalEsc(t.addressHeading)}</h3>
+${legalAddressHtml(lang, details)}
+<h3>${legalEsc(t.emailHeading)}</h3>
+${legalEmailHtml(lang, details)}
+${vat ? `<h3>${legalEsc(t.vatHeading)}</h3><p class="legal-vat">${legalEsc(vat)}</p>` : ""}
+<h2>${legalEsc(t.responsibleHeading)}</h2>
+<p>${legalEsc(t.responsibleText)}</p>
+<h2>${legalEsc(t.disputeHeading)}</h2>
+<p>${legalEsc(t.disputeText)}</p>
+<h2>${legalEsc(t.liabilityHeading)}</h2>
+<p>${legalEsc(t.liabilityText)}</p>
+<h2>${legalEsc(t.copyrightHeading)}</h2>
+<p>${legalEsc(t.copyrightText)}</p>
+<p class="legal-note small muted">${legalEsc(t.checkNote)}</p>
+</section>`;
+}
+
+function legalPrivacyBody(lang, details, generated) {
+  const t = LEGAL_TEMPLATES[lang].datenschutz;
+  return `<section class="page-intro shell"><p class="eyebrow">${legalEsc(t.eyebrow)}</p><h1>${legalEsc(t.title)}</h1><p class="lede">${legalEsc(t.lede)}</p></section>
+<section class="section shell prose legal-card">
+<h2>${legalEsc(t.controllerHeading)}</h2>
+<p>${legalEsc(t.controllerText)}</p>
+${legalNameHtml(lang, details)}
+${legalAddressHtml(lang, details)}
+${legalEmailHtml(lang, details)}
+<h2>${legalEsc(t.dataHeading)}</h2>
+<p>${legalEsc(t.dataText)}</p>
+<h2>${legalEsc(t.basisHeading)}</h2>
+<p>${legalEsc(t.basisText)}</p>
+<h2>${legalEsc(t.recipientsHeading)}</h2>
+<p>${legalEsc(t.recipientsText)}</p>
+<h2>${legalEsc(t.retentionHeading)}</h2>
+<p>${legalEsc(t.retentionText)}</p>
+<h2>${legalEsc(t.rightsHeading)}</h2>
+<p>${legalEsc(t.rightsText)}</p>
+<h2>${legalEsc(t.automatedHeading)}</h2>
+<p>${legalEsc(t.automatedText)}</p>
+<h2>${legalEsc(t.checkHeading)}</h2>
+<p>${legalEsc(t.checkText)}</p>
+<p class="legal-note small muted">${legalEsc(t.generatedLabel)} <time datetime="${legalEsc(generated?.iso || "")}">${legalEsc(generated?.text || "")}</time>.</p>
+</section>`;
+}
+
+/** One template per language. Each template holds every required legal section. */
+const LEGAL_TEMPLATES = {
+  en: {
+    gaps: {
+      name: "Add your name or business name in Uplift to complete this page.",
+      address: "Add your address in Uplift to complete this page.",
+      email: "Add your email address in Uplift to complete this page.",
+    },
+    impressum: {
+      eyebrow: "Legal notice",
+      title: "Legal notice",
+      lede: "Information about the provider of this website.",
+      legalHeading: "Information according to \u00a7 5 DDG",
+      providerHeading: "Provider",
+      nameLabel: "Name and business name",
+      addressHeading: "Address",
+      emailHeading: "Email",
+      vatHeading: "VAT ID",
+      responsibleHeading: "Responsible for the content",
+      responsibleText: "The provider named above is responsible for the content of this website.",
+      disputeHeading: "Consumer dispute resolution",
+      disputeText: "We are not obliged and not prepared to take part in dispute resolution proceedings before a consumer arbitration board.",
+      liabilityHeading: "Liability for content and links",
+      liabilityText: "We check our own content with care. We are not responsible for the content of external links. The provider of a linked page is responsible for it.",
+      copyrightHeading: "Copyright",
+      copyrightText: "The text and images on this site belong to the site owner unless another source is named. Please ask before you copy them.",
+      checkNote: "Check these details for your own business before you publish the site. Uplift does not give legal advice.",
+    },
+    datenschutz: {
+      eyebrow: "Privacy",
+      title: "Privacy",
+      lede: "How this website handles personal data and what Uplift processes to build and host it.",
+      controllerHeading: "Controller",
+      controllerText: "The controller for this website is the operator named here. The operator decides why and how personal data on this website is used.",
+      dataHeading: "What we store and why",
+      dataText: "Uplift builds and hosts this website. To do that, Uplift stores the brief you enter, the page files it generates, the legal details you enter and your email address if you give one. Uplift sends the brief to Google Gemini to write page copy. Uplift uses your email only to send the build link or a note you asked for. This website sets no cookies and uses no analytics or advertising.",
+      basisHeading: "Purpose and legal basis",
+      basisText: "The purpose is to build, keep and show the website you asked for and to reply when you contact us. The legal basis is Art. 6(1)(b) GDPR (steps before a contract and the service you asked for) and Art. 6(1)(f) GDPR (safe and reliable operation). You can withdraw consent at any time with effect for the future.",
+      recipientsHeading: "Recipients and processors",
+      recipientsText: "Uplift uses Supabase for storage, Cloudflare to deliver the site and Google Gemini to write copy from the brief. These providers process data on our behalf or as service providers. We do not sell data or use it for advertising. The operator must add any other service the operator uses.",
+      retentionHeading: "How long we keep data",
+      retentionText: "A signed-out build, its brief, its page files, its legal details and its email are deleted after 24 hours. A build in an account stays until you delete it or delete your account. Technical server logs stay only as long as needed for security and operation. The operator must set its own period for messages sent directly to it.",
+      rightsHeading: "Your rights",
+      rightsText: "You have the right to ask for access to your personal data (Art. 15 GDPR), rectification (Art. 16 GDPR), erasure (Art. 17 GDPR), restriction of processing (Art. 18 GDPR) and data portability (Art. 20 GDPR). You can object to processing based on legitimate interests (Art. 21 GDPR) and you can complain to a data protection supervisory authority (Art. 77 GDPR). This page gives the information required by Art. 13 GDPR.",
+      automatedHeading: "Automated decisions and required data",
+      automatedText: "No automated decision-making or profiling takes place (Art. 22 GDPR). You do not have to give personal data to look at this site. To build or keep a site, Uplift needs the brief; your email and the legal details are optional.",
+      checkHeading: "Check this page for your own business",
+      checkText: "This privacy page is a starting point for the operator. The operator must check it for their own business, add any other processing they use and keep it up to date. Uplift does not give legal advice.",
+      generatedLabel: "Page generated on",
+    },
+  },
+  de: {
+    gaps: {
+      name: "Erg\u00e4nzen Sie Ihren Namen oder Firmennamen in Uplift, um diese Seite zu vervollst\u00e4ndigen.",
+      address: "Erg\u00e4nzen Sie Ihre Anschrift in Uplift, um diese Seite zu vervollst\u00e4ndigen.",
+      email: "Erg\u00e4nzen Sie Ihre E-Mail-Adresse in Uplift, um diese Seite zu vervollst\u00e4ndigen.",
+    },
+    impressum: {
+      eyebrow: "Impressum",
+      title: "Impressum",
+      lede: "Angaben zum Anbieter dieser Website.",
+      legalHeading: "Angaben gem\u00e4\u00df \u00a7 5 DDG",
+      providerHeading: "Anbieter",
+      nameLabel: "Name und Firmenname",
+      addressHeading: "Anschrift",
+      emailHeading: "E-Mail",
+      vatHeading: "Umsatzsteuer-Identifikationsnummer",
+      responsibleHeading: "Verantwortlich f\u00fcr den Inhalt",
+      responsibleText: "Der oben genannte Anbieter ist f\u00fcr die Inhalte dieser Website verantwortlich.",
+      disputeHeading: "Verbraucherstreitbeilegung",
+      disputeText: "Wir sind nicht verpflichtet und nicht bereit, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.",
+      liabilityHeading: "Haftung f\u00fcr Inhalte und Links",
+      liabilityText: "Wir pr\u00fcfen unsere eigenen Inhalte sorgf\u00e4ltig. F\u00fcr Inhalte externer Links sind wir nicht verantwortlich. Der Anbieter der verlinkten Seite ist daf\u00fcr verantwortlich.",
+      copyrightHeading: "Urheberrecht",
+      copyrightText: "Texte und Bilder auf dieser Seite geh\u00f6ren dem Seiteninhaber, sofern keine andere Quelle genannt ist. Bitte fragen Sie vor dem Kopieren.",
+      checkNote: "Pr\u00fcfen Sie diese Angaben f\u00fcr Ihren eigenen Betrieb, bevor Sie die Website ver\u00f6ffentlichen. Uplift gibt keine Rechtsberatung.",
+    },
+    datenschutz: {
+      eyebrow: "Datenschutz",
+      title: "Datenschutz",
+      lede: "Wie diese Website personenbezogene Daten behandelt und was Uplift f\u00fcr Bau und Betrieb verarbeitet.",
+      controllerHeading: "Verantwortlicher",
+      controllerText: "Verantwortlich f\u00fcr diese Website ist der hier genannte Anbieter. Der Anbieter entscheidet, warum und wie personenbezogene Daten auf dieser Website genutzt werden.",
+      dataHeading: "Was wir speichern und warum",
+      dataText: "Uplift baut und hostet diese Website. Daf\u00fcr speichert Uplift das eingegebene Briefing, die erzeugten Seitendateien, die eingegebenen Rechtsangaben und Ihre E-Mail-Adresse, wenn Sie sie angeben. Uplift sendet das Briefing an Google Gemini, um Texte zu schreiben. Uplift nutzt Ihre E-Mail nur, um den Bau-Link oder eine gew\u00fcnschte Nachricht zu senden. Diese Website setzt keine Cookies und nutzt keine Analyse- oder Werbedienste.",
+      basisHeading: "Zweck und Rechtsgrundlage",
+      basisText: "Der Zweck ist, die gew\u00fcnschte Website zu bauen, zu speichern und zu zeigen und auf Ihre Nachricht zu antworten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Schritte vor einem Vertrag und die gew\u00fcnschte Leistung) und Art. 6 Abs. 1 lit. f DSGVO (sicherer und zuverl\u00e4ssiger Betrieb). Eine Einwilligung k\u00f6nnen Sie jederzeit mit Wirkung f\u00fcr die Zukunft widerrufen.",
+      recipientsHeading: "Empf\u00e4nger und Auftragsverarbeiter",
+      recipientsText: "Uplift nutzt Supabase f\u00fcr die Speicherung, Cloudflare f\u00fcr die Auslieferung der Website und Google Gemini f\u00fcr Texte aus dem Briefing. Diese Anbieter verarbeiten Daten in unserem Auftrag oder als Dienstleister. Wir verkaufen keine Daten und nutzen sie nicht f\u00fcr Werbung. Der Anbieter muss weitere von ihm genutzte Dienste erg\u00e4nzen.",
+      retentionHeading: "Wie lange wir Daten speichern",
+      retentionText: "Ein Bau ohne Anmeldung, sein Briefing, seine Seitendateien, seine Rechtsangaben und seine E-Mail werden nach 24 Stunden gel\u00f6scht. Ein Bau im Konto bleibt, bis Sie ihn oder Ihr Konto l\u00f6schen. Technische Server-Logs bleiben nur so lange, wie es f\u00fcr Sicherheit und Betrieb n\u00f6tig ist. Der Anbieter muss f\u00fcr direkte Nachrichten eine eigene Frist festlegen.",
+      rightsHeading: "Ihre Rechte",
+      rightsText: "Sie haben das Recht auf Auskunft \u00fcber Ihre personenbezogenen Daten (Art. 15 DSGVO), Berichtigung (Art. 16 DSGVO), L\u00f6schung (Art. 17 DSGVO), Einschr\u00e4nkung der Verarbeitung (Art. 18 DSGVO) und Daten\u00fcbertragbarkeit (Art. 20 DSGVO). Sie k\u00f6nnen der Verarbeitung auf Grundlage berechtigter Interessen widersprechen (Art. 21 DSGVO) und sich bei einer Datenschutz-Aufsichtsbeh\u00f6rde beschweren (Art. 77 DSGVO). Diese Seite enth\u00e4lt die Informationen nach Art. 13 DSGVO.",
+      automatedHeading: "Automatisierte Entscheidungen und Pflichtangaben",
+      automatedText: "Es findet keine automatisierte Entscheidungsfindung und kein Profiling statt (Art. 22 DSGVO). Sie m\u00fcssen keine personenbezogenen Daten angeben, um diese Website anzusehen. F\u00fcr Bau oder Speicherung einer Website braucht Uplift das Briefing; E-Mail und Rechtsangaben sind freiwillig.",
+      checkHeading: "Diese Seite f\u00fcr Ihren eigenen Betrieb pr\u00fcfen",
+      checkText: "Diese Datenschutzseite ist ein Startpunkt f\u00fcr den Anbieter. Der Anbieter muss sie f\u00fcr seinen eigenen Betrieb pr\u00fcfen, weitere genutzte Verarbeitungen erg\u00e4nzen und aktuell halten. Uplift gibt keine Rechtsberatung.",
+      generatedLabel: "Seite erstellt am",
+    },
+  },
+};
+
+function renderLegalImpressumBody(lang, details, generated) {
+  const key = lang === "de" ? "de" : "en";
+  return legalImpressumBody(key, details || {}, generated);
+}
+
+function renderLegalDatenschutzBody(lang, details, generated) {
+  const key = lang === "de" ? "de" : "en";
+  return legalPrivacyBody(key, details || {}, generated);
 }
 
 // ---- shared/design.js ----
@@ -3639,6 +3946,7 @@ function pageBackground(html) {
 
 
 
+
 const BUILD_VERSION = "1.40.0";
 const MAX_BRIEF_CHARS = 1200;
 const MAX_CHANGE_CHARS = 300;
@@ -3651,7 +3959,7 @@ const BUILD_ACCOUNT_HOURLY = 20;
 const ANON_HOURS = 24;
 const BUILD_TIME_BUDGET_MS = 140_000;
 const FACT_REPAIR_MIN_MS = 25_000;
-const PAGE_FILES = ["index.html", "services.html", "about.html", "contact.html", "imprint.html", "privacy.html", "accessibility.html"];
+const PAGE_FILES = ["index.html", "services.html", "about.html", "contact.html", "impressum.html", "datenschutz.html", "accessibility.html"];
 
 const BUILD_STYLES = [
   { key: "brand", en: "Brand", de: "Marke", display: "var(--serif)", paper: "#fbf7ef", ink: "#18130e", muted: "#5a4e41", accent: "#9a6828", radius: "18px", scale: "1", gap: "1" },
@@ -3724,7 +4032,7 @@ const CATEGORIES = {
 
 const COPY = {
   en: {
-    nav: { home: "Start", services: "What we offer", about: "About", contact: "Contact", imprint: "Legal", privacy: "Privacy", accessibility: "Accessibility" },
+    nav: { home: "Start", services: "What we offer", about: "About", contact: "Contact", impressum: "Legal", datenschutz: "Privacy", accessibility: "Accessibility" },
     skip: "Skip to content",
     year: "All rights reserved.",
     heroLabel: "Made for",
@@ -3754,7 +4062,7 @@ const COPY = {
     },
     facts: { place: "Where", offer: "Focus", contact: "Next step" },
     readMore: "Read more",
-    page: { services: "What we offer", about: "About us", contact: "Contact", imprint: "Legal notice", privacy: "Privacy", accessibility: "Accessibility" },
+    page: { services: "What we offer", about: "About us", contact: "Contact", impressum: "Legal notice", datenschutz: "Privacy", accessibility: "Accessibility" },
     legalNote: "This page is a working draft. Fill in the fields marked as placeholders before you publish it.",
     privacy: {
       intro: "This website is a small, static site. It does not set its own cookies and it does not use an advertising or analytics service.",
@@ -3792,7 +4100,7 @@ const COPY = {
     },
   },
   de: {
-    nav: { home: "Start", services: "Angebot", about: "\u00dcber uns", contact: "Kontakt", imprint: "Impressum", privacy: "Datenschutz", accessibility: "Barrierefreiheit" },
+    nav: { home: "Start", services: "Angebot", about: "\u00dcber uns", contact: "Kontakt", impressum: "Impressum", datenschutz: "Datenschutz", accessibility: "Barrierefreiheit" },
     skip: "Zum Inhalt springen",
     year: "Alle Rechte vorbehalten.",
     heroLabel: "Gemacht f\u00fcr",
@@ -3822,7 +4130,7 @@ const COPY = {
     },
     facts: { place: "Wo", offer: "Schwerpunkt", contact: "N\u00e4chster Schritt" },
     readMore: "Mehr lesen",
-    page: { services: "Unser Angebot", about: "\u00dcber uns", contact: "Kontakt", imprint: "Impressum", privacy: "Datenschutz", accessibility: "Barrierefreiheit" },
+    page: { services: "Unser Angebot", about: "\u00dcber uns", contact: "Kontakt", impressum: "Impressum", datenschutz: "Datenschutz", accessibility: "Barrierefreiheit" },
     legalNote: "Diese Seite ist ein Entwurf. F\u00fcllen Sie die als Platzhalter markierten Felder aus, bevor Sie sie ver\u00f6ffentlichen.",
     privacy: {
       intro: "Diese Website ist eine kleine, statische Seite. Sie setzt keine eigenen Cookies und nutzt keinen Werbe- oder Analysedienst.",
@@ -4055,8 +4363,7 @@ function placeholderList(briefInfo, copy) {
   if (!briefInfo.phone) add("phone", "contact");
   if (!briefInfo.email) add("email", "contact");
   if (!briefInfo.prices) add("prices", "services");
-  add("owner", "imprint");
-  add("register", "imprint");
+  add("owner", "impressum");
   return list;
 }
 
@@ -4100,7 +4407,7 @@ function navHtml(briefInfo, copy, active) {
   ];
   return `<nav class="site-nav" aria-label="${briefInfo.lang === "de" ? "Hauptnavigation" : "Main navigation"}">${items
     .map(([href, key]) => `<a href="${href}"${active === key ? ' aria-current="page"' : ""}>${esc(copy.nav[key])}</a>`)
-    .join("")}<a href="imprint.html">${esc(copy.nav.imprint)}</a></nav>`;
+    .join("")}<a href="impressum.html"${active === "impressum" ? ' aria-current="page"' : ""}>${esc(copy.nav.impressum)}</a></nav>`;
 }
 
 function headerHtml(briefInfo, copy, active) {
@@ -4108,7 +4415,7 @@ function headerHtml(briefInfo, copy, active) {
 }
 
 function footerHtml(briefInfo, copy) {
-  return `<footer class="site-footer"><div class="shell footer-inner"><p>\u00a9 <span data-year>2026</span> ${esc(briefInfo.name)}. ${esc(copy.year)}</p><nav aria-label="${briefInfo.lang === "de" ? "Rechtliches" : "Legal"}"><a href="imprint.html">${esc(copy.nav.imprint)}</a><a href="privacy.html">${esc(copy.nav.privacy)}</a><a href="accessibility.html">${esc(copy.nav.accessibility)}</a></nav></div></footer>`;
+  return `<footer class="site-footer"><div class="shell footer-inner"><p>\u00a9 <span data-year>2026</span> ${esc(briefInfo.name)}. ${esc(copy.year)}</p><nav aria-label="${briefInfo.lang === "de" ? "Rechtliches" : "Legal"}"><a href="impressum.html">${esc(copy.nav.impressum)}</a><a href="datenschutz.html">${esc(copy.nav.datenschutz)}</a><a href="accessibility.html">${esc(copy.nav.accessibility)}</a></nav></div></footer>`;
 }
 
 function imageSizeAttrs(image) {
@@ -4294,27 +4601,6 @@ function contactPage(briefInfo, copy) {
 <section class="section shell contact-grid"><div><h2>${esc(copy.contactHeading)}</h2><p>${esc(briefInfo.lang === "de" ? "Wir sind an folgenden Zeiten f\u00fcr Sie da. Bitte pr\u00fcfen Sie vor einem Besuch, ob ein Termin n\u00f6tig ist." : "We are here at the following times. Before a visit, please check whether an appointment is needed.")}</p><p>${esc(visitNote)}</p><dl class="contact-list"><dt>${esc(copy.hours)}</dt><dd>${hours}</dd><dt>${esc(copy.address)}</dt><dd>${displayAddress(briefInfo, copy)}</dd><dt>${esc(copy.phone)}</dt><dd>${phone}</dd><dt>${esc(copy.email)}</dt><dd>${email}</dd></dl></div><div class="card"><h2>${esc(briefInfo.lang === "de" ? "Kurz schreiben" : "Send a short note")}</h2><p>${esc(briefInfo.lang === "de" ? "Nennen Sie Ihren Namen, den Grund Ihrer Nachricht und eine Uhrzeit, zu der wir Sie erreichen k\u00f6nnen. Wir melden uns so bald wie m\u00f6glich." : "Give your name, the reason for your message and a time when we can reach you. We reply as soon as we can.")}</p><p>${esc(briefInfo.lang === "de" ? "Bitte senden Sie keine vertraulichen Dokumente, bevor wir Ihnen den passenden Weg genannt haben." : "Please do not send confidential documents before we have given you the right route.")}</p></div></section>`;
 }
 
-function imprintPage(briefInfo, copy) {
-  const owner = briefInfo.lang === "de" ? "Name und Anschrift des Anbieters" : "Name and address of the provider";
-  return `<section class="page-intro shell"><p class="eyebrow">${esc(copy.nav.imprint)}</p><h1>${esc(copy.page.imprint)}</h1><p class="lede">${esc(copy.imprint.intro)}</p></section>
-<section class="section shell prose"><h2>${esc(copy.imprint.legal)}</h2><p>${esc(copy.imprint.owner)}: <span class="placeholder">${esc(copy.placeholders.owner)}</span>, <span class="placeholder">${esc(copy.placeholders.address)}</span></p>
-<p>${esc(briefInfo.name)}. ${esc(briefInfo.city || copy.placeholders.city)}.</p>
-<h2>${esc(copy.imprint.contact)}</h2><p>${esc(copy.phone)}: ${displayPhone(briefInfo, copy)}. ${esc(copy.email)}: ${displayEmail(briefInfo, copy)}.</p>
-<h2>${esc(copy.imprint.responsible)}</h2><p>${esc(copy.placeholders.owner)}. ${owner}.</p>
-<h2>${esc(copy.imprint.register)}</h2><p>${esc(copy.placeholders.register)}. ${esc(copy.legalNote)}</p>
-<h2>${esc(copy.imprint.liability)}</h2><p>${esc(copy.imprint.copyright)}</p>
-<p>${esc(copy.imprint.liability)}</p><p>${esc(briefInfo.lang === "de" ? "Diese Angaben sind ein Entwurf und m\u00fcssen vor der Ver\u00f6ffentlichung durch die echten Daten des Anbieters ersetzt werden. Dazu geh\u00f6ren der vollst\u00e4ndige Name, die ladungsf\u00e4hige Anschrift und eine erreichbare Kontaktm\u00f6glichkeit. Bei einem eingetragenen Betrieb kommen Registergericht und Registernummer dazu. Die Pflichtangaben h\u00e4ngen von der Rechtsform und dem Angebot ab. Im Zweifel hilft eine kurze rechtliche Pr\u00fcfung." : "These details are a draft and must be replaced with the provider's real data before publication. This includes the full name, a serviceable address and a way to make contact. A registered business also needs the register court and number. The required details depend on the legal form and the offer. A short legal review helps if you are unsure.")}</p></section>`;
-}
-
-function privacyPage(briefInfo, copy) {
-  return `<section class="page-intro shell"><p class="eyebrow">${esc(copy.nav.privacy)}</p><h1>${esc(copy.page.privacy)}</h1><p class="lede">${esc(copy.privacy.intro)}</p></section>
-<section class="section shell prose"><h2>${esc(briefInfo.lang === "de" ? "Hosting" : "Hosting")}</h2><p>${esc(copy.privacy.host)}</p>
-<h2>${esc(briefInfo.lang === "de" ? "Kontakt" : "Contact")}</h2><p>${esc(copy.privacy.contact)}</p>
-<h2>${esc(briefInfo.lang === "de" ? "Ihre Rechte" : "Your rights")}</h2><p>${esc(copy.privacy.rights)}</p>
-<h2>${esc(briefInfo.lang === "de" ? "Externe Inhalte" : "External content")}</h2><p>${esc(copy.privacy.external)}</p>
-<p>${esc(copy.legalNote)}</p></section>`;
-}
-
 function accessibilityContactHtml(briefInfo, copy) {
   const a = copy.accessibility;
   const parts = [];
@@ -4419,6 +4705,15 @@ p { margin-bottom: 1.2em; }
 .footer-inner { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; justify-content: space-between; }
 .site-footer nav { display: flex; flex-wrap: wrap; gap: 12px; }
 .site-footer a { min-height: 44px; display: inline-flex; align-items: center; }
+.legal-card { width: calc(100% - 24px); max-width: 760px; box-sizing: border-box; margin: 0 auto clamp(20px, 4vw, 36px); background: color-mix(in srgb, var(--paper) 90%, var(--accent) 10%); border: var(--border) solid var(--line); border-radius: var(--radius); padding: clamp(20px, 4vw, 44px); display: grid; gap: 14px; overflow-wrap: anywhere; font-family: var(--text); }
+.legal-card h2, .legal-card h3 { font-family: var(--text); margin: 12px 0 0; }
+.legal-card h2 { font-size: clamp(1.2rem, 3vw, 1.55rem); line-height: 1.25; }
+.legal-card h3 { font-size: 1.05rem; line-height: 1.35; }
+.legal-card p { margin: 0; }
+.legal-card .legal-address, .legal-card .legal-name { font-weight: 600; }
+.legal-card .legal-note { margin-top: 8px; }
+.legal-gap { padding: 12px 14px; border: 1px dashed color-mix(in srgb, var(--accent) 65%, var(--line)); border-radius: calc(var(--radius) - 6px); background: color-mix(in srgb, var(--accent) 8%, transparent); color: var(--ink); }
+.legal-gap strong { color: var(--accent); }
 .media { width: min(1120px, calc(100% - 40px)); margin: 24px auto 0; border: var(--border) solid var(--line); border-radius: var(--radius); overflow: hidden; background: color-mix(in srgb, var(--paper) 88%, var(--ink) 12%); }
 .media img { display: block; width: auto; max-width: 100%; height: auto; max-height: 440px; object-fit: contain; margin-inline: auto; }
 .hero--neon h1, .hero--chrome h1 { text-transform: uppercase; letter-spacing: -.055em; }
@@ -4505,6 +4800,7 @@ function createSite(input = {}) {
   const lang = normaliseLanguage(input.language);
   const briefInfo = parseBrief(input.brief, lang);
   briefInfo.style = normaliseStyle(input.style);
+  const legal = normaliseLegalDetails(input.legal, briefInfo.brief);
   const copy = COPY[lang];
   const palette = normalisePalette(input.image?.palette);
   const style = styleConfig(briefInfo.style, input.seed, palette);
@@ -4549,8 +4845,8 @@ function createSite(input = {}) {
     "services.html": pageShell({ ...common, report: nextImageReport(), shareUrl: shareMetaPageUrl(siteUrl, "services.html"), title: titleFor(briefInfo, "services", copy), description: descriptionFor(briefInfo, "services", copy), active: "services", body: servicesPage(briefInfo, copy) }),
     "about.html": pageShell({ ...common, report: nextImageReport(), shareUrl: shareMetaPageUrl(siteUrl, "about.html"), title: titleFor(briefInfo, "about", copy), description: descriptionFor(briefInfo, "about", copy), active: "about", body: aboutPage(briefInfo, copy) }),
     "contact.html": pageShell({ ...common, report: nextImageReport(), shareUrl: shareMetaPageUrl(siteUrl, "contact.html"), title: titleFor(briefInfo, "contact", copy), description: descriptionFor(briefInfo, "contact", copy), active: "contact", body: contactPage(briefInfo, copy) }),
-    "imprint.html": pageShell({ ...common, report: nextImageReport(), shareUrl: shareMetaPageUrl(siteUrl, "imprint.html"), title: titleFor(briefInfo, "imprint", copy), description: descriptionFor(briefInfo, "imprint", copy), active: "imprint", body: imprintPage(briefInfo, copy) }),
-    "privacy.html": pageShell({ ...common, report: nextImageReport(), shareUrl: shareMetaPageUrl(siteUrl, "privacy.html"), title: titleFor(briefInfo, "privacy", copy), description: descriptionFor(briefInfo, "privacy", copy), active: "privacy", body: privacyPage(briefInfo, copy) }),
+    "impressum.html": pageShell({ ...common, report: nextImageReport(), shareUrl: shareMetaPageUrl(siteUrl, "impressum.html"), title: titleFor(briefInfo, "impressum", copy), description: descriptionFor(briefInfo, "impressum", copy), active: "impressum", body: renderLegalImpressumBody(lang, legal, generated) }),
+    "datenschutz.html": pageShell({ ...common, report: nextImageReport(), shareUrl: shareMetaPageUrl(siteUrl, "datenschutz.html"), title: titleFor(briefInfo, "datenschutz", copy), description: descriptionFor(briefInfo, "datenschutz", copy), active: "datenschutz", body: renderLegalDatenschutzBody(lang, legal, generated) }),
     "accessibility.html": pageShell({ ...common, report: nextImageReport(), noScript: true, shareUrl: shareMetaPageUrl(siteUrl, "accessibility.html"), title: titleFor(briefInfo, "accessibility", copy), description: clean(`${copy.accessibility.title}: ${briefInfo.name}. ${copy.accessibility.intro}`).slice(0, 160), active: "accessibility", body: accessibilityPage(briefInfo, copy, generated) }),
   };
   if (img && input.image?.data) files[img.key] = String(input.image.data).replace(/^data:[^;]+;base64,/i, "");
@@ -4580,6 +4876,7 @@ function createSite(input = {}) {
     language: lang,
     brief: briefInfo.brief,
     name: briefInfo.name,
+    legal,
     image: img ? { mime: input.image.mime || input.image.type, name: input.image.name || "picture", ext: img.ext, palette } : null,
     imageReport,
     source: "rules",
@@ -4956,6 +5253,7 @@ function publicBuild(row, extras = {}) {
     image,
     previews: previewFiles(files, image),
     ...(row.facts ? { facts: row.facts } : {}),
+    ...(row.legal ? { legal: row.legal } : {}),
     ...extras,
   };
 }
@@ -4980,7 +5278,7 @@ async function insertBuild(fetchImpl, env, row) {
   }
 }
 
-async function saveBuild({ fetchImpl, env, ownerId, visitorHash, buildKey, input, files, placeholders, score, version, note, image, design, facts }) {
+async function saveBuild({ fetchImpl, env, ownerId, visitorHash, buildKey, input, files, placeholders, score, version, note, image, design, facts, legal }) {
   const row = {
     build_key: buildKey,
     owner_id: ownerId || null,
@@ -4997,6 +5295,7 @@ async function saveBuild({ fetchImpl, env, ownerId, visitorHash, buildKey, input
     note: note || "",
     design: design || null,
     ...(facts ? { facts } : {}),
+    ...(legal ? { legal } : {}),
     expires_at: ownerId ? null : new Date(Date.now() + ANON_HOURS * 60 * 60 * 1000).toISOString(),
   };
   return insertBuild(fetchImpl, env, row);
@@ -5197,6 +5496,7 @@ async function performBuild({ body, ownerId, visitorHash, suppliedKey, fetchImpl
   emit({ stage: "limits", status: "done" });
 
   const briefInfo = parseBrief(brief, language);
+  const legal = normaliseLegalDetails(body.legal || body.legalDetails || body.legalInfo, brief);
   emit({ stage: "copy", status: "start" });
   // The model copy and the recent-design read do not depend on each other.
   const [aiCopy, recent] = await Promise.all([
@@ -5206,7 +5506,7 @@ async function performBuild({ body, ownerId, visitorHash, suppliedKey, fetchImpl
   emit({ stage: "copy", status: aiCopy ? "done" : "fallback" });
   deps.logger?.("upl-build: copy", aiCopy ? `model:${aiCopy.model}` : "rules", "style", style, "language", language);
   emit({ stage: "render", status: "start" });
-  const input = { brief, style, seed, language, image, aiCopy, salt, recentKeys: recent.map((item) => item.key), recentDesigns: recent };
+  const input = { brief, style, seed, language, image, aiCopy, legal, salt, recentKeys: recent.map((item) => item.key), recentDesigns: recent };
   let created = createSite(input);
   if (created.score < 100) {
     const failing = Object.entries(created.pages || {})
@@ -5242,6 +5542,7 @@ async function performBuild({ body, ownerId, visitorHash, suppliedKey, fetchImpl
     image: image ? { ...image, ext: created.image?.ext } : null,
     design: created.design,
     facts: factReport,
+    legal: legalHasDetails(legal) ? legal : null,
   });
   if (!saved) {
     deps.logger?.("upl-build: save failed", ownerId ? "account" : "browser", buildKey.slice(0, 6));
@@ -5431,6 +5732,7 @@ async function handleBuild(request, deps = {}) {
       note: changed.note,
       image: found.target.image,
       design: found.target.design || null,
+      legal: found.target.legal || null,
     }, newest + 1);
     if (!saved) return failure(502, "SAVE", "The change was built but could not be saved. Try again.");
     await deleteOldVersions(fetchImpl, env, found.target.build_key, saved.version);
@@ -5458,6 +5760,7 @@ async function handleBuild(request, deps = {}) {
       seed: found.target.seed,
       language: found.target.language,
       image: found.target.image,
+      legal: found.target.legal || null,
       salt,
       recentKeys: recent.map((item) => item.key),
       recentDesigns: recent,
@@ -5478,6 +5781,7 @@ async function handleBuild(request, deps = {}) {
       note: "New look",
       image: found.target.image,
       design: created.design,
+      legal: found.target.legal || null,
     }, newest + 1);
     if (!saved) return failure(502, "SAVE", "The new look was built but could not be saved. Try again.");
     await deleteOldVersions(fetchImpl, env, found.target.build_key, saved.version);

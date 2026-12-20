@@ -126,7 +126,7 @@ test("the zip contains the real pages and the two assets", () => {
     names.push(new TextDecoder().decode(zip.slice(at + 30, at + 30 + nameLength)));
     at += 29 + nameLength + view.getUint32(at + 18, true);
   }
-  assert.deepEqual(names.sort(), ["about.html", "accessibility.html", "assets/site.js", "assets/style.css", "contact.html", "imprint.html", "index.html", "privacy.html", "services.html"]);
+  assert.deepEqual(names.sort(), ["about.html", "accessibility.html", "assets/site.js", "assets/style.css", "contact.html", "datenschutz.html", "impressum.html", "index.html", "services.html"]);
   assert.equal(view.getUint32(zip.length - 22, true), 0x06054b50);
 });
 
@@ -285,4 +285,37 @@ test("five versions stay, older ones go, and the zip is a zip", async () => {
   assert.match(text, /index\.html/);
   assert.match(text, /assets\/style\.css/);
   assert.doesNotMatch(text, /lorem ipsum/i);
+});
+
+test("legal details are stored with the build and stay through a change", async () => {
+  const db = backend();
+  const legal = {
+    name: "Bäckerei Sommer e.K.",
+    street: "Hauptstraße 12",
+    postcode: "04109",
+    city: "Leipzig",
+    email: "hallo@baeckerei-sommer.de",
+    vatId: "DE123456789",
+  };
+  const built = await handleBuild(request("build", { method: "POST", body: { brief, style: "brand", language: "en", legal } }), { env: ENV, fetch: db.fetch });
+  assert.equal(built.status, 200);
+  const payload = await built.json();
+  assert.deepEqual(payload.build.legal, legal);
+  assert.deepEqual(db.store.rows[0].legal, legal);
+  assert.ok(payload.build.files["impressum.html"].includes("Hauptstraße 12"));
+  assert.ok(payload.build.files["datenschutz.html"].includes("hallo@baeckerei-sommer.de"));
+
+  const read = await handleBuild(request("get", { key: payload.buildKey }), { env: ENV, fetch: db.fetch });
+  assert.equal(read.status, 200);
+  assert.deepEqual((await read.json()).build.legal, legal);
+
+  const changed = await handleBuild(request("change", {
+    method: "POST",
+    key: payload.buildKey,
+    body: { change: "make the hero bolder", version: 1 },
+  }), { env: ENV, fetch: db.fetch });
+  assert.equal(changed.status, 200);
+  const next = await changed.json();
+  assert.deepEqual(next.build.legal, legal);
+  assert.ok(next.build.files["impressum.html"].includes("Bäckerei Sommer e.K."));
 });

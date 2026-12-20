@@ -31,7 +31,7 @@ test("the accessibility statement exists and every generated page links it in th
     assert.equal(site.pages["accessibility.html"].score, 100);
     for (const file of PAGE_FILES) {
       const footer = site.files[file].match(/<footer class="site-footer">[\s\S]*?<\/footer>/)?.[0] || "";
-      assert.match(footer, new RegExp(`<a href="imprint\\.html">[^<]+</a><a href="privacy\\.html">[^<]+</a><a href="accessibility\\.html">${LABEL[lang]}</a>`), `${lang} ${file}: footer link next to legal links`);
+      assert.match(footer, new RegExp(`<a href="impressum\\.html">[^<]+</a><a href="datenschutz\\.html">[^<]+</a><a href="accessibility\\.html">${LABEL[lang]}</a>`), `${lang} ${file}: footer link next to legal links`);
     }
   }
 });

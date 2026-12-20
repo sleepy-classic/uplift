@@ -66,7 +66,7 @@ test("missing facts are omitted and never invented", () => {
 
 test("the German fixture still scores 100 and parses valid JSON-LD", () => {
   const site = createSite({ brief: "eine Bäckerei in Leipzig, dunkles Brot, geöffnet 6:30 bis 18:00, Vorbestellungen", language: "de" });
-  for (const file of ["index.html", "services.html", "about.html", "contact.html", "imprint.html", "privacy.html", "accessibility.html"]) {
+  for (const file of ["index.html", "services.html", "about.html", "contact.html", "impressum.html", "datenschutz.html", "accessibility.html"]) {
     const audit = analyzeHtml(site.files[file]);
     assert.equal(audit.score, 100, `${file} still scores 100`);
   }

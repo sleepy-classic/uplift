@@ -59,6 +59,8 @@ export function countWords(text) {
 export function findPhoneNumber(text) {
   const clean = decodeEntities(String(text ?? "")).replace(/[\u00a0\u202f]/g, " ");
   for (const match of clean.matchAll(/(?:\+|00)?\d(?:[\d \t().\/-]{5,}\d)/g)) {
+    // A GST/VAT ID such as DE123456789 is not a phone number.
+    if (match.index > 0 && /[A-Za-z]/.test(clean[match.index - 1])) continue;
     const value = match[0].replace(/\s+/g, " ").trim();
     const digits = value.replace(/\D+/g, "");
     if (digits.length < 7 || digits.length > 18) continue;

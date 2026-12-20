@@ -86,6 +86,9 @@
     document.dispatchEvent(new CustomEvent("uplift:restore"));
   });
   var u=navigator.userAgent;if(!/iPhone|iPad|iPod/.test(u)){var d=navigator.userAgentData;if((d&&d.brands&&d.brands.some(function(b){return/Chromium/.test(b.brand)}))||/Chrome\/|Chromium\//.test(u))document.documentElement.classList.add("cv");}
+  // The build page opens its prompt panel over a long form; keep the footer's
+  // real height so the page never shifts when the panel gets focus.
+  document.documentElement.classList.remove("cv");
 </script>
 <script type="module" src="assets/js/pages/build.min.js?v=1.50.0"></script>
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"selector_matches":"a:not([data-no-prefetch]):not([download]):not([target=\"_blank\" i]), area:not([data-no-prefetch]):not([download]):not([target=\"_blank\" i])"},{"href_matches":"/*"},{"not":{"href_matches":["/account*","/owner*","/signin*","/logout*","/api*","/s","/s/*","/publish/api*","/build/api*","/wall/api*","/numbers/api*","/auth/*","/*logout*","/waitlist/confirm*","/*confirm=*","/share/*","/edit/*","/*token=*"]}}]},"eagerness":"conservative"},{"where":{"and":[{"selector_matches":"a:not([data-no-prefetch]):not([download]):not([target=\"_blank\" i]), area:not([data-no-prefetch]):not([download]):not([target=\"_blank\" i])"},{"href_matches":["/","/pricing","/build*","/result*","/wall*","/ai/","/best","/status","/search","/mine","/bot","/numbers"]},{"not":{"href_matches":["/account*","/owner*","/signin*","/logout*","/api*","/s","/s/*","/publish/api*","/build/api*","/wall/api*","/numbers/api*","/auth/*","/*logout*","/waitlist/confirm*","/*confirm=*","/share/*","/edit/*","/*token=*"]}}]},"eagerness":"moderate"}]}</script>
@@ -224,6 +227,45 @@
               </div>
             </div>
           </div>
+
+          <details class="legal-details" data-legal-details>
+            <summary><span data-i18n="build.legal.open">Add legal details</span></summary>
+            <div class="legal-details__body">
+              <p class="small muted legal-details__note" data-i18n="build.legal.note">Optional. These details fill the Impressum and Datenschutz pages. The site builds either way.</p>
+              <div class="legal-grid legal-grid--two">
+                <div class="legal-field">
+                  <label class="field-label" for="build-legal-name" data-i18n="build.legal.name">Operator name</label>
+                  <input class="field-input" id="build-legal-name" name="legal-name" type="text" autocomplete="organization" maxlength="120" data-legal-field="name">
+                </div>
+                <div class="legal-field">
+                  <label class="field-label" for="build-legal-email" data-i18n="build.legal.email">Email</label>
+                  <input class="field-input" id="build-legal-email" name="legal-email" type="email" autocomplete="email" maxlength="200" data-legal-field="email">
+                </div>
+              </div>
+              <div class="legal-address" role="group" aria-labelledby="build-legal-address-label">
+                <span class="field-label" id="build-legal-address-label" data-i18n="build.legal.address">Address</span>
+                <div class="legal-grid legal-grid--address">
+                  <div class="legal-field">
+                    <label class="field-label" for="build-legal-street" data-i18n="build.legal.street">Street and number</label>
+                    <input class="field-input" id="build-legal-street" name="legal-street" type="text" autocomplete="address-line1" maxlength="160" data-legal-field="street">
+                  </div>
+                  <div class="legal-field">
+                    <label class="field-label" for="build-legal-postcode" data-i18n="build.legal.postcode">Postcode</label>
+                    <input class="field-input" id="build-legal-postcode" name="legal-postcode" type="text" autocomplete="postal-code" maxlength="24" data-legal-field="postcode">
+                  </div>
+                  <div class="legal-field">
+                    <label class="field-label" for="build-legal-city" data-i18n="build.legal.city">City</label>
+                    <input class="field-input" id="build-legal-city" name="legal-city" type="text" autocomplete="address-level2" maxlength="100" data-legal-field="city">
+                  </div>
+                </div>
+              </div>
+              <div class="legal-field legal-field--vat">
+                <label class="field-label" for="build-legal-vat" data-i18n="build.legal.vat">VAT ID (optional)</label>
+                <input class="field-input" id="build-legal-vat" name="legal-vat" type="text" autocomplete="off" maxlength="40" data-legal-field="vatId">
+              </div>
+              <p class="small muted legal-details__prefill" data-i18n="build.legal.prefill">Filled from your brief when it already has them.</p>
+            </div>
+          </details>
 
           <button class="btn build-submit" type="submit" data-build-submit>
             <span data-build-submit-label data-i18n="build.buildIt">Build it</span>
