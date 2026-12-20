@@ -75,11 +75,13 @@ test("the page carries one canonical URL and matching share tags from its title 
   assert.match(html, /<meta property="og:site_name" content="Uplift">/);
   assert.match(html, new RegExp(`<meta name="twitter:title" content="${TITLE}">`));
   assert.match(html, new RegExp(`<meta name="twitter:description" content="${DESC}">`));
-  assert.match(html, /<meta name="twitter:card" content="summary">/);
-  assert.match(html, /<meta property="og:image" content="https:\/\/uplift-nro00c\.freebuff\.site\/assets\/og\/home\.png">/);
+  assert.match(html, /<meta name="twitter:card" content="summary_large_image">/);
+  assert.match(html, /<meta name="twitter:image" content="https:\/\/uplift-nro00c\.freebuff\.site\/assets\/og\/fallback\.png">/);
+  assert.match(html, /<meta property="og:image" content="https:\/\/uplift-nro00c\.freebuff\.site\/assets\/og\/fallback\.png">/);
   assert.match(html, /<meta property="og:image:width" content="1200">/);
   assert.match(html, /<meta property="og:image:height" content="630">/);
-  assert.match(html, new RegExp(`<meta property="og:image:alt" content="${TITLE}">`));
+  assert.match(html, /<meta property="og:image:type" content="image\/png">/);
+  assert.match(html, /<meta property="og:image:alt" content="Uplift share card: [^"]+">/);
 });
 
 test("every own page with the shared footer links to the German checklist and keeps it out of the header", async () => {

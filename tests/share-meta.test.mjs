@@ -99,9 +99,15 @@ test("every own page has one canonical and one complete set of share tags", asyn
       ["property", "og:url"],
       ["property", "og:type"],
       ["property", "og:site_name"],
+      ["property", "og:image"],
+      ["property", "og:image:width"],
+      ["property", "og:image:height"],
+      ["property", "og:image:type"],
+      ["property", "og:image:alt"],
       ["name", "twitter:card"],
       ["name", "twitter:title"],
       ["name", "twitter:description"],
+      ["name", "twitter:image"],
     ]) {
       if (count(attr, key) !== 1) problems.push(`${rel}: ${count(attr, key)} ${key}`);
     }
@@ -126,9 +132,19 @@ test("every own page has one canonical and one complete set of share tags", asyn
     if (count("property", "og:site_name") === 1 && metas(head, "property", "og:site_name")[0] !== "Uplift") {
       problems.push(`${rel}: og:site_name is not Uplift`);
     }
-    if (count("name", "twitter:card") === 1 && metas(head, "name", "twitter:card")[0] !== "summary") {
-      problems.push(`${rel}: twitter:card is not summary`);
+    if (count("name", "twitter:card") === 1 && metas(head, "name", "twitter:card")[0] !== "summary_large_image") {
+      problems.push(`${rel}: twitter:card is not summary_large_image`);
     }
+    if (count("property", "og:image:width") === 1 && metas(head, "property", "og:image:width")[0] !== "1200") problems.push(`${rel}: image width is not 1200`);
+    if (count("property", "og:image:height") === 1 && metas(head, "property", "og:image:height")[0] !== "630") problems.push(`${rel}: image height is not 630`);
+    if (count("property", "og:image:type") === 1 && metas(head, "property", "og:image:type")[0] !== "image/png") problems.push(`${rel}: image type is not image/png`);
+    if (count("property", "og:image:alt") === 1 && !metas(head, "property", "og:image:alt")[0].trim()) problems.push(`${rel}: empty image alt`);
+    for (const key of ["og:image", "twitter:image"]) {
+      const attr = key.startsWith("og:") ? "property" : "name";
+      const value = metas(head, attr, key)[0] || "";
+      if (!/^https:\/\//.test(value)) problems.push(`${rel}: ${key} is not absolute https`);
+    }
+    if (metas(head, "property", "og:image")[0] !== metas(head, "name", "twitter:image")[0]) problems.push(`${rel}: twitter:image differs from og:image`);
     if (!title || !desc) problems.push(`${rel}: missing static title or description`);
   }
   assert.deepEqual(problems, []);

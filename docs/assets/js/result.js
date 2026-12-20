@@ -93,7 +93,8 @@ const els = {
   saveLink: q("[data-save-link]"),
   ogTitle: q("[data-og-title]"),
   ogDescription: q("[data-og-description]"),
-  ogImage: q('meta[property="og:image"]'),
+  twitterTitle: q('meta[name="twitter:title"]'),
+  twitterDescription: q('meta[name="twitter:description"]'),
   clean: q("[data-clean]"),
   checked: q("[data-checked]"),
   announce: q("[data-announce]"),
@@ -1721,6 +1722,12 @@ function pageTitle() {
   return state.data?.metrics?.title || state.data?.title || pageHost();
 }
 
+/** One line from the customer's brief, for the share description. */
+function briefShareLine() {
+  const raw = upgrade.answers?.brief || readSavedAnswers()?.brief || "";
+  return raw.split(/\r?\n/).map((part) => part.trim()).find(Boolean) || "";
+}
+
 async function afterCheck(data, score) {
   const host = data.host || hostOf(state.url);
   void recordEvent("check", { host, scoreBefore: score, score });
@@ -1767,15 +1774,15 @@ function updateScoreCard({ host, before, after = null, style = "", fixes = [] })
       .catch(() => {});
   }
   const score = a !== null && b !== null ? `${b} → ${a} (+${Math.max(0, a - b)})` : `${a ?? b ?? 0}/100`;
-  if (els.ogImage) els.ogImage.setAttribute("content", new URL(url, location.origin).toString());
-  if (els.ogTitle) els.ogTitle.setAttribute("content", `${host} — ${score} · Uplift`);
-  if (els.ogDescription) {
-    const bits = [`Score ${score}.`];
-    if (style) bits.push(`Style ${style}.`);
-    const fixed = fixes.filter(Boolean).slice(0, 2);
-    if (fixed.length) bits.push(`Fixed: ${fixed.join(" · ")}.`);
-    els.ogDescription.setAttribute("content", bits.join(" "));
-  }
+  const shareTitle = `${pageTitle() || host} — Uplift`;
+  const shareDescription = briefShareLine() || `${host}: ${score}/100 — Uplift.`;
+  const shareMetas = [
+    [els.ogTitle, shareTitle],
+    [els.ogDescription, shareDescription],
+    [els.twitterTitle, shareTitle],
+    [els.twitterDescription, shareDescription],
+  ];
+  for (const [node, value] of shareMetas) node?.setAttribute("content", value);
   updateBadge({ host: cardHost, score: a ?? b });
 }
 
@@ -2043,7 +2050,7 @@ async function render(data, cached = false) {
     updateSaveLine(null);
   }
   progressStop();
-  document.title = `${data.host || hostOf(data.url)} — ${score}/100 · Uplift`;
+  document.title = `${pageTitle() || data.host || hostOf(data.url)} — ${score}/100 · Uplift`;
   onceInView(els.ring, () => drawRing(score));
   if (!jobResumed) {
     jobResumed = true;
