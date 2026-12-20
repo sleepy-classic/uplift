@@ -97,7 +97,10 @@ test("the upgrade fixture keeps byte-identical output and skips known image fetc
   assert.match(repairPrompt, /Unser Sortiment/);
 });
 
-test("build checks overlap and the copy system prompt is identical across languages", async () => {
+test("build checks overlap and the copy system prompt is identical across languages", async (t) => {
+  // The generated accessibility statement carries today's date; freeze it so
+  // the byte-identical hashes do not change when the clock passes midnight.
+  t.mock.timers.enable({ apis: ["Date"], now: new Date("2026-12-19T12:00:00.000Z") });
   let active = 0;
   let maxActive = 0;
   let settingsCalls = 0;

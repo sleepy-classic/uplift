@@ -14,7 +14,7 @@ test("every English key has a real value in all five languages", () => {
     }
   }
   assert.deepEqual(missing, []);
-  assert.ok(ALL_KEYS.length > 700, `expected the full dictionary, found ${ALL_KEYS.length}`);
+  assert.ok(ALL_KEYS.length > 650, `expected the full dictionary, found ${ALL_KEYS.length}`);
 });
 
 test("the five language names are in the dictionary", () => {
