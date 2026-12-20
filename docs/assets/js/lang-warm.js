@@ -30,7 +30,7 @@ export function prefetch(lang, low = false) {
     if (!LANGS.includes(next) || next === current) continue;
     if (next !== "en") preload(`/assets/js/i18n-${next}.js`, "modulepreload", low);
     if (home) preload(`/assets/js/i18n-${next}-home.js`, "modulepreload", low);
-    if (next !== "en" && next !== "de" && document.querySelector("[data-result]")) preload(`/assets/js/i18n-findings-${next}.js`, "modulepreload", low);
+    if (next !== "en" && document.querySelector("[data-result]")) preload(`/assets/js/i18n-findings-${next}.js`, "modulepreload", low);
     warm(next);
   }
 }

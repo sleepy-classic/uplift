@@ -17,7 +17,7 @@ globalThis.document = {
   dispatchEvent: () => true,
 };
 
-const { changeText, findingText, setFindingTables, setLang, severityLabels, summaryText } = await import(
+const { actionSummaryText, actionText, changeText, findingText, setFindingTables, setLang, severityLabels, summaryText } = await import(
   "../docs/assets/js/i18n.js"
 );
 // The result page loads one language of audit words. This test loads all three.
@@ -27,6 +27,7 @@ for (const lang of ["de", "es", "fr", "tr"]) {
   words.findings = { ...words.findings, ...part.FINDINGS_MORE };
   words.changes = { ...words.changes, ...part.CHANGES_MORE };
   words.summaries = { ...words.summaries, ...part.SUMMARIES_MORE };
+  words.actions = { ...words.actions, ...part.ACTIONS_MORE };
 }
 setFindingTables(words);
 
@@ -56,6 +57,35 @@ test("the phone tap-to-call check speaks all five languages", () => {
     assert.ok(finding.title.length > 8, `${lang}: ${finding.title}`);
     assert.match(finding.fix, /tel:/, `${lang}: ${finding.fix}`);
     if (lang !== "en") assert.notEqual(finding.title, "The phone number is not tappable", lang);
+  }
+});
+
+test("the three action findings and their summary speak all five languages", () => {
+  const rawFindings = [
+    { id: "action-price", status: "fail", title: "A price on the page", why: "No price is named on the page, so a customer has to ask what it costs.", fix: "Name a price with a currency, or a clear from price." },
+    { id: "action-book", status: "pass", title: "Book, order or ask for a quote", why: "A customer can book, order or ask for a quote here without calling." },
+    { id: "action-phone", status: "fail", title: "A phone number to tap", why: "The phone number is plain text or missing, so a phone cannot dial it with one tap.", fix: "Make the phone number a link a phone can tap." },
+  ];
+  const rawActions = { mask: 1, summary: "A customer can do one of these three things here. The price and a way to book, order or ask for a quote are missing." };
+  for (const lang of ["en", "de", "es", "fr", "tr"]) {
+    setLang(lang);
+    for (const raw of rawFindings) {
+      const finding = actionText(raw);
+      assert.ok(finding.title.length > 5, `${lang}: ${raw.id} title`);
+      assert.ok(finding.why.length > 20, `${lang}: ${raw.id} why`);
+      if (raw.status === "fail") {
+        assert.ok(finding.fix.length > 10, `${lang}: ${raw.id} fix`);
+        assert.doesNotMatch(finding.fix, /tel:/i, `${lang}: no code in copy`);
+      } else {
+        assert.equal(finding.fix, undefined, `${lang}: a passing finding has no fix`);
+      }
+      if (lang !== "en") assert.notEqual(finding.title, raw.title, `${lang}: ${raw.id} is translated`);
+    }
+    for (let mask = 0; mask <= 7; mask += 1) {
+      const summary = actionSummaryText({ ...rawActions, mask });
+      assert.ok(summary.length > 20, `${lang}: summary mask ${mask}`);
+      if (lang !== "en") assert.notEqual(summary, rawActions.summary, `${lang}: summary mask ${mask} is translated`);
+    }
   }
 });
 

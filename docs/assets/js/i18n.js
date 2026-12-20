@@ -94,10 +94,12 @@ export function addStrings(pack = {}) {
 let FINDING_WORDS = null;
 let CHANGE_WORDS = null;
 let SUMMARY_WORDS = null;
-export function setFindingTables({ findings = null, changes = null, summaries = null } = {}) {
+let ACTION_WORDS = null;
+export function setFindingTables({ findings = null, changes = null, summaries = null, actions = null } = {}) {
   FINDING_WORDS = findings;
   CHANGE_WORDS = changes;
   SUMMARY_WORDS = summaries;
+  ACTION_WORDS = actions;
 }
 
 let current = "en";
@@ -273,6 +275,26 @@ export function findingText(finding) {
   if (current === "en") return finding;
   const words = FINDING_WORDS?.[current]?.[finding.id] || null;
   return words ? { ...finding, ...words } : finding;
+}
+
+/** Translate one actionable finding and pick its pass or fail sentence. */
+export function actionText(finding) {
+  if (current === "en") return finding;
+  const words = ACTION_WORDS?.[current]?.findings?.[finding.id] || null;
+  if (!words) return finding;
+  return {
+    ...finding,
+    title: words.title || finding.title,
+    why: (finding.status === "pass" ? words.pass : words.fail) || finding.why,
+    ...(finding.status === "fail" && words.fix ? { fix: words.fix } : {}),
+  };
+}
+
+/** A short summary of how many of the three customer actions work. */
+export function actionSummaryText(actions) {
+  const mask = Number(actions?.mask);
+  if (current === "en") return actions?.summary || "";
+  return ACTION_WORDS?.[current]?.summaries?.[String(mask)] || actions?.summary || "";
 }
 
 /** Translate one upgrade change. English text comes from the function. */

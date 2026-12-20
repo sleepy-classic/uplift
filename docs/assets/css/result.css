@@ -126,6 +126,27 @@ text-transform: uppercase;
 color: var(--accent);
 }
 
+.action-summary {
+margin: 0;
+padding: var(--s-4) var(--s-5);
+border: 1px solid var(--line-strong);
+border-left: 3px solid var(--accent);
+border-radius: var(--r-md);
+background: var(--panel-tint);
+color: var(--text);
+font-size: var(--t-h3);
+font-weight: 600;
+line-height: 1.45;
+overflow-wrap: anywhere;
+}
+.action-group { display: grid; gap: 12px; min-width: 0; }
+.action-finding { min-width: 0; }
+.action-finding .finding__title,
+.action-finding .finding__why,
+.action-finding .finding__fix { overflow-wrap: anywhere; }
+.action-finding[data-status="pass"] .finding__dot { background: var(--accent); }
+.action-finding[data-status="fail"] .finding__dot { background: var(--medium); }
+
 .clean-state {
 display: grid;
 gap: var(--s-3);

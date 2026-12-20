@@ -45,6 +45,8 @@ import { initPageView, recordEvent } from "./stats.js?v=1.50.0";
 import { initSettings } from "./settings.js?v=1.50.0";
 import { enrichPreview, isThinAudit, PREVIEW_INTERACTIVE_CSS } from "./preview-demo.js?v=1.50.0";
 import {
+  actionSummaryText,
+  actionText,
   changeText,
   findingText,
   getLang,
@@ -198,7 +200,7 @@ const state = {
   share: { post: "", link: "", subject: "" },
   best: null,
 };
-const TABLES = { findings: {}, changes: {}, summaries: {} };
+const TABLES = { findings: {}, changes: {}, summaries: {}, actions: {} };
 async function loadWords() {
   const lang = getLang();
   if (lang === "en" || TABLES.findings[lang]) return;
@@ -206,6 +208,7 @@ async function loadWords() {
   Object.assign(TABLES.findings, words.FINDINGS_MORE);
   Object.assign(TABLES.changes, words.CHANGES_MORE);
   Object.assign(TABLES.summaries, words.SUMMARIES_MORE);
+  if (words.ACTIONS_MORE) Object.assign(TABLES.actions, words.ACTIONS_MORE);
   setFindingTables(TABLES);
 }
 const WAIT_KEYS = ["upgrade.step.read", "upgrade.step.facts", "upgrade.step.write", "upgrade.step.save"];
@@ -484,6 +487,39 @@ function findingCard(raw) {
   return article;
 }
 
+function actionCard(raw) {
+  const finding = actionText(raw);
+  const article = document.createElement("article");
+  article.className = "finding action-finding";
+  article.dataset.actionId = finding.id;
+  article.dataset.status = finding.status;
+
+  const top = document.createElement("div");
+  top.className = "finding__top";
+  const dot = document.createElement("span");
+  dot.className = "finding__dot";
+  dot.setAttribute("aria-hidden", "true");
+  const title = document.createElement("h4");
+  title.className = "finding__title";
+  title.textContent = finding.title;
+  top.append(dot, title);
+
+  const why = document.createElement("p");
+  why.className = "finding__why";
+  why.textContent = finding.why;
+  article.append(top, why);
+
+  if (finding.status === "fail" && finding.fix) {
+    const fix = document.createElement("p");
+    fix.className = "finding__fix";
+    const label = document.createElement("b");
+    label.textContent = t("result.fix");
+    fix.append(label, document.createTextNode(finding.fix));
+    article.append(fix);
+  }
+  return article;
+}
+
 /**
  * The two extra blocks live in their own file. It loads once the answer is on
  * screen, so the result page gets its paint first and the blocks come after.
@@ -561,13 +597,30 @@ function renderChecksSoon(data) {
 
 let findingsRun = 0;
 
-async function renderFindings(findings) {
+async function renderFindings(findings, actions = null) {
   if (!els.findings) return;
   const run = (findingsRun += 1);
   els.findings.replaceChildren();
   const list = Array.isArray(findings) ? findings : [];
+  const actionList = Array.isArray(actions?.findings) ? actions.findings : [];
+  if (actionList.length) {
+    const intro = document.createElement("p");
+    intro.className = "action-summary";
+    intro.dataset.actionSummary = "";
+    intro.textContent = actionSummaryText(actions);
+    els.findings.append(intro);
+    const group = document.createElement("div");
+    group.className = "action-group";
+    for (const action of actionList) {
+      if (run !== findingsRun) return;
+      group.append(actionCard(action));
+    }
+    if (run !== findingsRun) return;
+    els.findings.append(group);
+  }
 
-  if (els.clean) els.clean.hidden = list.length > 0;
+  const actionFailures = actionList.filter((action) => action.status === "fail").length;
+  if (els.clean) els.clean.hidden = list.length > 0 || actionFailures > 0;
 
   for (const severity of severityLabels()) {
     const group = list.filter((finding) => finding.severity === severity.key);
@@ -2053,7 +2106,7 @@ async function render(data, cached = false) {
   }
   if (els.summary) els.summary.textContent = summaryText(data);
   renderMeta(data);
-  await renderFindings(data.findings);
+  await renderFindings(data.findings, data.actions);
   if (run !== renderRun) return;
   renderChecksSoon(data);
   updateScoreCard({
@@ -2105,6 +2158,7 @@ function rememberCheck(data) {
       engine: data.engine || "",
       summary: summaryText(data),
       findings: Array.isArray(data.findings) ? data.findings.slice(0, 8) : [],
+      actions: data.actions || null,
       checkedAt,
     }));
   } catch {
@@ -2135,7 +2189,7 @@ let relocalizeRun = 0;
 async function relocalize() {
   const run = (relocalizeRun += 1);
   const lang = getLang();
-  if (lang !== "en" && lang !== "de" && !TABLES.findings[lang]) {
+  if (lang !== "en" && !TABLES.findings[lang]) {
     await loadWords();
     // A cold language pack lands on the next paint; ready words rebuild at once.
     await paintFirst();
@@ -2144,7 +2198,7 @@ async function relocalize() {
   if (state.data) {
     if (els.summary) els.summary.textContent = summaryText(state.data);
     renderMeta(state.data);
-    await renderFindings(state.data.findings);
+    await renderFindings(state.data.findings, state.data.actions);
     if (run !== relocalizeRun) return;
     renderChecksSoon(state.data);
     state.best = null;

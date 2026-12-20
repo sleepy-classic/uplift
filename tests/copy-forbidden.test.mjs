@@ -27,7 +27,7 @@ for (const [lang, words] of Object.entries(BUILD_EXTRA)) packs[`build-extra:${la
 for (const [lang, words] of Object.entries(AI_EXTRA)) packs[`ai-extra:${lang}`] = words;
 for (const lang of ["de", "es", "fr", "tr"]) {
   const part = await importJs(`i18n-findings-${lang}.js`);
-  packs[`findings:${lang}`] = { findings: part.FINDINGS_MORE[lang], changes: part.CHANGES_MORE[lang], summaries: part.SUMMARIES_MORE[lang] };
+  packs[`findings:${lang}`] = { findings: part.FINDINGS_MORE[lang], changes: part.CHANGES_MORE[lang], summaries: part.SUMMARIES_MORE[lang], actions: part.ACTIONS_MORE[lang] };
 }
 const { COPY } = await importJs("pricing-copy.js");
 for (const lang of LANGS) packs[`pricing:${lang}`] = COPY[lang];

@@ -826,6 +826,94 @@ function checkFoundByGoogle({ source, bodyHtml, title, url, finalUrl }) {
  * @param {string} html
  * @param {{url?: string, finalUrl?: string, bytes?: number}} [options]
  */
+/* ---------- can a customer act on this page? ---------- */
+
+const PRICE_RE = /(?:\d[\d.,'\u2019]*\s*(?:\u20ac|eur(?:o)?(?![a-z])|chf(?![a-z])|usd(?![a-z])|gbp(?![a-z])|try(?![a-z])|\$|\u00a3|\u20ba)|(?:\u20ac|\$|\u00a3|\u20ba|eur(?:o)?(?![a-z])|chf(?![a-z])|usd(?![a-z])|gbp(?![a-z])|try(?![a-z]))\s*\d[\d.,'\u2019]*)/iu;
+const FROM_PRICE_RE = /(?:^|[^\p{L}])(?:ab|from|\u00e0 partir de|a partir de|desde|ba\u015flayan)\s+(?:\u20ac|\$|\u00a3|\u20ba)?\s*\d[\d.,'\u2019]*/iu;
+const PRICE_WORD_RE = /(?:^|[^\p{L}])(?:preis|preise|price|prices|prix|precio|precios|fiyat|fiyatlar|kostet|costs|co\u00fbte|cuesta)(?![\p{L}])/iu;
+const BOOKING_TERMS = /(?:^|[^\p{L}])(?:book|booking|reserve|reservation|order|ordering|buy|checkout|cart|quote|estimate|appointment|schedule|termin|termine|buchen|buchung|bestellen|bestellung|anfrage|angebot|reservieren|reservierung|reservar|reserva|cita|pedido|presupuesto|solicitud|cotizaci[o\u00f3]n|r[\u00e9e]server|commander|devis|demande|rendez-vous|randevu|rezervasyon|sipari[s\u015f]|teklif|talep)(?![\p{L}])/iu;
+
+/** A number with a currency, or a clear from-price with a price word. */
+function hasNamedPrice(text) {
+  const clean = decodeEntities(String(text ?? "")).replace(/[\u00a0\u202f]/g, " ");
+  if (PRICE_RE.test(clean)) return true;
+  return FROM_PRICE_RE.test(clean) && PRICE_WORD_RE.test(clean);
+}
+
+/** A form, a booking link or a quote request; a plain contact link is not enough. */
+function hasBookingAction(bodyHtml) {
+  const html = String(bodyHtml ?? "");
+  if (/<form\b/i.test(html)) return true;
+  for (const match of html.matchAll(/<a\b[^>]*>[\s\S]*?<\/a>/gi)) {
+    const open = match[0].match(/^<a\b[^>]*>/i)?.[0] || "";
+    const href = parseAttributes(open).href || "";
+    const text = plainText(match[0]);
+    if (BOOKING_TERMS.test(`${href} ${text}`)) return true;
+  }
+  return false;
+}
+
+/** A phone link with real digits that a phone can dial in one tap. */
+function hasTapToCall(bodyHtml) {
+  for (const tag of String(bodyHtml ?? "").match(/<a\b[^>]*>/gi) || []) {
+    const href = parseAttributes(tag).href || "";
+    if (/^tel:/i.test(href) && href.replace(/\D+/g, "").length >= 6) return true;
+  }
+  return false;
+}
+
+const ACTION_COPY = {
+  price: {
+    title: "A price on the page",
+    pass: "A price is named on the page, so a customer can see what a visit costs.",
+    fail: "No price is named on the page, so a customer has to ask what it costs.",
+    fix: "Name a price with a currency, or a clear from price.",
+  },
+  book: {
+    title: "Book, order or ask for a quote",
+    pass: "A customer can book, order or ask for a quote here without calling.",
+    fail: "A customer cannot book, order or ask for a quote here without calling during opening hours.",
+    fix: "Add a form, a booking link or a quote request.",
+  },
+  phone: {
+    title: "A phone number to tap",
+    pass: "The phone number is a link, so a phone can dial it with one tap.",
+    fail: "The phone number is plain text or missing, so a phone cannot dial it with one tap.",
+    fix: "Make the phone number a link a phone can tap.",
+  },
+};
+
+const ACTION_SUMMARIES = {
+  7: "A customer can do all three of these things here.",
+  6: "A customer can do two of these three things here. A phone link to tap is missing.",
+  5: "A customer can do two of these three things here. A way to book, order or ask for a quote is missing.",
+  4: "A customer can do one of these three things here. A way to book, order or ask for a quote and a phone link to tap are missing.",
+  3: "A customer can do two of these three things here. The price is missing.",
+  2: "A customer can do one of these three things here. The price and a phone link to tap are missing.",
+  1: "A customer can do one of these three things here. The price and a way to book, order or ask for a quote are missing.",
+  0: "A customer can do none of these three things here. A price, a way to book, order or ask for a quote and a phone link to tap are missing.",
+};
+
+function checkActionable({ bodyHtml, visibleText }) {
+  const price = hasNamedPrice(visibleText);
+  const booking = hasBookingAction(bodyHtml);
+  const phone = hasTapToCall(bodyHtml);
+  const mask = (price ? 4 : 0) | (booking ? 2 : 0) | (phone ? 1 : 0);
+  const passed = [price, booking, phone].filter(Boolean).length;
+  const rows = [
+    ["action-price", "price", price],
+    ["action-book", "book", booking],
+    ["action-phone", "phone", phone],
+  ];
+  const findings = rows.map(([id, key, ok]) => {
+    const copy = ACTION_COPY[key];
+    return ok
+      ? { id, status: "pass", severity: "low", title: copy.title, why: copy.pass }
+      : { id, status: "fail", severity: "low", title: copy.title, why: copy.fail, fix: copy.fix };
+  });
+  return { price, booking, phone, passed, total: 3, mask, summary: ACTION_SUMMARIES[mask], findings };
+}
+
 function analyzeHtml(html, options = {}) {
   const source = String(html ?? "");
   const bytes = Number.isFinite(options.bytes) ? Number(options.bytes) : new TextEncoder().encode(source).length;
@@ -995,6 +1083,7 @@ function analyzeHtml(html, options = {}) {
   // Text
   const bodyMatch = source.match(/<body\b[^>]*>([\s\S]*)<\/body>/i);
   const bodyHtml = bodyMatch ? bodyMatch[1] : stripTags(source);
+  const visibleBodyText = decodeEntities(stripTags(bodyHtml));
   const words = countWords(stripTags(bodyHtml));
   const jsFree = checkNoJavaScript(source, words);
   if (!jsFree.works) {
@@ -1033,7 +1122,7 @@ function analyzeHtml(html, options = {}) {
   // Phone tap-to-call
   const anchorTags = source.match(/<a\b[^>]*>/gi) || [];
   const hasTelLink = anchorTags.some((tag) => /^tel:/i.test(parseAttributes(tag).href || ""));
-  const phoneText = findPhoneNumber(decodeEntities(stripTags(bodyHtml)));
+  const phoneText = findPhoneNumber(visibleBodyText);
   if (phoneText && !hasTelLink) {
     score -= deduction(findings, {
       id: "phone-not-linked",
@@ -1101,11 +1190,13 @@ function analyzeHtml(html, options = {}) {
   score = Math.max(0, Math.min(100, Math.round(score)));
   const highCount = findings.filter((f) => f.severity === "high").length;
   const foundByGoogle = checkFoundByGoogle({ source, bodyHtml, title, url: options.url || "", finalUrl: options.finalUrl || options.url || "" });
+  const actions = checkActionable({ bodyHtml, visibleText: visibleBodyText });
 
   return {
     score,
     summary: summarize(score, findings, highCount),
     findings: findings.map(({ points, ...rest }) => rest),
+    actions,
     foundByGoogle,
     metrics: {
       title,
@@ -1129,6 +1220,10 @@ function analyzeHtml(html, options = {}) {
       scriptTags: jsFree.scripts,
       phoneInText: Boolean(phoneText),
       hasTelLink,
+      hasPrice: actions.price,
+      hasBookingAction: actions.booking,
+      hasTapToCall: actions.phone,
+      actionable: actions.passed,
     },
   };
 }
