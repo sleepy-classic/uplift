@@ -78,6 +78,14 @@ function focus(element) {
   }
 }
 
+function showNearest(element) {
+  try {
+    element?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  } catch {
+    // A non-browser DOM may not implement scrollIntoView.
+  }
+}
+
 function fireInput(element) {
   const doc = element?.ownerDocument;
   const EventCtor = doc?.defaultView?.Event || globalThis.Event;
@@ -119,6 +127,14 @@ export function initSharpen({ root = document, brief, lines = () => ({}) } = {})
   const doc = root.ownerDocument || root;
   let step = 1;
 
+  function fitResult() {
+    if (typeof resultInput.scrollHeight !== "number" || resultInput.scrollHeight <= 0) return;
+    resultInput.style.height = "auto";
+    const border = Math.max(0, resultInput.offsetHeight - resultInput.clientHeight);
+    const needed = resultInput.scrollHeight + border;
+    resultInput.style.height = `${Math.min(Math.max(needed, 160), 360)}px`;
+  }
+
   function setStep(next, target) {
     step = next;
     stepOne.hidden = next !== 1;
@@ -127,13 +143,16 @@ export function initSharpen({ root = document, brief, lines = () => ({}) } = {})
     if (backButton) backButton.hidden = next !== 2;
     nextButton.hidden = next === 3;
     useButton.hidden = next !== 3;
+    if (next === 3) fitResult();
     if (target) focus(target);
+    showNearest(panel);
   }
 
   function closePanel() {
     panel.hidden = true;
     openButton.setAttribute("aria-expanded", "false");
     focus(brief);
+    showNearest(brief);
   }
 
   function showPanel() {
@@ -141,6 +160,7 @@ export function initSharpen({ root = document, brief, lines = () => ({}) } = {})
     businessInput.value = found.business;
     audienceInput.value = found.audience;
     resultInput.value = "";
+    resultInput.style.height = "";
     panel.hidden = false;
     openButton.setAttribute("aria-expanded", "true");
     setStep(1, businessInput);
@@ -182,6 +202,7 @@ export function initSharpen({ root = document, brief, lines = () => ({}) } = {})
   backButton?.addEventListener("click", goBack);
   useButton.addEventListener("click", useResult);
   keepButton.addEventListener("click", keepOwn);
+  resultInput.addEventListener("input", fitResult);
   panel.addEventListener("keydown", (event) => {
     if (event.key !== "Enter") return;
     if (event.target === businessInput) {
