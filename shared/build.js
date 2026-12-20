@@ -14,6 +14,7 @@ import { checkFacts } from "./facts-check.js";
 import { buildFactRepairInstruction, buildFactReport, buildFactVisibleText, buildFactNeedsRepair } from "./build-facts.js";
 import { normaliseLegalDetails, legalHasDetails, renderLegalImpressumBody, renderLegalDatenschutzBody } from "./legal-pages.js";
 import { rhythmFor, rhythmSummary } from "./rhythm.js";
+import { buildHomePage } from "./home-shape.js";
 
 export const BUILD_VERSION = "1.40.0";
 export const MAX_BRIEF_CHARS = 1200;
@@ -395,9 +396,15 @@ export function parseBrief(raw, language = "en") {
   const prices = /(?:\d+[.,]?\d*\s*(?:€|eur|euro)|\b(?:€|eur|euro)\s*\d+)/i.test(brief);
   const days = /(?:mo|di|mi|do|fr|sa|so|monday|tuesday|wednesday|thursday|friday|saturday|sunday)(?:\s*(?:-|–|bis|to|and|und)\s*(?:mo|di|mi|do|fr|sa|so|monday|tuesday|wednesday|thursday|friday|saturday|sunday))?/i.test(brief);
 
-  const name = city ? `${category.label === "bakery" ? "Bakery" : category.label} in ${city}` : `${category.label} in your town`;
+  const lowerBrief = brief.toLowerCase();
+  let nameLabel = lang === "de" ? category.label : cap(category.label);
+  if (categoryKey === "bakery") nameLabel = lang === "de" ? "Bäckerei" : "Bakery";
+  else if (/law firm|lawyer|attorney|legal|rechtsanwalt|anwaltskanzlei|kanzlei|vertragsrecht|familienrecht/.test(lowerBrief)) nameLabel = lang === "de" ? "Anwaltskanzlei" : "Law firm";
+  else if (/gym|fitness|krafttraining|fitnessstudio/.test(lowerBrief)) nameLabel = lang === "de" ? "Fitnessstudio" : "Gym";
+  else if (categoryKey === "salon" && /barber|haircut|haarschnitt|bartpflege/.test(lowerBrief)) nameLabel = lang === "de" ? "Friseur" : "Barber";
+  const name = city ? `${nameLabel} in ${city}` : `${nameLabel} in your town`;
   const localName = lang === "de"
-    ? `${category.label}${city ? ` ${city}` : " in Ihrer Stadt"}`
+    ? `${nameLabel}${city ? ` ${city}` : " in Ihrer Stadt"}`
     : name;
 
   return {
@@ -632,14 +639,7 @@ function ctaSection(briefInfo, copy, surface = "a") {
 }
 
 function homePage(briefInfo, copy, style, aiCopy = null, design = null, image = null, rhythm = null) {
-  const look = design || { layout: "side", order: ["offer", "about", "contact"] };
-  const rendered = look.order.map((key, index) => {
-    const surface = index % 2 === 0 ? "b" : "a";
-    if (key === "offer") return offerSection(briefInfo, copy, surface);
-    if (key === "about") return aboutSection(briefInfo, copy, surface);
-    return contactSection(briefInfo, copy, surface);
-  });
-  return `${heroHtml(briefInfo, copy, style, aiCopy, look, image, rhythm)}\n${rendered.join("\n")}\n${ctaSection(briefInfo, copy, "a")}`;
+  return buildHomePage({ briefInfo, copy, style, aiCopy, design, image });
 }
 
 function servicesPage(briefInfo, copy, rhythm = null) {
@@ -871,7 +871,47 @@ p { margin-bottom: 1.2em; }
 @keyframes upl-mask { from { opacity: 0; clip-path: inset(0 0 100% 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
 @media (min-width: 760px) { .hero--magazine .hero-mag { grid-template-columns: repeat(12, 1fr); align-items: end; } .hero--magazine .hero-copy { grid-column: 1 / 8; } .hero--magazine .fact-card { grid-column: 9 / 13; } .hero--fullbleed .hero-bleed__copy { grid-template-columns: minmax(0, 1.4fr) minmax(220px, .6fr); align-items: end; } }
 @media (min-width: 760px) { .hero-grid { grid-template-columns: minmax(0, 1.5fr) minmax(230px, .7fr); } .split { grid-template-columns: 1fr 1fr; } .contact-grid { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 520px) { h1 { font-size: clamp(2.35rem, 13vw, 4rem); } .site-nav { gap: 2px 10px; font-size: .76rem; } .header-inner { gap: 10px; } .card, .fact-card { padding: 16px; } .media { width: calc(100% - 40px); } }
+@media (max-width: 520px) { h1, .hero--magazine h1 { font-size: clamp(2rem, 11.2vw, 4rem); } .site-nav { gap: 2px 10px; font-size: .76rem; } .header-inner { gap: 10px; } .card, .fact-card { padding: 16px; } .media { width: calc(100% - 40px); } }
+.hero-copy { max-width: 860px; }
+.hero--fullbleed .hero-bleed__copy { display: block; max-width: 860px; }
+.problem-section { display: grid; gap: clamp(14px, 3vw, 24px); }
+.choice-line { font-family: var(--display); font-size: clamp(1.7rem, 4.8vw, 3.4rem); line-height: 1.08; letter-spacing: -.02em; max-width: 26ch; margin: 0; }
+.problem-question { font-size: clamp(1.2rem, 2.6vw, 1.7rem); color: var(--muted); max-width: 32ch; margin: 0; font-family: var(--text); letter-spacing: 0; line-height: 1.35; }
+.matters-section h2, .compare-section h2, .faq-section h2, .contact-section h2 { margin-bottom: clamp(20px, 3vw, 34px); max-width: 22ch; }
+.matters-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: clamp(18px, 3vw, 36px); }
+.matter { border-top: 2px solid var(--ink); padding-top: 16px; }
+.matter h3 { font-size: clamp(1.25rem, 2.4vw, 1.65rem); margin-bottom: .6rem; }
+.matter p { color: var(--muted); margin: 0; max-width: 36ch; }
+.compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: clamp(16px, 3vw, 28px); }
+.compare-option { border: 1px solid var(--line); padding: clamp(18px, 3vw, 28px); background: var(--card-bg); }
+.compare-label { font: 600 .72rem/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+.compare-example { font-family: var(--display); font-size: clamp(1.5rem, 4vw, 2.4rem); line-height: 1.1; margin: 0; }
+.assumption { color: var(--muted); font-size: .92rem; margin: 16px 0 0; max-width: 68ch; }
+.faq-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 0 clamp(24px, 4vw, 56px); }
+.faq-item { border-top: 1px solid var(--line); padding-block: 18px; }
+.faq-item h3 { font-size: clamp(1.05rem, 1.8vw, 1.25rem); line-height: 1.3; letter-spacing: -.01em; margin-bottom: .5rem; }
+.faq-item p { color: var(--muted); margin: 0; }
+.contact-section .contact-grid { align-items: start; }
+.contact-details p { margin-bottom: .8rem; overflow-wrap: anywhere; }
+.contact-form { border: 1px solid var(--line); background: var(--card-bg); padding: clamp(18px, 3vw, 28px); display: grid; gap: 14px; align-content: start; }
+.form-intro { margin: 0; color: var(--muted); }
+.route-choice { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 14px; min-width: 0; }
+.route-choice legend { font-weight: 700; margin-bottom: 8px; padding: 0; }
+.route-option { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); background: var(--surface-a); cursor: pointer; }
+.route-option input { margin: 0; }
+.route-fields { display: grid; gap: 10px; }
+.route-fields[hidden] { display: none; }
+.route-choice:has(input[value="route-b"]:checked) ~ .route-fields[data-route="route-b"] { display: grid; }
+.route-choice:has(input[value="route-b"]:checked) ~ .route-fields[data-route="route-a"] { display: none; }
+.field { display: grid; gap: 5px; }
+.field label { font-size: .88rem; font-weight: 600; }
+.field input, .field textarea { width: 100%; min-height: 44px; border: 1px solid var(--line); background: var(--surface-a); color: var(--ink); font: inherit; padding: 10px 12px; }
+.field textarea { min-height: 84px; resize: vertical; }
+.form-submit { justify-self: start; min-height: 46px; padding: 10px 18px; border: 1px solid var(--ink); background: transparent; color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
+.form-submit:hover { background: var(--ink); color: var(--surface-a); }
+.form-note { color: var(--muted); font-size: .85rem; margin: 0; }
+.cta-block { margin-top: clamp(36px, 6vw, 64px); padding-top: clamp(28px, 4vw, 44px); border-top: 1px solid var(--line); }
+@media (max-width: 520px) { .route-option { width: 100%; } .choice-line { font-size: clamp(1.5rem, 8vw, 2.2rem); } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
 `;
 }
@@ -880,6 +920,26 @@ function baseJs() {
   return `(function () {
   var year = document.querySelector('[data-year]');
   if (year) year.textContent = String(new Date().getFullYear());
+  var forms = document.querySelectorAll('form[data-route-form]');
+  for (var i = 0; i < forms.length; i += 1) {
+    (function (form) {
+      var routes = form.querySelectorAll('input[name="route"]');
+      var groups = form.querySelectorAll('.route-fields');
+      var sync = function () {
+        var picked = form.querySelector('input[name="route"]:checked');
+        var value = picked ? picked.value : 'route-a';
+        for (var j = 0; j < groups.length; j += 1) {
+          var group = groups[j];
+          var active = groups.length === 1 || group.getAttribute('data-route') === value;
+          group.hidden = !active;
+          var fields = group.querySelectorAll('input, textarea, select');
+          for (var k = 0; k < fields.length; k += 1) fields[k].disabled = !active;
+        }
+      };
+      for (var r = 0; r < routes.length; r += 1) routes[r].addEventListener('change', sync);
+      sync();
+    })(forms[i]);
+  }
 })();`;
 }
 

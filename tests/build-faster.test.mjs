@@ -171,8 +171,8 @@ test("build checks overlap and the copy system prompt is identical across langua
   const users = modelBodies.map((body) => body.contents?.[0]?.parts?.[0]?.text || "");
   assert.match(users[0], /^Write in German\./);
   assert.match(users[1], /^Write in English\./);
-  assert.equal(sha(JSON.stringify([firstPayload.build.files, secondPayload.build.files])), "9633c7a47f0d47316fa4ec9f95e4ff7a9b1639dbded73b82937cf42feea20f22");
-  assert.equal(sha(firstPayload.build.files["index.html"]), "b13395dd61d467f80a453c0abff795254e4db78da87b1f06cd67e675489c31b8");
+  assert.equal(sha(JSON.stringify([firstPayload.build.files, secondPayload.build.files])), "7d93b40de26e26d7de7a39b6280e19719aeb384e4fae68a2a5788612e86d4d6d");
+  assert.equal(sha(firstPayload.build.files["index.html"]), "f66a846a35126aa5953ceecd6215f1b380f9444f6d590cfc37a650147e654269");
 });
 
 test("all model prompts share a stable prefix and the repair call sends only relevant fragments", () => {
