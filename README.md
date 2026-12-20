@@ -168,6 +168,49 @@ npx supabase functions deploy upl-link --project-ref lwxtgbleoysggleccprd --no-v
 Apply `supabase/migrations/0010_upl_published.sql` before `upl-publish` and
 `0011_upl_links.sql` before `upl-link` or the account Discord card.
 
+### Keep the Free project awake
+
+A Supabase Free project pauses after 7 days without activity. Send one small
+health GET per day from outside the browser. The route returns `200` with
+`{"ok":true,"version":"1.40.0"}` and reads no database row.
+
+Run the script from any outside scheduler, or call the same URL with curl:
+
+```bash
+node scripts/keep-alive.mjs
+curl -fsS "https://lwxtgbleoysggleccprd.supabase.co/functions/v1/upl-build?action=health"
+```
+
+Daily cron line at 06:00 UTC:
+
+```cron
+0 6 * * * cd /path/to/uplift && /usr/bin/node scripts/keep-alive.mjs >> /tmp/uplift-keep-alive.log 2>&1
+```
+
+The same call can be scheduled in Supabase. In the SQL editor, run this once
+(it needs the `pg_cron` and `pg_net` extensions):
+
+```sql
+create extension if not exists pg_cron;
+create extension if not exists pg_net;
+
+select cron.schedule(
+  'uplift-keep-alive',
+  '0 6 * * *',
+  $$
+  select net.http_get(
+    url := 'https://lwxtgbleoysggleccprd.supabase.co/functions/v1/upl-build?action=health',
+    headers := '{"accept":"application/json"}'::jsonb,
+    timeout_milliseconds := 10000
+  );
+  $$
+);
+```
+
+Check it with `select jobname, schedule, active from cron.job where jobname =
+'uplift-keep-alive';`. Remove it with `select
+cron.unschedule('uplift-keep-alive');`. Nothing in the browser schedules this.
+
 ### Discord links
 
 The bot calls `upl-link` with the `x-upl-bot-key` header. The value must equal the

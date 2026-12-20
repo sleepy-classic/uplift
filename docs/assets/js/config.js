@@ -32,3 +32,4 @@ export const WALL_API = "/wall/api";
 export const BOT_INVITE_URL = "https://discord.gg/7sDdntCJ5";
 export const STATS_API = "/numbers/api";
 export const BUILD_ENDPOINT = "/build/api";
+export const BUILD_HEALTH_ENDPOINT = `${BUILD_ENDPOINT}?action=health`;

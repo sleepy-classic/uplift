@@ -13,6 +13,7 @@ import { initPageLife } from "./live.js?v=1.50.0";
 import { readNdjson } from "../../lib/ndjson.js?v=1.50.0";
 import { hydrateFirstScreen } from "./hydrate.js?v=1.50.0";
 import { initSharpen } from "./sharpen.js?v=1.50.0";
+import { startBuildWarmup } from "./build-warmup.js?v=1.50.0";
 
 const API = "/build/api";
 const PAGES = [
@@ -130,6 +131,7 @@ if (exampleFrame) {
 }
 initGlassLit();
 registerServiceWorker();
+startBuildWarmup();
 bind();
 
 function bind() {
