@@ -430,12 +430,28 @@ function parseBriefCounts(brief, lang) {
   return out;
 }
 
+function parseExplicitBusinessName(brief) {
+  const text = clean(brief);
+  const first = text.split(/[.;,\n]/)[0].trim();
+  if (!first || first.length < 2 || first.length > 60) return "";
+  if (!/^[A-ZÄÖÜ]/u.test(first)) return "";
+  if (/^(?:a|an|the|ein|eine|einen|einem|einer|der|die|das|unser|unsere|mein|meine)\s+/i.test(first)) return "";
+  if (/\b(?:in|aus|at|near|mit|with|and|und|for|für|seit|since|open|geöffnet|phone|telefon|email|e-mail)\b/i.test(first)) return "";
+  const words = first.split(/\s+/);
+  if (words.length < 2 || words.length > 5) return "";
+  const legal = /\b(?:GmbH|mbH|AG|KG|OHG|UG|e\.?\s?K\.?|Co\.?|Inh\.?)\b/i.test(first);
+  const trade = /^(?:bakery|bäckerei|baeckerei|cafe|café|restaurant|law firm|anwaltskanzlei|gym|fitnessstudio|barber|friseur|salon|plumber|electrician|heating|sanitär|elektro|gartenbau|studio|shop|laden|service|betrieb|werkstatt|heizung|bau|maler|dachdecker|tischler|schreinerei|metzgerei|apotheke|praxis|kanzlei|handwerk|firma)\b/i.test(first);
+  if (!legal && !trade) return "";
+  return first.replace(/[,;:.!?]+$/, "");
+}
+
 export function parseBrief(raw, language = "en") {
   const brief = clean(raw).slice(0, MAX_BRIEF_CHARS);
   const lang = normaliseLanguage(language);
   const categoryKey = detectCategory(brief);
   const category = CATEGORIES[categoryKey][lang];
   const lower = brief.toLowerCase();
+  const explicitName = parseExplicitBusinessName(brief);
 
   let city = "";
   const cityMatch = brief.match(/\b(?:in|aus|at|near)\s+([A-ZÄÖÜ][\p{L}.-]+(?:\s+[A-ZÄÖÜ][\p{L}.-]+)?)/u);
@@ -457,6 +473,10 @@ export function parseBrief(raw, language = "en") {
 
   const offeringParts = brief
     .split(/[,;]+/)
+    .filter((part) => !explicitName || cleanOffer(part).toLowerCase() !== explicitName.toLowerCase())
+    .filter((part) => !/^(?:own|our own|eigen(?:es|en|er|em|e)?)\s+(?:staff|team|employees|crew|people|workers|mitarbeiter(?:innen)?|mitarbeitende[n]?|personal|leute|kräfte|hände)$/i.test(cleanOffer(part)))
+    .filter((part) => !/^(?:we|i)\s+(?:do|handle|complete|make)\s+(?:the\s+)?(?:work|job|jobs|it)\s+(?:ourselves|by ourselves)$/i.test(cleanOffer(part)))
+    .filter((part) => !/^(?:same[- ]day\s+(?:reply|response|answer)|(?:reply|respond|answer)\s+(?:the\s+)?same\s+day|antwort am selben tag)$/i.test(cleanOffer(part)))
     .map(cleanOffer)
     .filter(Boolean)
     .filter((part) => !/^(?:in|aus|at|near)\s/i.test(part))
@@ -482,10 +502,11 @@ export function parseBrief(raw, language = "en") {
   else if (/law firm|lawyer|attorney|legal|rechtsanwalt|anwaltskanzlei|kanzlei|vertragsrecht|familienrecht/.test(lowerBrief)) nameLabel = lang === "de" ? "Anwaltskanzlei" : "Law firm";
   else if (/gym|fitness|krafttraining|fitnessstudio/.test(lowerBrief)) nameLabel = lang === "de" ? "Fitnessstudio" : "Gym";
   else if (categoryKey === "salon" && /barber|haircut|haarschnitt|bartpflege/.test(lowerBrief)) nameLabel = lang === "de" ? "Friseur" : "Barber";
-  const name = city ? `${nameLabel} in ${city}` : `${nameLabel} in your town`;
-  const localName = lang === "de"
+  const generatedName = city ? `${nameLabel} in ${city}` : `${nameLabel} in your town`;
+  const name = explicitName || generatedName;
+  const localName = explicitName || (lang === "de"
     ? `${nameLabel}${city ? ` ${city}` : " in Ihrer Stadt"}`
-    : name;
+    : generatedName);
   const wantsMap = /\b(?:map|karte|anfahrt|route|standort|location)\b/i.test(brief);
   const videoMatch = /(?:youtube\.com\/watch\?[^\s]*\bv=|youtu\.be\/|youtube(?:-nocookie)?\.com\/embed\/)([\w-]{6,})/i.exec(brief);
   const wantsVideo = /\b(?:youtube|video|vimeo|film|clip)\b/i.test(brief) || Boolean(videoMatch);
@@ -983,6 +1004,21 @@ p { margin-bottom: 1.2em; }
 .hours-block, .location-block { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
 .hours-block .eyebrow, .location-block .eyebrow { margin-bottom: 6px; }
 .hours-block p, .location-block p { margin-bottom: .6rem; }
+.trust-block { margin-top: clamp(28px, 4vw, 48px); padding-top: clamp(22px, 3vw, 34px); border-top: 1px solid var(--line); }
+.trust-block h3 { font-size: clamp(1.25rem, 2.4vw, 1.65rem); margin-bottom: 16px; }
+.trust-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: clamp(14px, 2.5vw, 26px); margin: 0; }
+.trust-item { border-top: 2px solid var(--ink); padding-top: 12px; }
+.trust-item dt { font-family: var(--display); font-size: clamp(1.15rem, 2.2vw, 1.45rem); line-height: 1.15; margin-bottom: 6px; }
+.trust-item dd { margin: 0; color: var(--muted); max-width: 38ch; }
+.contact-block { display: grid; margin: 0 0 clamp(24px, 4vw, 38px); max-width: 760px; }
+.contact-row { display: grid; grid-template-columns: minmax(5.5em, max-content) minmax(0, 1fr); gap: 6px 18px; align-items: start; padding: 10px 0; border-top: 1px solid var(--line); }
+.contact-row:last-child { border-bottom: 1px solid var(--line); }
+.contact-row dt { font: 600 .78rem/1.5 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding-top: 2px; }
+.contact-row dd { margin: 0; overflow-wrap: anywhere; }
+.contact-block .location-block { margin: 0; padding: 0; border: 0; }
+.contact-block .location-block p { margin: 0 0 2px; }
+.contact-block .route-link { min-height: 44px; }
+.contact-row .hours-line { font-weight: 600; }
 .hours-table { display: table; width: 100%; max-width: 420px; border-collapse: collapse; margin: 4px 0 10px; font-size: .95rem; }
 .hours-table th, .hours-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
 .hours-table thead th { font: 600 .7rem/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
@@ -1068,6 +1104,7 @@ p { margin-bottom: 1.2em; }
 .choice-line { font-family: var(--display); font-size: clamp(1.7rem, 4.8vw, 3.4rem); line-height: 1.08; letter-spacing: -.02em; max-width: 26ch; margin: 0; }
 .problem-question { font-size: clamp(1.2rem, 2.6vw, 1.7rem); color: var(--muted); max-width: 32ch; margin: 0; font-family: var(--text); letter-spacing: 0; line-height: 1.35; }
 .matters-section h2, .compare-section h2, .faq-section h2, .contact-section h2 { margin-bottom: clamp(20px, 3vw, 34px); max-width: 22ch; }
+.contact-intro { margin-bottom: 0; color: var(--muted); }
 .matters-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: clamp(18px, 3vw, 36px); }
 .matter { border-top: 2px solid var(--ink); padding-top: 16px; }
 .matter h3 { font-size: clamp(1.25rem, 2.4vw, 1.65rem); margin-bottom: .6rem; }
@@ -1101,7 +1138,7 @@ p { margin-bottom: 1.2em; }
 .form-submit:hover { background: var(--ink); color: var(--surface-a); }
 .form-note { color: var(--muted); font-size: .85rem; margin: 0; }
 .cta-block { margin-top: clamp(36px, 6vw, 64px); padding-top: clamp(28px, 4vw, 44px); border-top: 1px solid var(--line); }
-@media (max-width: 520px) { .route-option { width: 100%; } .choice-line { font-size: clamp(1.5rem, 8vw, 2.2rem); } }
+@media (max-width: 520px) { .route-option { width: 100%; } .choice-line { font-size: clamp(1.5rem, 8vw, 2.2rem); } .contact-row { grid-template-columns: 1fr; gap: 2px; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
 `;
 }

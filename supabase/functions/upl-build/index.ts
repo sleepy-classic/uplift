@@ -4515,6 +4515,119 @@ function hsAskLink(lang) {
   return `<a href="contact.html">${lang === "de" ? "Fragen Sie uns" : "Ask us"}</a>`;
 }
 
+function hsTrustSignals(briefInfo) {
+  const raw = String(briefInfo.brief || "");
+  const de = briefInfo.lang === "de";
+  const out = [];
+  const ownStaff = /\bown\s+(?:staff|team|employees|crew|people|workers)\b/i.test(raw)
+    || /\bin[- ]house\s+(?:team|staff|employees|crew|work|service)\b/i.test(raw)
+    || /\b(?:we|i)\s+(?:do|handle|complete|make|bake|build|install|repair|clean|paint|fit|service)\b[^.;,]{0,60}\b(?:ourselves|by ourselves|in[- ]house)\b/i.test(raw)
+    || /\b(?:we|i)\s+(?:do|handle|complete|make)\s+(?:the\s+)?(?:work|job|jobs|it)\s+(?:ourselves|by ourselves)\b/i.test(raw)
+    || /\bthe work (?:is done|is handled|is carried out) by (?:our|my) (?:own )?(?:staff|team|employees|crew)\b/i.test(raw)
+    || /\b(?:our|my) (?:own )?(?:staff|team|employees|crew)\s+(?:does|do|handles|handle|carries out|carry out|completes|complete)\s+(?:the\s+)?work\b/i.test(raw)
+    || /\beigen(?:es|en|er|em|e)?\s+(?:team|mitarbeiter(?:innen)?|mitarbeitende[n]?|personal|leute|kr\u00e4fte|crew|h\u00e4nde)\b/i.test(raw)
+    || /\b(?:wir|ich)\s+(?:machen|erledigen|\u00fcbernehmen|fertigen|backen|installieren|reparieren|bauen|reinigen)\b[^.;,]{0,60}\b(?:selbst|selber)\b/i.test(raw)
+    || /\b(?:die\s+)?arbeit\s+(?:machen|erledigen|\u00fcbernehmen)\s+wir\s+(?:selbst|selber)\b/i.test(raw);
+  if (ownStaff) {
+    out.push({
+      key: "staff",
+      title: de ? "Eigenes Team" : "Own staff",
+      text: de ? "Die Arbeit macht unser eigenes Team." : "The work is done by our own team.",
+    });
+  }
+  let year = "";
+  for (const item of briefInfo.counts || []) {
+    const match = /^(?:since|seit)\s+((?:18|19|20)\d{2})$/i.exec(item);
+    if (match) { year = match[1]; break; }
+  }
+  if (!year) {
+    const match = /\b(?:since|seit|established(?:\s+in)?|gegr\u00fcndet(?:\s+(?:im|in))?)\s+((?:18|19|20)\d{2})\b/i.exec(raw);
+    if (match) year = match[1];
+  }
+  if (year) {
+    out.push({
+      key: "since",
+      title: de ? `Seit ${year}` : `Since ${year}`,
+      text: de ? `Wir arbeiten seit ${year}.` : `We have been in business since ${year}.`,
+    });
+  }
+  if (briefInfo.city || briefInfo.address) {
+    out.push({
+      key: "local",
+      title: de ? "Vor Ort" : "Local",
+      text: briefInfo.city
+        ? (de ? `Wir sind in ${briefInfo.city} zu Hause.` : `We are based in ${briefInfo.city}.`)
+        : (de ? `Sie finden uns unter ${briefInfo.address}.` : `You can find us at ${briefInfo.address}.`),
+    });
+  }
+  const durationUnit = "(?:minutes?|mins?|hours?|hrs?|days?|working days?|business days?|minuten?|min\\.?|stunden?|std\\.?|werktage?n?|tage?n?)";
+  const durationValue = `(?:\\d+(?:\\s*[\u2013-]\\s*\\d+)?|one|two|three|zwei|drei|ein(?:em|en)?)\\s*${durationUnit}`;
+  const sameDay = /\bsame[- ]day\s+(?:reply|response|answer|email|call|note)\b/i.test(raw)
+    || /\b(?:reply|respond|answer|get back|come back)\b[^.;,]{0,40}\bsame[- ]day\b/i.test(raw)
+    || /\b(?:reply|respond|answer)\s+(?:the\s+)?same\s+day\b/i.test(raw)
+    || /\b(?:antwort|r\u00fcckmeldung|antworten|melden uns|melden wir uns)\b[^.;,]{0,40}\b(?:am|noch am)\s+selben\s+tag\b/i.test(raw)
+    || /\bgleicht\u00e4gig(?:e|er|es|en)?\s+(?:antwort|r\u00fcckmeldung)\b/i.test(raw);
+  let reply = null;
+  if (sameDay) {
+    reply = {
+      key: "reply",
+      title: de ? "Antwort am selben Tag" : "Same-day reply",
+      text: de ? "Wir antworten am selben Tag." : "We reply the same day.",
+    };
+  } else {
+    const enDur = new RegExp(`\\b(?:reply|respond|answer|get back to you|come back to you|reply to you|respond to you|answer you)\\b[^.;,]{0,40}\\b(?:within|in|inside)\\s+(${durationValue})\\b`, "i").exec(raw);
+    const enDurRev = new RegExp(`\\b(?:within|in)\\s+(${durationValue})\\b[^.;,]{0,30}\\b(?:reply|respond|answer|we get back)\\b`, "i").exec(raw);
+    const deDur = new RegExp(`\\b(?:wir\\s+)?(?:melden uns|antworten|melden wir uns|r\u00fcckmeldung|antwort)\\b[^.;,]{0,40}\\b(?:innerhalb(?: von)?|binnen|in)\\s+(${durationValue})\\b`, "i").exec(raw);
+    const match = enDur || enDurRev || deDur;
+    if (match) {
+      const duration = hsClean(match[1]);
+      reply = {
+        key: "reply",
+        title: de ? `Antwort in ${duration}` : `Reply within ${duration}`,
+        text: de ? `Wir antworten innerhalb von ${duration}.` : `We reply within ${duration}.`,
+      };
+    }
+  }
+  if (reply) out.push(reply);
+  return out.slice(0, 4);
+}
+
+function hsTrustBlock(briefInfo) {
+  const signals = hsTrustSignals(briefInfo);
+  if (signals.length < 2) return "";
+  const de = briefInfo.lang === "de";
+  const heading = de ? "Worauf k\u00f6nnen Sie sich verlassen?" : "What can you count on?";
+  const items = signals.map((item) => `<div class="trust-item" data-trust="${item.key}"><dt>${hsEsc(item.title)}</dt><dd>${hsEsc(item.text)}</dd></div>`).join("");
+  return `<div class="trust-block" data-block="trust"><h3>${hsEsc(heading)}</h3><dl class="trust-list">${items}</dl></div>`;
+}
+
+function hsContactBlock(briefInfo) {
+  const de = briefInfo.lang === "de";
+  const rows = [];
+  const row = (key, label, value) => {
+    rows.push(`<div class="contact-row" data-contact-row="${key}"><dt>${hsEsc(label)}</dt><dd>${value}</dd></div>`);
+  };
+  row("business", de ? "Betrieb" : "Business", hsEsc(briefInfo.name));
+  if (briefInfo.address) {
+    const route = hsRouteUrl(briefInfo.address);
+    row("address", de ? "Adresse" : "Address", `<div class="location-block" data-location id="location"><p>${hsEsc(briefInfo.address)}</p><a class="route-link" href="${hsEsc(route)}" target="_blank" rel="noopener noreferrer">${de ? "Route \u00f6ffnen" : "Open route"}</a></div>`);
+  }
+  if (briefInfo.email) {
+    const label = de ? `E-Mail an ${briefInfo.email}` : `Email ${briefInfo.email}`;
+    row("email", de ? "E-Mail" : "Email", `<a href="mailto:${hsEsc(briefInfo.email)}" aria-label="${hsEsc(label)}">${hsEsc(briefInfo.email)}</a>`);
+  }
+  if (briefInfo.phone) {
+    const digits = briefInfo.phone.replace(/[^\d+]/g, "");
+    const label = de ? `Anrufen: ${briefInfo.phone}` : `Call ${briefInfo.phone}`;
+    row("phone", de ? "Telefon" : "Phone", `<a href="tel:${hsEsc(digits)}" aria-label="${hsEsc(label)}">${hsEsc(briefInfo.phone)}</a>`);
+  }
+  if (briefInfo.hours) {
+    row("hours", de ? "\u00d6ffnungszeiten" : "Hours", `<span class="hours-line" data-hours-line>${hsEsc(briefInfo.hours)}</span>`);
+  }
+  if (!rows.length) return "";
+  return `<dl class="contact-block" data-block="contact-details">${rows.join("")}</dl>`;
+}
+
 function hsMattersSection(briefInfo, offers, surface) {
   const lang = briefInfo.lang;
   const offerText = lang === "de" ? hsJoinList(offers, lang) : hsLowerFirst(hsJoinList(offers.map(hsLowerFirst), lang));
@@ -4538,7 +4651,8 @@ function hsMattersSection(briefInfo, offers, surface) {
   const review = briefInfo.review
     ? `<figure class="brief-review" data-review><blockquote><p>\u201c${hsEsc(briefInfo.review.text)}\u201d</p></blockquote><figcaption>\u2014 ${hsEsc(briefInfo.review.name)}, ${hsEsc(briefInfo.review.source)}</figcaption></figure>`
     : "";
-  return `<section class="section shell matters-section surface-${surface}" data-block="matters"><h2>${hsEsc(heading)}</h2><div class="matters-grid">${items.map((item) => `<article class="matter"><h3>${hsEsc(item.title)}</h3><p>${item.text}</p></article>`).join("")}</div>${counts}${review}</section>`;
+  const trust = hsTrustBlock(briefInfo);
+  return `<section class="section shell matters-section surface-${surface}" data-block="matters"><h2>${hsEsc(heading)}</h2><div class="matters-grid">${items.map((item) => `<article class="matter"><h3>${hsEsc(item.title)}</h3><p>${item.text}</p></article>`).join("")}</div>${counts}${review}${trust}</section>`;
 }
 
 function hsComparisonSection(briefInfo, offers, numbers, surface) {
@@ -4715,16 +4829,13 @@ function hsContactSection(briefInfo, copy, offers, surface, withCtaInline) {
   const heading = lang === "de" ? "Wie k\u00f6nnen wir helfen?" : "How can we help?";
   const intro = lang === "de" ? "W\u00e4hlen Sie den passenden Weg. Wir zeigen nur die Felder daf\u00fcr." : "Pick the path that fits you. We show only the fields for it.";
   const singleIntro = lang === "de" ? "Schreiben Sie uns kurz, worum es geht." : "Tell us briefly what you need.";
-  const details = [];
-  if (briefInfo.phone) details.push(`<p><strong>${hsEsc(copy.phone)}</strong> <a href="tel:${hsEsc(briefInfo.phone.replace(/[^\d+]/g, ""))}" aria-label="${lang === "de" ? `Anrufen: ${hsEsc(briefInfo.phone)}` : `Call ${hsEsc(briefInfo.phone)}`}">${hsEsc(briefInfo.phone)}</a></p>`);
-  if (briefInfo.email) details.push(`<p><strong>${hsEsc(copy.email)}</strong> <a href="mailto:${hsEsc(briefInfo.email)}" aria-label="${lang === "de" ? `E-Mail an ${hsEsc(briefInfo.email)}` : `Email ${hsEsc(briefInfo.email)}`}">${hsEsc(briefInfo.email)}</a></p>`);
-  if (briefInfo.address) details.push(`<div class="location-block" data-location id="location"><p class="eyebrow">${lang === "de" ? "Anfahrt" : "Find us"}</p><p>${hsEsc(briefInfo.address)}</p><a class="route-link" href="${hsEsc(hsRouteUrl(briefInfo.address))}" target="_blank" rel="noopener noreferrer">${lang === "de" ? "Route \u00f6ffnen" : "Open route"}</a></div>`);
+  const contactBlock = hsContactBlock(briefInfo);
+  const details = [`<p class="contact-intro">${hsEsc(routes.length === 2 ? intro : singleIntro)}</p>`];
   if (briefInfo.hoursRows?.length) {
     details.push(`<div class="hours-block" data-hours><p class="eyebrow">${hsEsc(copy.hours)}</p>${hoursTableHtml(briefInfo.hoursRows, lang, { caption: `${copy.hours} ${briefInfo.hours}` })}<p class="hours-note">${lang === "de" ? "Das sind die Zeiten, die wir kennen." : "These are the times we know."}</p></div>`);
   } else if (briefInfo.hours) {
     details.push(`<p><strong>${hsEsc(copy.hours)}</strong> ${hsEsc(briefInfo.hours)}</p>`);
   }
-  if (!details.length) details.push(`<p>${lang === "de" ? "Der schnellste Weg ist die Kontaktseite." : "The fastest way is the contact page."}</p>`);
   const hasEmail = Boolean(briefInfo.email);
   const action = hasEmail
     ? ` action="mailto:${hsEsc(briefInfo.email)}" method="post" enctype="text/plain"`
@@ -4755,7 +4866,7 @@ ${formBody}
 <p class="form-note">${hsEsc(note)}</p>
 </form>`;
   const cta = withCtaInline ? hsCtaBlock(briefInfo, copy) : "";
-  return `<section class="section shell contact-section surface-${surface}" data-block="contact"><h2>${hsEsc(heading)}</h2><div class="contact-grid"><div class="contact-details"><p>${hsEsc(routes.length === 2 ? intro : singleIntro)}</p>${details.join("")}</div>${form}</div>${cta}</section>`;
+  return `<section class="section shell contact-section surface-${surface}" data-block="contact"><h2>${hsEsc(heading)}</h2>${contactBlock}<div class="contact-grid"><div class="contact-details">${details.join("")}</div>${form}</div>${cta}</section>`;
 }
 
 function hsCtaBox(briefInfo, copy) {
@@ -5231,12 +5342,28 @@ function parseBriefCounts(brief, lang) {
   return out;
 }
 
+function parseExplicitBusinessName(brief) {
+  const text = clean(brief);
+  const first = text.split(/[.;,\n]/)[0].trim();
+  if (!first || first.length < 2 || first.length > 60) return "";
+  if (!/^[A-Z\u00c4\u00d6\u00dc]/u.test(first)) return "";
+  if (/^(?:a|an|the|ein|eine|einen|einem|einer|der|die|das|unser|unsere|mein|meine)\s+/i.test(first)) return "";
+  if (/\b(?:in|aus|at|near|mit|with|and|und|for|f\u00fcr|seit|since|open|ge\u00f6ffnet|phone|telefon|email|e-mail)\b/i.test(first)) return "";
+  const words = first.split(/\s+/);
+  if (words.length < 2 || words.length > 5) return "";
+  const legal = /\b(?:GmbH|mbH|AG|KG|OHG|UG|e\.?\s?K\.?|Co\.?|Inh\.?)\b/i.test(first);
+  const trade = /^(?:bakery|b\u00e4ckerei|baeckerei|cafe|caf\u00e9|restaurant|law firm|anwaltskanzlei|gym|fitnessstudio|barber|friseur|salon|plumber|electrician|heating|sanit\u00e4r|elektro|gartenbau|studio|shop|laden|service|betrieb|werkstatt|heizung|bau|maler|dachdecker|tischler|schreinerei|metzgerei|apotheke|praxis|kanzlei|handwerk|firma)\b/i.test(first);
+  if (!legal && !trade) return "";
+  return first.replace(/[,;:.!?]+$/, "");
+}
+
 function parseBrief(raw, language = "en") {
   const brief = clean(raw).slice(0, MAX_BRIEF_CHARS);
   const lang = normaliseLanguage(language);
   const categoryKey = detectCategory(brief);
   const category = CATEGORIES[categoryKey][lang];
   const lower = brief.toLowerCase();
+  const explicitName = parseExplicitBusinessName(brief);
 
   let city = "";
   const cityMatch = brief.match(/\b(?:in|aus|at|near)\s+([A-Z\u00c4\u00d6\u00dc][\p{L}.-]+(?:\s+[A-Z\u00c4\u00d6\u00dc][\p{L}.-]+)?)/u);
@@ -5258,6 +5385,10 @@ function parseBrief(raw, language = "en") {
 
   const offeringParts = brief
     .split(/[,;]+/)
+    .filter((part) => !explicitName || cleanOffer(part).toLowerCase() !== explicitName.toLowerCase())
+    .filter((part) => !/^(?:own|our own|eigen(?:es|en|er|em|e)?)\s+(?:staff|team|employees|crew|people|workers|mitarbeiter(?:innen)?|mitarbeitende[n]?|personal|leute|kr\u00e4fte|h\u00e4nde)$/i.test(cleanOffer(part)))
+    .filter((part) => !/^(?:we|i)\s+(?:do|handle|complete|make)\s+(?:the\s+)?(?:work|job|jobs|it)\s+(?:ourselves|by ourselves)$/i.test(cleanOffer(part)))
+    .filter((part) => !/^(?:same[- ]day\s+(?:reply|response|answer)|(?:reply|respond|answer)\s+(?:the\s+)?same\s+day|antwort am selben tag)$/i.test(cleanOffer(part)))
     .map(cleanOffer)
     .filter(Boolean)
     .filter((part) => !/^(?:in|aus|at|near)\s/i.test(part))
@@ -5283,10 +5414,11 @@ function parseBrief(raw, language = "en") {
   else if (/law firm|lawyer|attorney|legal|rechtsanwalt|anwaltskanzlei|kanzlei|vertragsrecht|familienrecht/.test(lowerBrief)) nameLabel = lang === "de" ? "Anwaltskanzlei" : "Law firm";
   else if (/gym|fitness|krafttraining|fitnessstudio/.test(lowerBrief)) nameLabel = lang === "de" ? "Fitnessstudio" : "Gym";
   else if (categoryKey === "salon" && /barber|haircut|haarschnitt|bartpflege/.test(lowerBrief)) nameLabel = lang === "de" ? "Friseur" : "Barber";
-  const name = city ? `${nameLabel} in ${city}` : `${nameLabel} in your town`;
-  const localName = lang === "de"
+  const generatedName = city ? `${nameLabel} in ${city}` : `${nameLabel} in your town`;
+  const name = explicitName || generatedName;
+  const localName = explicitName || (lang === "de"
     ? `${nameLabel}${city ? ` ${city}` : " in Ihrer Stadt"}`
-    : name;
+    : generatedName);
   const wantsMap = /\b(?:map|karte|anfahrt|route|standort|location)\b/i.test(brief);
   const videoMatch = /(?:youtube\.com\/watch\?[^\s]*\bv=|youtu\.be\/|youtube(?:-nocookie)?\.com\/embed\/)([\w-]{6,})/i.exec(brief);
   const wantsVideo = /\b(?:youtube|video|vimeo|film|clip)\b/i.test(brief) || Boolean(videoMatch);
@@ -5784,6 +5916,21 @@ p { margin-bottom: 1.2em; }
 .hours-block, .location-block { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
 .hours-block .eyebrow, .location-block .eyebrow { margin-bottom: 6px; }
 .hours-block p, .location-block p { margin-bottom: .6rem; }
+.trust-block { margin-top: clamp(28px, 4vw, 48px); padding-top: clamp(22px, 3vw, 34px); border-top: 1px solid var(--line); }
+.trust-block h3 { font-size: clamp(1.25rem, 2.4vw, 1.65rem); margin-bottom: 16px; }
+.trust-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: clamp(14px, 2.5vw, 26px); margin: 0; }
+.trust-item { border-top: 2px solid var(--ink); padding-top: 12px; }
+.trust-item dt { font-family: var(--display); font-size: clamp(1.15rem, 2.2vw, 1.45rem); line-height: 1.15; margin-bottom: 6px; }
+.trust-item dd { margin: 0; color: var(--muted); max-width: 38ch; }
+.contact-block { display: grid; margin: 0 0 clamp(24px, 4vw, 38px); max-width: 760px; }
+.contact-row { display: grid; grid-template-columns: minmax(5.5em, max-content) minmax(0, 1fr); gap: 6px 18px; align-items: start; padding: 10px 0; border-top: 1px solid var(--line); }
+.contact-row:last-child { border-bottom: 1px solid var(--line); }
+.contact-row dt { font: 600 .78rem/1.5 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding-top: 2px; }
+.contact-row dd { margin: 0; overflow-wrap: anywhere; }
+.contact-block .location-block { margin: 0; padding: 0; border: 0; }
+.contact-block .location-block p { margin: 0 0 2px; }
+.contact-block .route-link { min-height: 44px; }
+.contact-row .hours-line { font-weight: 600; }
 .hours-table { display: table; width: 100%; max-width: 420px; border-collapse: collapse; margin: 4px 0 10px; font-size: .95rem; }
 .hours-table th, .hours-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
 .hours-table thead th { font: 600 .7rem/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
@@ -5869,6 +6016,7 @@ p { margin-bottom: 1.2em; }
 .choice-line { font-family: var(--display); font-size: clamp(1.7rem, 4.8vw, 3.4rem); line-height: 1.08; letter-spacing: -.02em; max-width: 26ch; margin: 0; }
 .problem-question { font-size: clamp(1.2rem, 2.6vw, 1.7rem); color: var(--muted); max-width: 32ch; margin: 0; font-family: var(--text); letter-spacing: 0; line-height: 1.35; }
 .matters-section h2, .compare-section h2, .faq-section h2, .contact-section h2 { margin-bottom: clamp(20px, 3vw, 34px); max-width: 22ch; }
+.contact-intro { margin-bottom: 0; color: var(--muted); }
 .matters-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: clamp(18px, 3vw, 36px); }
 .matter { border-top: 2px solid var(--ink); padding-top: 16px; }
 .matter h3 { font-size: clamp(1.25rem, 2.4vw, 1.65rem); margin-bottom: .6rem; }
@@ -5902,7 +6050,7 @@ p { margin-bottom: 1.2em; }
 .form-submit:hover { background: var(--ink); color: var(--surface-a); }
 .form-note { color: var(--muted); font-size: .85rem; margin: 0; }
 .cta-block { margin-top: clamp(36px, 6vw, 64px); padding-top: clamp(28px, 4vw, 44px); border-top: 1px solid var(--line); }
-@media (max-width: 520px) { .route-option { width: 100%; } .choice-line { font-size: clamp(1.5rem, 8vw, 2.2rem); } }
+@media (max-width: 520px) { .route-option { width: 100%; } .choice-line { font-size: clamp(1.5rem, 8vw, 2.2rem); } .contact-row { grid-template-columns: 1fr; gap: 2px; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
 `;
 }

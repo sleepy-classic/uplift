@@ -2102,7 +2102,8 @@ function legalAddressHtml(lang, details) {
 function legalEmailHtml(lang, details) {
   const email = legalText(details.email);
   if (!email) return legalGap(lang, "email");
-  return `<p><a href="mailto:${legalEsc(email)}">${legalEsc(email)}</a></p>`;
+  const label = lang === "de" ? `E-Mail an ${email}` : `Email ${email}`;
+  return `<p><a href="mailto:${legalEsc(email)}" aria-label="${legalEsc(label)}">${legalEsc(email)}</a></p>`;
 }
 
 function legalNameHtml(lang, details) {
@@ -4285,6 +4286,7 @@ function pageBackground(html) {
 // clear next step. No icons, no new images and no made-up numbers.
 
 
+
 const HS_ACCENT_STOP = new Set(["the", "and", "for", "with", "from", "your", "our", "you", "are", "but", "not", "that", "this", "will", "can", "have", "has", "und", "der", "die", "das", "mit", "für", "fur", "von", "aus", "ein", "eine", "einen", "dem", "den", "im", "in", "zu", "am", "an", "auf", "bei", "ist", "wir", "sie", "ihr", "ihre", "nicht", "oder", "aber"]);
 
 function hsEsc(value) {
@@ -4303,6 +4305,10 @@ function hsClean(value) {
 function hsCap(value) {
   const text = hsClean(value);
   return text ? text[0].toUpperCase() + text.slice(1) : text;
+}
+
+function hsRouteUrl(address) {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(hsClean(address))}`;
 }
 
 function hsLowerFirst(value) {
@@ -4509,6 +4515,119 @@ function hsAskLink(lang) {
   return `<a href="contact.html">${lang === "de" ? "Fragen Sie uns" : "Ask us"}</a>`;
 }
 
+function hsTrustSignals(briefInfo) {
+  const raw = String(briefInfo.brief || "");
+  const de = briefInfo.lang === "de";
+  const out = [];
+  const ownStaff = /\bown\s+(?:staff|team|employees|crew|people|workers)\b/i.test(raw)
+    || /\bin[- ]house\s+(?:team|staff|employees|crew|work|service)\b/i.test(raw)
+    || /\b(?:we|i)\s+(?:do|handle|complete|make|bake|build|install|repair|clean|paint|fit|service)\b[^.;,]{0,60}\b(?:ourselves|by ourselves|in[- ]house)\b/i.test(raw)
+    || /\b(?:we|i)\s+(?:do|handle|complete|make)\s+(?:the\s+)?(?:work|job|jobs|it)\s+(?:ourselves|by ourselves)\b/i.test(raw)
+    || /\bthe work (?:is done|is handled|is carried out) by (?:our|my) (?:own )?(?:staff|team|employees|crew)\b/i.test(raw)
+    || /\b(?:our|my) (?:own )?(?:staff|team|employees|crew)\s+(?:does|do|handles|handle|carries out|carry out|completes|complete)\s+(?:the\s+)?work\b/i.test(raw)
+    || /\beigen(?:es|en|er|em|e)?\s+(?:team|mitarbeiter(?:innen)?|mitarbeitende[n]?|personal|leute|kräfte|crew|hände)\b/i.test(raw)
+    || /\b(?:wir|ich)\s+(?:machen|erledigen|übernehmen|fertigen|backen|installieren|reparieren|bauen|reinigen)\b[^.;,]{0,60}\b(?:selbst|selber)\b/i.test(raw)
+    || /\b(?:die\s+)?arbeit\s+(?:machen|erledigen|übernehmen)\s+wir\s+(?:selbst|selber)\b/i.test(raw);
+  if (ownStaff) {
+    out.push({
+      key: "staff",
+      title: de ? "Eigenes Team" : "Own staff",
+      text: de ? "Die Arbeit macht unser eigenes Team." : "The work is done by our own team.",
+    });
+  }
+  let year = "";
+  for (const item of briefInfo.counts || []) {
+    const match = /^(?:since|seit)\s+((?:18|19|20)\d{2})$/i.exec(item);
+    if (match) { year = match[1]; break; }
+  }
+  if (!year) {
+    const match = /\b(?:since|seit|established(?:\s+in)?|gegründet(?:\s+(?:im|in))?)\s+((?:18|19|20)\d{2})\b/i.exec(raw);
+    if (match) year = match[1];
+  }
+  if (year) {
+    out.push({
+      key: "since",
+      title: de ? `Seit ${year}` : `Since ${year}`,
+      text: de ? `Wir arbeiten seit ${year}.` : `We have been in business since ${year}.`,
+    });
+  }
+  if (briefInfo.city || briefInfo.address) {
+    out.push({
+      key: "local",
+      title: de ? "Vor Ort" : "Local",
+      text: briefInfo.city
+        ? (de ? `Wir sind in ${briefInfo.city} zu Hause.` : `We are based in ${briefInfo.city}.`)
+        : (de ? `Sie finden uns unter ${briefInfo.address}.` : `You can find us at ${briefInfo.address}.`),
+    });
+  }
+  const durationUnit = "(?:minutes?|mins?|hours?|hrs?|days?|working days?|business days?|minuten?|min\\.?|stunden?|std\\.?|werktage?n?|tage?n?)";
+  const durationValue = `(?:\\d+(?:\\s*[–-]\\s*\\d+)?|one|two|three|zwei|drei|ein(?:em|en)?)\\s*${durationUnit}`;
+  const sameDay = /\bsame[- ]day\s+(?:reply|response|answer|email|call|note)\b/i.test(raw)
+    || /\b(?:reply|respond|answer|get back|come back)\b[^.;,]{0,40}\bsame[- ]day\b/i.test(raw)
+    || /\b(?:reply|respond|answer)\s+(?:the\s+)?same\s+day\b/i.test(raw)
+    || /\b(?:antwort|rückmeldung|antworten|melden uns|melden wir uns)\b[^.;,]{0,40}\b(?:am|noch am)\s+selben\s+tag\b/i.test(raw)
+    || /\bgleichtägig(?:e|er|es|en)?\s+(?:antwort|rückmeldung)\b/i.test(raw);
+  let reply = null;
+  if (sameDay) {
+    reply = {
+      key: "reply",
+      title: de ? "Antwort am selben Tag" : "Same-day reply",
+      text: de ? "Wir antworten am selben Tag." : "We reply the same day.",
+    };
+  } else {
+    const enDur = new RegExp(`\\b(?:reply|respond|answer|get back to you|come back to you|reply to you|respond to you|answer you)\\b[^.;,]{0,40}\\b(?:within|in|inside)\\s+(${durationValue})\\b`, "i").exec(raw);
+    const enDurRev = new RegExp(`\\b(?:within|in)\\s+(${durationValue})\\b[^.;,]{0,30}\\b(?:reply|respond|answer|we get back)\\b`, "i").exec(raw);
+    const deDur = new RegExp(`\\b(?:wir\\s+)?(?:melden uns|antworten|melden wir uns|rückmeldung|antwort)\\b[^.;,]{0,40}\\b(?:innerhalb(?: von)?|binnen|in)\\s+(${durationValue})\\b`, "i").exec(raw);
+    const match = enDur || enDurRev || deDur;
+    if (match) {
+      const duration = hsClean(match[1]);
+      reply = {
+        key: "reply",
+        title: de ? `Antwort in ${duration}` : `Reply within ${duration}`,
+        text: de ? `Wir antworten innerhalb von ${duration}.` : `We reply within ${duration}.`,
+      };
+    }
+  }
+  if (reply) out.push(reply);
+  return out.slice(0, 4);
+}
+
+function hsTrustBlock(briefInfo) {
+  const signals = hsTrustSignals(briefInfo);
+  if (signals.length < 2) return "";
+  const de = briefInfo.lang === "de";
+  const heading = de ? "Worauf können Sie sich verlassen?" : "What can you count on?";
+  const items = signals.map((item) => `<div class="trust-item" data-trust="${item.key}"><dt>${hsEsc(item.title)}</dt><dd>${hsEsc(item.text)}</dd></div>`).join("");
+  return `<div class="trust-block" data-block="trust"><h3>${hsEsc(heading)}</h3><dl class="trust-list">${items}</dl></div>`;
+}
+
+function hsContactBlock(briefInfo) {
+  const de = briefInfo.lang === "de";
+  const rows = [];
+  const row = (key, label, value) => {
+    rows.push(`<div class="contact-row" data-contact-row="${key}"><dt>${hsEsc(label)}</dt><dd>${value}</dd></div>`);
+  };
+  row("business", de ? "Betrieb" : "Business", hsEsc(briefInfo.name));
+  if (briefInfo.address) {
+    const route = hsRouteUrl(briefInfo.address);
+    row("address", de ? "Adresse" : "Address", `<div class="location-block" data-location id="location"><p>${hsEsc(briefInfo.address)}</p><a class="route-link" href="${hsEsc(route)}" target="_blank" rel="noopener noreferrer">${de ? "Route öffnen" : "Open route"}</a></div>`);
+  }
+  if (briefInfo.email) {
+    const label = de ? `E-Mail an ${briefInfo.email}` : `Email ${briefInfo.email}`;
+    row("email", de ? "E-Mail" : "Email", `<a href="mailto:${hsEsc(briefInfo.email)}" aria-label="${hsEsc(label)}">${hsEsc(briefInfo.email)}</a>`);
+  }
+  if (briefInfo.phone) {
+    const digits = briefInfo.phone.replace(/[^\d+]/g, "");
+    const label = de ? `Anrufen: ${briefInfo.phone}` : `Call ${briefInfo.phone}`;
+    row("phone", de ? "Telefon" : "Phone", `<a href="tel:${hsEsc(digits)}" aria-label="${hsEsc(label)}">${hsEsc(briefInfo.phone)}</a>`);
+  }
+  if (briefInfo.hours) {
+    row("hours", de ? "Öffnungszeiten" : "Hours", `<span class="hours-line" data-hours-line>${hsEsc(briefInfo.hours)}</span>`);
+  }
+  if (!rows.length) return "";
+  return `<dl class="contact-block" data-block="contact-details">${rows.join("")}</dl>`;
+}
+
 function hsMattersSection(briefInfo, offers, surface) {
   const lang = briefInfo.lang;
   const offerText = lang === "de" ? hsJoinList(offers, lang) : hsLowerFirst(hsJoinList(offers.map(hsLowerFirst), lang));
@@ -4526,7 +4645,14 @@ function hsMattersSection(briefInfo, offers, surface) {
     { title: lang === "de" ? "Wo sind Sie?" : "Where are you?", text: placeSentence },
   ];
   const heading = lang === "de" ? "Was zählt für Sie?" : "What matters most?";
-  return `<section class="section shell matters-section surface-${surface}" data-block="matters"><h2>${hsEsc(heading)}</h2><div class="matters-grid">${items.map((item) => `<article class="matter"><h3>${hsEsc(item.title)}</h3><p>${item.text}</p></article>`).join("")}</div></section>`;
+  const counts = Array.isArray(briefInfo.counts) && briefInfo.counts.length
+    ? `<ul class="brief-counts" aria-label="${lang === "de" ? "Zahlen aus dem Auftrag" : "Key facts"}">${briefInfo.counts.map((item) => `<li>${hsEsc(item)}</li>`).join("")}</ul>`
+    : "";
+  const review = briefInfo.review
+    ? `<figure class="brief-review" data-review><blockquote><p>“${hsEsc(briefInfo.review.text)}”</p></blockquote><figcaption>— ${hsEsc(briefInfo.review.name)}, ${hsEsc(briefInfo.review.source)}</figcaption></figure>`
+    : "";
+  const trust = hsTrustBlock(briefInfo);
+  return `<section class="section shell matters-section surface-${surface}" data-block="matters"><h2>${hsEsc(heading)}</h2><div class="matters-grid">${items.map((item) => `<article class="matter"><h3>${hsEsc(item.title)}</h3><p>${item.text}</p></article>`).join("")}</div>${counts}${review}${trust}</section>`;
 }
 
 function hsComparisonSection(briefInfo, offers, numbers, surface) {
@@ -4642,10 +4768,10 @@ function hsFaqItems(briefInfo, offers, numbers, facts) {
   if (briefInfo.phone || briefInfo.email) {
     const contactParts = [];
     if (briefInfo.phone) {
-      contactParts.push(lang === "de" ? `Rufen Sie <a href="tel:${hsEsc(briefInfo.phone.replace(/[^\d+]/g, ""))}">${hsEsc(briefInfo.phone)}</a> an.` : `Call <a href="tel:${hsEsc(briefInfo.phone.replace(/[^\d+]/g, ""))}">${hsEsc(briefInfo.phone)}</a>.`);
+      contactParts.push(lang === "de" ? `Rufen Sie <a href="tel:${hsEsc(briefInfo.phone.replace(/[^\d+]/g, ""))}" aria-label="Anrufen: ${hsEsc(briefInfo.phone)}">${hsEsc(briefInfo.phone)}</a> an.` : `Call <a href="tel:${hsEsc(briefInfo.phone.replace(/[^\d+]/g, ""))}" aria-label="Call ${hsEsc(briefInfo.phone)}">${hsEsc(briefInfo.phone)}</a>.`);
     }
     if (briefInfo.email) {
-      contactParts.push(lang === "de" ? `Schreiben Sie an <a href="mailto:${hsEsc(briefInfo.email)}">${hsEsc(briefInfo.email)}</a>.` : `Email <a href="mailto:${hsEsc(briefInfo.email)}">${hsEsc(briefInfo.email)}</a>.`);
+      contactParts.push(lang === "de" ? `Schreiben Sie an <a href="mailto:${hsEsc(briefInfo.email)}" aria-label="E-Mail an ${hsEsc(briefInfo.email)}">${hsEsc(briefInfo.email)}</a>.` : `Email <a href="mailto:${hsEsc(briefInfo.email)}" aria-label="Email ${hsEsc(briefInfo.email)}">${hsEsc(briefInfo.email)}</a>.`);
     }
     items.push({
       q: lang === "de" ? "Wie erreiche ich Sie?" : "How can I reach you?",
@@ -4703,12 +4829,13 @@ function hsContactSection(briefInfo, copy, offers, surface, withCtaInline) {
   const heading = lang === "de" ? "Wie können wir helfen?" : "How can we help?";
   const intro = lang === "de" ? "Wählen Sie den passenden Weg. Wir zeigen nur die Felder dafür." : "Pick the path that fits you. We show only the fields for it.";
   const singleIntro = lang === "de" ? "Schreiben Sie uns kurz, worum es geht." : "Tell us briefly what you need.";
-  const details = [];
-  if (briefInfo.phone) details.push(`<p><strong>${hsEsc(copy.phone)}</strong> <a href="tel:${hsEsc(briefInfo.phone.replace(/[^\d+]/g, ""))}">${hsEsc(briefInfo.phone)}</a></p>`);
-  if (briefInfo.email) details.push(`<p><strong>${hsEsc(copy.email)}</strong> <a href="mailto:${hsEsc(briefInfo.email)}">${hsEsc(briefInfo.email)}</a></p>`);
-  if (briefInfo.address) details.push(`<p><strong>${hsEsc(copy.address)}</strong> ${hsEsc(briefInfo.address)}</p>`);
-  if (briefInfo.hours) details.push(`<p><strong>${hsEsc(copy.hours)}</strong> ${hsEsc(briefInfo.hours)}</p>`);
-  if (!details.length) details.push(`<p>${lang === "de" ? "Der schnellste Weg ist die Kontaktseite." : "The fastest way is the contact page."}</p>`);
+  const contactBlock = hsContactBlock(briefInfo);
+  const details = [`<p class="contact-intro">${hsEsc(routes.length === 2 ? intro : singleIntro)}</p>`];
+  if (briefInfo.hoursRows?.length) {
+    details.push(`<div class="hours-block" data-hours><p class="eyebrow">${hsEsc(copy.hours)}</p>${hoursTableHtml(briefInfo.hoursRows, lang, { caption: `${copy.hours} ${briefInfo.hours}` })}<p class="hours-note">${lang === "de" ? "Das sind die Zeiten, die wir kennen." : "These are the times we know."}</p></div>`);
+  } else if (briefInfo.hours) {
+    details.push(`<p><strong>${hsEsc(copy.hours)}</strong> ${hsEsc(briefInfo.hours)}</p>`);
+  }
   const hasEmail = Boolean(briefInfo.email);
   const action = hasEmail
     ? ` action="mailto:${hsEsc(briefInfo.email)}" method="post" enctype="text/plain"`
@@ -4739,7 +4866,7 @@ ${formBody}
 <p class="form-note">${hsEsc(note)}</p>
 </form>`;
   const cta = withCtaInline ? hsCtaBlock(briefInfo, copy) : "";
-  return `<section class="section shell contact-section surface-${surface}" data-block="contact"><h2>${hsEsc(heading)}</h2><div class="contact-grid"><div class="contact-details"><p>${hsEsc(routes.length === 2 ? intro : singleIntro)}</p>${details.join("")}</div>${form}</div>${cta}</section>`;
+  return `<section class="section shell contact-section surface-${surface}" data-block="contact"><h2>${hsEsc(heading)}</h2>${contactBlock}<div class="contact-grid"><div class="contact-details">${details.join("")}</div>${form}</div>${cta}</section>`;
 }
 
 function hsCtaBox(briefInfo, copy) {
@@ -4787,6 +4914,8 @@ function buildHomePage({ briefInfo, copy, style, aiCopy = null, design = null, i
 // Uplift — the builder. One brief becomes a small, real website: six pages,
 // one stylesheet and one tiny script. No framework, no build step and no
 // outside requests. The same rules run in the edge function and in the tests.
+
+
 
 
 
@@ -5140,21 +5269,109 @@ function cleanOffer(value) {
   );
 }
 
+function parseBriefReview(brief) {
+  const text = clean(brief);
+  const reviewWord = "(?:review|bewertung|rezension|kundenstimme)";
+  const name = "([\\p{Lu}][\\p{L}.'’-]+(?:\\s+[\\p{Lu}][\\p{L}.'’-]+){0,3})";
+  const source = "([\\p{L}][\\p{L}\\p{N}.&/ -]{1,30})";
+  const quote = `["“„'‘]([^"“”„'’]{4,240})["”'’]`;
+  const patterns = [
+    { kind: "quoted", re: new RegExp(`${quote}\\s*(?:[-–—|,]|\\b(?:by|von)\\b)\\s*${name}\\s*(?:,|\\s+(?:on|from|via|auf|bei)\\s+)\\s*${source}`, "iu") },
+    { kind: "labelled", re: new RegExp(`${reviewWord}\\s*(?:by|von|from|durch)?\\s*${name}\\s*(?:,|\\s+(?:on|from|via|auf|bei)\\s+)\\s*${source}\\s*\\)?\\s*[:\-–—]\\s*["“„'‘]?([^"“”„'’\\n]{4,240})["”'’]?`, "iu") },
+    { kind: "source-first", re: new RegExp(`${source}\\s+${reviewWord}\\s*(?:by|von|from)?\\s*${name}\\s*[:\-–—]\\s*["“„'‘]?([^"“”„'’\\n]{4,240})["”'’]?`, "iu") },
+  ];
+  for (const pattern of patterns) {
+    const match = pattern.re.exec(text);
+    if (!match) continue;
+    let reviewText = "";
+    let person = "";
+    let from = "";
+    if (pattern.kind === "quoted") {
+      reviewText = match[1];
+      person = match[2];
+      from = match[3];
+    } else if (pattern.kind === "source-first") {
+      from = match[1];
+      person = match[2];
+      reviewText = match[3];
+    } else {
+      person = match[1];
+      from = match[2];
+      reviewText = match[3];
+    }
+    reviewText = clean(reviewText).replace(/^["“„'‘]+|["“”'’]+$/g, "").replace(/[–—-]+$/, "").trim();
+    person = clean(person).replace(/^["“„'‘]+|["“”'’]+$/g, "").trim();
+    from = clean(from).replace(/[()]/g, "").replace(/[.,;:]+$/, "").trim();
+    if (reviewText.length < 4 || person.length < 2 || from.length < 2) continue;
+    return { text: reviewText, name: person, source: from };
+  }
+  return null;
+}
+
+function parseBriefCounts(brief, lang) {
+  const text = clean(brief);
+  const de = lang === "de";
+  const out = [];
+  const seen = new Set();
+  const add = (value) => {
+    const phrase = clean(value).replace(/[.,;:!?]+$/, "");
+    if (!phrase) return;
+    const key = phrase.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push(phrase);
+  };
+  for (const match of text.matchAll(/\b(?:since|seit|established(?:\s+in)?|gegründet(?:\s+(?:im|in))?)\s+((?:18|19|20)\d{2})\b/giu)) {
+    add(de ? `seit ${match[1]}` : `since ${match[1]}`);
+  }
+  const nouns = [
+    { pattern: "(?:sorts?|varieties|types?|orten?|sorten)", en: ["sort", "sorts"], de: ["Sorte", "Sorten"] },
+    { pattern: "(?:branches?|filialen?|standorte?|locations?|niederlassungen?)", en: ["branch", "branches"], de: ["Filiale", "Filialen"] },
+    { pattern: "(?:employees?|staff|mitarbeitende[rn]?|mitarbeiter(?:innen)?|team members?)", en: ["employee", "employees"], de: ["Mitarbeitende", "Mitarbeitende"] },
+    { pattern: "(?:awards?|auszeichnungen?)", en: ["award", "awards"], de: ["Auszeichnung", "Auszeichnungen"] },
+  ];
+  for (const noun of nouns) {
+    const re = new RegExp(`(?<![\\d.,])(\\d{1,4})\\s+(?:\\+\\s*)?(${noun.pattern})(?![\\p{L}])`, "giu");
+    for (const match of text.matchAll(re)) {
+      const count = Number(match[1]);
+      if (!Number.isFinite(count) || count < 1) continue;
+      const words = de ? noun.de : noun.en;
+      add(`${match[1]} ${count === 1 ? words[0] : words[1]}`);
+    }
+  }
+  return out;
+}
+
+function parseExplicitBusinessName(brief) {
+  const text = clean(brief);
+  const first = text.split(/[.;,\n]/)[0].trim();
+  if (!first || first.length < 2 || first.length > 60) return "";
+  if (!/^[A-ZÄÖÜ]/u.test(first)) return "";
+  if (/^(?:a|an|the|ein|eine|einen|einem|einer|der|die|das|unser|unsere|mein|meine)\s+/i.test(first)) return "";
+  if (/\b(?:in|aus|at|near|mit|with|and|und|for|für|seit|since|open|geöffnet|phone|telefon|email|e-mail)\b/i.test(first)) return "";
+  const words = first.split(/\s+/);
+  if (words.length < 2 || words.length > 5) return "";
+  const legal = /\b(?:GmbH|mbH|AG|KG|OHG|UG|e\.?\s?K\.?|Co\.?|Inh\.?)\b/i.test(first);
+  const trade = /^(?:bakery|bäckerei|baeckerei|cafe|café|restaurant|law firm|anwaltskanzlei|gym|fitnessstudio|barber|friseur|salon|plumber|electrician|heating|sanitär|elektro|gartenbau|studio|shop|laden|service|betrieb|werkstatt|heizung|bau|maler|dachdecker|tischler|schreinerei|metzgerei|apotheke|praxis|kanzlei|handwerk|firma)\b/i.test(first);
+  if (!legal && !trade) return "";
+  return first.replace(/[,;:.!?]+$/, "");
+}
+
 function parseBrief(raw, language = "en") {
   const brief = clean(raw).slice(0, MAX_BRIEF_CHARS);
   const lang = normaliseLanguage(language);
   const categoryKey = detectCategory(brief);
   const category = CATEGORIES[categoryKey][lang];
   const lower = brief.toLowerCase();
+  const explicitName = parseExplicitBusinessName(brief);
 
   let city = "";
   const cityMatch = brief.match(/\b(?:in|aus|at|near)\s+([A-ZÄÖÜ][\p{L}.-]+(?:\s+[A-ZÄÖÜ][\p{L}.-]+)?)/u);
   if (cityMatch) city = stripEnd(cityMatch[1]).replace(/\s+(?:mit|with|und|and)$/i, "");
 
-  const hoursMatch = brief.match(/(\d{1,2}(?:[:.]\d{2}))\s*(?:-|–|—|bis|to|until)\s*(\d{1,2}(?:[:.]\d{2}))/i);
-  const hours = hoursMatch
-    ? `${hoursMatch[1].replace(".", ":")}–${hoursMatch[2].replace(".", ":")}`
-    : "";
+  const parsedHours = parseOpeningHours(brief, lang);
+  const hoursRows = parsedHours.rows;
+  const hours = parsedHours.summary;
 
   const addressMatch = brief.match(/\b([A-ZÄÖÜ][\p{L}-]+(?:straße|str\.|weg|platz|gasse|allee)\s+\d+[a-zA-Z]?(?:,\s*\d{5}\s+[\p{L}-]+)?)/u);
   const address = addressMatch ? stripEnd(addressMatch[1]) : "";
@@ -5163,9 +5380,15 @@ function parseBrief(raw, language = "en") {
   const phone = phoneMatch ? stripEnd(phoneMatch[0]) : "";
   const emailMatch = brief.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
   const email = emailMatch ? emailMatch[0].toLowerCase() : "";
+  const review = parseBriefReview(brief);
+  const counts = parseBriefCounts(brief, lang);
 
   const offeringParts = brief
     .split(/[,;]+/)
+    .filter((part) => !explicitName || cleanOffer(part).toLowerCase() !== explicitName.toLowerCase())
+    .filter((part) => !/^(?:own|our own|eigen(?:es|en|er|em|e)?)\s+(?:staff|team|employees|crew|people|workers|mitarbeiter(?:innen)?|mitarbeitende[n]?|personal|leute|kräfte|hände)$/i.test(cleanOffer(part)))
+    .filter((part) => !/^(?:we|i)\s+(?:do|handle|complete|make)\s+(?:the\s+)?(?:work|job|jobs|it)\s+(?:ourselves|by ourselves)$/i.test(cleanOffer(part)))
+    .filter((part) => !/^(?:same[- ]day\s+(?:reply|response|answer)|(?:reply|respond|answer)\s+(?:the\s+)?same\s+day|antwort am selben tag)$/i.test(cleanOffer(part)))
     .map(cleanOffer)
     .filter(Boolean)
     .filter((part) => !/^(?:in|aus|at|near)\s/i.test(part))
@@ -5173,8 +5396,12 @@ function parseBrief(raw, language = "en") {
     .filter((part) => !part.match(/^\d{1,2}[:.]\d{2}/))
     .filter((part) => !part.includes("@"))
     .filter((part) => !part.match(/\b(?:straße|str\.|weg|platz|gasse|allee)\b/i))
+    .filter((part) => !/["“„”'‘’]/.test(part))
+    .filter((part) => !/\b(?:review|bewertung|rezension|kundenstimme)\b/i.test(part))
+    .filter((part) => !review || (!part.toLowerCase().includes(review.name.toLowerCase()) && !part.toLowerCase().includes(review.text.toLowerCase().slice(0, 12))))
     .filter((part) => !part.match(/^(?:a|an|ein|eine|einen|der|die|das)\s+(?:bakery|bäckerei|baeckerei|cafe|café|restaurant|shop|laden|electrician|elektriker)\b/i))
     .filter((part) => !part.match(/^(?:a|an)\s+(?:bakery|shop|studio|service)\b/i))
+    .filter((part) => !/^(?:please\s+)?(?:show|with|include|add)?\s*(?:a|an|the|eine|einen)?\s*(?:google\s+)?(?:map|karte|youtube|video|vimeo|film|clip)\b/i.test(part))
     .slice(0, 4);
   const offerings = offeringParts.length ? offeringParts : [category.offer];
   const preorders = /vorbestell|pre[- ]?order|reservier|reserve|pick[- ]?up|abhol/i.test(brief);
@@ -5187,10 +5414,16 @@ function parseBrief(raw, language = "en") {
   else if (/law firm|lawyer|attorney|legal|rechtsanwalt|anwaltskanzlei|kanzlei|vertragsrecht|familienrecht/.test(lowerBrief)) nameLabel = lang === "de" ? "Anwaltskanzlei" : "Law firm";
   else if (/gym|fitness|krafttraining|fitnessstudio/.test(lowerBrief)) nameLabel = lang === "de" ? "Fitnessstudio" : "Gym";
   else if (categoryKey === "salon" && /barber|haircut|haarschnitt|bartpflege/.test(lowerBrief)) nameLabel = lang === "de" ? "Friseur" : "Barber";
-  const name = city ? `${nameLabel} in ${city}` : `${nameLabel} in your town`;
-  const localName = lang === "de"
+  const generatedName = city ? `${nameLabel} in ${city}` : `${nameLabel} in your town`;
+  const name = explicitName || generatedName;
+  const localName = explicitName || (lang === "de"
     ? `${nameLabel}${city ? ` ${city}` : " in Ihrer Stadt"}`
-    : name;
+    : generatedName);
+  const wantsMap = /\b(?:map|karte|anfahrt|route|standort|location)\b/i.test(brief);
+  const videoMatch = /(?:youtube\.com\/watch\?[^\s]*\bv=|youtu\.be\/|youtube(?:-nocookie)?\.com\/embed\/)([\w-]{6,})/i.exec(brief);
+  const wantsVideo = /\b(?:youtube|video|vimeo|film|clip)\b/i.test(brief) || Boolean(videoMatch);
+  const videoId = videoMatch ? videoMatch[1] : "";
+  const mapQuery = address || city || "";
 
   return {
     brief,
@@ -5202,13 +5435,20 @@ function parseBrief(raw, language = "en") {
     city,
     name: localName,
     hours,
+    hoursRows,
     days,
     address,
     phone,
     email,
+    counts,
+    review,
     offerings,
     preorders,
     prices,
+    wantsMap,
+    wantsVideo,
+    videoId,
+    mapQuery,
     hasSeed: false,
   };
 }
@@ -5283,12 +5523,43 @@ function navHtml(briefInfo, copy, active) {
     .join("")}<a href="impressum.html"${active === "impressum" ? ' aria-current="page"' : ""}>${esc(copy.nav.impressum)}</a></nav>`;
 }
 
+function routeUrl(address) {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(clean(address))}`;
+}
+
+function phoneAccessibleLabel(briefInfo) {
+  return briefInfo.lang === "de" ? `Anrufen: ${briefInfo.phone}` : `Call ${briefInfo.phone}`;
+}
+
+function emailAccessibleLabel(briefInfo) {
+  return briefInfo.lang === "de" ? `E-Mail an ${briefInfo.email}` : `Email ${briefInfo.email}`;
+}
+
+function headerActionHtml(briefInfo) {
+  const de = briefInfo.lang === "de";
+  if (briefInfo.phone) {
+    const food = ["bakery", "cafe", "restaurant"].includes(briefInfo.categoryKey);
+    const label = food ? (de ? "Zum Bestellen anrufen" : "Call to order") : (de ? "Anrufen" : "Call us");
+    return `<a class="header-action" data-header-action="phone" href="tel:${esc(briefInfo.phone.replace(/[^\d+]/g, ""))}">${esc(label)}</a>`;
+  }
+  if (briefInfo.email) {
+    return `<a class="header-action" data-header-action="email" href="mailto:${esc(briefInfo.email)}">${esc(de ? "E-Mail schreiben" : "Email us")}</a>`;
+  }
+  return "";
+}
+
 function headerHtml(briefInfo, copy, active) {
-  return `<header class="site-header"><div class="shell header-inner"><a class="site-brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><span>${esc(briefInfo.name)}</span></a>${navHtml(briefInfo, copy, active)}</div></header>`;
+  return `<header class="site-header"><div class="shell header-inner"><a class="site-brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><span>${esc(briefInfo.name)}</span></a>${navHtml(briefInfo, copy, active)}${headerActionHtml(briefInfo)}</div></header>`;
 }
 
 function footerHtml(briefInfo, copy) {
-  return `<footer class="site-footer"><div class="shell footer-inner"><p>© <span data-year>2026</span> ${esc(briefInfo.name)}. ${esc(copy.year)}</p><nav aria-label="${briefInfo.lang === "de" ? "Rechtliches" : "Legal"}"><a href="impressum.html">${esc(copy.nav.impressum)}</a><a href="datenschutz.html">${esc(copy.nav.datenschutz)}</a><a href="accessibility.html">${esc(copy.nav.accessibility)}</a></nav></div></footer>`;
+  const contact = [];
+  if (briefInfo.address) contact.push(`<p><strong>${esc(copy.address)}</strong> ${esc(briefInfo.address)}</p>`);
+  if (briefInfo.phone) contact.push(`<p><strong>${esc(copy.phone)}</strong> <a href="tel:${esc(briefInfo.phone.replace(/[^\d+]/g, ""))}" aria-label="${esc(phoneAccessibleLabel(briefInfo))}">${esc(briefInfo.phone)}</a></p>`);
+  if (briefInfo.email) contact.push(`<p><strong>${esc(copy.email)}</strong> <a href="mailto:${esc(briefInfo.email)}" aria-label="${esc(emailAccessibleLabel(briefInfo))}">${esc(briefInfo.email)}</a></p>`);
+  if (briefInfo.hoursRows?.length) contact.push(`<div class="footer-hours"><p><strong>${esc(copy.hours)}</strong></p>${hoursRowsListHtml(briefInfo.hoursRows, briefInfo.lang)}</div>`);
+  const contactHtml = contact.length ? `<div class="footer-contact">${contact.join("")}</div>` : "";
+  return `<footer class="site-footer"><div class="shell footer-inner"><div class="footer-main"><p>© <span data-year>2026</span> ${esc(briefInfo.name)}. ${esc(copy.year)}</p>${contactHtml}</div><nav aria-label="${briefInfo.lang === "de" ? "Rechtliches" : "Legal"}"><a href="impressum.html">${esc(copy.nav.impressum)}</a><a href="datenschutz.html">${esc(copy.nav.datenschutz)}</a><a href="accessibility.html">${esc(copy.nav.accessibility)}</a></nav></div></footer>`;
 }
 
 function imageSizeAttrs(image) {
@@ -5423,8 +5694,28 @@ function ctaSection(briefInfo, copy, surface = "a") {
   return `<section class="section shell cta-section surface-${surface}"><div class="cta-box"><p class="eyebrow">${esc(copy.nav.contact)}</p><h2>${esc(heading)}</h2><p class="section-lede">${esc(text)}</p><a class="button" href="contact.html">${esc(copy.nav.contact)}</a></div></section>`;
 }
 
+function mediaSection(briefInfo) {
+  const de = briefInfo.lang === "de";
+  const blocks = [];
+  if (briefInfo.wantsMap) {
+    const query = briefInfo.mapQuery || briefInfo.address || briefInfo.city || briefInfo.name || "";
+    const src = `https://www.google.com/maps?q=${encodeURIComponent(query)}&output=embed`;
+    blocks.push(`<section class="section shell media-embed surface-b" data-block="map"><h2>${de ? "Anfahrt" : "Find us"}</h2><iframe src="${esc(src)}" title="${de ? "Karte" : "Map"}" loading="lazy"></iframe></section>`);
+  }
+  if (briefInfo.wantsVideo) {
+    const query = briefInfo.name || briefInfo.brief.slice(0, 60);
+    const src = briefInfo.videoId
+      ? `https://www.youtube.com/embed/${encodeURIComponent(briefInfo.videoId)}`
+      : `https://www.youtube.com/embed?listType=search&list=${encodeURIComponent(query)}`;
+    blocks.push(`<section class="section shell media-embed surface-a" data-block="video"><h2>${de ? "Video" : "Video"}</h2><iframe src="${esc(src)}" title="${de ? "Video" : "Video"}" loading="lazy" allowfullscreen></iframe></section>`);
+  }
+  return blocks.join("\n");
+}
+
 function homePage(briefInfo, copy, style, aiCopy = null, design = null, image = null, rhythm = null) {
-  return buildHomePage({ briefInfo, copy, style, aiCopy, design, image });
+  const base = buildHomePage({ briefInfo, copy, style, aiCopy, design, image });
+  const media = mediaSection(briefInfo);
+  return media ? `${base}\n${media}` : base;
 }
 
 function servicesPage(briefInfo, copy, rhythm = null) {
@@ -5466,25 +5757,31 @@ function aboutPage(briefInfo, copy, rhythm = null) {
 }
 
 function contactPage(briefInfo, copy, rhythm = null) {
-  const hours = briefInfo.hours || `<span class="placeholder">${esc(copy.placeholders.hours)}</span>`;
+  const hoursTable = briefInfo.hoursRows?.length
+    ? `${hoursTableHtml(briefInfo.hoursRows, briefInfo.lang, { caption: `${copy.hours} ${briefInfo.hours}` })}<p class="hours-note">${esc(briefInfo.lang === "de" ? "Das sind die Zeiten, die wir kennen." : "These are the times we know.")}</p>`
+    : "";
+  const hours = hoursTable || `<span class="placeholder">${esc(copy.placeholders.hours)}</span>`;
   const phone = briefInfo.phone
-    ? `<a href="tel:${esc(briefInfo.phone.replace(/[^\d+]/g, ""))}">${esc(briefInfo.phone)}</a>`
+    ? `<a href="tel:${esc(briefInfo.phone.replace(/[^\d+]/g, ""))}" aria-label="${esc(phoneAccessibleLabel(briefInfo))}">${esc(briefInfo.phone)}</a>`
     : `<span class="placeholder">${esc(copy.phonePlaceholder)}</span>`;
   const visitNote = briefInfo.lang === "de"
     ? `Ein Besuch ist am einfachsten, wenn Sie vorher kurz anrufen. Dann wissen wir, dass Sie kommen, und können uns Zeit nehmen. Für längere Anliegen vereinbaren wir einen festen Termin. Bringen Sie gern Unterlagen mit, die für Ihre Frage wichtig sind.`
     : `A visit is easiest if you call first. Then we know you are coming and can take time for you. For a longer request we agree a fixed appointment. Please bring any papers that matter for your question.`;
   const email = briefInfo.email
-    ? `<a href="mailto:${esc(briefInfo.email)}">${esc(briefInfo.email)}</a>`
+    ? `<a href="mailto:${esc(briefInfo.email)}" aria-label="${esc(emailAccessibleLabel(briefInfo))}">${esc(briefInfo.email)}</a>`
     : `<span class="placeholder">${esc(copy.emailPlaceholder)}</span>`;
+  const contactAddress = briefInfo.address
+    ? `${displayAddress(briefInfo, copy)} <a class="route-link" href="${esc(routeUrl(briefInfo.address))}" target="_blank" rel="noopener noreferrer">${briefInfo.lang === "de" ? "Route öffnen" : "Open route"}</a>`
+    : displayAddress(briefInfo, copy);
   return `<section class="page-intro shell surface-a"><p class="eyebrow">${esc(copy.nav.contact)}</p><h1>${accentHeadlineHtml(copy.contactHeading, briefInfo.lang)}</h1><p class="lede">${esc(briefInfo.lang === "de" ? "Ein Anruf, eine E-Mail oder ein Besuch. Sagen Sie uns kurz, worum es geht." : "A call, an email or a visit. Tell us briefly what you need.")}</p></section>
-<section class="section shell contact-grid surface-b"><div><h2>${esc(copy.contactHeading)}</h2><p>${esc(briefInfo.lang === "de" ? "Wir sind an folgenden Zeiten für Sie da. Bitte prüfen Sie vor einem Besuch, ob ein Termin nötig ist." : "We are here at the following times. Before a visit, please check whether an appointment is needed.")}</p><p>${esc(visitNote)}</p><dl class="contact-list"><dt>${esc(copy.hours)}</dt><dd>${hours}</dd><dt>${esc(copy.address)}</dt><dd>${displayAddress(briefInfo, copy)}</dd><dt>${esc(copy.phone)}</dt><dd>${phone}</dd><dt>${esc(copy.email)}</dt><dd>${email}</dd></dl></div><div class="card"><h2>${esc(briefInfo.lang === "de" ? "Kurz schreiben" : "Send a short note")}</h2><p>${esc(briefInfo.lang === "de" ? "Nennen Sie Ihren Namen, den Grund Ihrer Nachricht und eine Uhrzeit, zu der wir Sie erreichen können. Wir melden uns so bald wie möglich." : "Give your name, the reason for your message and a time when we can reach you. We reply as soon as we can.")}</p><p>${esc(briefInfo.lang === "de" ? "Bitte senden Sie keine vertraulichen Dokumente, bevor wir Ihnen den passenden Weg genannt haben." : "Please do not send confidential documents before we have given you the right route.")}</p></div></section>\n${ctaSection(briefInfo, copy, "a")}`;
+<section class="section shell contact-grid surface-b"><div><h2>${esc(copy.contactHeading)}</h2><p>${esc(briefInfo.lang === "de" ? "Wir sind an folgenden Zeiten für Sie da. Bitte prüfen Sie vor einem Besuch, ob ein Termin nötig ist." : "We are here at the following times. Before a visit, please check whether an appointment is needed.")}</p><p>${esc(visitNote)}</p><dl class="contact-list"><dt>${esc(copy.hours)}</dt><dd>${hours}</dd><dt>${esc(copy.address)}</dt><dd>${contactAddress}</dd><dt>${esc(copy.phone)}</dt><dd>${phone}</dd><dt>${esc(copy.email)}</dt><dd>${email}</dd></dl></div><div class="card"><h2>${esc(briefInfo.lang === "de" ? "Kurz schreiben" : "Send a short note")}</h2><p>${esc(briefInfo.lang === "de" ? "Nennen Sie Ihren Namen, den Grund Ihrer Nachricht und eine Uhrzeit, zu der wir Sie erreichen können. Wir melden uns so bald wie möglich." : "Give your name, the reason for your message and a time when we can reach you. We reply as soon as we can.")}</p><p>${esc(briefInfo.lang === "de" ? "Bitte senden Sie keine vertraulichen Dokumente, bevor wir Ihnen den passenden Weg genannt haben." : "Please do not send confidential documents before we have given you the right route.")}</p></div></section>\n${ctaSection(briefInfo, copy, "a")}`;
 }
 
 function accessibilityContactHtml(briefInfo, copy) {
   const a = copy.accessibility;
   const parts = [];
-  if (briefInfo.email) parts.push(`<a href="mailto:${esc(briefInfo.email)}">${esc(briefInfo.email)}</a>`);
-  if (briefInfo.phone) parts.push(`<a href="tel:${esc(briefInfo.phone.replace(/[^\d+]/g, ""))}">${esc(briefInfo.phone)}</a>`);
+  if (briefInfo.email) parts.push(`<a href="mailto:${esc(briefInfo.email)}" aria-label="${esc(emailAccessibleLabel(briefInfo))}">${esc(briefInfo.email)}</a>`);
+  if (briefInfo.phone) parts.push(`<a href="tel:${esc(briefInfo.phone.replace(/[^\d+]/g, ""))}" aria-label="${esc(phoneAccessibleLabel(briefInfo))}">${esc(briefInfo.phone)}</a>`);
   if (briefInfo.address) parts.push(esc(briefInfo.address));
   if (!parts.length) return `<p>${esc(a.fallback)} <a href="contact.html">${esc(copy.nav.contact)}</a></p>`;
   return `<p>${esc(a.contact)} ${parts.join(" · ")}</p>`;
@@ -5542,6 +5839,7 @@ table { display: block; max-width: 100%; overflow-x: auto; border-collapse: coll
 pre, code { max-width: 100%; overflow-x: auto; white-space: pre-wrap; }
 h1, h2, h3, h4, h5, h6, p, li, a, blockquote, figcaption, label, summary, dd, dt, td, th { overflow-wrap: anywhere; }
 main, section, article, header, footer, nav, div, form { min-width: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 a { color: var(--ink); text-underline-offset: .22em; text-decoration-color: color-mix(in srgb, var(--ink) 45%, transparent); }
 a:hover { color: var(--ink); text-decoration-thickness: 2px; }
 .accent-word { color: var(--accent); font-style: normal; }
@@ -5558,11 +5856,13 @@ p { margin-bottom: 1.2em; }
 .skip { position: absolute; left: 12px; top: -80px; z-index: 10; padding: 12px 18px; background: var(--ink); color: var(--paper); }
 .skip:focus { top: 12px; }
 .site-header { border-bottom: var(--border) solid var(--line); }
-.header-inner { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding-block: 12px; }
-.site-brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; text-decoration: none; font-family: var(--display); font-size: 1.25rem; overflow-wrap: anywhere; }
+.header-inner { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; padding-block: 12px; }
+.site-brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; text-decoration: none; font-family: var(--display); font-size: 1.25rem; overflow-wrap: anywhere; min-width: 0; }
 .brand-mark { width: 11px; height: 11px; flex: none; background: var(--ink); }
+.header-action { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; background: var(--ink); color: var(--surface-a); font-weight: 700; text-decoration: none; white-space: nowrap; order: 3; }
+.header-action:hover { color: var(--surface-a); text-decoration: underline; }
 .accent-word { color: var(--accent); }
-.button, .card, .fact-card, .badge, .brand-mark, .legal-card, .legal-gap, .media, .hero--fullbleed .hero-bleed__copy { border-radius: var(--shape-radius); clip-path: var(--shape-cut); }
+.button, .header-action, .card, .fact-card, .badge, .brand-mark, .legal-card, .legal-gap, .media, .hero--fullbleed .hero-bleed__copy { border-radius: var(--shape-radius); clip-path: var(--shape-cut); }
 .badge { display: inline-flex; align-items: center; padding: 4px 10px; border: var(--border) solid var(--line); background: var(--card-bg); font-size: .78rem; }
 .site-nav { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .82rem; }
 .site-nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
@@ -5601,9 +5901,50 @@ p { margin-bottom: 1.2em; }
 .prose { max-width: 760px; }
 .prose h2 { margin-top: 2.2rem; }
 .site-footer { border-top: var(--border) solid var(--line); padding-block: 32px; color: var(--muted); font-size: .85rem; }
-.footer-inner { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; justify-content: space-between; }
+.footer-inner { display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: flex-start; justify-content: space-between; }
+.footer-main { display: grid; gap: 12px; min-width: 0; }
+.footer-main > p { margin: 0; }
+.footer-contact { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: flex-start; }
+.footer-contact p { margin: 0; overflow-wrap: anywhere; }
+.footer-hours { display: grid; gap: 4px; }
+.footer-hours p { margin: 0 0 2px; }
+.hours-list, .footer-hours .hours-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.hours-list li { display: flex; flex-wrap: wrap; gap: 6px; }
+.hours-list li span:first-child { min-width: 5.5em; }
 .site-footer nav { display: flex; flex-wrap: wrap; gap: 12px; }
 .site-footer a { min-height: 44px; display: inline-flex; align-items: center; }
+.hours-block, .location-block { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.hours-block .eyebrow, .location-block .eyebrow { margin-bottom: 6px; }
+.hours-block p, .location-block p { margin-bottom: .6rem; }
+.trust-block { margin-top: clamp(28px, 4vw, 48px); padding-top: clamp(22px, 3vw, 34px); border-top: 1px solid var(--line); }
+.trust-block h3 { font-size: clamp(1.25rem, 2.4vw, 1.65rem); margin-bottom: 16px; }
+.trust-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: clamp(14px, 2.5vw, 26px); margin: 0; }
+.trust-item { border-top: 2px solid var(--ink); padding-top: 12px; }
+.trust-item dt { font-family: var(--display); font-size: clamp(1.15rem, 2.2vw, 1.45rem); line-height: 1.15; margin-bottom: 6px; }
+.trust-item dd { margin: 0; color: var(--muted); max-width: 38ch; }
+.contact-block { display: grid; margin: 0 0 clamp(24px, 4vw, 38px); max-width: 760px; }
+.contact-row { display: grid; grid-template-columns: minmax(5.5em, max-content) minmax(0, 1fr); gap: 6px 18px; align-items: start; padding: 10px 0; border-top: 1px solid var(--line); }
+.contact-row:last-child { border-bottom: 1px solid var(--line); }
+.contact-row dt { font: 600 .78rem/1.5 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding-top: 2px; }
+.contact-row dd { margin: 0; overflow-wrap: anywhere; }
+.contact-block .location-block { margin: 0; padding: 0; border: 0; }
+.contact-block .location-block p { margin: 0 0 2px; }
+.contact-block .route-link { min-height: 44px; }
+.contact-row .hours-line { font-weight: 600; }
+.hours-table { display: table; width: 100%; max-width: 420px; border-collapse: collapse; margin: 4px 0 10px; font-size: .95rem; }
+.hours-table th, .hours-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.hours-table thead th { font: 600 .7rem/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.hours-table tbody th { font-weight: 600; }
+.hours-table td:last-child { font-weight: 600; white-space: nowrap; }
+.hours-table tr.is-closed th, .hours-table tr.is-closed td { color: var(--muted); font-weight: 400; }
+.hours-note { color: var(--muted); font-size: .85rem; margin: 0 0 12px; }
+.route-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.brief-counts { list-style: none; margin: 22px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 12px; }
+.brief-counts li { border: 1px solid var(--line); background: var(--card-bg); padding: 8px 12px; font-weight: 600; }
+.brief-review { margin: 26px 0 0; padding: 18px 20px; border-left: 3px solid var(--ink); background: var(--card-bg); max-width: 720px; }
+.brief-review blockquote { margin: 0 0 8px; }
+.brief-review blockquote p { margin: 0; font-family: var(--display); font-size: clamp(1.2rem, 2.6vw, 1.6rem); line-height: 1.25; }
+.brief-review figcaption { color: var(--muted); font-size: .88rem; }
 .legal-card { width: calc(100% - 24px); max-width: 760px; box-sizing: border-box; margin: 0 auto clamp(20px, 4vw, 36px); background: color-mix(in srgb, var(--surface-a) 94%, var(--ink-a) 6%); border: var(--border) solid var(--line); padding: clamp(20px, 4vw, 44px); display: grid; gap: 14px; overflow-wrap: anywhere; font-family: var(--text); }
 .legal-card h2, .legal-card h3 { font-family: var(--text); margin: 12px 0 0; }
 .legal-card h2 { font-size: clamp(1.2rem, 3vw, 1.55rem); line-height: 1.25; }
@@ -5611,6 +5952,17 @@ p { margin-bottom: 1.2em; }
 .legal-card p { margin: 0; }
 .legal-card .legal-address, .legal-card .legal-name { font-weight: 600; }
 .legal-card .legal-note { margin-top: 8px; }
+.legal-card .legal-privacy-line { margin: 14px 0 0; padding-top: 14px; border-top: var(--border) solid var(--line); font-weight: 600; }
+.media-embed { display: grid; gap: clamp(16px, 3vw, 26px); }
+.media-embed > h2 { margin-bottom: 0; }
+.static-embed { width: 100%; max-width: 760px; margin: 0; border: var(--border) solid var(--line); border-radius: var(--shape-radius); background: var(--card-bg); overflow: hidden; }
+.static-embed img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.static-embed--map img { aspect-ratio: 16 / 10; }
+.static-embed__link { display: block; }
+.static-embed__link img { transition: transform .25s ease; }
+.static-embed__link:hover img, .static-embed__link:focus-visible img { transform: scale(1.02); }
+.static-embed figcaption { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; justify-content: space-between; padding: 12px 16px; color: var(--muted); font-size: .92rem; line-height: 1.45; }
+.static-embed figcaption a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
 .legal-gap { padding: 12px 14px; border: 1px dashed color-mix(in srgb, var(--ink) 65%, var(--line)); background: color-mix(in srgb, var(--surface-a) 94%, var(--ink-a) 6%); color: var(--ink); }
 .legal-gap strong { color: var(--ink); }
 .media { width: min(1120px, calc(100% - 40px)); margin: 24px auto 0; border: var(--border) solid var(--line); overflow: hidden; background: color-mix(in srgb, var(--surface-a) 88%, var(--ink-a) 12%); }
@@ -5656,13 +6008,15 @@ p { margin-bottom: 1.2em; }
 @keyframes upl-mask { from { opacity: 0; clip-path: inset(0 0 100% 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
 @media (min-width: 760px) { .hero--magazine .hero-mag { grid-template-columns: repeat(12, 1fr); align-items: end; } .hero--magazine .hero-copy { grid-column: 1 / 8; } .hero--magazine .fact-card { grid-column: 9 / 13; } .hero--fullbleed .hero-bleed__copy { grid-template-columns: minmax(0, 1.4fr) minmax(220px, .6fr); align-items: end; } }
 @media (min-width: 760px) { .hero-grid { grid-template-columns: minmax(0, 1.5fr) minmax(230px, .7fr); } .split { grid-template-columns: 1fr 1fr; } .contact-grid { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 520px) { h1, .hero--magazine h1 { font-size: clamp(2rem, 11.2vw, 4rem); } .site-nav { gap: 2px 10px; font-size: .76rem; } .header-inner { gap: 10px; } .card, .fact-card { padding: 16px; } .media { width: calc(100% - 40px); } }
+@media (max-width: 640px) { .header-inner { align-items: center; } .site-brand { flex: 1 1 auto; } .site-nav { order: 4; width: 100%; gap: 2px 10px; font-size: .76rem; } .header-action { order: 3; margin-left: auto; } }
+@media (max-width: 520px) { h1, .hero--magazine h1 { font-size: clamp(2rem, 11.2vw, 4rem); } .card, .fact-card { padding: 16px; } .media { width: calc(100% - 40px); } }
 .hero-copy { max-width: 860px; }
 .hero--fullbleed .hero-bleed__copy { display: block; max-width: 860px; }
 .problem-section { display: grid; gap: clamp(14px, 3vw, 24px); }
 .choice-line { font-family: var(--display); font-size: clamp(1.7rem, 4.8vw, 3.4rem); line-height: 1.08; letter-spacing: -.02em; max-width: 26ch; margin: 0; }
 .problem-question { font-size: clamp(1.2rem, 2.6vw, 1.7rem); color: var(--muted); max-width: 32ch; margin: 0; font-family: var(--text); letter-spacing: 0; line-height: 1.35; }
 .matters-section h2, .compare-section h2, .faq-section h2, .contact-section h2 { margin-bottom: clamp(20px, 3vw, 34px); max-width: 22ch; }
+.contact-intro { margin-bottom: 0; color: var(--muted); }
 .matters-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: clamp(18px, 3vw, 36px); }
 .matter { border-top: 2px solid var(--ink); padding-top: 16px; }
 .matter h3 { font-size: clamp(1.25rem, 2.4vw, 1.65rem); margin-bottom: .6rem; }
@@ -5696,7 +6050,7 @@ p { margin-bottom: 1.2em; }
 .form-submit:hover { background: var(--ink); color: var(--surface-a); }
 .form-note { color: var(--muted); font-size: .85rem; margin: 0; }
 .cta-block { margin-top: clamp(36px, 6vw, 64px); padding-top: clamp(28px, 4vw, 44px); border-top: 1px solid var(--line); }
-@media (max-width: 520px) { .route-option { width: 100%; } .choice-line { font-size: clamp(1.5rem, 8vw, 2.2rem); } }
+@media (max-width: 520px) { .route-option { width: 100%; } .choice-line { font-size: clamp(1.5rem, 8vw, 2.2rem); } .contact-row { grid-template-columns: 1fr; gap: 2px; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
 `;
 }
@@ -6213,6 +6567,7 @@ function publicBuild(row, extras = {}) {
     ...(row.facts ? { facts: row.facts } : {}),
     ...(row.legal ? { legal: row.legal } : {}),
     ...(row.rhythm ? { rhythm: row.rhythm } : {}),
+    ...(row.third_party ? { thirdParty: row.third_party } : {}),
     ...extras,
   };
 }
@@ -6237,7 +6592,7 @@ async function insertBuild(fetchImpl, env, row) {
   }
 }
 
-async function saveBuild({ fetchImpl, env, ownerId, visitorHash, buildKey, input, files, placeholders, score, version, note, image, design, facts, legal, rhythm }) {
+async function saveBuild({ fetchImpl, env, ownerId, visitorHash, buildKey, input, files, placeholders, score, version, note, image, design, facts, legal, rhythm, thirdParty }) {
   const row = {
     build_key: buildKey,
     owner_id: ownerId || null,
@@ -6256,6 +6611,7 @@ async function saveBuild({ fetchImpl, env, ownerId, visitorHash, buildKey, input
     ...(facts ? { facts } : {}),
     ...(legal ? { legal } : {}),
     ...(rhythm ? { rhythm } : {}),
+    ...(thirdParty ? { third_party: thirdParty } : {}),
     expires_at: ownerId ? null : new Date(Date.now() + ANON_HOURS * 60 * 60 * 1000).toISOString(),
   };
   return insertBuild(fetchImpl, env, row);
@@ -6323,7 +6679,7 @@ async function composeWithModel({ brief, briefInfo, fetchImpl, env, logger, repa
       if (!response.ok) {
         logger?.("upl-build: copy request rejected", model, response.status);
         if (response.status === 404 || response.status === 400) continue;
-        return null;
+        stopBuild(502, "WRITE", "The writing model did not answer. Your brief is still here. Try again in a minute.");
       }
       const payload = await response.json();
       const parts = payload?.candidates?.[0]?.content?.parts;
@@ -6332,16 +6688,17 @@ async function composeWithModel({ brief, briefInfo, fetchImpl, env, logger, repa
       const parsed = JSON.parse(json);
       const headline = clean(String(parsed?.headline || "")).replace(/<[^>]+>/g, "").replace(/[*_`#]/g, "").slice(0, 120);
       const lede = clean(String(parsed?.lede || "")).replace(/<[^>]+>/g, "").replace(/[*_`#]/g, "").slice(0, 260);
-      if (!headline || !lede) return null;
+      if (!headline || !lede) stopBuild(502, "WRITE", "The writing model did not answer. Your brief is still here. Try again in a minute.");
       return { headline, lede, model };
     } catch (error) {
+      if (error instanceof BuildActionFailure) throw error;
       logger?.("upl-build: copy request failed", model, error?.name || "request");
-      return null;
+      stopBuild(502, "WRITE", "The writing model did not answer. Your brief is still here. Try again in a minute.");
     } finally {
       clearTimeout(timer);
     }
   }
-  return null;
+  stopBuild(502, "WRITE", "The writing model did not answer. Your brief is still here. Try again in a minute.");
 }
 
 class BuildActionFailure extends Error {
@@ -6354,6 +6711,28 @@ class BuildActionFailure extends Error {
 
 function stopBuild(status, code, message) {
   throw new BuildActionFailure(status, code, message);
+}
+
+function guardSiteThirdParty(files, { lang = "en", briefInfo = null, name = "", url = "" } = {}) {
+  try {
+    const guarded = guardThirdParty(files, {
+      lang,
+      url,
+      mapQuery: briefInfo?.mapQuery || "",
+      address: briefInfo?.address || "",
+      city: briefInfo?.city || "",
+      name: name || briefInfo?.name || "",
+    });
+    return {
+      files: addThirdPartyPrivacyLine(guarded.files, lang, guarded.report),
+      report: guarded.report,
+    };
+  } catch (error) {
+    if (error instanceof ThirdPartyError) {
+      stopBuild(422, "THIRD_PARTY", error.message);
+    }
+    throw error;
+  }
 }
 
 function buildTimeBudget(deps) {
@@ -6457,12 +6836,16 @@ async function performBuild({ body, ownerId, visitorHash, suppliedKey, fetchImpl
 
   const briefInfo = parseBrief(brief, language);
   const legal = normaliseLegalDetails(body.legal || body.legalDetails || body.legalInfo, brief);
+  const timeBudget = buildTimeBudget(deps);
   emit({ stage: "copy", status: "start" });
   // The model copy and the recent-design read do not depend on each other.
   const [aiCopy, recent] = await Promise.all([
-    composeWithModel({ brief, briefInfo, fetchImpl, env, logger: deps.logger }).catch(() => null),
+    composeWithModel({ brief, briefInfo, fetchImpl, env, logger: deps.logger }),
     recentDesigns(fetchImpl, env),
   ]);
+  if (clock() - buildStarted > timeBudget) {
+    stopBuild(504, "TIMEOUT", "The build ran out of time. Your brief is still here. Try again.");
+  }
   emit({ stage: "copy", status: aiCopy ? "done" : "fallback" });
   deps.logger?.("upl-build: copy", aiCopy ? `model:${aiCopy.model}` : "rules", "style", style, "language", language);
   emit({ stage: "render", status: "start" });
@@ -6479,7 +6862,14 @@ async function performBuild({ body, ownerId, visitorHash, suppliedKey, fetchImpl
   if (buildFilesTotal(created.files) > MAX_BUILD_BYTES) stopBuild(413, "TOO_LARGE", "That picture is too large for the download. Use a smaller file.");
   const guarded = await guardBuildFacts({ brief, briefInfo, input, created, fetchImpl, env, deps, clock, started: buildStarted });
   created = guarded.created;
+  if (clock() - buildStarted > timeBudget) {
+    stopBuild(504, "TIMEOUT", "The build ran out of time. Your brief is still here. Try again.");
+  }
   const factReport = guarded.report;
+  const thirdParty = guardSiteThirdParty(created.files, { lang: language, briefInfo, name: created.name, url: typeof body.url === "string" ? body.url : "" });
+  created = { ...created, files: thirdParty.files };
+  const thirdPartyReport = thirdParty.report;
+  deps.logger?.(`upl-build: third-party findings=${thirdPartyReport.findings.length} hosts=${thirdPartyReport.hosts.join(",") || "none"} clean=${thirdPartyReport.clean}`);
   emit({ stage: "render", status: "done" });
   // A new build always gets a new key. Reusing an expired browser key would
   // collide with its old version 1 and leave the visitor unable to build again.
@@ -6504,6 +6894,7 @@ async function performBuild({ body, ownerId, visitorHash, suppliedKey, fetchImpl
     facts: factReport,
     legal: legalHasDetails(legal) ? legal : null,
     rhythm: created.rhythm || null,
+    thirdParty: thirdPartyReport,
   });
   if (!saved) {
     deps.logger?.("upl-build: save failed", ownerId ? "account" : "browser", buildKey.slice(0, 6));
@@ -6656,7 +7047,30 @@ async function handleBuild(request, deps = {}) {
       body: JSON.stringify({ email, source: "build" }),
     });
     if (!response?.ok) return failure(502, "KEEP", "That email was not saved. Try again.");
-    return json({ ok: true, saved: true, hours: ANON_HOURS }, 200, headers);
+    const mailLang = String(body.lang || "").toLowerCase() === "de" ? "de" : "en";
+    const mailUrl = typeof body.url === "string" ? body.url : "";
+    let mailResponse = null;
+    try {
+      mailResponse = await fetchImpl(`${envValue(env, "SUPABASE_URL").replace(/\/+$/, "")}/functions/v1/upl-mail`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email, kind: "build", lang: mailLang, url: mailUrl }),
+      });
+    } catch {
+      return failure(502, "KEEP_SENT", "The email did not send because the mail service is not reachable. Try again.");
+    }
+    const mailPayload = await mailResponse.json().catch(() => null);
+    if (!mailResponse.ok || mailPayload?.ok === false) {
+      const code = String(mailPayload?.error || mailPayload?.code || "");
+      if (mailResponse.status === 429 || code === "rate_limited") {
+        return failure(429, "KEEP_RATE", "The mail service is busy right now, so your email did not send. Wait a minute, then try again.");
+      }
+      if (code === "daily_limit_near" || code === "not_enough_credits") {
+        return failure(503, "KEEP_DAILY", "The mail service has reached its daily limit, so your email did not send. Try again tomorrow.");
+      }
+      return failure(502, "KEEP_SENT", "The email did not send because the mail service is not reachable. Try again.");
+    }
+    return json({ ok: true, saved: true, sent: true, hours: ANON_HOURS }, 200, headers);
   }
 
   if (action === "change") {
@@ -6676,6 +7090,10 @@ async function handleBuild(request, deps = {}) {
       language: found.target.language,
       seed: found.target.seed,
     }, change);
+    const changeLang = normaliseLanguage(found.target.language);
+    const changeBrief = parseBrief(found.target.brief || "", changeLang);
+    const changedThird = guardSiteThirdParty(changed.files, { lang: changeLang, briefInfo: changeBrief, name: changeBrief.name });
+    changed.files = changedThird.files;
     const scored = scoreFiles(changed.files);
     if (scored.score < 100) return failure(422, "CHECK", "The change did not pass our page check. Nothing was saved. Try another change.");
     const allRows = await readRows(fetchImpl, env, `upl_builds?select=*&build_key=eq.${encodeURIComponent(found.target.build_key)}&order=version.desc&limit=10`);
@@ -6695,6 +7113,7 @@ async function handleBuild(request, deps = {}) {
       design: found.target.design || null,
       legal: found.target.legal || null,
       rhythm: found.target.rhythm || null,
+      thirdParty: changedThird.report,
     }, newest + 1);
     if (!saved) return failure(502, "SAVE", "The change was built but could not be saved. Try again.");
     await deleteOldVersions(fetchImpl, env, found.target.build_key, saved.version);
@@ -6728,6 +7147,10 @@ async function handleBuild(request, deps = {}) {
       recentDesigns: recent,
     });
     if (created.score < 100) return failure(422, "CHECK", "The new look did not pass our page check. Nothing was saved. Try again.");
+    const lookLang = normaliseLanguage(found.target.language);
+    const lookBrief = parseBrief(found.target.brief || "", lookLang);
+    const lookThird = guardSiteThirdParty(created.files, { lang: lookLang, briefInfo: lookBrief, name: lookBrief.name });
+    created.files = lookThird.files;
     const allRows = await readRows(fetchImpl, env, `upl_builds?select=*&build_key=eq.${encodeURIComponent(found.target.build_key)}&order=version.desc&limit=10`);
     const newest = Math.max(...(allRows?.length ? allRows : found.rows).map((row) => Number(row.version) || 1));
     const saved = await saveVersionWithRetry({
@@ -6745,6 +7168,7 @@ async function handleBuild(request, deps = {}) {
       design: created.design,
       legal: found.target.legal || null,
       rhythm: created.rhythm || null,
+      thirdParty: lookThird.report,
     }, newest + 1);
     if (!saved) return failure(502, "SAVE", "The new look was built but could not be saved. Try again.");
     await deleteOldVersions(fetchImpl, env, found.target.build_key, saved.version);

@@ -118,8 +118,8 @@ test("home pages follow the selling order, with comparison only when the brief h
       const html = site.files["index.html"];
       const blocks = [...html.matchAll(/data-block="([^"]+)"/g)].map((match) => match[1]);
       const expected = NUMBER_BRIEFS.has(name)
-        ? ["hero", "problem", "matters", "compare", "faq", "contact", "cta"]
-        : ["hero", "problem", "matters", "faq", "contact", "cta"];
+        ? ["hero", "problem", "matters", "compare", "faq", "contact", "contact-details", "cta"]
+        : ["hero", "problem", "matters", "faq", "contact", "contact-details", "cta"];
       assert.deepEqual(blocks, expected, `${name}/${lang}: block order`);
       const hasCompare = blocks.includes("compare");
       assert.equal(hasCompare, NUMBER_BRIEFS.has(name), `${name}/${lang}: comparison only with a price, duration or size`);

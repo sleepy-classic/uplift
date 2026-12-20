@@ -233,6 +233,119 @@ function hsAskLink(lang) {
   return `<a href="contact.html">${lang === "de" ? "Fragen Sie uns" : "Ask us"}</a>`;
 }
 
+function hsTrustSignals(briefInfo) {
+  const raw = String(briefInfo.brief || "");
+  const de = briefInfo.lang === "de";
+  const out = [];
+  const ownStaff = /\bown\s+(?:staff|team|employees|crew|people|workers)\b/i.test(raw)
+    || /\bin[- ]house\s+(?:team|staff|employees|crew|work|service)\b/i.test(raw)
+    || /\b(?:we|i)\s+(?:do|handle|complete|make|bake|build|install|repair|clean|paint|fit|service)\b[^.;,]{0,60}\b(?:ourselves|by ourselves|in[- ]house)\b/i.test(raw)
+    || /\b(?:we|i)\s+(?:do|handle|complete|make)\s+(?:the\s+)?(?:work|job|jobs|it)\s+(?:ourselves|by ourselves)\b/i.test(raw)
+    || /\bthe work (?:is done|is handled|is carried out) by (?:our|my) (?:own )?(?:staff|team|employees|crew)\b/i.test(raw)
+    || /\b(?:our|my) (?:own )?(?:staff|team|employees|crew)\s+(?:does|do|handles|handle|carries out|carry out|completes|complete)\s+(?:the\s+)?work\b/i.test(raw)
+    || /\beigen(?:es|en|er|em|e)?\s+(?:team|mitarbeiter(?:innen)?|mitarbeitende[n]?|personal|leute|kräfte|crew|hände)\b/i.test(raw)
+    || /\b(?:wir|ich)\s+(?:machen|erledigen|übernehmen|fertigen|backen|installieren|reparieren|bauen|reinigen)\b[^.;,]{0,60}\b(?:selbst|selber)\b/i.test(raw)
+    || /\b(?:die\s+)?arbeit\s+(?:machen|erledigen|übernehmen)\s+wir\s+(?:selbst|selber)\b/i.test(raw);
+  if (ownStaff) {
+    out.push({
+      key: "staff",
+      title: de ? "Eigenes Team" : "Own staff",
+      text: de ? "Die Arbeit macht unser eigenes Team." : "The work is done by our own team.",
+    });
+  }
+  let year = "";
+  for (const item of briefInfo.counts || []) {
+    const match = /^(?:since|seit)\s+((?:18|19|20)\d{2})$/i.exec(item);
+    if (match) { year = match[1]; break; }
+  }
+  if (!year) {
+    const match = /\b(?:since|seit|established(?:\s+in)?|gegründet(?:\s+(?:im|in))?)\s+((?:18|19|20)\d{2})\b/i.exec(raw);
+    if (match) year = match[1];
+  }
+  if (year) {
+    out.push({
+      key: "since",
+      title: de ? `Seit ${year}` : `Since ${year}`,
+      text: de ? `Wir arbeiten seit ${year}.` : `We have been in business since ${year}.`,
+    });
+  }
+  if (briefInfo.city || briefInfo.address) {
+    out.push({
+      key: "local",
+      title: de ? "Vor Ort" : "Local",
+      text: briefInfo.city
+        ? (de ? `Wir sind in ${briefInfo.city} zu Hause.` : `We are based in ${briefInfo.city}.`)
+        : (de ? `Sie finden uns unter ${briefInfo.address}.` : `You can find us at ${briefInfo.address}.`),
+    });
+  }
+  const durationUnit = "(?:minutes?|mins?|hours?|hrs?|days?|working days?|business days?|minuten?|min\\.?|stunden?|std\\.?|werktage?n?|tage?n?)";
+  const durationValue = `(?:\\d+(?:\\s*[–-]\\s*\\d+)?|one|two|three|zwei|drei|ein(?:em|en)?)\\s*${durationUnit}`;
+  const sameDay = /\bsame[- ]day\s+(?:reply|response|answer|email|call|note)\b/i.test(raw)
+    || /\b(?:reply|respond|answer|get back|come back)\b[^.;,]{0,40}\bsame[- ]day\b/i.test(raw)
+    || /\b(?:reply|respond|answer)\s+(?:the\s+)?same\s+day\b/i.test(raw)
+    || /\b(?:antwort|rückmeldung|antworten|melden uns|melden wir uns)\b[^.;,]{0,40}\b(?:am|noch am)\s+selben\s+tag\b/i.test(raw)
+    || /\bgleichtägig(?:e|er|es|en)?\s+(?:antwort|rückmeldung)\b/i.test(raw);
+  let reply = null;
+  if (sameDay) {
+    reply = {
+      key: "reply",
+      title: de ? "Antwort am selben Tag" : "Same-day reply",
+      text: de ? "Wir antworten am selben Tag." : "We reply the same day.",
+    };
+  } else {
+    const enDur = new RegExp(`\\b(?:reply|respond|answer|get back to you|come back to you|reply to you|respond to you|answer you)\\b[^.;,]{0,40}\\b(?:within|in|inside)\\s+(${durationValue})\\b`, "i").exec(raw);
+    const enDurRev = new RegExp(`\\b(?:within|in)\\s+(${durationValue})\\b[^.;,]{0,30}\\b(?:reply|respond|answer|we get back)\\b`, "i").exec(raw);
+    const deDur = new RegExp(`\\b(?:wir\\s+)?(?:melden uns|antworten|melden wir uns|rückmeldung|antwort)\\b[^.;,]{0,40}\\b(?:innerhalb(?: von)?|binnen|in)\\s+(${durationValue})\\b`, "i").exec(raw);
+    const match = enDur || enDurRev || deDur;
+    if (match) {
+      const duration = hsClean(match[1]);
+      reply = {
+        key: "reply",
+        title: de ? `Antwort in ${duration}` : `Reply within ${duration}`,
+        text: de ? `Wir antworten innerhalb von ${duration}.` : `We reply within ${duration}.`,
+      };
+    }
+  }
+  if (reply) out.push(reply);
+  return out.slice(0, 4);
+}
+
+function hsTrustBlock(briefInfo) {
+  const signals = hsTrustSignals(briefInfo);
+  if (signals.length < 2) return "";
+  const de = briefInfo.lang === "de";
+  const heading = de ? "Worauf können Sie sich verlassen?" : "What can you count on?";
+  const items = signals.map((item) => `<div class="trust-item" data-trust="${item.key}"><dt>${hsEsc(item.title)}</dt><dd>${hsEsc(item.text)}</dd></div>`).join("");
+  return `<div class="trust-block" data-block="trust"><h3>${hsEsc(heading)}</h3><dl class="trust-list">${items}</dl></div>`;
+}
+
+function hsContactBlock(briefInfo) {
+  const de = briefInfo.lang === "de";
+  const rows = [];
+  const row = (key, label, value) => {
+    rows.push(`<div class="contact-row" data-contact-row="${key}"><dt>${hsEsc(label)}</dt><dd>${value}</dd></div>`);
+  };
+  row("business", de ? "Betrieb" : "Business", hsEsc(briefInfo.name));
+  if (briefInfo.address) {
+    const route = hsRouteUrl(briefInfo.address);
+    row("address", de ? "Adresse" : "Address", `<div class="location-block" data-location id="location"><p>${hsEsc(briefInfo.address)}</p><a class="route-link" href="${hsEsc(route)}" target="_blank" rel="noopener noreferrer">${de ? "Route öffnen" : "Open route"}</a></div>`);
+  }
+  if (briefInfo.email) {
+    const label = de ? `E-Mail an ${briefInfo.email}` : `Email ${briefInfo.email}`;
+    row("email", de ? "E-Mail" : "Email", `<a href="mailto:${hsEsc(briefInfo.email)}" aria-label="${hsEsc(label)}">${hsEsc(briefInfo.email)}</a>`);
+  }
+  if (briefInfo.phone) {
+    const digits = briefInfo.phone.replace(/[^\d+]/g, "");
+    const label = de ? `Anrufen: ${briefInfo.phone}` : `Call ${briefInfo.phone}`;
+    row("phone", de ? "Telefon" : "Phone", `<a href="tel:${hsEsc(digits)}" aria-label="${hsEsc(label)}">${hsEsc(briefInfo.phone)}</a>`);
+  }
+  if (briefInfo.hours) {
+    row("hours", de ? "Öffnungszeiten" : "Hours", `<span class="hours-line" data-hours-line>${hsEsc(briefInfo.hours)}</span>`);
+  }
+  if (!rows.length) return "";
+  return `<dl class="contact-block" data-block="contact-details">${rows.join("")}</dl>`;
+}
+
 function hsMattersSection(briefInfo, offers, surface) {
   const lang = briefInfo.lang;
   const offerText = lang === "de" ? hsJoinList(offers, lang) : hsLowerFirst(hsJoinList(offers.map(hsLowerFirst), lang));
@@ -256,7 +369,8 @@ function hsMattersSection(briefInfo, offers, surface) {
   const review = briefInfo.review
     ? `<figure class="brief-review" data-review><blockquote><p>“${hsEsc(briefInfo.review.text)}”</p></blockquote><figcaption>— ${hsEsc(briefInfo.review.name)}, ${hsEsc(briefInfo.review.source)}</figcaption></figure>`
     : "";
-  return `<section class="section shell matters-section surface-${surface}" data-block="matters"><h2>${hsEsc(heading)}</h2><div class="matters-grid">${items.map((item) => `<article class="matter"><h3>${hsEsc(item.title)}</h3><p>${item.text}</p></article>`).join("")}</div>${counts}${review}</section>`;
+  const trust = hsTrustBlock(briefInfo);
+  return `<section class="section shell matters-section surface-${surface}" data-block="matters"><h2>${hsEsc(heading)}</h2><div class="matters-grid">${items.map((item) => `<article class="matter"><h3>${hsEsc(item.title)}</h3><p>${item.text}</p></article>`).join("")}</div>${counts}${review}${trust}</section>`;
 }
 
 function hsComparisonSection(briefInfo, offers, numbers, surface) {
@@ -433,16 +547,13 @@ function hsContactSection(briefInfo, copy, offers, surface, withCtaInline) {
   const heading = lang === "de" ? "Wie können wir helfen?" : "How can we help?";
   const intro = lang === "de" ? "Wählen Sie den passenden Weg. Wir zeigen nur die Felder dafür." : "Pick the path that fits you. We show only the fields for it.";
   const singleIntro = lang === "de" ? "Schreiben Sie uns kurz, worum es geht." : "Tell us briefly what you need.";
-  const details = [];
-  if (briefInfo.phone) details.push(`<p><strong>${hsEsc(copy.phone)}</strong> <a href="tel:${hsEsc(briefInfo.phone.replace(/[^\d+]/g, ""))}" aria-label="${lang === "de" ? `Anrufen: ${hsEsc(briefInfo.phone)}` : `Call ${hsEsc(briefInfo.phone)}`}">${hsEsc(briefInfo.phone)}</a></p>`);
-  if (briefInfo.email) details.push(`<p><strong>${hsEsc(copy.email)}</strong> <a href="mailto:${hsEsc(briefInfo.email)}" aria-label="${lang === "de" ? `E-Mail an ${hsEsc(briefInfo.email)}` : `Email ${hsEsc(briefInfo.email)}`}">${hsEsc(briefInfo.email)}</a></p>`);
-  if (briefInfo.address) details.push(`<div class="location-block" data-location id="location"><p class="eyebrow">${lang === "de" ? "Anfahrt" : "Find us"}</p><p>${hsEsc(briefInfo.address)}</p><a class="route-link" href="${hsEsc(hsRouteUrl(briefInfo.address))}" target="_blank" rel="noopener noreferrer">${lang === "de" ? "Route öffnen" : "Open route"}</a></div>`);
+  const contactBlock = hsContactBlock(briefInfo);
+  const details = [`<p class="contact-intro">${hsEsc(routes.length === 2 ? intro : singleIntro)}</p>`];
   if (briefInfo.hoursRows?.length) {
     details.push(`<div class="hours-block" data-hours><p class="eyebrow">${hsEsc(copy.hours)}</p>${hoursTableHtml(briefInfo.hoursRows, lang, { caption: `${copy.hours} ${briefInfo.hours}` })}<p class="hours-note">${lang === "de" ? "Das sind die Zeiten, die wir kennen." : "These are the times we know."}</p></div>`);
   } else if (briefInfo.hours) {
     details.push(`<p><strong>${hsEsc(copy.hours)}</strong> ${hsEsc(briefInfo.hours)}</p>`);
   }
-  if (!details.length) details.push(`<p>${lang === "de" ? "Der schnellste Weg ist die Kontaktseite." : "The fastest way is the contact page."}</p>`);
   const hasEmail = Boolean(briefInfo.email);
   const action = hasEmail
     ? ` action="mailto:${hsEsc(briefInfo.email)}" method="post" enctype="text/plain"`
@@ -473,7 +584,7 @@ ${formBody}
 <p class="form-note">${hsEsc(note)}</p>
 </form>`;
   const cta = withCtaInline ? hsCtaBlock(briefInfo, copy) : "";
-  return `<section class="section shell contact-section surface-${surface}" data-block="contact"><h2>${hsEsc(heading)}</h2><div class="contact-grid"><div class="contact-details"><p>${hsEsc(routes.length === 2 ? intro : singleIntro)}</p>${details.join("")}</div>${form}</div>${cta}</section>`;
+  return `<section class="section shell contact-section surface-${surface}" data-block="contact"><h2>${hsEsc(heading)}</h2>${contactBlock}<div class="contact-grid"><div class="contact-details">${details.join("")}</div>${form}</div>${cta}</section>`;
 }
 
 function hsCtaBox(briefInfo, copy) {
