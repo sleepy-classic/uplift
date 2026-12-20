@@ -8,8 +8,11 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 
 import {
+  MAIL_CODE_TTL_MINUTES,
   MAIL_FROM,
+  MAIL_IDENTITY,
   MAIL_KINDS,
+  MAIL_REPLY_TO,
   MAIL_SENDER_NAME,
   MAIL_SUBJECTS,
   fillTemplate,
@@ -23,6 +26,7 @@ const read = (file) => readFile(path.join(root, file), "utf8");
 const SHORTENERS = /(?:bit\.ly|t\.co|tinyurl\.com|goo\.gl|ow\.ly|is\.gd|buff\.ly|cutt\.ly|rb\.gy|shorturl\.at|rebrand\.ly|s\.id|lnkd\.in|tiny\.cc|urlz\.fr)/i;
 const ALLOWED_LINK_HOSTS = new Set(["uplift-nro00c.freebuff.site", "lwxtgbleoysggleccprd.supabase.co"]);
 const PLACEHOLDER = "{{ .ConfirmationURL }}";
+const BUILD_PLACEHOLDER = "{{ .BuildURL }}";
 
 function visibleText(html) {
   return String(html)
@@ -41,7 +45,7 @@ function linkProblems(html) {
   if (SHORTENERS.test(raw)) problems.push("shortener domain");
   const hrefs = [...raw.matchAll(/\bhref\s*=\s*"([^"]*)"/gi)].map((match) => match[1]);
   for (const href of hrefs) {
-    if (href === PLACEHOLDER || href.startsWith("mailto:")) continue;
+    if (href === PLACEHOLDER || href === BUILD_PLACEHOLDER || href.startsWith("mailto:")) continue;
     if (!/^https?:\/\//i.test(href)) {
       problems.push(`non-http link ${href}`);
       continue;
@@ -60,6 +64,7 @@ function subjectProblems(line) {
   if (/\b[A-Z]{2,}\b/.test(line)) problems.push("all-caps word");
   if (/\b(?:FREE|act now|urgent|hurry|last chance|exclusive|limited time|offer ends)\b/i.test(line)) problems.push("marketing urgency");
   if (/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(line)) problems.push("emoji");
+  if (/[\u{2500}-\u{257F}\u{2580}-\u{259F}]/u.test(line)) problems.push("box character");
   return problems;
 }
 
@@ -86,6 +91,8 @@ test("sender display name is exactly Uplift in every provider path", async () =>
     assert.match(source, /MAIL_SENDER_NAME\s*=\s*"Uplift"/);
     assert.match(source, /MAIL_FROM\s*=\s*"Uplift <onboarding@resend\.dev>"/);
   }
+  assert.equal(MAIL_REPLY_TO, "signtouplift@gmail.com");
+  assert.ok(MAIL_IDENTITY.includes("uplift-nro00c.freebuff.site"));
 });
 
 test("every subject is plain, descriptive and free of shouty or urgent wording", () => {
@@ -96,8 +103,9 @@ test("every subject is plain, descriptive and free of shouty or urgent wording",
       assert.equal(subjectFor(kind, lang), line);
     }
   }
-  assert.equal(subjectFor("magiclink", "en"), "Your sign-in code");
-  assert.equal(subjectFor("magiclink", "de"), "Dein Anmeldecode");
+  assert.equal(subjectFor("magiclink", "en"), "Your Uplift sign-in code");
+  assert.equal(subjectFor("magiclink", "de"), "Dein Uplift-Anmeldecode");
+  assert.equal(subjectFor("build", "en"), "Your Uplift page is ready");
   assert.equal(subjectFor("waitlist", "en"), "You are on the Uplift waitlist");
 });
 
@@ -117,6 +125,7 @@ test("every template uses normal links, stays text-first and has no image-only m
       email: "owner@shop.de",
       token: "123456",
       siteUrl: "https://uplift-nro00c.freebuff.site",
+      buildUrl: "https://uplift-nro00c.freebuff.site/s/demo",
     });
 
     assert.deepEqual(linkProblems(html), [], `${name} has only normal Uplift links`);
@@ -135,9 +144,18 @@ test("every template uses normal links, stays text-first and has no image-only m
 
     if (name === "magic-link.html") {
       assert.ok(html.includes("{{ .Token }}"), "the sign-in code mail shows the code");
-      assert.match(html, /expires in 1 hour/i);
+      assert.match(html, /font-family:'Courier New',Courier,monospace/);
+      assert.match(html, /letter-spacing:0\.18em/);
+      assert.match(html, new RegExp(`valid for \\{\\{ \\.ExpiryMinutes \\}\\} minutes`));
+      assert.match(html, /Der Code ist \{\{ \.ExpiryMinutes \}\} Minuten gültig\./);
+      assert.match(html, /Uplift builds and improves websites\. You got this because someone used this address at uplift-nro00c\.freebuff\.site\./);
+      assert.match(html, /ignore this mail/i);
       assert.doesNotMatch(html, /unsubscribe|stop these mails/i, "the sign-in code mail has no unsubscribe");
-      assert.match(html, /You got this mail because/);
+    } else if (name === "build-complete.html") {
+      assert.ok(html.includes(BUILD_PLACEHOLDER), "the build mail links to the finished page");
+      assert.ok(html.includes(MAIL_IDENTITY), "the build mail has the identity line");
+      assert.match(html, /For help, write to/);
+      assert.match(html, /signtouplift@gmail\.com/);
     } else {
       assert.match(html, /You got this mail because/, `${name} says why it was sent`);
       assert.match(html, /To stop these mails/, `${name} has a stop line`);
@@ -158,6 +176,7 @@ test("all bundled mail kinds keep the standards", () => {
     assert.doesNotMatch(html, SHORTENERS, `${kind} has no shortener`);
     assert.ok(visibleText(html).length >= 100, `${kind} is text-first`);
   }
+  assert.equal(MAIL_CODE_TTL_MINUTES, 60, "the mail states the real 60-minute code expiry");
 });
 
 test("a saved waitlist signup asks upl-mail for the confirmation", async () => {

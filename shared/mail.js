@@ -16,20 +16,33 @@ const BREVO_ENDPOINT = "https://api.brevo.com/v3/smtp/email";
 const RESEND_ENDPOINT = "https://api.resend.com/emails";
 export const MAIL_SENDER_NAME = "Uplift";
 // The sender must be a verified sender in Brevo.
-const MAIL_SENDER_EMAIL = "mamoses788@gmail.com";
-const MAIL_REPLY_TO = "signtouplift@gmail.com";
+export const MAIL_SENDER_EMAIL = "mamoses788@gmail.com";
+export const MAIL_REPLY_TO = "signtouplift@gmail.com";
 export const MAIL_FROM = "Uplift <onboarding@resend.dev>";
+// One shared sender configuration for every provider and every send path.
+export const MAIL_SENDER = Object.freeze({
+  name: MAIL_SENDER_NAME,
+  email: MAIL_SENDER_EMAIL,
+  replyTo: MAIL_REPLY_TO,
+  from: MAIL_FROM,
+});
+// Supabase Auth email OTP expiry is 3600 seconds by default; keep in step with it.
+export const MAIL_CODE_TTL_SECONDS = 3600;
+export const MAIL_CODE_TTL_MINUTES = MAIL_CODE_TTL_SECONDS / 60;
+export const MAIL_IDENTITY = "Uplift builds and improves websites. You got this because someone used this address at uplift-nro00c.freebuff.site.";
+export const MAIL_HELP_EMAIL = MAIL_REPLY_TO;
 const RATE_MAX = 3;
 const RATE_WINDOW_SECONDS = 600;
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i;
-export const MAIL_KINDS = ["magiclink", "recovery", "invite", "waitlist"];
+export const MAIL_KINDS = ["magiclink", "recovery", "invite", "waitlist", "build"];
 const KINDS = MAIL_KINDS;
 
 const SUBJECTS = {
-  magiclink: { en: "Your sign-in code", de: "Dein Anmeldecode" },
+  magiclink: { en: "Your Uplift sign-in code", de: "Dein Uplift-Anmeldecode" },
   recovery: { en: "Set a new Uplift password", de: "Neues Uplift-Passwort" },
   invite: { en: "You are invited to Uplift", de: "Einladung zu Uplift" },
   waitlist: { en: "You are on the Uplift waitlist", de: "Sie stehen auf der Uplift-Warteliste" },
+  build: { en: "Your Uplift page is ready", de: "Deine Uplift-Seite ist fertig" },
 };
 export const MAIL_SUBJECTS = SUBJECTS;
 
@@ -39,8 +52,8 @@ const REDIRECT = {
   invite: `${MAIL_SITE_URL}/account`,
 };
 
-// Waitlist mail is plain text and has no Auth link or token.
-const LINKLESS_KINDS = new Set(["waitlist"]);
+// Waitlist and build mail have no Auth link or token.
+const LINKLESS_KINDS = new Set(["waitlist", "build"]);
 
 function json(payload, status = 200) {
   return new Response(JSON.stringify(payload), {
@@ -83,7 +96,14 @@ export function subjectFor(kind, lang) {
  * Put the action link, the address and the site URL into the template.
  * The design stays byte for byte the same; only the variables change.
  */
-export function fillTemplate(template, { link = "", email = "", token = "", siteUrl = MAIL_SITE_URL } = {}) {
+export function fillTemplate(template, {
+  link = "",
+  email = "",
+  token = "",
+  siteUrl = MAIL_SITE_URL,
+  buildUrl = MAIL_SITE_URL,
+  expiryMinutes = MAIL_CODE_TTL_MINUTES,
+} = {}) {
   let html = String(template ?? "");
   if (!token) {
     // The recovery mail offers a six-digit code. Without a code the line goes.
@@ -91,9 +111,78 @@ export function fillTemplate(template, { link = "", email = "", token = "", site
   }
   return html
     .split("{{ .ConfirmationURL }}").join(String(link))
+    .split("{{ .BuildURL }}").join(String(buildUrl))
     .split("{{ .Email }}").join(escapeHtml(email))
     .split("{{ .SiteURL }}").join(escapeHtml(siteUrl))
+    .split("{{ .ExpiryMinutes }}").join(escapeHtml(expiryMinutes))
     .split("{{ .Token }}").join(escapeHtml(token));
+}
+
+/** Plain-text copy of the words we send, for the body and for tests. */
+export function plainTextFor(kind, {
+  link = "",
+  token = "",
+  buildUrl = "",
+  expiryMinutes = MAIL_CODE_TTL_MINUTES,
+} = {}) {
+  if (kind === "magiclink") {
+    return [
+      "Your Uplift sign-in code",
+      "",
+      "Use this code to sign in to Uplift:",
+      "",
+      String(token || ""),
+      "",
+      `This code is valid for ${expiryMinutes} minutes.`,
+      `Der Code ist ${expiryMinutes} Minuten gültig.`,
+      "",
+      ...(link ? [`Sign in: ${link}`, ""] : []),
+      "If you did not ask for this code, you can ignore this mail. Nothing changes on your account.",
+      MAIL_IDENTITY,
+    ].join("\n");
+  }
+  if (kind === "build") {
+    return [
+      "Your Uplift page is ready",
+      "",
+      "Your page finished building at Uplift.",
+      "",
+      ...(buildUrl ? [`Open your page: ${buildUrl}`, ""] : []),
+      `For help, write to ${MAIL_HELP_EMAIL}.`,
+      "If you did not ask for this build, you can ignore this mail.",
+      MAIL_IDENTITY,
+    ].join("\n");
+  }
+  return "";
+}
+
+/** Compose the subject and body for one kind from the shared templates. */
+export function composeMail({
+  kind,
+  lang = "en",
+  email = "",
+  link = "",
+  token = "",
+  buildUrl = "",
+  expiryMinutes = MAIL_CODE_TTL_MINUTES,
+} = {}) {
+  const safeKind = KINDS.includes(kind) ? kind : "magiclink";
+  return {
+    subject: subjectFor(safeKind, lang),
+    html: fillTemplate(MAIL_TEMPLATES[safeKind], { link, email, token, buildUrl, expiryMinutes }),
+    plainText: plainTextFor(safeKind, { link, token, buildUrl, expiryMinutes }),
+  };
+}
+
+function safeBuildUrl(value) {
+  const raw = String(value ?? "").trim();
+  if (!raw) return MAIL_SITE_URL;
+  try {
+    const url = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(raw) ? raw : `https://${raw}`);
+    return url.protocol === "http:" || url.protocol === "https:" ? url.toString() : MAIL_SITE_URL;
+  } catch {
+    return MAIL_SITE_URL;
+  }
 }
 
 async function defaultHashEmail(email) {
@@ -201,18 +290,26 @@ async function refusal(response) {
   };
 }
 
-/** Brevo v3: sender and reply-to are the same verified address, key in a header. */
-async function sendBrevo({ key, email, subject, html, fetchImpl }) {
-  const response = await fetchImpl(BREVO_ENDPOINT, {
-    method: "POST",
-    headers: { "api-key": key, "content-type": "application/json", accept: "application/json" },
-    body: JSON.stringify({
+/** Build one provider payload from the shared sender configuration. */
+export function mailPayload({ provider, email, subject, html }) {
+  if (provider === "brevo") {
+    return {
       sender: { name: MAIL_SENDER_NAME, email: MAIL_SENDER_EMAIL },
       to: [{ email }],
       replyTo: { email: MAIL_REPLY_TO },
       subject,
       htmlContent: html,
-    }),
+    };
+  }
+  return { from: MAIL_FROM, to: [email], reply_to: MAIL_REPLY_TO, subject, html };
+}
+
+/** Brevo v3: sender name and reply-to come from the shared configuration. */
+async function sendBrevo({ key, email, subject, html, fetchImpl }) {
+  const response = await fetchImpl(BREVO_ENDPOINT, {
+    method: "POST",
+    headers: { "api-key": key, "content-type": "application/json", accept: "application/json" },
+    body: JSON.stringify(mailPayload({ provider: "brevo", email, subject, html })),
   });
   if (response.ok) return { ok: true, status: response.status, provider: "brevo" };
   return { ...(await refusal(response)), provider: "brevo" };
@@ -223,7 +320,7 @@ async function sendResend({ key, email, subject, html, fetchImpl }) {
   const response = await fetchImpl(RESEND_ENDPOINT, {
     method: "POST",
     headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
-    body: JSON.stringify({ from: MAIL_FROM, to: [email], reply_to: MAIL_REPLY_TO, subject, html }),
+    body: JSON.stringify(mailPayload({ provider: "resend", email, subject, html })),
   });
   if (response.ok) return { ok: true, status: response.status, provider: "resend" };
   return { ...(await refusal(response)), provider: "resend" };
@@ -349,15 +446,20 @@ export async function handleMail(request, deps = {}) {
     }
   }
 
-  const html = fillTemplate(MAIL_TEMPLATES[kind], {
-    link: built.link,
+  const buildUrl = kind === "build" ? safeBuildUrl(body?.url) : "";
+  const { subject, html } = composeMail({
+    kind,
+    lang,
     email,
+    link: built.link,
     token: built.token,
+    buildUrl,
+    expiryMinutes: MAIL_CODE_TTL_MINUTES,
   });
 
   let sent;
   try {
-    sent = await sendMail({ ...send, email, subject: subjectFor(kind, lang), html, fetchImpl });
+    sent = await sendMail({ ...send, email, subject, html, fetchImpl });
   } catch {
     return json({ error: "send_failed" }, 502);
   }

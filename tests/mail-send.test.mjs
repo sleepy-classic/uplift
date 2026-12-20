@@ -117,15 +117,19 @@ test("one POST sends the mail/ design with Brevo and the action link from Auth",
   assert.deepEqual(mail.sender, SENDER);
   assert.deepEqual(mail.to, [{ email: "owner@shop.de" }]);
   assert.deepEqual(mail.replyTo, { email: "signtouplift@gmail.com" });
-  assert.equal(mail.subject, "Dein Anmeldecode");
+  assert.equal(mail.subject, "Dein Uplift-Anmeldecode");
   assert.equal(
     mail.htmlContent,
     fillTemplate(MAIL_TEMPLATES.magiclink, { link: LINK, email: "owner@shop.de", token: "123456" }),
     "the body is the mail/ file with the link and the address in place",
   );
-  assert.match(mail.htmlContent, /Your sign-in code/);
+  assert.match(mail.htmlContent, /Your Uplift sign-in code/);
   assert.match(mail.htmlContent, /123456/, "the sign-in code is in the body");
-  assert.match(mail.htmlContent, /expires in 1 hour/i);
+  assert.equal((mail.htmlContent.match(/123456/g) || []).length, 1, "the code appears once");
+  assert.match(mail.htmlContent, /valid for 60 minutes/i);
+  assert.match(mail.htmlContent, /Der Code ist 60 Minuten gültig\./);
+  assert.match(mail.htmlContent, /Uplift builds and improves websites\. You got this because someone used this address at uplift-nro00c\.freebuff\.site\./);
+  assert.match(mail.htmlContent, /ignore this mail/i);
   assert.match(mail.htmlContent, /#c9a75e/, "the gold design is untouched");
   assert.ok(mail.htmlContent.includes(`href="${LINK}"`), "the button points at the action link");
   assert.doesNotMatch(mail.htmlContent, /\{\{ \./, "no template variable is left");
@@ -279,8 +283,8 @@ test("English is the default subject and the default kind is magiclink", async (
   assert.equal(normalizeKind("Invite"), "invite");
   assert.equal(normalizeKind("Waitlist"), "waitlist");
   assert.equal(normalizeKind("other"), "");
-  assert.equal(subjectFor("magiclink", "en"), "Your sign-in code");
-  assert.equal(subjectFor("magiclink", "de"), "Dein Anmeldecode");
+  assert.equal(subjectFor("magiclink", "en"), "Your Uplift sign-in code");
+  assert.equal(subjectFor("magiclink", "de"), "Dein Uplift-Anmeldecode");
   assert.equal(subjectFor("recovery", "de"), "Neues Uplift-Passwort");
   assert.equal(subjectFor("invite", "de"), "Einladung zu Uplift");
   assert.equal(subjectFor("waitlist", "en"), "You are on the Uplift waitlist");
@@ -294,7 +298,7 @@ test("English is the default subject and the default kind is magiclink", async (
   );
   assert.equal(response.status, 200);
   const mail = JSON.parse(calls.find((call) => call.url === BREVO_URL).init.body);
-  assert.equal(mail.subject, "Your sign-in code");
+  assert.equal(mail.subject, "Your Uplift sign-in code");
 });
 
 test("the waitlist mail skips Auth, says why it was sent and has a stop link", async () => {
@@ -439,16 +443,21 @@ test("the mail module ships the four files in mail/ unchanged", async () => {
     recovery: "mail/password-recovery.html",
     invite: "mail/invite.html",
     waitlist: "mail/waitlist.html",
+    build: "mail/build-complete.html",
   };
   for (const [kind, file] of Object.entries(files)) {
     assert.equal(MAIL_TEMPLATES[kind], await read(file), `${file} is the source of the ${kind} mail`);
-    if (kind !== "waitlist") assert.ok(MAIL_TEMPLATES[kind].includes("{{ .ConfirmationURL }}"), `${file} keeps the link slot`);
+    if (kind === "magiclink" || kind === "recovery" || kind === "invite") {
+      assert.ok(MAIL_TEMPLATES[kind].includes("{{ .ConfirmationURL }}"), `${file} keeps the link slot`);
+    }
+    if (kind === "build") assert.ok(MAIL_TEMPLATES[kind].includes("{{ .BuildURL }}"), `${file} keeps the page link slot`);
   }
   assert.match(MAIL_TEMPLATES.waitlist, /You are on the Uplift waitlist/);
 
   const generated = await read("supabase/functions/upl-mail/index.ts");
   assert.match(generated, /GENERATED FILE/);
-  assert.match(generated, /Your sign-in code/);
+  assert.match(generated, /Your Uplift sign-in code/);
+  assert.match(generated, /Your Uplift page is ready/);
   assert.match(generated, /Set a new password/);
   assert.match(generated, /You are invited to Uplift/);
   assert.match(generated, /You are on the Uplift waitlist/);

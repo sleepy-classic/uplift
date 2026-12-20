@@ -15,16 +15,21 @@ const FILES = [
   "password-recovery.html",
   "invite.html",
   "waitlist.html",
+  "build-complete.html",
 ];
-const AUTH_FILES = FILES.filter((name) => name !== "waitlist.html");
+const SUPABASE_FILES = FILES.filter((name) => name !== "build-complete.html");
+const AUTH_FILES = SUPABASE_FILES.filter((name) => name !== "waitlist.html");
 
 test("every auth mail template exists and keeps the Supabase variables", async () => {
-  for (const name of FILES) {
+  for (const name of SUPABASE_FILES) {
     const html = await read(name);
     assert.match(html, /\{\{ \.Email \}\}/, `${name} needs the address`);
     assert.match(html, /\{\{ \.SiteURL \}\}/, `${name} needs the site URL`);
     assert.ok(html.length > 1500, `${name} looks empty`);
   }
+  const build = await read("build-complete.html");
+  assert.match(build, /\{\{ \.BuildURL \}\}/, "the build mail needs the finished page URL");
+  assert.ok(build.length > 1500, "build-complete.html looks empty");
   for (const name of AUTH_FILES) {
     const html = await read(name);
     assert.match(html, /\{\{ \.ConfirmationURL \}\}/, `${name} needs the confirmation link`);
@@ -49,7 +54,7 @@ test("the mail templates load nothing from outside", async () => {
 test("the readme maps each file to its Supabase field", async () => {
   const readme = await readFile(path.join(mail, "README.md"), "utf8");
   for (const name of FILES) assert.ok(readme.includes(name), `README must name ${name}`);
-  for (const field of ["Magic Link", "Confirm signup", "Reset password", "Invite", "Waitlist"]) {
+  for (const field of ["Magic Link", "Confirm signup", "Reset password", "Invite", "Waitlist", "Build complete"]) {
     assert.ok(readme.includes(field), `README must name the ${field} field`);
   }
 });

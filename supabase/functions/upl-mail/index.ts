@@ -4,14 +4,15 @@
 
 // ---- shared/mail-templates.js ----
 // GENERATED FILE — do not edit by hand.
-// Source: mail/magic-link.html, mail/password-recovery.html, mail/invite.html, mail/waitlist.html
+// Source: mail/magic-link.html, mail/password-recovery.html, mail/invite.html, mail/waitlist.html, mail/build-complete.html
 // Rebuild with: npm run bundle:mail
 
 const MAIL_TEMPLATES = {
-  magiclink: "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"color-scheme\" content=\"light only\">\n<meta name=\"supported-color-schemes\" content=\"light only\">\n<title>Your sign-in code</title>\n</head>\n<body style=\"margin:0;padding:0;background:#f6f1e4;\">\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"#f6f1e4\" style=\"background:#f6f1e4;\">\n<tr><td align=\"center\" bgcolor=\"#f6f1e4\" style=\"padding:28px 12px;background:#f6f1e4;\">\n<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"width:100%;max-width:600px;\">\n<tr><td style=\"padding:0 6px 16px;font-family:Georgia,'Times New Roman',serif;font-size:24px;line-height:1.2;font-weight:bold;color:#14100a;letter-spacing:0.04em;\">Uplift</td></tr>\n<tr><td bgcolor=\"#f6f1e4\" style=\"background:#f6f1e4;border:1px solid #c9a75e;border-radius:16px;padding:30px 26px;\">\n<p style=\"margin:0 0 8px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.4;font-weight:bold;color:#8a6c25;letter-spacing:0.14em;text-transform:uppercase;\">Sign-in code</p>\n<h1 style=\"margin:0 0 14px;font-family:Georgia,'Times New Roman',serif;font-size:26px;line-height:1.25;font-weight:bold;color:#14100a;\">Your sign-in code</h1>\n<p style=\"margin:0 0 14px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#3a3428;\">Use this code or the button to sign in to Uplift.</p>\n<p style=\"margin:0 0 14px;font-family:Arial,Helvetica,sans-serif;font-size:30px;line-height:1.2;font-weight:bold;color:#14100a;letter-spacing:0.14em;\">{{ .Token }}</p>\n<p style=\"margin:0 0 22px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6f6759;\">This code expires in 1 hour.</p>\n<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr>\n<td style=\"background:#c9a75e;border-radius:999px;\"><a href=\"{{ .ConfirmationURL }}\" style=\"display:inline-block;padding:14px 30px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1;font-weight:bold;color:#14100a;text-decoration:none;border-radius:999px;\">Sign in to Uplift</a></td>\n</tr></table>\n<p style=\"margin:20px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#6f6759;\">If you did not ask to sign in, ignore this mail.</p>\n</td></tr>\n<tr><td style=\"padding:16px 6px 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.6;color:#6f6759;\">Uplift · {{ .SiteURL }} · You got this mail because someone asked to sign in to Uplift with {{ .Email }}.</td></tr>\n</table>\n</td></tr>\n</table>\n</body>\n</html>\n",
+  magiclink: "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"color-scheme\" content=\"light only\">\n<meta name=\"supported-color-schemes\" content=\"light only\">\n<title>Your Uplift sign-in code</title>\n</head>\n<body style=\"margin:0;padding:0;background:#f6f1e4;\">\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"#f6f1e4\" style=\"background:#f6f1e4;\">\n<tr><td align=\"center\" bgcolor=\"#f6f1e4\" style=\"padding:28px 12px;background:#f6f1e4;\">\n<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"width:100%;max-width:600px;\">\n<tr><td style=\"padding:0 6px 16px;font-family:Georgia,'Times New Roman',serif;font-size:24px;line-height:1.2;font-weight:bold;color:#14100a;letter-spacing:0.04em;\">Uplift</td></tr>\n<tr><td bgcolor=\"#f6f1e4\" style=\"background:#f6f1e4;border:1px solid #c9a75e;border-radius:16px;padding:30px 26px;\">\n<p style=\"margin:0 0 8px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.4;font-weight:bold;color:#8a6c25;letter-spacing:0.14em;text-transform:uppercase;\">Sign-in code</p>\n<h1 style=\"margin:0 0 14px;font-family:Georgia,'Times New Roman',serif;font-size:26px;line-height:1.25;font-weight:bold;color:#14100a;\">Your Uplift sign-in code</h1>\n<p style=\"margin:0 0 14px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#3a3428;\">Use this code to sign in to Uplift.</p>\n<p style=\"margin:0 0 14px;font-family:'Courier New',Courier,monospace;font-size:30px;line-height:1.2;font-weight:bold;color:#14100a;letter-spacing:0.18em;\">{{ .Token }}</p>\n<p style=\"margin:0 0 4px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6f6759;\">This code is valid for {{ .ExpiryMinutes }} minutes.</p>\n<p style=\"margin:0 0 22px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6f6759;\">Der Code ist {{ .ExpiryMinutes }} Minuten gültig.</p>\n<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr>\n<td style=\"background:#c9a75e;border-radius:999px;\"><a href=\"{{ .ConfirmationURL }}\" style=\"display:inline-block;padding:14px 30px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1;font-weight:bold;color:#14100a;text-decoration:none;border-radius:999px;\">Sign in to Uplift</a></td>\n</tr></table>\n<p style=\"margin:20px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#6f6759;\">If you did not ask for this code, you can ignore this mail. Nothing changes on your account.</p>\n</td></tr>\n<tr><td style=\"padding:16px 6px 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.6;color:#6f6759;\">\n<p style=\"margin:0 0 4px;\">Uplift builds and improves websites. You got this because someone used this address at uplift-nro00c.freebuff.site.</p>\n<p style=\"margin:0;\">{{ .Email }} · {{ .SiteURL }}</p>\n</td></tr>\n</table>\n</td></tr>\n</table>\n</body>\n</html>\n",
   recovery: "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"color-scheme\" content=\"light only\">\n<meta name=\"supported-color-schemes\" content=\"light only\">\n<title>Set a new Uplift password</title>\n</head>\n<body style=\"margin:0;padding:0;background:#f6f1e4;\">\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"#f6f1e4\" style=\"background:#f6f1e4;\">\n<tr><td align=\"center\" bgcolor=\"#f6f1e4\" style=\"padding:28px 12px;background:#f6f1e4;\">\n<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"width:100%;max-width:600px;\">\n<tr><td style=\"padding:0 6px 16px;font-family:Georgia,'Times New Roman',serif;font-size:24px;line-height:1.2;font-weight:bold;color:#14100a;letter-spacing:0.04em;\">Uplift</td></tr>\n<tr><td bgcolor=\"#f6f1e4\" style=\"background:#f6f1e4;border:1px solid #c9a75e;border-radius:16px;padding:30px 26px;\">\n<p style=\"margin:0 0 8px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.4;font-weight:bold;color:#8a6c25;letter-spacing:0.14em;text-transform:uppercase;\">Password recovery</p>\n<h1 style=\"margin:0 0 14px;font-family:Georgia,'Times New Roman',serif;font-size:26px;line-height:1.25;font-weight:bold;color:#14100a;\">Set a new password</h1>\n<p style=\"margin:0 0 6px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#3a3428;\">Use the button or this code to choose a new password for Uplift.</p>\n<p style=\"margin:0 0 22px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.5;color:#3a3428;\">Neues Passwort für Uplift wählen.</p>\n<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr>\n<td style=\"background:#c9a75e;border-radius:999px;\"><a href=\"{{ .ConfirmationURL }}\" style=\"display:inline-block;padding:14px 30px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1;font-weight:bold;color:#14100a;text-decoration:none;border-radius:999px;\">Choose a new password</a></td>\n</tr></table>\n<p style=\"margin:20px 0 12px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#6f6759;\">Or type this code in Uplift: <strong style=\"color:#8a6c25;letter-spacing:0.12em;\">{{ .Token }}</strong></p>\n<p style=\"margin:0 0 8px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#6f6759;\">This code and link expire in 1 hour. If you did not ask for it, ignore this mail.</p>\n<p style=\"margin:0;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#6f6759;\">Ihre gespeicherten Seiten bleiben unverändert.</p>\n</td></tr>\n<tr><td style=\"padding:16px 6px 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.6;color:#6f6759;\">\n<p style=\"margin:0 0 4px;\">Uplift · {{ .SiteURL }} · You got this mail because someone asked to reset the password for {{ .Email }}.</p>\n<p style=\"margin:0;\">To stop these mails, <a href=\"mailto:signtouplift@gmail.com?subject=Unsubscribe%20Uplift\" style=\"color:#8a6c25;text-decoration:underline;\">email us with the subject Unsubscribe</a>.</p>\n</td></tr>\n</table>\n</td></tr>\n</table>\n</body>\n</html>\n",
   invite: "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"color-scheme\" content=\"light only\">\n<meta name=\"supported-color-schemes\" content=\"light only\">\n<title>You are invited to Uplift</title>\n</head>\n<body style=\"margin:0;padding:0;background:#f6f1e4;\">\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"#f6f1e4\" style=\"background:#f6f1e4;\">\n<tr><td align=\"center\" bgcolor=\"#f6f1e4\" style=\"padding:28px 12px;background:#f6f1e4;\">\n<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"width:100%;max-width:600px;\">\n<tr><td style=\"padding:0 6px 16px;font-family:Georgia,'Times New Roman',serif;font-size:24px;line-height:1.2;font-weight:bold;color:#14100a;letter-spacing:0.04em;\">Uplift</td></tr>\n<tr><td bgcolor=\"#f6f1e4\" style=\"background:#f6f1e4;border:1px solid #c9a75e;border-radius:16px;padding:30px 26px;\">\n<p style=\"margin:0 0 8px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.4;font-weight:bold;color:#8a6c25;letter-spacing:0.14em;text-transform:uppercase;\">Invitation</p>\n<h1 style=\"margin:0 0 14px;font-family:Georgia,'Times New Roman',serif;font-size:26px;line-height:1.25;font-weight:bold;color:#14100a;\">You are invited to Uplift</h1>\n<p style=\"margin:0 0 6px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#3a3428;\">Accept the invitation to open your Uplift account.</p>\n<p style=\"margin:0 0 22px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.5;color:#3a3428;\">Einladung annehmen und das Uplift-Konto öffnen.</p>\n<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr>\n<td style=\"background:#c9a75e;border-radius:999px;\"><a href=\"{{ .ConfirmationURL }}\" style=\"display:inline-block;padding:14px 30px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1;font-weight:bold;color:#14100a;text-decoration:none;border-radius:999px;\">Accept invitation</a></td>\n</tr></table>\n<p style=\"margin:20px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#6f6759;\">This invitation is for {{ .Email }} and expires soon. If you did not expect it, ignore this mail.</p>\n</td></tr>\n<tr><td style=\"padding:16px 6px 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.6;color:#6f6759;\">\n<p style=\"margin:0 0 4px;\">Uplift · {{ .SiteURL }} · You got this mail because you were invited to Uplift with {{ .Email }}.</p>\n<p style=\"margin:0;\">To stop these mails, <a href=\"mailto:signtouplift@gmail.com?subject=Unsubscribe%20Uplift\" style=\"color:#8a6c25;text-decoration:underline;\">email us with the subject Unsubscribe</a>.</p>\n</td></tr>\n</table>\n</td></tr>\n</table>\n</body>\n</html>\n",
   waitlist: "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"color-scheme\" content=\"light only\">\n<meta name=\"supported-color-schemes\" content=\"light only\">\n<title>You are on the Uplift waitlist</title>\n</head>\n<body style=\"margin:0;padding:0;background:#f6f1e4;\">\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"#f6f1e4\" style=\"background:#f6f1e4;\">\n<tr><td align=\"center\" bgcolor=\"#f6f1e4\" style=\"padding:28px 12px;background:#f6f1e4;\">\n<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"width:100%;max-width:600px;\">\n<tr><td style=\"padding:0 6px 16px;font-family:Georgia,'Times New Roman',serif;font-size:24px;line-height:1.2;font-weight:bold;color:#14100a;letter-spacing:0.04em;\">Uplift</td></tr>\n<tr><td bgcolor=\"#f6f1e4\" style=\"background:#f6f1e4;border:1px solid #c9a75e;border-radius:16px;padding:30px 26px;\">\n<p style=\"margin:0 0 8px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.4;font-weight:bold;color:#8a6c25;letter-spacing:0.14em;text-transform:uppercase;\">Waitlist</p>\n<h1 style=\"margin:0 0 14px;font-family:Georgia,'Times New Roman',serif;font-size:26px;line-height:1.25;font-weight:bold;color:#14100a;\">You are on the Uplift waitlist</h1>\n<p style=\"margin:0 0 6px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#3a3428;\">Your email address is on the list. We will write once when the next piece is ready.</p>\n<p style=\"margin:0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.5;color:#3a3428;\">Sie stehen auf der Uplift-Warteliste. Wir schreiben einmal, wenn das nächste Stück fertig ist.</p>\n<p style=\"margin:14px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.5;color:#3a3428;\">Text and layout were generated with AI. Read and edit it before you publish.</p>\n<p style=\"margin:4px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.5;color:#3a3428;\">Text und Gestaltung wurden mit KI erstellt. Lesen und bearbeiten Sie sie, bevor Sie veröffentlichen.</p>\n</td></tr>\n<tr><td style=\"padding:16px 6px 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.6;color:#6f6759;\">\n<p style=\"margin:0 0 4px;\">Uplift · {{ .SiteURL }} · You got this mail because you joined the Uplift waitlist with {{ .Email }}.</p>\n<p style=\"margin:0;\">To stop these mails, <a href=\"mailto:signtouplift@gmail.com?subject=Unsubscribe%20Uplift\" style=\"color:#8a6c25;text-decoration:underline;\">email us with the subject Unsubscribe</a>.</p>\n</td></tr>\n</table>\n</td></tr>\n</table>\n</body>\n</html>\n",
+  build: "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"color-scheme\" content=\"light only\">\n<meta name=\"supported-color-schemes\" content=\"light only\">\n<title>Your Uplift page is ready</title>\n</head>\n<body style=\"margin:0;padding:0;background:#f6f1e4;\">\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"#f6f1e4\" style=\"background:#f6f1e4;\">\n<tr><td align=\"center\" bgcolor=\"#f6f1e4\" style=\"padding:28px 12px;background:#f6f1e4;\">\n<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"width:100%;max-width:600px;\">\n<tr><td style=\"padding:0 6px 16px;font-family:Georgia,'Times New Roman',serif;font-size:24px;line-height:1.2;font-weight:bold;color:#14100a;letter-spacing:0.04em;\">Uplift</td></tr>\n<tr><td bgcolor=\"#f6f1e4\" style=\"background:#f6f1e4;border:1px solid #c9a75e;border-radius:16px;padding:30px 26px;\">\n<p style=\"margin:0 0 8px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.4;font-weight:bold;color:#8a6c25;letter-spacing:0.14em;text-transform:uppercase;\">Build complete</p>\n<h1 style=\"margin:0 0 14px;font-family:Georgia,'Times New Roman',serif;font-size:26px;line-height:1.25;font-weight:bold;color:#14100a;\">Your Uplift page is ready</h1>\n<p style=\"margin:0 0 14px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#3a3428;\">Your page finished building at Uplift.</p>\n<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr>\n<td style=\"background:#c9a75e;border-radius:999px;\"><a href=\"{{ .BuildURL }}\" style=\"display:inline-block;padding:14px 30px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1;font-weight:bold;color:#14100a;text-decoration:none;border-radius:999px;\">Open your page</a></td>\n</tr></table>\n<p style=\"margin:20px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#6f6759;\">For help, write to <a href=\"mailto:signtouplift@gmail.com\" style=\"color:#8a6c25;text-decoration:underline;\">signtouplift@gmail.com</a>.</p>\n<p style=\"margin:8px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#6f6759;\">If you did not ask for this build, you can ignore this mail.</p>\n</td></tr>\n<tr><td style=\"padding:16px 6px 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.6;color:#6f6759;\">Uplift builds and improves websites. You got this because someone used this address at uplift-nro00c.freebuff.site.</td></tr>\n</table>\n</td></tr>\n</table>\n</body>\n</html>\n",
 };
 
 // ---- shared/mail.js ----
@@ -35,17 +36,30 @@ const MAIL_SENDER_NAME = "Uplift";
 const MAIL_SENDER_EMAIL = "mamoses788@gmail.com";
 const MAIL_REPLY_TO = "signtouplift@gmail.com";
 const MAIL_FROM = "Uplift <onboarding@resend.dev>";
+// One shared sender configuration for every provider and every send path.
+const MAIL_SENDER = Object.freeze({
+  name: MAIL_SENDER_NAME,
+  email: MAIL_SENDER_EMAIL,
+  replyTo: MAIL_REPLY_TO,
+  from: MAIL_FROM,
+});
+// Supabase Auth email OTP expiry is 3600 seconds by default; keep in step with it.
+const MAIL_CODE_TTL_SECONDS = 3600;
+const MAIL_CODE_TTL_MINUTES = MAIL_CODE_TTL_SECONDS / 60;
+const MAIL_IDENTITY = "Uplift builds and improves websites. You got this because someone used this address at uplift-nro00c.freebuff.site.";
+const MAIL_HELP_EMAIL = MAIL_REPLY_TO;
 const RATE_MAX = 3;
 const RATE_WINDOW_SECONDS = 600;
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i;
-const MAIL_KINDS = ["magiclink", "recovery", "invite", "waitlist"];
+const MAIL_KINDS = ["magiclink", "recovery", "invite", "waitlist", "build"];
 const KINDS = MAIL_KINDS;
 
 const SUBJECTS = {
-  magiclink: { en: "Your sign-in code", de: "Dein Anmeldecode" },
+  magiclink: { en: "Your Uplift sign-in code", de: "Dein Uplift-Anmeldecode" },
   recovery: { en: "Set a new Uplift password", de: "Neues Uplift-Passwort" },
   invite: { en: "You are invited to Uplift", de: "Einladung zu Uplift" },
   waitlist: { en: "You are on the Uplift waitlist", de: "Sie stehen auf der Uplift-Warteliste" },
+  build: { en: "Your Uplift page is ready", de: "Deine Uplift-Seite ist fertig" },
 };
 const MAIL_SUBJECTS = SUBJECTS;
 
@@ -55,8 +69,8 @@ const REDIRECT = {
   invite: `${MAIL_SITE_URL}/account`,
 };
 
-// Waitlist mail is plain text and has no Auth link or token.
-const LINKLESS_KINDS = new Set(["waitlist"]);
+// Waitlist and build mail have no Auth link or token.
+const LINKLESS_KINDS = new Set(["waitlist", "build"]);
 
 function json(payload, status = 200) {
   return new Response(JSON.stringify(payload), {
@@ -99,7 +113,14 @@ function subjectFor(kind, lang) {
  * Put the action link, the address and the site URL into the template.
  * The design stays byte for byte the same; only the variables change.
  */
-function fillTemplate(template, { link = "", email = "", token = "", siteUrl = MAIL_SITE_URL } = {}) {
+function fillTemplate(template, {
+  link = "",
+  email = "",
+  token = "",
+  siteUrl = MAIL_SITE_URL,
+  buildUrl = MAIL_SITE_URL,
+  expiryMinutes = MAIL_CODE_TTL_MINUTES,
+} = {}) {
   let html = String(template ?? "");
   if (!token) {
     // The recovery mail offers a six-digit code. Without a code the line goes.
@@ -107,9 +128,78 @@ function fillTemplate(template, { link = "", email = "", token = "", siteUrl = M
   }
   return html
     .split("{{ .ConfirmationURL }}").join(String(link))
+    .split("{{ .BuildURL }}").join(String(buildUrl))
     .split("{{ .Email }}").join(escapeHtml(email))
     .split("{{ .SiteURL }}").join(escapeHtml(siteUrl))
+    .split("{{ .ExpiryMinutes }}").join(escapeHtml(expiryMinutes))
     .split("{{ .Token }}").join(escapeHtml(token));
+}
+
+/** Plain-text copy of the words we send, for the body and for tests. */
+function plainTextFor(kind, {
+  link = "",
+  token = "",
+  buildUrl = "",
+  expiryMinutes = MAIL_CODE_TTL_MINUTES,
+} = {}) {
+  if (kind === "magiclink") {
+    return [
+      "Your Uplift sign-in code",
+      "",
+      "Use this code to sign in to Uplift:",
+      "",
+      String(token || ""),
+      "",
+      `This code is valid for ${expiryMinutes} minutes.`,
+      `Der Code ist ${expiryMinutes} Minuten gültig.`,
+      "",
+      ...(link ? [`Sign in: ${link}`, ""] : []),
+      "If you did not ask for this code, you can ignore this mail. Nothing changes on your account.",
+      MAIL_IDENTITY,
+    ].join("\n");
+  }
+  if (kind === "build") {
+    return [
+      "Your Uplift page is ready",
+      "",
+      "Your page finished building at Uplift.",
+      "",
+      ...(buildUrl ? [`Open your page: ${buildUrl}`, ""] : []),
+      `For help, write to ${MAIL_HELP_EMAIL}.`,
+      "If you did not ask for this build, you can ignore this mail.",
+      MAIL_IDENTITY,
+    ].join("\n");
+  }
+  return "";
+}
+
+/** Compose the subject and body for one kind from the shared templates. */
+function composeMail({
+  kind,
+  lang = "en",
+  email = "",
+  link = "",
+  token = "",
+  buildUrl = "",
+  expiryMinutes = MAIL_CODE_TTL_MINUTES,
+} = {}) {
+  const safeKind = KINDS.includes(kind) ? kind : "magiclink";
+  return {
+    subject: subjectFor(safeKind, lang),
+    html: fillTemplate(MAIL_TEMPLATES[safeKind], { link, email, token, buildUrl, expiryMinutes }),
+    plainText: plainTextFor(safeKind, { link, token, buildUrl, expiryMinutes }),
+  };
+}
+
+function safeBuildUrl(value) {
+  const raw = String(value ?? "").trim();
+  if (!raw) return MAIL_SITE_URL;
+  try {
+    const url = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(raw) ? raw : `https://${raw}`);
+    return url.protocol === "http:" || url.protocol === "https:" ? url.toString() : MAIL_SITE_URL;
+  } catch {
+    return MAIL_SITE_URL;
+  }
 }
 
 async function defaultHashEmail(email) {
@@ -217,18 +307,26 @@ async function refusal(response) {
   };
 }
 
-/** Brevo v3: sender and reply-to are the same verified address, key in a header. */
-async function sendBrevo({ key, email, subject, html, fetchImpl }) {
-  const response = await fetchImpl(BREVO_ENDPOINT, {
-    method: "POST",
-    headers: { "api-key": key, "content-type": "application/json", accept: "application/json" },
-    body: JSON.stringify({
+/** Build one provider payload from the shared sender configuration. */
+function mailPayload({ provider, email, subject, html }) {
+  if (provider === "brevo") {
+    return {
       sender: { name: MAIL_SENDER_NAME, email: MAIL_SENDER_EMAIL },
       to: [{ email }],
       replyTo: { email: MAIL_REPLY_TO },
       subject,
       htmlContent: html,
-    }),
+    };
+  }
+  return { from: MAIL_FROM, to: [email], reply_to: MAIL_REPLY_TO, subject, html };
+}
+
+/** Brevo v3: sender name and reply-to come from the shared configuration. */
+async function sendBrevo({ key, email, subject, html, fetchImpl }) {
+  const response = await fetchImpl(BREVO_ENDPOINT, {
+    method: "POST",
+    headers: { "api-key": key, "content-type": "application/json", accept: "application/json" },
+    body: JSON.stringify(mailPayload({ provider: "brevo", email, subject, html })),
   });
   if (response.ok) return { ok: true, status: response.status, provider: "brevo" };
   return { ...(await refusal(response)), provider: "brevo" };
@@ -239,7 +337,7 @@ async function sendResend({ key, email, subject, html, fetchImpl }) {
   const response = await fetchImpl(RESEND_ENDPOINT, {
     method: "POST",
     headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
-    body: JSON.stringify({ from: MAIL_FROM, to: [email], reply_to: MAIL_REPLY_TO, subject, html }),
+    body: JSON.stringify(mailPayload({ provider: "resend", email, subject, html })),
   });
   if (response.ok) return { ok: true, status: response.status, provider: "resend" };
   return { ...(await refusal(response)), provider: "resend" };
@@ -365,15 +463,20 @@ async function handleMail(request, deps = {}) {
     }
   }
 
-  const html = fillTemplate(MAIL_TEMPLATES[kind], {
-    link: built.link,
+  const buildUrl = kind === "build" ? safeBuildUrl(body?.url) : "";
+  const { subject, html } = composeMail({
+    kind,
+    lang,
     email,
+    link: built.link,
     token: built.token,
+    buildUrl,
+    expiryMinutes: MAIL_CODE_TTL_MINUTES,
   });
 
   let sent;
   try {
-    sent = await sendMail({ ...send, email, subject: subjectFor(kind, lang), html, fetchImpl });
+    sent = await sendMail({ ...send, email, subject, html, fetchImpl });
   } catch {
     return json({ error: "send_failed" }, 502);
   }

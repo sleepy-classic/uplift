@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light only">
 <meta name="supported-color-schemes" content="light only">
-<title>Your sign-in code</title>
+<title>Your Uplift sign-in code</title>
 </head>
 <body style="margin:0;padding:0;background:#f6f1e4;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f6f1e4" style="background:#f6f1e4;">
@@ -14,16 +14,20 @@
 <tr><td style="padding:0 6px 16px;font-family:Georgia,'Times New Roman',serif;font-size:24px;line-height:1.2;font-weight:bold;color:#14100a;letter-spacing:0.04em;">Uplift</td></tr>
 <tr><td bgcolor="#f6f1e4" style="background:#f6f1e4;border:1px solid #c9a75e;border-radius:16px;padding:30px 26px;">
 <p style="margin:0 0 8px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.4;font-weight:bold;color:#8a6c25;letter-spacing:0.14em;text-transform:uppercase;">Sign-in code</p>
-<h1 style="margin:0 0 14px;font-family:Georgia,'Times New Roman',serif;font-size:26px;line-height:1.25;font-weight:bold;color:#14100a;">Your sign-in code</h1>
-<p style="margin:0 0 14px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#3a3428;">Use this code or the button to sign in to Uplift.</p>
-<p style="margin:0 0 14px;font-family:Arial,Helvetica,sans-serif;font-size:30px;line-height:1.2;font-weight:bold;color:#14100a;letter-spacing:0.14em;">{{ .Token }}</p>
-<p style="margin:0 0 22px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6f6759;">This code expires in 1 hour.</p>
+<h1 style="margin:0 0 14px;font-family:Georgia,'Times New Roman',serif;font-size:26px;line-height:1.25;font-weight:bold;color:#14100a;">Your Uplift sign-in code</h1>
+<p style="margin:0 0 14px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#3a3428;">Use this code to sign in to Uplift.</p>
+<p style="margin:0 0 14px;font-family:'Courier New',Courier,monospace;font-size:30px;line-height:1.2;font-weight:bold;color:#14100a;letter-spacing:0.18em;">{{ .Token }}</p>
+<p style="margin:0 0 4px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6f6759;">This code is valid for {{ .ExpiryMinutes }} minutes.</p>
+<p style="margin:0 0 22px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6f6759;">Der Code ist {{ .ExpiryMinutes }} Minuten gültig.</p>
 <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
 <td style="background:#c9a75e;border-radius:999px;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:14px 30px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1;font-weight:bold;color:#14100a;text-decoration:none;border-radius:999px;">Sign in to Uplift</a></td>
 </tr></table>
-<p style="margin:20px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#6f6759;">If you did not ask to sign in, ignore this mail.</p>
+<p style="margin:20px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#6f6759;">If you did not ask for this code, you can ignore this mail. Nothing changes on your account.</p>
 </td></tr>
-<tr><td style="padding:16px 6px 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.6;color:#6f6759;">Uplift · {{ .SiteURL }} · You got this mail because someone asked to sign in to Uplift with {{ .Email }}.</td></tr>
+<tr><td style="padding:16px 6px 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.6;color:#6f6759;">
+<p style="margin:0 0 4px;">Uplift builds and improves websites. You got this because someone used this address at uplift-nro00c.freebuff.site.</p>
+<p style="margin:0;">{{ .Email }} · {{ .SiteURL }}</p>
+</td></tr>
 </table>
 </td></tr>
 </table>

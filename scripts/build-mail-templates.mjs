@@ -9,6 +9,7 @@ const FILES = {
   recovery: "mail/password-recovery.html",
   invite: "mail/invite.html",
   waitlist: "mail/waitlist.html",
+  build: "mail/build-complete.html",
 };
 
 const parts = [
