@@ -1723,6 +1723,43 @@ async function saveVersionWithRetry(args, startVersion) {
 // then the current lite models, so the copy never dies on a 404.
 const GEMINI_FALLBACKS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash"];
 
+// Gemini price table for the build copy calls, checked on 2026-12-20.
+// USD per 1,000,000 tokens, standard paid tier. Gemini 3.8 Flash doubles
+// on 1 Jan 2027 (and 3.6 Flash on the same day): input $0.75 -> $1.50,
+// output $3.75 -> $7.50. Update this table and its checkedOn date together.
+export const GEMINI_PRICE_TABLE = {
+  checkedOn: "2026-12-20",
+  tier: "paid",
+  models: {
+    "gemini-3.8-flash": { inputPerMillion: 0.75, outputPerMillion: 3.75 },
+    "gemini-3.6-flash": { inputPerMillion: 0.75, outputPerMillion: 3.75 },
+    "gemini-3.5-flash-lite": { inputPerMillion: 0.30, outputPerMillion: 2.50 },
+    "gemini-3.1-flash-lite": { inputPerMillion: 0.25, outputPerMillion: 1.50 },
+    "gemini-2.5-flash": { inputPerMillion: 0.30, outputPerMillion: 2.50 },
+  },
+};
+
+/** Read the real token counts from one Gemini response. */
+export function geminiUsage(payload) {
+  const meta = payload?.usageMetadata || {};
+  const inputTokens = Math.max(0, Number(meta.promptTokenCount) || 0);
+  const candidates = Math.max(0, Number(meta.candidatesTokenCount) || 0);
+  const thoughts = Math.max(0, Number(meta.thoughtsTokenCount) || 0);
+  const total = Math.max(0, Number(meta.totalTokenCount) || 0);
+  const outputTokens = candidates + thoughts || Math.max(0, total - inputTokens);
+  return { inputTokens, outputTokens };
+}
+
+/** Cost in cents for one model call at the table above. */
+export function geminiCostCents(model, inputTokens, outputTokens, table = GEMINI_PRICE_TABLE) {
+  const rate = table.models[model];
+  if (!rate) return 0;
+  const input = Math.max(0, Number(inputTokens) || 0);
+  const output = Math.max(0, Number(outputTokens) || 0);
+  const usd = (input * rate.inputPerMillion + output * rate.outputPerMillion) / 1_000_000;
+  return usd * 100;
+}
+
 // Fixed across every build and every language, so prompt caching can hit it.
 // The language and the brief go only in the variable user message after it.
 const BUILD_COPY_SYSTEM = [
@@ -1777,7 +1814,7 @@ async function composeWithModel({ brief, briefInfo, fetchImpl, env, logger, repa
       const headline = clean(String(parsed?.headline || "")).replace(/<[^>]+>/g, "").replace(/[*_`#]/g, "").slice(0, 120);
       const lede = clean(String(parsed?.lede || "")).replace(/<[^>]+>/g, "").replace(/[*_`#]/g, "").slice(0, 260);
       if (!headline || !lede) stopBuild(502, "WRITE", "The writing model did not answer. Your brief is still here. Try again in a minute.");
-      return { headline, lede, model };
+      return { headline, lede, model, usage: { model, ...geminiUsage(payload) } };
     } catch (error) {
       if (error instanceof BuildActionFailure) throw error;
       logger?.("upl-build: copy request failed", model, error?.name || "request");
@@ -1833,12 +1870,13 @@ async function guardBuildFacts({ brief, briefInfo, input, created, fetchImpl, en
   const facts = extractFacts(brief);
   if (!facts.length) {
     deps.logger?.("upl-build: facts count=0 problemsBefore=0 problemsAfter=0 repair=none");
-    return { created, report: null };
+    return { created, report: null, repairUsage: null };
   }
   const firstResults = checkFacts(facts, buildFactVisibleText(created.files));
   const firstReport = buildFactReport(facts, firstResults);
   let report = firstReport;
   let site = created;
+  let repairUsage = null;
   if (buildFactNeedsRepair(firstReport)) {
     const remaining = buildTimeBudget(deps) - (clock() - started);
     if (remaining < FACT_REPAIR_MIN_MS) {
@@ -1855,6 +1893,7 @@ async function guardBuildFacts({ brief, briefInfo, input, created, fetchImpl, en
         repairInstruction,
         timeoutMs,
       }).catch(() => null);
+      if (repairedCopy) repairUsage = repairedCopy.usage || { model: repairedCopy.model, inputTokens: 0, outputTokens: 0 };
       if (!repairedCopy) {
         report = { ...firstReport, repair: "failed", repairRan: true, repairSkipped: false, repaired: false };
       } else {
@@ -1876,7 +1915,7 @@ async function guardBuildFacts({ brief, briefInfo, input, created, fetchImpl, en
     }
   }
   deps.logger?.(`upl-build: facts count=${report.total} problemsBefore=${report.problemsBefore} problemsAfter=${report.problemsAfter} repair=${report.repair}`);
-  return { created: site, report };
+  return { created: site, report, repairUsage };
 }
 
 /** The build work itself, with progress events, so JSON and NDJSON share one path. */
@@ -1950,6 +1989,13 @@ async function performBuild({ body, ownerId, visitorHash, suppliedKey, fetchImpl
   if (buildFilesTotal(created.files) > MAX_BUILD_BYTES) stopBuild(413, "TOO_LARGE", "That picture is too large for the download. Use a smaller file.");
   const guarded = await guardBuildFacts({ brief, briefInfo, input, created, fetchImpl, env, deps, clock, started: buildStarted });
   created = guarded.created;
+  const costCalls = [aiCopy?.usage, guarded.repairUsage].filter(Boolean);
+  const costInput = costCalls.reduce((sum, call) => sum + (Number(call.inputTokens) || 0), 0);
+  const costOutput = costCalls.reduce((sum, call) => sum + (Number(call.outputTokens) || 0), 0);
+  const costModels = [...new Set(costCalls.map((call) => call.model).filter(Boolean))];
+  const costCents = costCalls.reduce((sum, call) => sum + geminiCostCents(call.model, call.inputTokens, call.outputTokens), 0);
+  const repairRan = Boolean(guarded.report?.repairRan);
+  deps.logger?.(`upl-build: cost model=${costModels.join(",") || "rules"} inputTokens=${costInput} outputTokens=${costOutput} costCents=${costCents.toFixed(4)} repair=${repairRan ? "ran" : "none"}`);
   if (clock() - buildStarted > timeBudget) {
     stopBuild(504, "TIMEOUT", "The build ran out of time. Your brief is still here. Try again.");
   }

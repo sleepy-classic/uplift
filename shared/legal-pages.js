@@ -174,6 +174,7 @@ ${legalAddressHtml(lang, details)}
 ${legalEmailHtml(lang, details)}
 <h2>${legalEsc(t.dataHeading)}</h2>
 <p>${legalEsc(t.dataText)}</p>
+<p>${legalEsc(t.modelText)}</p>
 <h2>${legalEsc(t.basisHeading)}</h2>
 <p>${legalEsc(t.basisText)}</p>
 <h2>${legalEsc(t.recipientsHeading)}</h2>
@@ -226,6 +227,7 @@ export const LEGAL_TEMPLATES = {
       controllerText: "The controller for this website is the operator named here. The operator decides why and how personal data on this website is used.",
       dataHeading: "What we store and why",
       dataText: "Uplift builds and hosts this website. To do that, Uplift stores the brief you enter, the page files it generates, the legal details you enter and your email address if you give one. Uplift sends the brief to Google Gemini to write page copy. Uplift uses your email only to send the build link or a note you asked for. This website sets no cookies and uses no analytics or advertising.",
+      modelText: "The brief is sent to Google's Gemini API to write the copy, and Google does not use it to improve its products or train models under the paid terms.",
       basisHeading: "Purpose and legal basis",
       basisText: "The purpose is to build, keep and show the website you asked for and to reply when you contact us. The legal basis is Art. 6(1)(b) GDPR (steps before a contract and the service you asked for) and Art. 6(1)(f) GDPR (safe and reliable operation). You can withdraw consent at any time with effect for the future.",
       recipientsHeading: "Recipients and processors",
@@ -275,6 +277,7 @@ export const LEGAL_TEMPLATES = {
       controllerText: "Verantwortlich für diese Website ist der hier genannte Anbieter. Der Anbieter entscheidet, warum und wie personenbezogene Daten auf dieser Website genutzt werden.",
       dataHeading: "Was wir speichern und warum",
       dataText: "Uplift baut und hostet diese Website. Dafür speichert Uplift das eingegebene Briefing, die erzeugten Seitendateien, die eingegebenen Rechtsangaben und Ihre E-Mail-Adresse, wenn Sie sie angeben. Uplift sendet das Briefing an Google Gemini, um Texte zu schreiben. Uplift nutzt Ihre E-Mail nur, um den Bau-Link oder eine gewünschte Nachricht zu senden. Diese Website setzt keine Cookies und nutzt keine Analyse- oder Werbedienste.",
+      modelText: "Das Briefing wird an Googles Gemini API geschickt, um die Texte zu schreiben, und Google nutzt es nach den bezahlten Bedingungen nicht, um seine Produkte zu verbessern oder Modelle zu trainieren.",
       basisHeading: "Zweck und Rechtsgrundlage",
       basisText: "Der Zweck ist, die gewünschte Website zu bauen, zu speichern und zu zeigen und auf Ihre Nachricht zu antworten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Schritte vor einem Vertrag und die gewünschte Leistung) und Art. 6 Abs. 1 lit. f DSGVO (sicherer und zuverlässiger Betrieb). Eine Einwilligung können Sie jederzeit mit Wirkung für die Zukunft widerrufen.",
       recipientsHeading: "Empfänger und Auftragsverarbeiter",

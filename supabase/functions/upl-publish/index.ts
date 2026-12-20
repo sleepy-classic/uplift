@@ -2149,6 +2149,7 @@ ${legalAddressHtml(lang, details)}
 ${legalEmailHtml(lang, details)}
 <h2>${legalEsc(t.dataHeading)}</h2>
 <p>${legalEsc(t.dataText)}</p>
+<p>${legalEsc(t.modelText)}</p>
 <h2>${legalEsc(t.basisHeading)}</h2>
 <p>${legalEsc(t.basisText)}</p>
 <h2>${legalEsc(t.recipientsHeading)}</h2>
@@ -2201,6 +2202,7 @@ const LEGAL_TEMPLATES = {
       controllerText: "The controller for this website is the operator named here. The operator decides why and how personal data on this website is used.",
       dataHeading: "What we store and why",
       dataText: "Uplift builds and hosts this website. To do that, Uplift stores the brief you enter, the page files it generates, the legal details you enter and your email address if you give one. Uplift sends the brief to Google Gemini to write page copy. Uplift uses your email only to send the build link or a note you asked for. This website sets no cookies and uses no analytics or advertising.",
+      modelText: "The brief is sent to Google's Gemini API to write the copy, and Google does not use it to improve its products or train models under the paid terms.",
       basisHeading: "Purpose and legal basis",
       basisText: "The purpose is to build, keep and show the website you asked for and to reply when you contact us. The legal basis is Art. 6(1)(b) GDPR (steps before a contract and the service you asked for) and Art. 6(1)(f) GDPR (safe and reliable operation). You can withdraw consent at any time with effect for the future.",
       recipientsHeading: "Recipients and processors",
@@ -2250,6 +2252,7 @@ const LEGAL_TEMPLATES = {
       controllerText: "Verantwortlich für diese Website ist der hier genannte Anbieter. Der Anbieter entscheidet, warum und wie personenbezogene Daten auf dieser Website genutzt werden.",
       dataHeading: "Was wir speichern und warum",
       dataText: "Uplift baut und hostet diese Website. Dafür speichert Uplift das eingegebene Briefing, die erzeugten Seitendateien, die eingegebenen Rechtsangaben und Ihre E-Mail-Adresse, wenn Sie sie angeben. Uplift sendet das Briefing an Google Gemini, um Texte zu schreiben. Uplift nutzt Ihre E-Mail nur, um den Bau-Link oder eine gewünschte Nachricht zu senden. Diese Website setzt keine Cookies und nutzt keine Analyse- oder Werbedienste.",
+      modelText: "Das Briefing wird an Googles Gemini API geschickt, um die Texte zu schreiben, und Google nutzt es nach den bezahlten Bedingungen nicht, um seine Produkte zu verbessern oder Modelle zu trainieren.",
       basisHeading: "Zweck und Rechtsgrundlage",
       basisText: "Der Zweck ist, die gewünschte Website zu bauen, zu speichern und zu zeigen und auf Ihre Nachricht zu antworten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Schritte vor einem Vertrag und die gewünschte Leistung) und Art. 6 Abs. 1 lit. f DSGVO (sicherer und zuverlässiger Betrieb). Eine Einwilligung können Sie jederzeit mit Wirkung für die Zukunft widerrufen.",
       recipientsHeading: "Empfänger und Auftragsverarbeiter",
@@ -6635,6 +6638,43 @@ async function saveVersionWithRetry(args, startVersion) {
 // then the current lite models, so the copy never dies on a 404.
 const GEMINI_FALLBACKS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash"];
 
+// Gemini price table for the build copy calls, checked on 2026-12-20.
+// USD per 1,000,000 tokens, standard paid tier. Gemini 3.8 Flash doubles
+// on 1 Jan 2027 (and 3.6 Flash on the same day): input $0.75 -> $1.50,
+// output $3.75 -> $7.50. Update this table and its checkedOn date together.
+const GEMINI_PRICE_TABLE = {
+  checkedOn: "2026-12-20",
+  tier: "paid",
+  models: {
+    "gemini-3.8-flash": { inputPerMillion: 0.75, outputPerMillion: 3.75 },
+    "gemini-3.6-flash": { inputPerMillion: 0.75, outputPerMillion: 3.75 },
+    "gemini-3.5-flash-lite": { inputPerMillion: 0.30, outputPerMillion: 2.50 },
+    "gemini-3.1-flash-lite": { inputPerMillion: 0.25, outputPerMillion: 1.50 },
+    "gemini-2.5-flash": { inputPerMillion: 0.30, outputPerMillion: 2.50 },
+  },
+};
+
+/** Read the real token counts from one Gemini response. */
+function geminiUsage(payload) {
+  const meta = payload?.usageMetadata || {};
+  const inputTokens = Math.max(0, Number(meta.promptTokenCount) || 0);
+  const candidates = Math.max(0, Number(meta.candidatesTokenCount) || 0);
+  const thoughts = Math.max(0, Number(meta.thoughtsTokenCount) || 0);
+  const total = Math.max(0, Number(meta.totalTokenCount) || 0);
+  const outputTokens = candidates + thoughts || Math.max(0, total - inputTokens);
+  return { inputTokens, outputTokens };
+}
+
+/** Cost in cents for one model call at the table above. */
+function geminiCostCents(model, inputTokens, outputTokens, table = GEMINI_PRICE_TABLE) {
+  const rate = table.models[model];
+  if (!rate) return 0;
+  const input = Math.max(0, Number(inputTokens) || 0);
+  const output = Math.max(0, Number(outputTokens) || 0);
+  const usd = (input * rate.inputPerMillion + output * rate.outputPerMillion) / 1_000_000;
+  return usd * 100;
+}
+
 // Fixed across every build and every language, so prompt caching can hit it.
 // The language and the brief go only in the variable user message after it.
 const BUILD_COPY_SYSTEM = [
@@ -6689,7 +6729,7 @@ async function composeWithModel({ brief, briefInfo, fetchImpl, env, logger, repa
       const headline = clean(String(parsed?.headline || "")).replace(/<[^>]+>/g, "").replace(/[*_`#]/g, "").slice(0, 120);
       const lede = clean(String(parsed?.lede || "")).replace(/<[^>]+>/g, "").replace(/[*_`#]/g, "").slice(0, 260);
       if (!headline || !lede) stopBuild(502, "WRITE", "The writing model did not answer. Your brief is still here. Try again in a minute.");
-      return { headline, lede, model };
+      return { headline, lede, model, usage: { model, ...geminiUsage(payload) } };
     } catch (error) {
       if (error instanceof BuildActionFailure) throw error;
       logger?.("upl-build: copy request failed", model, error?.name || "request");
@@ -6745,12 +6785,13 @@ async function guardBuildFacts({ brief, briefInfo, input, created, fetchImpl, en
   const facts = extractFacts(brief);
   if (!facts.length) {
     deps.logger?.("upl-build: facts count=0 problemsBefore=0 problemsAfter=0 repair=none");
-    return { created, report: null };
+    return { created, report: null, repairUsage: null };
   }
   const firstResults = checkFacts(facts, buildFactVisibleText(created.files));
   const firstReport = buildFactReport(facts, firstResults);
   let report = firstReport;
   let site = created;
+  let repairUsage = null;
   if (buildFactNeedsRepair(firstReport)) {
     const remaining = buildTimeBudget(deps) - (clock() - started);
     if (remaining < FACT_REPAIR_MIN_MS) {
@@ -6767,6 +6808,7 @@ async function guardBuildFacts({ brief, briefInfo, input, created, fetchImpl, en
         repairInstruction,
         timeoutMs,
       }).catch(() => null);
+      if (repairedCopy) repairUsage = repairedCopy.usage || { model: repairedCopy.model, inputTokens: 0, outputTokens: 0 };
       if (!repairedCopy) {
         report = { ...firstReport, repair: "failed", repairRan: true, repairSkipped: false, repaired: false };
       } else {
@@ -6788,7 +6830,7 @@ async function guardBuildFacts({ brief, briefInfo, input, created, fetchImpl, en
     }
   }
   deps.logger?.(`upl-build: facts count=${report.total} problemsBefore=${report.problemsBefore} problemsAfter=${report.problemsAfter} repair=${report.repair}`);
-  return { created: site, report };
+  return { created: site, report, repairUsage };
 }
 
 /** The build work itself, with progress events, so JSON and NDJSON share one path. */
@@ -6862,6 +6904,13 @@ async function performBuild({ body, ownerId, visitorHash, suppliedKey, fetchImpl
   if (buildFilesTotal(created.files) > MAX_BUILD_BYTES) stopBuild(413, "TOO_LARGE", "That picture is too large for the download. Use a smaller file.");
   const guarded = await guardBuildFacts({ brief, briefInfo, input, created, fetchImpl, env, deps, clock, started: buildStarted });
   created = guarded.created;
+  const costCalls = [aiCopy?.usage, guarded.repairUsage].filter(Boolean);
+  const costInput = costCalls.reduce((sum, call) => sum + (Number(call.inputTokens) || 0), 0);
+  const costOutput = costCalls.reduce((sum, call) => sum + (Number(call.outputTokens) || 0), 0);
+  const costModels = [...new Set(costCalls.map((call) => call.model).filter(Boolean))];
+  const costCents = costCalls.reduce((sum, call) => sum + geminiCostCents(call.model, call.inputTokens, call.outputTokens), 0);
+  const repairRan = Boolean(guarded.report?.repairRan);
+  deps.logger?.(`upl-build: cost model=${costModels.join(",") || "rules"} inputTokens=${costInput} outputTokens=${costOutput} costCents=${costCents.toFixed(4)} repair=${repairRan ? "ran" : "none"}`);
   if (clock() - buildStarted > timeBudget) {
     stopBuild(504, "TIMEOUT", "The build ran out of time. Your brief is still here. Try again.");
   }
